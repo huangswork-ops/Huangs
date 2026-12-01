@@ -326,6 +326,12 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
 .stor{display:flex;flex-direction:column;gap:2px;margin-top:8px}.srow{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px}.sv{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
 .pbar{height:8px;border-radius:5px;background:#252b38;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
 
+
+/* ===================== v1.1: light theme (filters the UI layers; the 3D view itself is never inverted) ===================== */
+html.light #library,html.light .panel,html.light .topbar,html.light .phandle,html.light .modal-ov,html.light .menu,html.light .toast,html.light .loading,html.light .drop,html.light .empty{filter:invert(1) hue-rotate(180deg)}
+html.light #library img,html.light .panel img,html.light .modal-ov img,html.light #library canvas,html.light .panel canvas,html.light .modal-ov canvas,
+html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.light .ccov,html.light input[type=color],html.light .ccard .thumb,html.light .tview{filter:invert(1) hue-rotate(180deg)}
+
 </style>
 </head>
 <body class="in-lib">
@@ -361,7 +367,7 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
     <div class="lib-main">
       <div class="bulk" id="bulk" hidden></div>
       <div class="lib-scroll" id="libScroll"><div id="libGrid"></div></div>
-      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="storBtn">Storage</button><button class="linkbtn" id="bkBtn" style="margin-left:14px">Backup &amp; restore</button><button class="linkbtn" id="diagBtn" style="margin-left:14px">Diagnostics</button></div>
+      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="setBtn">Settings</button><button class="linkbtn" id="storBtn" style="margin-left:14px">Storage</button><button class="linkbtn" id="bkBtn" style="margin-left:14px">Backup &amp; restore</button><button class="linkbtn" id="diagBtn" style="margin-left:14px">Diagnostics</button></div>
     </div>
   </div>
 </section>
@@ -400,8 +406,10 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
     <select id="dispUnit"><option value="auto">As modeled</option><option value="mm">Millimeters</option><option value="cm">Centimeters</option><option value="m">Meters</option></select></div>
 
   <h3>Display</h3>
+  <div class="row"><label for="preset">Render preset</label>
+    <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="wireframe">Wireframe</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="custom" hidden>Custom</option></select></div>
   <div class="row"><label for="shading">Shading</label>
-    <select id="shading"><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option></select></div>
+    <select id="shading"><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option><option value="matcap">Matcap</option></select></div>
   <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
   <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div></div>
   <div class="row"><label>Grid</label><span class="sw2"><input type="checkbox" id="grid" checked><i></i></span></div>
@@ -456,6 +464,8 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
   <div class="row"><label>Include grid &amp; axes</label><span class="sw2"><input type="checkbox" id="shotHelpers"><i></i></span></div>
   <div class="isub" id="shotDims"></div>
   <div class="row"><button class="btn primary" id="shotBtn" style="flex:1;justify-content:center">Save PNG</button></div>
+
+  <div class="row" style="margin-top:12px"><button class="btn" id="setBtn2" style="flex:1;justify-content:center">Settings…</button></div>
 
   <p class="hint"><b>Formats:</b> GLB/glTF, OBJ(+MTL), STL, PLY, FBX, DAE, 3MF.<br>
   For glTF/OBJ with separate textures or .bin files, select or drop all files together.<br>
@@ -980,7 +990,7 @@ async function importOne({ main, side }, label) {
     id, name: stem(main.name), ext: e, mainName: main.name,
     size: files.reduce((s, f) => s + f.size, 0), fileCount: files.length,
     tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size,
-    dims: { x: st.size.x, y: st.size.y, z: st.size.z }, unit: DEFAULT_UNIT[e] || 'm',
+    dims: { x: st.size.x, y: st.size.y, z: st.size.z }, unit: settings.defUnit || DEFAULT_UNIT[e] || 'm',
     importedAt: Date.now(), collectionIds: [], missing,
   };
   const saved = await stage('saving to library', () => db.putMany([['assets', rec], ['blobs', { id, files: fileRecs }], ['thumbs', { id, ...thumbs }]]));
@@ -1037,7 +1047,7 @@ function show(obj, anims, name, bytes, asset = null) {
   $('subtitle').textContent = name;
   $('empty').style.display = 'none';
   $('shading').disabled = hasPoints; if (hasPoints) { $('shading').value = 'orig'; }
-  applyShading(); applyWire();
+  applyShading(); applyWire(); reapplyPreset();
   currentTris = st.tris;
   resetOverlays(); buildInspectors(obj); buildScene(obj); applyTopology();
   curMat = inspect.mats.map(x => x.mat); extrasItems = []; texCache.clear();
@@ -1111,9 +1121,15 @@ function playClip(i) {
 /* ---------- display options ---------- */
 const clay = new THREE.MeshStandardMaterial({ color: 0xc4c9d2, roughness: 0.85, metalness: 0 });
 const normalMat = new THREE.MeshNormalMaterial();
+const matcapMat = (() => {                          // generated pearl matcap: soft key light, darker rim
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(100, 90, 8, 128, 128, 128); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, '#d6dae2'); gr.addColorStop(0.75, '#8a909c'); gr.addColorStop(1, '#3d424d');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshMatcapMaterial({ matcap: t });
+})();
 function applyShading() {
   const v = $('shading').value;
-  scene.overrideMaterial = (wireOn() && !hasPoints) ? wireMat : v === 'clay' ? clay : v === 'normal' ? normalMat : null;
+  scene.overrideMaterial = (wireOn() && !hasPoints) ? wireMat : v === 'clay' ? clay : v === 'normal' ? normalMat : v === 'matcap' ? matcapMat : null;
   needsRender = true;
 }
 function applyWire() {            // wireframe renders every model in one selectable colour (topology inspection)
@@ -1530,7 +1546,7 @@ function colorPicker(host, initial, onChange) {
   function mark(c) { btns.forEach(b => b.classList.toggle('sel', b.dataset.c === norm(c))); }
   function set(c) { inp.value = c; mark(c); onChange(norm(c)); }
   host.classList.add('cpick'); host.append(...btns, inp); mark(initial);
-  return { get: () => norm(inp.value) };
+  return { get: () => norm(inp.value), set };
 }
 const wireMat = new THREE.MeshBasicMaterial({ color: 0x2ecc71, wireframe: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 const vtxMat = new THREE.PointsMaterial({ color: 0xffd633, size: 3, sizeAttenuation: false, toneMapped: false });
@@ -1794,6 +1810,7 @@ async function applyMatGroup(g) {
   }
 }
 async function applyItems(items) {
+  unapplyPreset();
   const groups = new Map();
   for (const it of items) {
     if (it.kind === 'mat') { if (!groups.has(it.groupId)) groups.set(it.groupId, []); groups.get(it.groupId).push(it); }
@@ -1805,7 +1822,7 @@ async function applyItems(items) {
 function refreshAfterImport() {
   buildInspectors(currentModel);                       // same traversal order -> indices stay valid
   curMat = inspect.mats.map(x => x.mat);
-  applySurface(); setSurfaceOffset(); applyShading();
+  applySurface(); setSurfaceOffset(); applyShading(); reapplyPreset();
   if (curStats) { curStats.st = computeStats(currentModel); renderStats(); }
   needsRender = true;
 }
@@ -1877,9 +1894,10 @@ async function regenThumbs(quiet) {
   const vis = new Map([...mats].map(m => [m, m.visible]));
   mats.forEach(m => { m.visible = m.userData._vis !== undefined ? m.userData._vis : true; });   // thumbnails always show the surface
   let canv;
+  unapplyPreset();                                   // thumbnails show the real materials, not the current render preset
   try { canv = withAllVisible(() => makeThumbs(model)); }
   catch (err) { logErr('regenThumbs', err); return; }
-  finally { mats.forEach(m => { m.visible = vis.get(m); }); if (parent) parent.add(model); needsRender = true; }
+  finally { mats.forEach(m => { m.visible = vis.get(m); }); if (parent) parent.add(model); reapplyPreset(); needsRender = true; }
   const rec = { id: a.id };
   for (const k of VIEW_KEYS) { const b = await canvasBlob(canv[k], 'image/webp', 0.85); if (b) rec[k] = { type: b.type, data: await b.arrayBuffer() }; }
   try { await db.put('thumbs', rec); } catch (err) { logErr('regenThumbs save', err); }
@@ -2749,6 +2767,112 @@ async function openStorageManager() {
 }
 $('storBtn').onclick = openStorageManager;
 
+/* ---------- V3: render presets + settings page ---------- */
+const PRESETS = {
+  studio: { shading: 'orig', wire: false, mat: null }, clay: { shading: 'clay', wire: false, mat: null }, wireframe: { shading: 'orig', wire: true, mat: null },
+  textured: { shading: 'orig', wire: false, mat: 'textured' }, unlit: { shading: 'orig', wire: false, mat: 'unlit' }, matcap: { shading: 'matcap', wire: false, mat: null },
+};
+const PRESET_LABEL = { studio: 'Studio', clay: 'Clay', wireframe: 'Wireframe', textured: 'Textured', unlit: 'Unlit', matcap: 'Matcap' };
+let curPreset = 'studio';
+const presetSaved = new WeakMap();
+function eachMat(fn) {
+  if (!currentModel) return; const seen = new Set();
+  currentModel.traverse(c => { if (isOv(c) || !c.isMesh) return; matList(c.material).forEach(m => { if (m && !seen.has(m)) { seen.add(m); fn(m); } }); });
+}
+function unapplyPreset() {
+  eachMat(m => {
+    const s = presetSaved.get(m); if (!s) return;
+    for (const k in s) { if (s[k] && s[k].isColor) m[k].copy(s[k]); else m[k] = s[k]; }
+    presetSaved.delete(m); m.needsUpdate = true;
+  });
+}
+/** Textured = matte (no metal / shine) so the base-colour texture reads clearly. Unlit = colour output as emissive, lighting contributes nothing. */
+function applyPresetMats(kind) {
+  unapplyPreset(); if (kind !== 'textured' && kind !== 'unlit') { needsRender = true; return; }
+  eachMat(m => {
+    if (!m.isMeshStandardMaterial) return;
+    const s = { roughness: m.roughness, metalness: m.metalness, envMapIntensity: m.envMapIntensity };
+    if (kind === 'unlit') {
+      Object.assign(s, { color: m.color.clone(), emissive: m.emissive.clone(), emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity });
+      m.emissive.copy(m.color); m.emissiveMap = m.map; m.emissiveIntensity = 1; m.color.set(0x000000); m.envMapIntensity = 0;
+    }
+    m.metalness = 0; m.roughness = 1; presetSaved.set(m, s); m.needsUpdate = true;
+  });
+  needsRender = true;
+}
+const reapplyPreset = () => applyPresetMats((PRESETS[curPreset] || {}).mat || null);
+function setPreset(name) {
+  const p = PRESETS[name]; if (!p) return; curPreset = name; $('preset').value = name;
+  if (!hasPoints) $('shading').value = p.shading;
+  $('wire').checked = p.wire; applyWire(); applyPresetMats(p.mat);
+}
+function markCustom() { if (curPreset === 'custom') return; curPreset = 'custom'; $('preset').value = 'custom'; applyPresetMats(null); }
+$('preset').onchange = e => setPreset(e.target.value);
+$('shading').addEventListener('change', markCustom); $('wire').addEventListener('change', markCustom);
+
+const SETTINGS_KEY = 'viewer.settings';
+const DEFAULT_SETTINGS = { theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#0f1115' };
+let settings = { ...DEFAULT_SETTINGS };
+function loadSettings() {
+  settings = { ...DEFAULT_SETTINGS };
+  try {
+    const o = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); if (!o || typeof o !== 'object') return;
+    for (const k in DEFAULT_SETTINGS) if (k in o && typeof o[k] === typeof DEFAULT_SETTINGS[k]) settings[k] = o[k];
+  } catch {}
+  const hex = v => /^#[0-9a-f]{6}$/i.test(v);
+  ['wireColor', 'vtxColor', 'edgColor', 'bg'].forEach(k => { if (!hex(settings[k])) settings[k] = DEFAULT_SETTINGS[k]; });
+  if (!['dark', 'light', 'auto'].includes(settings.theme)) settings.theme = 'dark';
+  if (!['', 'mm', 'cm', 'm'].includes(settings.defUnit)) settings.defUnit = '';
+  if (!['1024', '2048', '4096'].includes(settings.shotRes)) settings.shotRes = '2048';
+  if (!PRESETS[settings.preset]) settings.preset = 'studio';
+}
+const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
+const lightMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+function applyTheme() { document.documentElement.classList.toggle('light', settings.theme === 'light' || (settings.theme === 'auto' && !!(lightMQ && lightMQ.matches))); }
+if (lightMQ && lightMQ.addEventListener) lightMQ.addEventListener('change', applyTheme);
+function applySettings() {
+  applyTheme();
+  wireCP.set(settings.wireColor); vtxCP.set(settings.vtxColor); edgCP.set(settings.edgColor);
+  $('shotRes').value = settings.shotRes; $('shotAlpha').checked = settings.shotAlpha; $('shotHelpers').checked = settings.shotHelpers; updateShotDims();
+  $('bgCustom').value = settings.bg; setBg(settings.bg);
+  setPreset(settings.preset);
+}
+function openSettings() {
+  const ov = h('div', { class: 'modal-ov' }), close = () => { ov.remove(); window.removeEventListener('keydown', onKey, true); };
+  const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  window.addEventListener('keydown', onKey, true); ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
+  const set = (k, v, after) => { settings[k] = v; saveSettings(); if (after) after(); };
+  const sel = (opts, val, fn) => { const s = h('select', {}, opts.map(([v, l]) => h('option', { value: v }, l))); s.value = val; s.onchange = () => fn(s.value); return s; };
+  const color = (val, fn) => h('input', { type: 'color', value: val, oninput: e => fn(e.target.value), style: 'width:44px;height:32px;padding:0;border:0;background:none;cursor:pointer' });
+  const chk = (val, fn) => h('span', { class: 'sw2' }, h('input', { type: 'checkbox', checked: val, onchange: e => fn(e.target.checked) }), h('i'));
+  const row = (label, ctl, hint) => h('div', { class: 'row', title: hint || '' }, h('label', { text: label }), ctl);
+  const sec = t => h('h3', { text: t });
+  const box = h('div', { class: 'modal wide', role: 'dialog', 'aria-modal': 'true', style: 'max-height:86vh;overflow:auto' },
+    h('h4', { text: 'Settings' }), h('p', { class: 'hint', style: 'margin:0 0 4px', text: 'Saved on this device and included in backups. Changes apply immediately.' }),
+    sec('Appearance'),
+    row('Theme', sel([['dark', 'Dark'], ['light', 'Light'], ['auto', 'Match system']], settings.theme, v => set('theme', v, applyTheme))),
+    row('Default viewport background', color(settings.bg, v => set('bg', v, () => { $('bgCustom').value = v; setBg(v); }))),
+    sec('Wireframe & topology colours'),
+    row('Wireframe', color(settings.wireColor, v => set('wireColor', v, () => wireCP.set(v)))),
+    row('Vertices', color(settings.vtxColor, v => set('vtxColor', v, () => vtxCP.set(v)))),
+    row('Edges', color(settings.edgColor, v => set('edgColor', v, () => edgCP.set(v)))),
+    sec('Units'),
+    row('Show dimensions in', sel([['auto', 'As modeled'], ['mm', 'Millimeters'], ['cm', 'Centimeters'], ['m', 'Meters']], dispUnit, v => { $('dispUnit').value = v; $('dispUnit').onchange({ target: $('dispUnit') }); })),
+    row('Assume imported models are in', sel([['', 'By file type (default)'], ['mm', 'Millimeters'], ['cm', 'Centimeters'], ['m', 'Meters']], settings.defUnit, v => set('defUnit', v)), 'Applies to models imported from now on; change a single asset in its View tab'),
+    sec('Screenshot defaults'),
+    row('Resolution', sel([['1024', '1K (1024 px)'], ['2048', '2K (2048 px)'], ['4096', '4K (4096 px)']], settings.shotRes, v => set('shotRes', v, () => { $('shotRes').value = v; updateShotDims(); }))),
+    row('Transparent background', chk(settings.shotAlpha, v => set('shotAlpha', v, () => { $('shotAlpha').checked = v; }))),
+    row('Include grid & axes', chk(settings.shotHelpers, v => set('shotHelpers', v, () => { $('shotHelpers').checked = v; }))),
+    sec('Render preset'),
+    row('Default preset', sel(Object.entries(PRESET_LABEL), settings.preset, v => set('preset', v, () => setPreset(v))), 'Studio · Clay · Wireframe · Textured · Unlit · Matcap'),
+    h('div', { class: 'macts', style: 'justify-content:space-between' },
+      h('button', { class: 'btn', onclick: () => { settings = { ...DEFAULT_SETTINGS }; saveSettings(); applySettings(); close(); openSettings(); } }, 'Reset to defaults'),
+      h('button', { class: 'btn primary', onclick: close }, 'Done')));
+  ov.append(box); document.body.append(ov);
+}
+$('setBtn').onclick = openSettings; $('setBtn2').onclick = openSettings;
+loadSettings(); applySettings();
+
 /* ---------- V3: library backup & restore (.a3dlib container: JSON header + binary payload) ---------- */
 const APP_VERSION = 'v0.6';
 const BK_MAGIC = 'A3DLIB01', BK_SETTING_KEYS = ['lib.view', 'lib.sort', 'dispUnit', 'viewer.settings'];
@@ -2875,6 +2999,7 @@ async function restoreBackup(bk, mode) {
       } catch (err) { logErr('restore asset ' + r.id, err); out.failed++; }
     }
     for (const [k, v] of Object.entries(hdr.settings || {})) if (BK_SETTING_KEYS.includes(k) && typeof v === 'string') { try { localStorage.setItem(k, v); } catch {} }
+    loadSettings(); applySettings();
     try { lib.view = localStorage.getItem('lib.view') || lib.view; lib.sort = localStorage.getItem('lib.sort') || lib.sort; dispUnit = localStorage.getItem('dispUnit') || dispUnit; $('dispUnit').value = dispUnit; } catch {}
     renderLibrary();
     return out;
@@ -3033,7 +3158,7 @@ window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'escape') clearSelections();
   else if (k === 'f') fit();
-  else if (k === 'w') { $('wire').checked = !wireOn(); applyWire(); }
+  else if (k === 'w') { $('wire').checked = !wireOn(); markCustom(); applyWire(); }
   else if (k === 'g') { $('grid').checked = !$('grid').checked; $('grid').onchange(); }
   else if (k === ' ') { e.preventDefault(); $('rotate').checked = !$('rotate').checked; $('rotate').onchange(); }
 });

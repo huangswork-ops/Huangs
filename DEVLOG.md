@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v1.1 (V3 step H) Settings page + render presets
+- **Render presets** (View tab → Display → *Render preset*): **Studio** (original materials, full lighting), **Clay**, **Wireframe**, **Textured** (matte, no metal/shine so the base-colour texture reads clearly), **Unlit** (colour/texture shown flat, lighting contributes nothing), **Matcap** (generated pearl matcap). Instant switching; tweaking Shading or Wireframe by hand shows "Custom". The shading list gained a Matcap entry. Thumbnails and imports always use the real materials (the preset is lifted for them and re-applied after).
+- **Settings page** (library footer → *Settings*, or View tab → *Settings…*): **Theme** (Dark / Light / Match system), default viewport background, default **wireframe / vertex / edge colours**, **units** (display unit; assumed unit for newly imported models), **screenshot defaults** (resolution, transparent, include grid & axes), **default render preset**. Everything applies immediately, persists in `localStorage` (`viewer.settings`), is applied at start-up, is included in backups and re-applied after a restore. *Reset to defaults* is at the bottom.
+- **Light theme** is done by inverting the UI layers only (library, panels, menus, dialogs); the 3D view, thumbnails and colour swatches keep their real colours. Not pixel-perfect everywhere — tell me what looks off.
+- Not browser-tested.
+
 ## 2026-12-01 — v1.0 (V3 step G) Dashboard, storage manager, batch thumbnails
 - **Dashboard** (sidebar → *Dashboard*): total assets, storage used, total triangles, collections / tags, favorites, assets with warnings; **format breakdown** bars (count + size); lists of the **largest files**, **most complex models** and **recently added** (click to open).
 - **Storage manager** (footer → *Storage*): browser storage in use and quota, asset files, thumbnails, imported textures/materials, database records, and cache (thumbnails held in memory + any browser cache). Actions: **Clear cache** (drops and reloads thumbnail memory, deletes Cache Storage entries), **Rebuild all thumbnails**, **Optimize database** (deletes orphaned files/thumbnails/imported textures that no asset points to, reports assets whose file is missing, asks the browser to keep storage persistent). Note: browsers cannot compact IndexedDB on request, so "optimize" means orphan clean-up, not shrinking the file on disk.

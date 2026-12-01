@@ -295,7 +295,7 @@ body.in-lib #library{display:flex}
     <nav class="side" id="side"></nav>
     <div class="lib-main">
       <div class="lib-scroll" id="libScroll"><div id="libGrid"></div></div>
-      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="diagBtn">Diagnostics</button></div>
+      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="bkBtn">Backup &amp; restore</button><button class="linkbtn" id="diagBtn" style="margin-left:14px">Diagnostics</button></div>
     </div>
   </div>
 </section>
@@ -2162,6 +2162,189 @@ let notesTimer = 0;
 const saveNotes = () => { clearTimeout(notesTimer); const a = currentAsset; if (!a) return; const v = $('notesTa').value; if ((a.notes || '') === v) return; a.notes = v; saveAsset(a); $('notesHint').textContent = 'Saved on this device.'; };
 $('notesTa').addEventListener('input', () => { clearTimeout(notesTimer); $('notesHint').textContent = ''; notesTimer = setTimeout(saveNotes, 600); });
 $('notesTa').addEventListener('blur', saveNotes);
+
+/* ---------- V3: library backup & restore (.a3dlib container: JSON header + binary payload) ---------- */
+const APP_VERSION = 'v0.6';
+const BK_MAGIC = 'A3DLIB01', BK_SETTING_KEYS = ['lib.view', 'lib.sort', 'dispUnit', 'viewer.settings'];
+const BK_ASSET_FIELDS = ['id', 'name', 'ext', 'mainName', 'size', 'fileCount', 'tris', 'verts', 'meshes', 'materials', 'textures', 'dims', 'unit', 'importedAt',
+  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'tags', 'favorite'];
+function packContainer(hdr, payload) {
+  const hj = new TextEncoder().encode(JSON.stringify(hdr)), pre = new Uint8Array(16);
+  pre.set(new TextEncoder().encode(BK_MAGIC), 0);
+  const dv = new DataView(pre.buffer); dv.setUint32(8, hj.length % 4294967296, true); dv.setUint32(12, Math.floor(hj.length / 4294967296), true);
+  return new Blob([pre, hj, payload], { type: 'application/octet-stream' });
+}
+async function unpackContainer(file) {
+  if (file.size < 16) throw new Error('This is not a library backup (file too small).');
+  const pre = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  if (new TextDecoder().decode(pre.subarray(0, 8)) !== BK_MAGIC) throw new Error('This is not a library backup file (.a3dlib).');
+  const dv = new DataView(pre.buffer), hl = dv.getUint32(8, true) + dv.getUint32(12, true) * 4294967296;
+  if (!hl || 16 + hl > file.size) throw new Error('The backup file is damaged (header).');
+  const hdr = JSON.parse(await file.slice(16, 16 + hl).text());
+  if (!hdr || hdr.format !== 'a3d-library' || !Array.isArray(hdr.assets)) throw new Error('Unrecognised backup format.');
+  const base = 16 + hl;
+  return { hdr, slice: (off, len) => { if (!(off >= 0 && len >= 0) || base + off + len > file.size) throw new Error('The backup file is damaged (data).'); return file.slice(base + off, base + off + len); } };
+}
+const binBlob = f => (f.data ? new Blob([f.data], { type: f.type || '' }) : f.blob);
+/** Pick the save target first (the file dialog needs the click), write later. */
+async function pickSink(name) {
+  let handle = null;
+  if (window.showSaveFilePicker) {
+    try { handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Asset library backup', accept: { 'application/octet-stream': ['.a3dlib'] } }] }); }
+    catch (e) { if (e && e.name === 'AbortError') return null; handle = null; }
+  }
+  return {
+    async write(blob) {
+      if (handle) { try { const w = await handle.createWritable(); await w.write(blob); await w.close(); return handle.name; } catch (e) { logErr('backup write', e); } }
+      if (downloads) { try { await downloads.save({ filename: name, data: blob }); return name; } catch (e) { if (e && e.code === 'declined') return null; logErr('backup downloads', e); } }
+      const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 120000); return name;
+    },
+  };
+}
+async function createBackup(includeFiles, sink) {
+  loading(true, 'Preparing backup…'); await nextFrame();
+  try {
+    const hdr = { format: 'a3d-library', version: 1, app: APP_VERSION, exportedAt: Date.now(), includeFiles,
+      assets: lib.assets.map(a => { const o = {}; BK_ASSET_FIELDS.forEach(k => { if (a[k] !== undefined) o[k] = a[k]; }); return o; }),
+      collections: lib.cols.map(c => ({ ...c })), settings: {}, blobs: [], thumbs: [], extras: [] };
+    BK_SETTING_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) hdr.settings[k] = v; } catch {} });
+    let parts = [], off = 0;
+    const add = x => { const len = x.byteLength !== undefined ? x.byteLength : x.size, o = off; parts.push(x); off += len; if (parts.length > 300) parts = [new Blob(parts)]; return { off: o, len }; };
+    if (includeFiles) {
+      let i = 0;
+      for (const a of lib.assets) {
+        if (++i % 5 === 0) { loading(true, `Backing up ${i} / ${lib.assets.length}…`); await nextFrame(); }
+        const b = await db.get('blobs', a.id);
+        if (b && b.files) hdr.blobs.push({ id: a.id, files: b.files.map(f => { const bl = binBlob(f); return { name: f.name, type: f.type || '', ...add(bl) }; }) });
+        const t = await db.get('thumbs', a.id);
+        if (t) { const e = { id: a.id }; VIEW_KEYS.forEach(k => { if (t[k]) { const bl = binBlob(t[k]); e[k] = { type: t[k].type || 'image/webp', ...add(bl) }; } }); hdr.thumbs.push(e); }
+        const x = await db.get('extras', a.id);
+        if (x && x.items && x.items.length) hdr.extras.push({ id: a.id, items: x.items.map(it => { const { data, ...rest } = it; return { ...rest, ...add(new Blob([data], { type: it.type || '' })) }; }) });
+      }
+    }
+    loading(true, 'Writing file…'); await nextFrame();
+    const blob = packContainer(hdr, new Blob(parts));
+    const saved = await sink.write(blob);
+    return saved ? { name: saved, bytes: blob.size, assets: hdr.assets.length } : null;
+  } finally { loading(false); }
+}
+const cleanStr = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+const cleanNum = v => (Number.isFinite(+v) ? +v : 0);
+function sanitizeAsset(r) {
+  if (!r || typeof r.id !== 'string' || !r.id || r.id.length > 80) return null;
+  const dims = r.dims && typeof r.dims === 'object' ? { x: cleanNum(r.dims.x), y: cleanNum(r.dims.y), z: cleanNum(r.dims.z) } : undefined;
+  const tags = (Array.isArray(r.tags) ? r.tags : []).map(t => cleanStr(t, 30).trim()).filter(Boolean).slice(0, 50);
+  return { id: r.id, name: cleanStr(r.name, 200) || 'Untitled', ext: cleanStr(r.ext, 8).toLowerCase(), mainName: cleanStr(r.mainName, 300),
+    size: cleanNum(r.size), fileCount: cleanNum(r.fileCount) || 1, tris: cleanNum(r.tris), verts: cleanNum(r.verts), meshes: cleanNum(r.meshes), materials: cleanNum(r.materials),
+    textures: cleanNum(r.textures), dims, unit: UNIT_M[r.unit] ? r.unit : 'm', importedAt: cleanNum(r.importedAt) || Date.now(),
+    collectionIds: (Array.isArray(r.collectionIds) ? r.collectionIds : []).filter(x => typeof x === 'string'),
+    openCount: cleanNum(r.openCount), lastOpenedAt: cleanNum(r.lastOpenedAt) || undefined, notes: cleanStr(r.notes, 100000), tags, favorite: !!r.favorite };
+}
+async function restoreBackup(bk, mode) {
+  const { hdr, slice } = bk, out = { added: 0, merged: 0, skipped: 0, failed: 0, cols: 0 };
+  loading(true, 'Restoring…'); await nextFrame();
+  try {
+    if (mode === 'replace') {
+      for (const st of ['assets', 'blobs', 'thumbs', 'collections', 'extras']) { const all = await db.all(st); await db.delMany(all.map(x => [st, x.id])); }
+      thumbURLs.forEach(o => Object.values(o).forEach(u => URL.revokeObjectURL(u))); thumbURLs.clear();
+      lib.assets = []; lib.cols = [];
+    }
+    for (const c of Array.isArray(hdr.collections) ? hdr.collections : []) {
+      if (!c || typeof c.id !== 'string' || lib.cols.some(x => x.id === c.id)) continue;
+      const rec = { id: c.id, name: cleanStr(c.name, 120) || 'Collection', createdAt: cleanNum(c.createdAt) || Date.now() };
+      if (typeof c.cover === 'string' && c.cover.startsWith('data:image/') && c.cover.length < 400000) rec.cover = c.cover;
+      await db.put('collections', rec); lib.cols.push(rec); out.cols++;
+    }
+    lib.cols.sort((p, q) => p.createdAt - q.createdAt);
+    const colIds = new Set(lib.cols.map(c => c.id)), byId = new Map(lib.assets.map(a => [a.id, a]));
+    const blobsBy = new Map((hdr.blobs || []).map(b => [b.id, b])), thumbsBy = new Map((hdr.thumbs || []).map(t => [t.id, t])), extrasBy = new Map((hdr.extras || []).map(x => [x.id, x]));
+    let i = 0;
+    for (const raw of hdr.assets) {
+      if (++i % 5 === 0) { loading(true, `Restoring ${i} / ${hdr.assets.length}…`); await nextFrame(); }
+      const r = sanitizeAsset(raw); if (!r) { out.failed++; continue; }
+      r.collectionIds = r.collectionIds.filter(id => colIds.has(id));
+      try {
+        const have = byId.get(r.id);
+        if (have) {                                           // merge: keep local data, fill the gaps
+          const tg = new Map([...(have.tags || []), ...r.tags].map(t => [t.toLowerCase(), t]));
+          have.tags = [...tg.values()]; have.collectionIds = [...new Set([...(have.collectionIds || []), ...r.collectionIds])];
+          if (!have.notes && r.notes) have.notes = r.notes;
+          have.favorite = !!(have.favorite || r.favorite);
+          have.openCount = Math.max(have.openCount || 0, r.openCount); have.lastOpenedAt = Math.max(have.lastOpenedAt || 0, r.lastOpenedAt || 0) || undefined;
+          await db.put('assets', have); out.merged++; continue;
+        }
+        const bl = blobsBy.get(r.id);
+        if (!hdr.includeFiles || !bl) { out.skipped++; continue; }           // no model files in the backup → cannot recreate it
+        const files = []; for (const f of bl.files) files.push({ name: cleanStr(f.name, 300), type: cleanStr(f.type, 100), data: await slice(f.off, f.len).arrayBuffer() });
+        const entries = [['assets', r], ['blobs', { id: r.id, files }]];
+        const t = thumbsBy.get(r.id);
+        if (t) { const th = { id: r.id }; for (const k of VIEW_KEYS) if (t[k]) th[k] = { type: t[k].type || 'image/webp', data: await slice(t[k].off, t[k].len).arrayBuffer() }; entries.push(['thumbs', th]); }
+        const x = extrasBy.get(r.id);
+        if (x) { const items = []; for (const it of x.items) { const { off, len, ...rest } = it; items.push({ ...rest, data: await slice(off, len).arrayBuffer() }); } entries.push(['extras', { id: r.id, items }]); }
+        await db.putMany(entries);
+        if (t) registerThumbs(entries.find(e => e[0] === 'thumbs')[1]);
+        lib.assets.push(r); byId.set(r.id, r); out.added++;
+      } catch (err) { logErr('restore asset ' + r.id, err); out.failed++; }
+    }
+    for (const [k, v] of Object.entries(hdr.settings || {})) if (BK_SETTING_KEYS.includes(k) && typeof v === 'string') { try { localStorage.setItem(k, v); } catch {} }
+    try { lib.view = localStorage.getItem('lib.view') || lib.view; lib.sort = localStorage.getItem('lib.sort') || lib.sort; dispUnit = localStorage.getItem('dispUnit') || dispUnit; $('dispUnit').value = dispUnit; } catch {}
+    renderLibrary();
+    return out;
+  } finally { loading(false); }
+}
+function openBackupDialog() {
+  const ov = h('div', { class: 'modal-ov' }), close = () => { ov.remove(); window.removeEventListener('keydown', onKey, true); };
+  const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  window.addEventListener('keydown', onKey, true);
+  ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
+  const total = lib.assets.reduce((s, a) => s + (a.size || 0), 0);
+  const incl = h('input', { type: 'checkbox', checked: true });
+  const bkBtn = h('button', { class: 'btn primary', style: 'margin-top:10px' }, 'Create backup…');
+  bkBtn.onclick = async () => {
+    const stamp = new Date().toISOString().slice(0, 10), sink = await pickSink(`asset-library-${stamp}${incl.checked ? '' : '-metadata'}.a3dlib`);
+    if (!sink) return;
+    close();
+    try {
+      const r = await createBackup(incl.checked, sink);
+      if (r) toast(`Backup saved: ${r.name} (${fmtBytes(r.bytes)}, ${r.assets} asset${r.assets === 1 ? '' : 's'}).`, 'info', 5000);
+    } catch (err) { logErr('backup', err); toast('Backup failed: ' + (err && err.message ? err.message : err)); }
+  };
+  const fileIn = h('input', { type: 'file', accept: '.a3dlib,application/octet-stream', class: 'vh', tabindex: '-1', 'aria-hidden': 'true' });
+  const pickBtn = h('button', { class: 'btn', style: 'margin-top:10px', onclick: () => fileIn.click() }, 'Choose backup file…');
+  const resBox = h('div', { style: 'margin-top:10px' });
+  fileIn.onchange = async () => {
+    const f = fileIn.files[0]; fileIn.value = ''; if (!f) return;
+    resBox.textContent = '';
+    try {
+      const bk = await unpackContainer(f), hd = bk.hdr;
+      const mk = (v, label, on) => h('label', { class: 'chk', style: 'display:flex;gap:8px;align-items:center;margin:6px 0' }, h('input', { type: 'radio', name: 'bkmode', value: v, checked: on }), label);
+      const merge = mk('merge', 'Merge — keep this library, add what is missing, combine tags / collections', true), repl = mk('replace', 'Replace — erase this library first, then restore everything', false);
+      const go = h('button', { class: 'btn primary', style: 'margin-top:6px' }, 'Restore');
+      go.onclick = async () => {
+        const mode = repl.querySelector('input').checked ? 'replace' : 'merge';
+        if (mode === 'replace' && !(await confirmBox('Replace the whole library?', 'Everything currently in this library will be erased and replaced by the backup. This cannot be undone.', 'Replace', true))) return;
+        close();
+        try {
+          const o = await restoreBackup(bk, mode);
+          const bits = [`${o.added} added`, `${o.merged} updated`]; if (o.cols) bits.push(`${o.cols} collection${o.cols === 1 ? '' : 's'}`);
+          if (o.skipped) bits.push(`${o.skipped} skipped (no files in backup)`); if (o.failed) bits.push(`${o.failed} failed`);
+          toast('Restore finished: ' + bits.join(', ') + '.', o.failed ? 'err' : 'info', 7000);
+        } catch (err) { logErr('restore', err); toast('Restore failed: ' + (err && err.message ? err.message : err)); }
+      };
+      resBox.append(h('div', { class: 'isub', style: 'margin-bottom:6px', text: `${hd.assets.length} asset${hd.assets.length === 1 ? '' : 's'}, ${(hd.collections || []).length} collection${(hd.collections || []).length === 1 ? '' : 's'} · saved ${fmtDateTime(hd.exportedAt)} · ${hd.includeFiles ? 'includes model files' : 'metadata only'}` }), merge, repl, go);
+    } catch (err) { logErr('read backup', err); resBox.append(h('div', { class: 'warn', text: err && err.message ? err.message : String(err) })); }
+  };
+  const box = h('div', { class: 'modal wide', role: 'dialog', 'aria-modal': 'true' },
+    h('h4', { text: 'Backup & restore' }),
+    h('p', { class: 'hint', style: 'margin:0 0 6px', text: 'A backup is one file holding your asset records, collections, tags, notes, favorites, thumbnails and settings.' }),
+    h('label', { class: 'chk', style: 'display:flex;gap:8px;align-items:center' }, incl, `Include model files and imported textures (about ${fmtBytes(total)})`),
+    h('p', { class: 'hint', style: 'margin:6px 0 0', text: 'Needed to rebuild a library from scratch. Without it the backup only updates assets that already exist here.' }),
+    bkBtn, h('hr', { style: 'border:0;border-top:1px solid var(--line);margin:16px 0 10px' }), h('div', { style: 'font-weight:600' }, 'Restore'),
+    pickBtn, fileIn, resBox, h('div', { class: 'macts' }, h('button', { class: 'btn', onclick: close }, 'Close')));
+  ov.append(box); document.body.append(ov);
+}
+$('bkBtn').onclick = openBackupDialog;
 
 $('q').oninput = e => { lib.q = e.target.value; renderGrid(); };
 $('sortSel').onchange = e => { lib.sort = e.target.value; savePref(); renderGrid(); };

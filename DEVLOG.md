@@ -2,6 +2,15 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.6 (V3 step A) Library backup & restore
+Plan: docs/PLAN-v3.md (steps A–H, library-scale work, V2 carry-over list).
+
+- **Backup & restore** button in the library footer. One file, `.a3dlib` (16-byte header + JSON metadata + binary payload built from Blob parts, so big libraries are never held as one giant string).
+- **Create backup:** asks where to save first (system Save dialog; falls back to the downloads capability / a normal download), then writes asset records, collections, tags, notes, favorites, usage counts, thumbnails and saved settings. Option *Include model files and imported textures* (default on) makes it a full backup; off = metadata only.
+- **Restore:** choose a file → summary (counts, date, whether it has files) → **Merge** (default: keep this library, add missing assets, union tags / collections, fill empty notes) or **Replace** (confirm, erase, restore everything). Metadata-only backups can only update assets that already exist; others are reported as skipped. Settings (view, sort, units) are re-applied.
+- Backups are treated as untrusted: every record is whitelisted and type-checked (`sanitizeAsset`), file ranges are bounds-checked, names are only ever shown as text.
+- Tests (Node): container round trip, garbage rejection, out-of-range slice, sanitiser. Not browser-tested.
+
 ## 2026-12-01 — v0.5.4 Side handle replaces the minimise button
 Request: the ▾ minimise button was not visible; instead add a small Chrome-style extension on the panel that slides it off to the right, leaving the tab showing, with an arrow that flips to show open / closed.
 

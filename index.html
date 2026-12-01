@@ -106,6 +106,7 @@
 @media (max-width:720px){.phandle{top:30%}}
 body.in-lib .phandle{display:none}
 
+
 /* ===================== v0.2: asset library ===================== */
 body.in-lib .topbar,body.in-lib .panel,body.in-lib .empty{display:none}
 #library{position:fixed;inset:0;z-index:8;background:var(--bg);display:none;flex-direction:column}
@@ -264,11 +265,37 @@ body.in-lib #library{display:flex}
 .rm:hover{background:rgba(255,255,255,.1);color:#ff7b7b}
 .modal select{max-width:150px}
 .modal .irow select{max-width:130px}
+
+/* ===================== v0.7: favorites, selection, drag & drop, covers, filters ===================== */
+.badge{left:38px}
+.ck{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:7px;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.45);cursor:pointer;opacity:0;padding:0;z-index:2;color:var(--accent-ink);font-size:15px;font-weight:700;line-height:1;display:grid;place-items:center}
+.card:hover .ck,.lrow:hover .ck,.selmode .ck,.ck:focus-visible{opacity:1}
+.sel .ck{opacity:1;background:var(--accent);border-color:var(--accent)}.sel .ck::after{content:"✓"}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.lrow.sel{background:#1c2a44;border-color:var(--accent)}
+.lrow .ck{width:20px;height:20px;top:4px;left:4px;border-radius:6px;font-size:13px}
+.star{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:8px;border:0;background:rgba(0,0,0,.4);color:#c9ced8;font-size:18px;line-height:1;cursor:pointer;opacity:0;padding:0;z-index:2}
+.card:hover .star,.star.on,.star:focus-visible{opacity:1}.star.on{color:#ffc94d}.star:hover{background:rgba(0,0,0,.65)}
+.lrow .star{position:static;width:26px;height:26px;flex:none;background:none;opacity:.35}.lrow:hover .star,.lrow .star.on{opacity:1}
+.lrow .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:#1b2437;border-bottom:1px solid var(--line)}
+.bulk .btn{min-height:34px;padding:5px 11px}.bulk[hidden],.fbar[hidden]{display:none}
+.fbar{display:grid;gap:8px;padding:10px 14px;background:#14171c;border-bottom:1px solid var(--line);max-height:42vh;overflow:auto}
+.frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.frow>label{width:118px;flex:none;color:var(--muted);font-size:12px}
+.frow input[type=text]{width:84px;background:#12151a;border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--text);font:inherit;outline:none}.frow input[type=text]:focus{border-color:var(--accent)}
+#fltBtn{position:relative;min-height:40px}.cnt{background:var(--accent);color:var(--accent-ink);border-radius:9px;font-size:11px;font-weight:700;padding:0 6px;margin-left:6px;line-height:17px}
+.ccov{width:22px;height:22px;flex:none;border-radius:6px;background:#252b38 center/contain no-repeat}
+.side-i.dropt,.ccard.dropt{background:#2d4a7a;outline:2px dashed var(--accent);outline-offset:-2px}
+body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
+.ccard .thumb{background-color:#14171c}
+.sentinel{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+
+
 </style>
 </head>
 <body class="in-lib">
 <div id="stage"></div>
 <input type="file" id="fileInput" class="vh" multiple tabindex="-1" aria-hidden="true">
+<input type="file" id="coverInput" class="vh" accept="image/*" tabindex="-1" aria-hidden="true">
 <input type="file" id="impInput" class="vh" multiple accept="image/*,.png,.jpg,.jpeg,.webp,.bmp,.gif" tabindex="-1" aria-hidden="true">
 
 <section id="library">
@@ -282,6 +309,7 @@ body.in-lib #library{display:flex}
       <option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name A–Z</option>
       <option value="size">Largest file</option><option value="tris">Most triangles</option>
     </select>
+    <button class="btn" id="fltBtn" title="Filters">Filters<span class="cnt" id="fltCount" hidden></span></button>
     <div class="seg">
       <button id="vGrid" title="Grid view" aria-label="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
       <button id="vList" title="List view" aria-label="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -291,9 +319,11 @@ body.in-lib #library{display:flex}
       <span class="lbl">Import</span>
     </label>
   </div>
+  <div class="fbar" id="fbar" hidden></div>
   <div class="lib-body">
     <nav class="side" id="side"></nav>
     <div class="lib-main">
+      <div class="bulk" id="bulk" hidden></div>
       <div class="lib-scroll" id="libScroll"><div id="libGrid"></div></div>
       <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="bkBtn">Backup &amp; restore</button><button class="linkbtn" id="diagBtn" style="margin-left:14px">Diagnostics</button></div>
     </div>
@@ -1779,11 +1809,11 @@ $('sampleBtn').onclick = loadSample;
 /* ---------- file input / drag & drop (everything goes through the permanent import workflow) ---------- */
 $('fileInput').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
 let dragDepth = 0;
-window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; $('drop').classList.add('show'); });
-window.addEventListener('dragleave', e => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; $('drop').classList.remove('show'); } });
+window.addEventListener('dragenter', e => { e.preventDefault(); if (isAssetDrag(e)) return; dragDepth++; $('drop').classList.add('show'); });
+window.addEventListener('dragleave', e => { e.preventDefault(); if (isAssetDrag(e)) return; if (--dragDepth <= 0) { dragDepth = 0; $('drop').classList.remove('show'); } });
 window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('drop', async e => {
-  e.preventDefault(); dragDepth = 0; $('drop').classList.remove('show');
+  e.preventDefault(); if (isAssetDrag(e)) return; dragDepth = 0; $('drop').classList.remove('show');
   const items = e.dataTransfer && e.dataTransfer.items;
   let files = [];
   if (items && items.length && items[0].webkitGetAsEntry) {
@@ -1981,15 +2011,6 @@ async function deleteAsset(a) {
   if (currentAsset && currentAsset.id === a.id) clearViewer();
   renderLibrary(); toast(`Deleted “${a.name}”`, 'info', 2500);
 }
-function assetMenu(anchor, a) {
-  popMenu(anchor, [
-    { label: 'Open', fn: () => openAsset(a.id) },
-    { label: 'Rename…', fn: () => renameAsset(a) },
-    { label: 'Collections…', fn: () => assignCollections(a) },
-    { label: 'Tags…', fn: () => editTags(a) },
-    { label: 'Delete…', danger: true, fn: () => deleteAsset(a) },
-  ]);
-}
 
 /* ---- rendering ---- */
 const SMART = { recent: 'Recently opened', used: 'Most used', imported: 'Recently imported' };
@@ -2009,11 +2030,13 @@ function filtered() {
   const toks = lib.q.toLowerCase().split(/\s+/).filter(Boolean);
   let a = lib.assets;
   if (lib.col === 'none') a = a.filter(x => !x.collectionIds.length);
+  else if (lib.col === 'fav') a = a.filter(x => x.favorite);
   else if (lib.col === 'recent') a = a.filter(x => x.lastOpenedAt);
   else if (lib.col === 'used') a = a.filter(x => x.openCount);
   else if (lib.col.startsWith('tag:')) a = a.filter(x => (x.tags || []).some(g => g.toLowerCase() === lib.col.slice(4)));
   else if (lib.col !== 'all' && lib.col !== 'imported') a = a.filter(x => x.collectionIds.includes(lib.col));
   if (toks.length) a = a.filter(x => toks.every(t => matchToken(x, t)));
+  const fl = compileFilters(); if (fl) a = a.filter(fl);
   const smart = { recent: (p, q) => q.lastOpenedAt - p.lastOpenedAt, used: (p, q) => (q.openCount || 0) - (p.openCount || 0) || q.lastOpenedAt - p.lastOpenedAt, imported: (p, q) => q.importedAt - p.importedAt }[lib.col];
   if (smart) return [...a].sort(smart).slice(0, 20);
   const S = {
@@ -2022,25 +2045,6 @@ function filtered() {
     size: (p, q) => q.size - p.size, tris: (p, q) => q.tris - p.tris,
   };
   return [...a].sort(S[lib.sort] || S.new);
-}
-function renderSidebar() {
-  const side = $('side'); side.textContent = '';
-  const count = f => lib.assets.filter(f).length;
-  const item = (id, label, n, extra) => h('div', { class: 'side-i' + (lib.col === id ? ' on' : ''), onclick: () => { lib.col = id; renderLibrary(); } },
-    h('span', { class: 'n', text: label }), h('span', { class: 'c', text: String(n) }), extra);
-  side.append(h('div', { class: 'side-h' }, 'Library'),
-    item('all', 'All assets', lib.assets.length), item('none', 'Uncollected', count(a => !a.collectionIds.length)),
-    item('recent', SMART.recent, Math.min(20, count(a => a.lastOpenedAt))), item('used', SMART.used, Math.min(20, count(a => a.openCount))),
-    item('imported', SMART.imported, Math.min(20, lib.assets.length)),
-    h('div', { class: 'side-h' }, 'Collections'));
-  for (const c of lib.cols) side.append(item(c.id, c.name, count(a => a.collectionIds.includes(c.id)),
-    h('button', { class: 'mm', title: 'Collection options', onclick: e => { e.stopPropagation(); popMenu(e.currentTarget, [
-      { label: 'Rename…', fn: () => renameCollection(c.id) }, { label: 'Delete collection…', danger: true, fn: () => deleteCollection(c.id) }]); } }, '⋯')));
-  side.append(h('div', { class: 'side-i muted', onclick: newCollection }, h('span', { class: 'n', text: '+ New collection' })));
-  if (!lib.cols.length) side.append(h('div', { class: 'side-i muted', onclick: addStarterCollections }, h('span', { class: 'n', text: '+ Add starter set' })));
-  const tg = allTags();
-  if (tg.length) { side.append(h('div', { class: 'side-h' }, 'Tags')); tg.forEach(t => side.append(item('tag:' + t.key, t.name, t.n))); }
-  side.append(h('div', { class: 'side-i muted', onclick: addSample }, h('span', { class: 'n', text: '+ Add sample model' })));
 }
 function thumbBox(a, withBadge) {
   const t = thumbURLs.get(a.id), box = h('div', { class: 'thumb' });
@@ -2059,55 +2063,6 @@ function thumbBox(a, withBadge) {
   } else box.append(h('span', { class: 'ph', text: 'No preview' }));
   if (withBadge) box.append(h('span', { class: 'badge', text: a.ext }));
   return box;
-}
-function gridCard(a) {
-  return h('div', { class: 'card' + (newIds.has(a.id) ? ' new' : ''), 'data-id': a.id, tabindex: '0',
-      onclick: () => openAsset(a.id), onkeydown: e => { if (e.key === 'Enter') openAsset(a.id); } },
-    thumbBox(a, true),
-    h('div', { class: 'cinfo' },
-      h('div', { class: 'nm', text: a.name, title: a.name }),
-      h('div', { class: 'sub', text: `${a.ext.toUpperCase()} · ${fmtN(a.tris)} triangles` }),
-      h('div', { class: 'sub', text: `${fmtBytes(a.size)} · ${fmtDate(a.importedAt)}` })),
-    h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
-}
-function listRow(a) {
-  const chips = [...a.collectionIds.map(colName).filter(Boolean), ...(a.tags || []).map(t => '#' + t)].map(n => h('span', { class: 'chip', text: n }));
-  return h('div', { class: 'lrow' + (newIds.has(a.id) ? ' new' : ''), 'data-id': a.id, onclick: () => openAsset(a.id) },
-    thumbBox(a, false),
-    h('div', { style: 'min-width:0' }, h('div', { class: 'nm', text: a.name, title: a.name }),
-      h('div', { class: 'msub sub', text: `${a.ext.toUpperCase()} · ${fmtN(a.tris)} tris · ${fmtBytes(a.size)}` }),
-      chips.length ? h('div', { class: 'chips' }, chips) : null),
-    h('div', { class: 'c', text: a.ext.toUpperCase() }), h('div', { class: 'c', text: fmtN(a.tris) }),
-    h('div', { class: 'c', text: fmtBytes(a.size) }), h('div', { class: 'c', text: fmtDate(a.importedAt) }),
-    h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
-}
-function renderGrid() {
-  const host = $('libGrid'); host.textContent = ''; host.className = '';
-  $('vGrid').classList.toggle('on', lib.view === 'grid'); $('vList').classList.toggle('on', lib.view === 'list');
-  $('sortSel').value = lib.sort;
-  if (!lib.assets.length) {
-    host.append(h('div', { class: 'libempty' },
-      h('div', { class: 'big', text: 'Your library is empty' }),
-      h('div', {}, 'Drop 3D files (or a whole folder) here, or tap ', h('b', { text: 'Import' }), '.'),
-      h('div', { class: 'hint', text: 'GLB · glTF · FBX · OBJ · STL · PLY — select textures and .mtl / .bin files together with the model.' }),
-      h('div', { style: 'margin-top:16px' }, h('button', { class: 'btn primary', onclick: addSample }, 'Add the sample model'))));
-    return;
-  }
-  const list = filtered();
-  if (!list.length) { host.append(h('div', { class: 'libempty' }, 'No assets match this search or collection.')); return; }
-  host.className = lib.view === 'grid' ? 'grid' : 'list';
-  if (lib.view === 'list') host.append(h('div', { class: 'lrow lhead' }, h('div'), h('div', { text: 'Name' }), h('div', { text: 'Type' }),
-    h('div', { text: 'Triangles' }), h('div', { text: 'Size' }), h('div', { text: 'Imported' }), h('div')));
-  for (const a of list) host.append(lib.view === 'grid' ? gridCard(a) : listRow(a));
-}
-function renderStatus() {
-  const total = lib.assets.reduce((s, a) => s + a.size, 0), n = lib.assets.length;
-  $('libStat').textContent = `${n} asset${n === 1 ? '' : 's'} · ${fmtBytes(total)} stored`;
-  $('libWarn').textContent = persistent ? '' : '⚠ ' + storageWarn;
-}
-function renderLibrary() {
-  if (lib.col.startsWith('tag:') && !allTags().some(t => 'tag:' + t.key === lib.col)) lib.col = 'all';
-  renderSidebar(); renderGrid(); renderStatus();
 }
 
 /* ---------- V2: usage tracking, asset info panel, notes, tags ---------- */
@@ -2162,6 +2117,313 @@ let notesTimer = 0;
 const saveNotes = () => { clearTimeout(notesTimer); const a = currentAsset; if (!a) return; const v = $('notesTa').value; if ((a.notes || '') === v) return; a.notes = v; saveAsset(a); $('notesHint').textContent = 'Saved on this device.'; };
 $('notesTa').addEventListener('input', () => { clearTimeout(notesTimer); $('notesHint').textContent = ''; notesTimer = setTimeout(saveNotes, 600); });
 $('notesTa').addEventListener('blur', saveNotes);
+
+/* ---------- V3: favorites, selection, drag & drop, collection covers, filters ---------- */
+const newFilters = () => ({ fmt: new Set(), tags: new Set(), cols: new Set(), fav: false, tris: ['', ''], verts: ['', ''], size: ['', ''], dim: ['', ''] });
+Object.assign(lib, { sel: new Set(), anchor: null, cur: [], limit: 120, sig: '', flt: newFilters(), fltOpen: false });
+const isAssetDrag = e => !!(e.dataTransfer && [...(e.dataTransfer.types || [])].includes('application/x-a3d-assets'));
+const saveMany = list => db.putMany(list.map(a => ['assets', a])).catch(err => { logErr('saveMany', err); toast('Could not save: ' + (err && err.message ? err.message : err)); });
+const plural = (n, w) => `${fmtN(n)} ${w}${n === 1 ? '' : 's'}`;
+
+/* --- filters --- */
+const parseCount = s => { const m = /^([\d.]+)\s*([km]?)$/.exec(String(s).trim().toLowerCase()); return m ? parseFloat(m[1]) * ({ k: 1e3, m: 1e6 }[m[2]] || 1) : NaN; };
+const filterCount = () => { const f = lib.flt; return f.fmt.size + f.tags.size + f.cols.size + (f.fav ? 1 : 0) + ['tris', 'verts', 'size', 'dim'].filter(k => f[k][0] !== '' || f[k][1] !== '').length; };
+function compileFilters() {
+  const f = lib.flt; if (!filterCount()) return null;
+  const rng = (r, mul = 1) => { const lo = parseCount(r[0]), hi = parseCount(r[1]); return [isNaN(lo) ? -Infinity : lo * mul, isNaN(hi) ? Infinity : hi * mul]; };
+  const T = rng(f.tris), V = rng(f.verts), S = rng(f.size, 1e6), D = rng(f.dim);
+  const ok = (v, r) => v >= r[0] && v <= r[1];
+  return x => {
+    if (f.fav && !x.favorite) return false;
+    if (f.fmt.size && !f.fmt.has(x.ext)) return false;
+    if (f.cols.size && !x.collectionIds.some(id => f.cols.has(id))) return false;
+    if (f.tags.size && !(x.tags || []).some(t => f.tags.has(t.toLowerCase()))) return false;
+    if (!ok(x.tris || 0, T) || !ok(x.verts || 0, V) || !ok(x.size || 0, S)) return false;
+    if (D[0] > -Infinity || D[1] < Infinity) { const d = x.dims ? Math.max(x.dims.x, x.dims.y, x.dims.z) * (UNIT_M[x.unit || 'm'] || 1) : 0; if (!ok(d, D)) return false; }
+    return true;
+  };
+}
+let fltTimer = 0;
+function updateFilterBadge() { const n = filterCount(); $('fltCount').hidden = !n; $('fltCount').textContent = n; $('fltBtn').classList.toggle('on', lib.fltOpen || n > 0); }
+function renderFilters() {
+  const bar = $('fbar'); bar.hidden = !lib.fltOpen; updateFilterBadge(); if (!lib.fltOpen) return;
+  bar.textContent = ''; const f = lib.flt;
+  const chip = (label, on, fn) => h('button', { class: 'fchip' + (on ? ' on' : ''), onclick: () => { fn(); renderFilters(); lib.limit = 120; renderGrid(); } }, label);
+  const tog = (set, k) => () => { if (set.has(k)) set.delete(k); else set.add(k); };
+  const exts = [...new Set(lib.assets.map(a => a.ext))].sort(), tg = allTags();
+  const range = (label, key, ph) => h('div', { class: 'frow' }, h('label', { text: label }),
+    ...[0, 1].map(i => h('input', { type: 'text', inputmode: 'decimal', placeholder: i ? 'max' : 'min', value: f[key][i], 'aria-label': `${label} ${i ? 'max' : 'min'}`,
+      oninput: e => { f[key][i] = e.target.value; updateFilterBadge(); clearTimeout(fltTimer); fltTimer = setTimeout(() => { lib.limit = 120; renderGrid(); }, 160); } })), h('span', { class: 'isub', text: ph }));
+  bar.append(
+    h('div', { class: 'frow' }, h('label', { text: 'Format' }), ...(exts.length ? exts.map(e => chip(e.toUpperCase(), f.fmt.has(e), tog(f.fmt, e))) : [h('span', { class: 'isub', text: 'No assets yet' })]),
+      chip('★ Favorites only', f.fav, () => { f.fav = !f.fav; })),
+    range('Triangles', 'tris', 'e.g. 5k – 200k'), range('Vertices', 'verts', 'e.g. 10k'), range('File size (MB)', 'size', 'e.g. 0 – 50'), range('Longest side (m)', 'dim', 'in metres'),
+    lib.cols.length ? h('div', { class: 'frow' }, h('label', { text: 'Collections' }), ...lib.cols.map(c => chip(c.name, f.cols.has(c.id), tog(f.cols, c.id)))) : null,
+    tg.length ? h('div', { class: 'frow' }, h('label', { text: 'Tags' }), ...tg.map(t => chip(t.name, f.tags.has(t.key), tog(f.tags, t.key)))) : null,
+    h('div', { class: 'frow' }, h('button', { class: 'btn', style: 'min-height:34px;padding:5px 12px', onclick: () => { lib.flt = newFilters(); lib.limit = 120; renderFilters(); renderGrid(); } }, 'Clear filters'),
+      h('span', { class: 'isub', text: 'Filters combine with each other, with search and with the selected collection.' })));
+}
+$('fltBtn').onclick = () => { lib.fltOpen = !lib.fltOpen; renderFilters(); };
+
+/* --- favorites --- */
+async function setFavorite(list, on) {
+  list.forEach(a => { a.favorite = on; }); await saveMany(list);
+  renderSidebar(); if (lib.col === 'fav' && !on) renderGrid(); else document.querySelectorAll('#libGrid [data-id]').forEach(el => { const a = list.find(x => x.id === el.dataset.id); if (a) { const s = el.querySelector('.star'); if (s) { s.classList.toggle('on', on); s.textContent = on ? '★' : '☆'; } } });
+  renderBulk();
+}
+const toggleFavorite = a => setFavorite([a], !a.favorite);
+const starBtn = a => h('button', { class: 'star' + (a.favorite ? ' on' : ''), title: a.favorite ? 'Remove from favorites' : 'Add to favorites', 'aria-label': 'Favorite',
+  onclick: e => { e.stopPropagation(); toggleFavorite(a); } }, a.favorite ? '★' : '☆');
+
+/* --- selection --- */
+const selList = () => lib.assets.filter(a => lib.sel.has(a.id));
+function syncSelUI() {
+  const ids = new Set(lib.assets.map(a => a.id)); lib.sel.forEach(id => { if (!ids.has(id)) lib.sel.delete(id); });
+  const host = $('libGrid'); host.classList.toggle('selmode', lib.sel.size > 0);
+  host.querySelectorAll('[data-id]').forEach(el => el.classList.toggle('sel', lib.sel.has(el.dataset.id)));
+  renderBulk();
+}
+function selToggle(id) { if (lib.sel.has(id)) lib.sel.delete(id); else lib.sel.add(id); lib.anchor = id; syncSelUI(); }
+function selRange(id, add) {
+  const ids = lib.cur.map(a => a.id), a = ids.indexOf(lib.anchor), b = ids.indexOf(id);
+  if (a < 0 || b < 0) { selToggle(id); return; }
+  if (!add) lib.sel.clear();
+  for (let i = Math.min(a, b); i <= Math.max(a, b); i++) lib.sel.add(ids[i]);
+  syncSelUI();
+}
+const selClear = () => { if (!lib.sel.size) return false; lib.sel.clear(); syncSelUI(); return true; };
+const selAll = () => { lib.cur.forEach(a => lib.sel.add(a.id)); syncSelUI(); };
+function cardClick(a, ev) {
+  if (ev.shiftKey && lib.anchor) selRange(a.id, ev.ctrlKey || ev.metaKey);
+  else if (ev.ctrlKey || ev.metaKey || lib.sel.size) selToggle(a.id);
+  else openAsset(a.id);
+}
+const checkBtn = a => h('button', { class: 'ck', title: 'Select', 'aria-label': 'Select', onclick: e => { e.stopPropagation(); if (e.shiftKey && lib.anchor) selRange(a.id, e.ctrlKey || e.metaKey); else selToggle(a.id); } });
+
+/* --- bulk actions --- */
+async function addToCollection(list, colId) {
+  const c = colById(colId); if (!c) return;
+  list.forEach(a => { if (!a.collectionIds.includes(colId)) a.collectionIds = [...a.collectionIds, colId]; });
+  await saveMany(list); renderLibrary(); toast(`Added ${plural(list.length, 'asset')} to “${c.name}”.`, 'info', 2800);
+}
+async function removeFromCollection(list, colId) {
+  list.forEach(a => { a.collectionIds = a.collectionIds.filter(id => id !== colId); }); await saveMany(list); renderLibrary();
+  toast(`Removed ${plural(list.length, 'asset')} from the collection.`, 'info', 2800);
+}
+async function addTagTo(list, name) {
+  list.forEach(a => { const t = a.tags || []; if (!t.some(x => x.toLowerCase() === name.toLowerCase())) a.tags = [...t, name]; });
+  await saveMany(list); renderLibrary(); toast(`Tagged ${plural(list.length, 'asset')} “${name}”.`, 'info', 2800);
+}
+async function bulkTags(list) {
+  const inp = h('input', { type: 'text', placeholder: 'sci-fi, character', autocomplete: 'off', maxlength: '300' });
+  const r = await modal({ title: `Add tags to ${plural(list.length, 'asset')}`, message: 'Separate tags with commas. Existing tags are kept.', body: inp, enter: () => inp.value,
+    buttons: [{ label: 'Cancel', value: null }, { label: 'Add', kind: 'primary', value: () => inp.value }] });
+  if (!r) return;
+  for (const t of r.split(',').map(x => x.trim().slice(0, 30)).filter(Boolean)) await addTagTo(list, t);
+}
+async function bulkDelete(list) {
+  const ok = await confirmBox(`Delete ${plural(list.length, 'asset')}?`, 'They will be permanently removed from the library with their files, thumbnails and imported textures. This cannot be undone.', 'Delete', true);
+  if (!ok) return;
+  loading(true, 'Deleting…'); await nextFrame();
+  try {
+    for (let i = 0; i < list.length; i += 25) {
+      const part = list.slice(i, i + 25);
+      await db.delMany(part.flatMap(a => [['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id]]));
+      part.forEach(a => { const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u)); thumbURLs.delete(a.id); newIds.delete(a.id); lib.sel.delete(a.id); });
+    }
+    const gone = new Set(list.map(a => a.id)); lib.assets = lib.assets.filter(a => !gone.has(a.id));
+    if (currentAsset && gone.has(currentAsset.id)) clearViewer();
+    renderLibrary(); toast(`Deleted ${plural(list.length, 'asset')}.`, 'info', 2500);
+  } catch (err) { logErr('bulkDelete', err); toast('Delete failed: ' + (err && err.message ? err.message : err)); renderLibrary(); }
+  finally { loading(false); }
+}
+function renderBulk() {
+  const bar = $('bulk'), n = lib.sel.size; bar.hidden = !n; if (!n) return;
+  const list = selList(), allFav = list.every(a => a.favorite), realCol = lib.cols.some(c => c.id === lib.col);
+  bar.textContent = '';
+  bar.append(h('b', { text: `${fmtN(n)} selected` }),
+    h('button', { class: 'btn', onclick: () => setFavorite(selList(), !allFav) }, allFav ? '☆ Unfavorite' : '★ Favorite'),
+    h('button', { class: 'btn', onclick: e => popMenu(e.currentTarget, [...lib.cols.map(c => ({ label: c.name, fn: () => addToCollection(selList(), c.id) })),
+      { label: '+ New collection…', fn: async () => { const nm = await askText('New collection', '', 'e.g. Characters', 'Create'); if (!nm) return; const c = await createCollection(nm); if (c) addToCollection(selList(), c.id); } }]) }, 'Add to collection ▾'),
+    realCol ? h('button', { class: 'btn', onclick: () => removeFromCollection(selList(), lib.col) }, 'Remove from this collection') : null,
+    h('button', { class: 'btn', onclick: () => bulkTags(selList()) }, 'Tags…'),
+    h('button', { class: 'btn', onclick: () => bulkDelete(selList()) }, 'Delete…'),
+    h('span', { style: 'flex:1' }),
+    lib.cur.length > n ? h('button', { class: 'btn', onclick: selAll }, `Select all ${fmtN(lib.cur.length)}`) : null,
+    h('button', { class: 'btn', onclick: selClear }, 'Clear'));
+}
+
+/* --- drag & drop (cards → sidebar collections, favorites, tags) --- */
+function dragStartAssets(ev, a) {
+  const ids = lib.sel.has(a.id) ? [...lib.sel] : [a.id];
+  ev.dataTransfer.setData('application/x-a3d-assets', JSON.stringify(ids)); ev.dataTransfer.setData('text/plain', plural(ids.length, 'asset'));
+  ev.dataTransfer.effectAllowed = 'copy'; document.body.classList.add('dragging-assets');
+}
+const dragEndAssets = () => { document.body.classList.remove('dragging-assets'); document.querySelectorAll('.dropt').forEach(e => e.classList.remove('dropt')); };
+function bindDrop(el, spec) {
+  el.addEventListener('dragover', e => { if (!isAssetDrag(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; el.classList.add('dropt'); });
+  el.addEventListener('dragleave', () => el.classList.remove('dropt'));
+  el.addEventListener('drop', async e => {
+    if (!isAssetDrag(e)) return; e.preventDefault(); e.stopPropagation(); el.classList.remove('dropt'); dragEndAssets();
+    let ids = []; try { ids = JSON.parse(e.dataTransfer.getData('application/x-a3d-assets')); } catch {}
+    const list = lib.assets.filter(a => ids.includes(a.id)); if (!list.length) return;
+    if (spec.col) await addToCollection(list, spec.col); else if (spec.fav) { await setFavorite(list, true); toast(`Added ${plural(list.length, 'asset')} to Favorites.`, 'info', 2500); } else if (spec.tag) await addTagTo(list, spec.tag);
+  });
+}
+
+/* --- collection covers --- */
+async function coverFromSource(src, fit) {
+  const url = typeof src === 'string' ? src : URL.createObjectURL(src);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That file is not an image the browser can read.')); i.src = url; });
+    const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
+    const k = (fit === 'cover' ? Math.max : Math.min)(S / img.width, S / img.height), w = img.width * k, hh = img.height * k;
+    g.fillStyle = '#14171c'; g.fillRect(0, 0, S, S); g.drawImage(img, (S - w) / 2, (S - hh) / 2, w, hh);
+    let d = cv.toDataURL('image/webp', 0.82); if (!d.startsWith('data:image/webp')) d = cv.toDataURL('image/jpeg', 0.85);
+    return d;
+  } finally { if (typeof src !== 'string') URL.revokeObjectURL(url); }
+}
+let coverTarget = null;
+const saveCover = async (c, data) => { c.cover = data; try { await db.put('collections', c); } catch (e) { toast('Could not save the cover: ' + e.message); } renderLibrary(); };
+function pickCover(c) { coverTarget = c; $('coverInput').click(); }
+$('coverInput').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; const c = coverTarget; if (!f || !c) return;
+  try { await saveCover(c, await coverFromSource(f, 'cover')); } catch (err) { toast(err.message); }
+};
+async function coverFromAsset(a, c) {
+  const t = thumbURLs.get(a.id); if (!t || !t.hero) { toast('This asset has no thumbnail yet.'); return; }
+  try { await saveCover(c, await coverFromSource(t.hero, 'contain')); } catch (err) { toast(err.message); }
+}
+const collectionMenu = c => [{ label: 'Rename…', fn: () => renameCollection(c.id) }, { label: 'Set cover image…', fn: () => pickCover(c) },
+  ...(c.cover ? [{ label: 'Remove cover', fn: () => saveCover(c, undefined) }] : []), { label: 'Delete collection…', danger: true, fn: () => deleteCollection(c.id) }];
+function collectionStats() {
+  const n = new Map(), first = new Map();
+  for (const a of lib.assets) for (const id of a.collectionIds) { n.set(id, (n.get(id) || 0) + 1); if (!first.has(id) && thumbURLs.has(a.id)) first.set(id, a.id); }
+  return { n, first };
+}
+const coverUrl = (c, st) => c.cover || (st.first.has(c.id) && (thumbURLs.get(st.first.get(c.id)) || {}).hero) || '';
+
+function renderSidebar() {
+  const side = $('side'); side.textContent = '';
+  const st = collectionStats(); let none = 0, fav = 0, rec = 0, used = 0;
+  for (const a of lib.assets) { if (!a.collectionIds.length) none++; if (a.favorite) fav++; if (a.lastOpenedAt) rec++; if (a.openCount) used++; }
+  const item = (id, label, n, extra, lead, drop) => {
+    const el = h('div', { class: 'side-i' + (lib.col === id ? ' on' : ''), onclick: () => { lib.col = id; renderLibrary(); } }, lead, h('span', { class: 'n', text: label }), h('span', { class: 'c', text: String(n) }), extra);
+    if (drop) bindDrop(el, drop); return el;
+  };
+  side.append(h('div', { class: 'side-h' }, 'Library'),
+    item('all', 'All assets', lib.assets.length), item('fav', '★ Favorites', fav, null, null, { fav: true }), item('none', 'Uncollected', none),
+    item('recent', SMART.recent, Math.min(20, rec)), item('used', SMART.used, Math.min(20, used)), item('imported', SMART.imported, Math.min(20, lib.assets.length)),
+    h('div', { class: 'side-h' }, 'Collections'), item('cols', 'Browse collections', lib.cols.length));
+  for (const c of lib.cols) {
+    const u = coverUrl(c, st);
+    side.append(item(c.id, c.name, st.n.get(c.id) || 0,
+      h('button', { class: 'mm', title: 'Collection options', onclick: e => { e.stopPropagation(); popMenu(e.currentTarget, collectionMenu(c)); } }, '⋯'),
+      h('span', { class: 'ccov', style: u ? `background-image:url("${u}")` : '' }), { col: c.id }));
+  }
+  side.append(h('div', { class: 'side-i muted', onclick: newCollection }, h('span', { class: 'n', text: '+ New collection' })));
+  if (!lib.cols.length) side.append(h('div', { class: 'side-i muted', onclick: addStarterCollections }, h('span', { class: 'n', text: '+ Add starter set' })));
+  const tg = allTags();
+  if (tg.length) { side.append(h('div', { class: 'side-h' }, 'Tags')); tg.forEach(t => side.append(item('tag:' + t.key, t.name, t.n, null, null, { tag: t.name }))); }
+  side.append(h('div', { class: 'side-i muted', onclick: addSample }, h('span', { class: 'n', text: '+ Add sample model' })));
+}
+function collectionTile(c, st) {
+  const u = coverUrl(c, st), el = h('div', { class: 'card ccard', tabindex: '0', onclick: () => { lib.col = c.id; renderLibrary(); }, onkeydown: e => { if (e.key === 'Enter') { lib.col = c.id; renderLibrary(); } } },
+    h('div', { class: 'thumb', style: u ? `background-image:url("${u}");background-size:contain;background-position:center;background-repeat:no-repeat` : '' }, u ? null : h('span', { class: 'ph', text: 'No cover — use ⋯ to set one' })),
+    h('div', { class: 'cinfo' }, h('div', { class: 'nm', text: c.name, title: c.name }), h('div', { class: 'sub', text: plural(st.n.get(c.id) || 0, 'asset') })),
+    h('button', { class: 'more', title: 'Collection options', onclick: e => { e.stopPropagation(); popMenu(e.currentTarget, collectionMenu(c)); } }, '⋯'));
+  bindDrop(el, { col: c.id }); return el;
+}
+
+/* --- cards / rows --- */
+function gridCard(a) {
+  return h('div', { class: 'card' + (newIds.has(a.id) ? ' new' : '') + (lib.sel.has(a.id) ? ' sel' : ''), 'data-id': a.id, tabindex: '0', draggable: 'true',
+      onclick: ev => cardClick(a, ev), ondragstart: ev => dragStartAssets(ev, a), ondragend: dragEndAssets,
+      onkeydown: e => { if (e.key === 'Enter') openAsset(a.id); else if (e.key === ' ') { e.preventDefault(); selToggle(a.id); } } },
+    thumbBox(a, true), checkBtn(a), starBtn(a),
+    h('div', { class: 'cinfo' },
+      h('div', { class: 'nm', text: a.name, title: a.name }),
+      h('div', { class: 'sub', text: `${a.ext.toUpperCase()} · ${fmtN(a.tris)} triangles` }),
+      h('div', { class: 'sub', text: `${fmtBytes(a.size)} · ${fmtDate(a.importedAt)}` })),
+    h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
+}
+function listRow(a) {
+  const chips = [...a.collectionIds.map(colName).filter(Boolean), ...(a.tags || []).map(t => '#' + t)].map(n => h('span', { class: 'chip', text: n }));
+  const tb = thumbBox(a, false); tb.append(checkBtn(a));
+  return h('div', { class: 'lrow' + (newIds.has(a.id) ? ' new' : '') + (lib.sel.has(a.id) ? ' sel' : ''), 'data-id': a.id, draggable: 'true',
+      onclick: ev => cardClick(a, ev), ondragstart: ev => dragStartAssets(ev, a), ondragend: dragEndAssets },
+    tb,
+    h('div', { style: 'min-width:0' }, h('div', { class: 'nm', style: 'display:flex;gap:4px;align-items:center' }, starBtn(a), h('span', { class: 'nmt', text: a.name, title: a.name })),
+      h('div', { class: 'msub sub', text: `${a.ext.toUpperCase()} · ${fmtN(a.tris)} tris · ${fmtBytes(a.size)}` }),
+      chips.length ? h('div', { class: 'chips' }, chips) : null),
+    h('div', { class: 'c', text: a.ext.toUpperCase() }), h('div', { class: 'c', text: fmtN(a.tris) }),
+    h('div', { class: 'c', text: fmtBytes(a.size) }), h('div', { class: 'c', text: fmtDate(a.importedAt) }),
+    h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
+}
+let moreObs = null;
+function renderGrid() {
+  const host = $('libGrid'); host.textContent = ''; host.className = '';
+  document.querySelectorAll('[data-sentinel]').forEach(e => e.remove());
+  if (moreObs) { moreObs.disconnect(); moreObs = null; }
+  $('vGrid').classList.toggle('on', lib.view === 'grid'); $('vList').classList.toggle('on', lib.view === 'list');
+  $('sortSel').value = lib.sort;
+  if (!lib.assets.length) {
+    lib.cur = [];
+    host.append(h('div', { class: 'libempty' },
+      h('div', { class: 'big', text: 'Your library is empty' }),
+      h('div', {}, 'Drop 3D files (or a whole folder) here, or tap ', h('b', { text: 'Import' }), '.'),
+      h('div', { class: 'hint', text: 'GLB · glTF · FBX · OBJ · STL · PLY — select textures and .mtl / .bin files together with the model.' }),
+      h('div', { style: 'margin-top:16px' }, h('button', { class: 'btn primary', onclick: addSample }, 'Add the sample model'))));
+    renderBulk(); renderStatus(); return;
+  }
+  if (lib.col === 'cols') {
+    lib.cur = [];
+    if (!lib.cols.length) { host.append(h('div', { class: 'libempty' }, h('div', { class: 'big', text: 'No collections yet' }), h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', onclick: newCollection }, 'New collection')))); renderBulk(); renderStatus(); return; }
+    const st = collectionStats(); host.className = 'grid'; lib.cols.forEach(c => host.append(collectionTile(c, st))); renderBulk(); renderStatus(); return;
+  }
+  const list = filtered(); lib.cur = list;
+  const sig = [lib.q, lib.col, lib.sort, lib.view, JSON.stringify([...lib.flt.fmt, ...lib.flt.tags, ...lib.flt.cols, lib.flt.fav, lib.flt.tris, lib.flt.verts, lib.flt.size, lib.flt.dim])].join('|');
+  if (sig !== lib.sig) { lib.sig = sig; lib.limit = 120; $('libScroll').scrollTop = 0; }
+  if (!list.length) { host.append(h('div', { class: 'libempty' }, 'No assets match this search, collection or filter.')); renderBulk(); renderStatus(); return; }
+  host.className = (lib.view === 'grid' ? 'grid' : 'list') + (lib.sel.size ? ' selmode' : '');
+  if (lib.view === 'list') host.append(h('div', { class: 'lrow lhead' }, h('div'), h('div', { text: 'Name' }), h('div', { text: 'Type' }),
+    h('div', { text: 'Triangles' }), h('div', { text: 'Size' }), h('div', { text: 'Imported' }), h('div')));
+  const draw = (from, to) => { for (let i = from; i < Math.min(to, list.length); i++) host.append(lib.view === 'grid' ? gridCard(list[i]) : listRow(list[i])); };
+  draw(0, lib.limit);
+  if (list.length > lib.limit) {          // chunked rendering: more cards are added as you scroll
+    const s = h('div', { class: 'sentinel', text: `Showing ${fmtN(lib.limit)} of ${fmtN(list.length)} — scroll for more` });
+    host.after(s); s.dataset.sentinel = '1';
+    moreObs = new IntersectionObserver(es => {
+      if (!es.some(x => x.isIntersecting)) return;
+      const from = lib.limit; lib.limit += 120; draw(from, lib.limit);
+      if (lib.limit >= list.length) { moreObs.disconnect(); s.remove(); } else s.textContent = `Showing ${fmtN(lib.limit)} of ${fmtN(list.length)} — scroll for more`;
+    }, { root: $('libScroll'), rootMargin: '600px' });
+    moreObs.observe(s);
+  }
+  renderBulk(); renderStatus();
+}
+function renderStatus() {
+  const total = lib.assets.reduce((s, a) => s + a.size, 0), n = lib.assets.length, shown = lib.cur ? lib.cur.length : n;
+  $('libStat').textContent = `${plural(n, 'asset')} · ${fmtBytes(total)} stored` + (lib.col !== 'cols' && shown !== n ? ` · ${fmtN(shown)} shown` : '');
+  $('libWarn').textContent = persistent ? '' : '⚠ ' + storageWarn;
+}
+function renderLibrary() {
+  if (lib.col.startsWith('tag:') && !allTags().some(t => 'tag:' + t.key === lib.col)) lib.col = 'all';
+  document.querySelectorAll('[data-sentinel]').forEach(e => e.remove());
+  renderSidebar(); renderFilters(); renderGrid(); syncSelUI(); renderStatus();
+}
+$('libScroll').addEventListener('click', e => { if (e.target === $('libScroll') || e.target === $('libGrid')) selClear(); });
+function assetMenu(anchor, a) {
+  popMenu(anchor, [
+    { label: 'Open', fn: () => openAsset(a.id) },
+    { label: a.favorite ? '☆ Remove from favorites' : '★ Add to favorites', fn: () => toggleFavorite(a) },
+    { label: 'Rename…', fn: () => renameAsset(a) },
+    { label: 'Collections…', fn: () => assignCollections(a) },
+    ...(lib.cols.some(c => c.id === lib.col) ? [{ label: 'Use as cover of this collection', fn: () => coverFromAsset(a, colById(lib.col)) }] : []),
+    { label: 'Tags…', fn: () => editTags(a) },
+    { label: 'Delete…', danger: true, fn: () => deleteAsset(a) },
+  ]);
+}
 
 /* ---------- V3: library backup & restore (.a3dlib container: JSON header + binary payload) ---------- */
 const APP_VERSION = 'v0.6';
@@ -2437,7 +2699,12 @@ if (document.fullscreenEnabled) {
 }
 window.addEventListener('keydown', e => {
   if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'checkbox') return;
-  if (currentView !== 'viewer') { if (e.key === '/') { e.preventDefault(); $('q').focus(); } return; }
+  if (currentView !== 'viewer') {
+    if (e.key === '/') { e.preventDefault(); $('q').focus(); }
+    else if (e.key === 'Escape') selClear();
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); selAll(); }
+    return;
+  }
   const k = e.key.toLowerCase();
   if (k === 'escape') clearSelections();
   else if (k === 'f') fit();

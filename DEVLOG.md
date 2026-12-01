@@ -2,6 +2,16 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.7 (V3 steps B–D, part) Favorites, multi-select, drag & drop, covers, filters
+- **Favorites:** ★ on every card / list row (shown on hover, always on when favorited), a **★ Favorites** entry in the sidebar, and Favorite / Unfavorite in the card menu and the bulk bar.
+- **Multi-select:** tick box on each card (top-left); Ctrl/Cmd-click toggles; Shift-click selects a range in the current order; once something is selected a plain click toggles instead of opening (double-check: use the ⋯ menu → Open). Ctrl/Cmd+A selects everything in view, Esc or clicking empty space clears. A bulk bar appears: Favorite, Add to collection, Remove from this collection, Tags…, Delete…, Select all N, Clear.
+- **Drag & drop:** drag a card (or the whole selection) onto a collection, onto ★ Favorites, or onto a tag in the sidebar. (Mouse/pen; on touch use the bulk bar.) Dragging inside the app no longer triggers the "drop files to import" overlay.
+- **Collection covers:** Set cover image… (any picture, cropped square, stored small), Remove cover, and "Use as cover of this collection" in an asset's menu while browsing that collection. Covers show in the sidebar; collections without one fall back to their first asset's thumbnail. New **Browse collections** view shows every collection as a tile with cover, name and count (tiles are also drop targets).
+- **Filters:** a Filters button opens a panel — format chips, triangles, vertices, file size (MB), longest side (m; accepts 5k / 1.5m style numbers), collections, tags, favorites only. All filters combine with each other, with search and with the selected collection; a badge shows how many are active; Clear filters resets.
+- **Scale:** the grid/list now draws 120 items at a time and adds more as you scroll (library still loads all thumbnails at start; lazy thumbnails are still to do).
+- Data: `favorite` flag on assets, `cover` on collections (both already included in backups).
+- Tests: filter/number parsing in Node. Not browser-tested.
+
 ## 2026-12-01 — v0.6 (V3 step A) Library backup & restore
 Plan: docs/PLAN-v3.md (steps A–H, library-scale work, V2 carry-over list).
 

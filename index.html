@@ -2028,6 +2028,7 @@ async function openAsset(id) {
     const main = files.find(f => f.name === a.mainName) || files[0];
     const { obj, anims, missing } = await parseModel(main, files.filter(f => f !== main));
     if (JSON.stringify(a.missing || []) !== JSON.stringify(missing)) { a.missing = missing; saveAsset(a); }
+    await loadThumb(id);
     show(obj, anims, a.name, a.size, a);
     await restoreExtras(a);
     a.openCount = (a.openCount || 0) + 1; a.lastOpenedAt = Date.now(); saveAsset(a);
@@ -2185,21 +2186,42 @@ function filtered() {
   };
   return [...a].sort(S[lib.sort] || S.new);
 }
-function thumbBox(a, withBadge) {
-  const t = thumbURLs.get(a.id), box = h('div', { class: 'thumb' });
+/* thumbnails load on demand: only cards near the viewport read their image from storage */
+const thumbPending = new Map();
+function loadThumb(id) {
+  if (thumbURLs.has(id)) return Promise.resolve();
+  if (thumbPending.has(id)) return thumbPending.get(id);
+  const p = db.get('thumbs', id).then(rec => { if (!thumbURLs.has(id)) { if (rec) registerThumbs(rec); else thumbURLs.set(id, {}); } }).catch(err => { logErr('loadThumb', err); thumbURLs.set(id, {}); }).finally(() => thumbPending.delete(id));
+  thumbPending.set(id, p); return p;
+}
+let thumbObs = null;
+function observeThumb(a, box, wb) {
+  if (!thumbObs) thumbObs = new IntersectionObserver(es => es.forEach(en => {
+    if (!en.isIntersecting) return; thumbObs.unobserve(en.target); const lz = en.target._lz; if (!lz) return;
+    loadThumb(lz.a.id).then(() => { if (en.target.isConnected) fillThumb(lz.a, en.target, lz.wb); });
+  }), { root: $('libScroll'), rootMargin: '500px' });
+  box._lz = { a, wb }; thumbObs.observe(box);
+}
+function fillThumb(a, box, withBadge) {
+  const t = thumbURLs.get(a.id); box.querySelectorAll('.ph,img,.vlabel').forEach(n => n.remove());
   if (t && t.hero) {
-    const img = h('img', { src: t.hero, alt: '', draggable: 'false' }), lab = h('span', { class: 'vlabel' });
-    box.append(img);
+    const img = h('img', { src: t.hero, alt: '', draggable: 'false', decoding: 'async' }), lab = h('span', { class: 'vlabel' });
+    box.prepend(img);
     if (withBadge) {
       box.append(lab);
-      box.addEventListener('pointermove', e => {
-        if (e.pointerType === 'touch') return;
-        const r = box.getBoundingClientRect(), k = VIEW_KEYS[Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4)))];
-        if (t[k]) { img.src = t[k]; lab.textContent = VIEW_LABELS[k]; }
-      });
-      box.addEventListener('pointerleave', () => { img.src = t.hero; lab.textContent = ''; });
+      if (box._hov) { box.removeEventListener('pointermove', box._hov.m); box.removeEventListener('pointerleave', box._hov.l); }
+      box._hov = {
+        m: e => { if (e.pointerType === 'touch') return; const r = box.getBoundingClientRect(), k = VIEW_KEYS[Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4)))]; if (t[k]) { img.src = t[k]; lab.textContent = VIEW_LABELS[k]; } },
+        l: () => { img.src = t.hero; lab.textContent = ''; },
+      };
+      box.addEventListener('pointermove', box._hov.m); box.addEventListener('pointerleave', box._hov.l);
     }
-  } else box.append(h('span', { class: 'ph', text: 'No preview' }));
+  } else box.prepend(h('span', { class: 'ph', text: 'No preview' }));
+}
+function thumbBox(a, withBadge) {
+  const box = h('div', { class: 'thumb' });
+  if (thumbURLs.has(a.id)) fillThumb(a, box, withBadge);
+  else { box.append(h('span', { class: 'ph', text: '' })); observeThumb(a, box, withBadge); }
   if (withBadge) box.append(h('span', { class: 'badge', text: a.ext }));
   return box;
 }
@@ -2528,7 +2550,7 @@ $('coverInput').onchange = async e => {
   try { await saveCover(c, await coverFromSource(f, 'cover')); } catch (err) { toast(err.message); }
 };
 async function coverFromAsset(a, c) {
-  const t = thumbURLs.get(a.id); if (!t || !t.hero) { toast('This asset has no thumbnail yet.'); return; }
+  await loadThumb(a.id); const t = thumbURLs.get(a.id); if (!t || !t.hero) { toast('This asset has no thumbnail yet.'); return; }
   try { await saveCover(c, await coverFromSource(t.hero, 'contain')); } catch (err) { toast(err.message); }
 }
 const collectionMenu = c => [{ label: 'Rename…', fn: () => renameCollection(c.id) }, { label: 'Set cover image…', fn: () => pickCover(c) },
@@ -2536,10 +2558,16 @@ const collectionMenu = c => [{ label: 'Rename…', fn: () => renameCollection(c.
   { label: 'Rebuild thumbnails…', fn: () => batchThumbs(lib.assets.filter(a => a.collectionIds.includes(c.id)), `collection “${c.name}”`) }, { label: 'Delete collection…', danger: true, fn: () => deleteCollection(c.id) }];
 function collectionStats() {
   const n = new Map(), first = new Map();
-  for (const a of lib.assets) for (const id of a.collectionIds) { n.set(id, (n.get(id) || 0) + 1); if (!first.has(id) && thumbURLs.has(a.id)) first.set(id, a.id); }
+  for (const a of lib.assets) for (const id of a.collectionIds) { n.set(id, (n.get(id) || 0) + 1); if (!first.has(id)) first.set(id, a.id); }
   return { n, first };
 }
-const coverUrl = (c, st) => c.cover || (st.first.has(c.id) && (thumbURLs.get(st.first.get(c.id)) || {}).hero) || '';
+let coverTimer = 0;
+function coverUrl(c, st) {
+  if (c.cover) return c.cover;
+  const aid = st.first.get(c.id); if (!aid) return '';
+  if (!thumbURLs.has(aid)) { loadThumb(aid).then(() => { clearTimeout(coverTimer); coverTimer = setTimeout(() => { renderSidebar(); if (lib.col === 'cols') renderGrid(); }, 80); }); return ''; }
+  return (thumbURLs.get(aid) || {}).hero || '';
+}
 
 function renderSidebar() {
   const side = $('side'); side.textContent = '';
@@ -2730,7 +2758,6 @@ function scanStore(name) {
 async function clearCache() {
   let n = 0; try { if (window.caches) for (const k of await caches.keys()) { await caches.delete(k); n++; } } catch {}
   thumbURLs.forEach(o => Object.values(o).forEach(u => URL.revokeObjectURL(u))); thumbURLs.clear();
-  (await db.all('thumbs')).forEach(registerThumbs);
   renderLibrary(); return n;
 }
 async function optimizeDb() {
@@ -2755,7 +2782,7 @@ async function openStorageManager() {
   const act = (label, fn, cls) => h('button', { class: 'btn ' + (cls || ''), onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await fn(); } catch (err) { logErr('storage action', err); toast('Failed: ' + (err && err.message ? err.message : err)); } b.disabled = false; } }, label);
   const box = h('div', { class: 'modal wide', role: 'dialog', 'aria-modal': 'true' }, h('h4', { text: 'Storage manager' }), rows, note,
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px' },
-      act('Clear cache', async () => { const n = await clearCache(); note.textContent = `Cache cleared (${n} browser cache${n === 1 ? '' : 's'}; thumbnails reloaded from the library).`; fCache.textContent = `${fmtN(thumbURLs.size)} thumbnail sets in memory`; }),
+      act('Clear cache', async () => { const n = await clearCache(); note.textContent = `Cache cleared (${n} browser cache${n === 1 ? '' : 's'}; thumbnails are re-read from storage as you scroll).`; fCache.textContent = `${fmtN(thumbURLs.size)} thumbnail sets in memory`; }),
       act('Rebuild all thumbnails', async () => { close(); await batchThumbs([...lib.assets], 'entire library'); }),
       act('Optimize database', async () => { const r = await optimizeDb(); note.textContent = `Removed ${fmtN(r.removed)} orphaned record${r.removed === 1 ? '' : 's'}.` + (r.noFile.length ? ` ${r.noFile.length} asset${r.noFile.length === 1 ? ' has' : 's have'} no stored file (${r.noFile.slice(0, 3).map(a => a.name).join(', ')}${r.noFile.length > 3 ? '…' : ''}).` : ' Every asset has its file.') + (r.persisted ? ' Storage is marked persistent.' : ''); })),
     h('div', { class: 'macts' }, h('button', { class: 'btn', onclick: close }, 'Close')));
@@ -3116,10 +3143,9 @@ $('diagBtn').onclick = () => {
   idb = await openDB(); persistent = !!idb;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   try {
-    const [assets, cols, thumbs] = await Promise.all([db.all('assets'), db.all('collections'), db.all('thumbs')]);
+    const [assets, cols] = await Promise.all([db.all('assets'), db.all('collections')]);
     lib.assets = assets.map(a => ({ collectionIds: [], ...a }));
     lib.cols = cols.sort((p, q) => p.createdAt - q.createdAt);
-    thumbs.forEach(registerThumbs);
   } catch (err) { logErr('initLibrary', err); toast('Could not read the saved library: ' + err.message); }
   renderLibrary();
   // first run: put the sample model in so there is something to test with

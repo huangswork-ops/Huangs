@@ -37,3 +37,7 @@ Today the library loads **all** thumbnails (4 per asset) at start-up and renders
 - Browser storage quota: backups with files can be large; restore writes in small batches and reports failures per asset.
 - Rich-text HTML must be sanitised on load and on restore (backups are untrusted input).
 - Light theme touches many colours; done through CSS variables only in step H.
+
+## 6. Status (end of 2026-12-01)
+
+All steps A–H are built (backup & restore, library scale, favorites / multi-select / drag & drop / covers, filters, rich notes, missing-resource + texture + material analysis, dashboard / storage / batch thumbnails, settings + render presets). V2 carry-over still open: Model Health score report, UV viewer, session persistence, asset comparison. Everything is untested in a real browser; see DEVLOG for per-step notes.

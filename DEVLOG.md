@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v1.2 (V3 step B) Library scale: thumbnails load on demand
+- Start-up no longer reads every thumbnail from storage. Cards request their image only when they are near the visible area (IntersectionObserver, 500 px margin); the four view thumbnails of an asset are then kept in memory. Opening an asset, dashboards, collection covers and rebuilds use the same loader.
+- Together with the chunked grid (120 cards at a time) this keeps start-up and scrolling light for libraries with thousands of assets. Search/filter still run over in-memory records (no storage reads).
+- *Clear cache* now simply drops the in-memory thumbnails; they reload as you scroll.
+- Not browser-tested; not benchmarked with thousands of assets (no way to generate them here) — tell me if it feels slow at your library size.
+
 ## 2026-12-01 — v1.1 (V3 step H) Settings page + render presets
 - **Render presets** (View tab → Display → *Render preset*): **Studio** (original materials, full lighting), **Clay**, **Wireframe**, **Textured** (matte, no metal/shine so the base-colour texture reads clearly), **Unlit** (colour/texture shown flat, lighting contributes nothing), **Matcap** (generated pearl matcap). Instant switching; tweaking Shading or Wireframe by hand shows "Custom". The shading list gained a Matcap entry. Thumbnails and imports always use the real materials (the preset is lifted for them and re-applied after).
 - **Settings page** (library footer → *Settings*, or View tab → *Settings…*): **Theme** (Dark / Light / Match system), default viewport background, default **wireframe / vertex / edge colours**, **units** (display unit; assumed unit for newly imported models), **screenshot defaults** (resolution, transparent, include grid & axes), **default render preset**. Everything applies immediately, persists in `localStorage` (`viewer.settings`), is applied at start-up, is included in backups and re-applied after a restore. *Reset to defaults* is at the bottom.

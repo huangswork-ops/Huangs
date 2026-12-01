@@ -2,6 +2,15 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.5 (V2 steps 2–3) Usage tracking, asset info, notes, tags, advanced search
+- **Usage tracking:** every successful open records `openCount` and `lastOpenedAt` on the asset (older assets simply start at 0). Library sidebar gets **Recently opened**, **Most used** and **Recently imported** (top 20 each).
+- **Info tab** (viewer panel): thumbnails, name, format, file size / file count, import date, last opened, times opened, triangles, vertices, meshes, materials, textures, dimensions in the chosen unit.
+- **Notes:** free text per asset, autosaves 0.6 s after typing and on blur, stored on the asset record (local only).
+- **Tags:** add in the Info tab (Enter or Add; suggestions from existing tags) or from a library card's ⋯ → Tags… (comma separated). Click a tag chip to remove it. The sidebar lists tags with counts and filters by them; list view shows tags as #chips.
+- **Search:** one box matches name, format, collections, tags and notes with instant filtering; every word must match. Field filters: `tag:`, `format:` (or `fmt:`/`type:`), `col:`, `note:` — e.g. `tag:sci-fi format:glb`.
+- No database schema change: all new data lives in extra fields on existing asset records.
+- Checks: syntax, id audit, startup smoke test, search-matcher unit test in Node. Not run in a browser.
+
 ## 2026-12-01 — v0.4 (V2 step 1) Mesh hierarchy explorer + isolation
 Plan: docs/PLAN-v2.md (features mapped to V1, build order).
 

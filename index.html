@@ -148,6 +148,10 @@ body.in-lib #library{display:flex}
 .msub{display:none}
 .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
 .chip{background:#252b38;border-radius:10px;padding:1px 8px;font-size:11px;color:var(--muted)}
+.chip.rm{cursor:pointer;font-size:12px;padding:3px 10px;color:var(--text)}.chip.rm:hover{background:#3a2430}
+#tab-info textarea,#tagInp{width:100%;box-sizing:border-box;background:#12151a;border:1px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--text);font:inherit;outline:none}
+#tab-info textarea{resize:vertical;min-height:110px}#tab-info textarea:focus,#tagInp:focus{border-color:var(--accent)}
+#infoThumbs{display:flex;gap:6px;margin-bottom:10px}#infoThumbs img{flex:1;min-width:0;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#1b1e25;cursor:pointer}
 .lib-foot{border-top:1px solid var(--line);padding:6px 14px;padding-bottom:max(6px,env(safe-area-inset-bottom));color:var(--muted);font-size:12px;display:flex;gap:14px;justify-content:space-between}
 .lib-foot .warn{color:#ffb347}
 .libempty{border:2px dashed var(--line);border-radius:16px;padding:48px 20px;text-align:center;color:var(--muted);margin:10px auto;max-width:560px}
@@ -260,7 +264,7 @@ body.in-lib #library{display:flex}
     <div class="lib-title">Asset Library</div>
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="text" placeholder="Search name, type or collection…  ( / )" autocomplete="off" spellcheck="false">
+      <input id="q" type="text" placeholder="Search name, tag, collection or format…  ( / )" autocomplete="off" spellcheck="false">
     </div>
     <select id="sortSel" aria-label="Sort">
       <option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name A–Z</option>
@@ -305,7 +309,7 @@ body.in-lib #library{display:flex}
 
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button></div>
+  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="info">Info</button></div>
   <div class="tab on" id="tab-view">
 
   <h3>Model</h3>
@@ -398,6 +402,22 @@ body.in-lib #library{display:flex}
     <div class="chipbar" id="texFilter"></div>
     <div class="ilist" id="texList"></div>
     <p class="hint">Use <b>Import</b> (bottom right) to add PNG/JPG/WebP maps — they are saved with the asset. Tap a texture for a large preview with R / G / B / A channel views. File size is shown when the source file reports it.</p>
+  </div>
+  <div class="tab" id="tab-info">
+    <p class="hint" id="infoNone" style="margin-top:6px">Open an asset from the library to see its details, tags and notes.</p>
+    <div id="infoBody" hidden>
+      <h3>Overview</h3>
+      <div id="infoThumbs"></div>
+      <dl class="stats" id="infoStats"></dl>
+      <h3>Tags</h3>
+      <div class="chips" id="infoTags" style="margin:0 0 10px"></div>
+      <div class="row"><input type="text" id="tagInp" list="tagList" placeholder="Add a tag, press Enter" autocomplete="off" maxlength="30" aria-label="Add tag">
+        <button class="btn" id="tagAdd" style="min-height:36px">Add</button></div>
+      <datalist id="tagList"></datalist>
+      <h3>Notes</h3>
+      <textarea id="notesTa" placeholder="e.g. Use for sci-fi city project. Retopology needed." aria-label="Notes"></textarea>
+      <p class="hint" id="notesHint" style="margin-top:6px"></p>
+    </div>
   </div>
   <div class="pfoot" id="pfoot" hidden>
     <button class="btn primary" id="impTex" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Import</button>
@@ -902,7 +922,7 @@ function show(obj, anims, name, bytes, asset = null) {
   const size = frame(obj);
 
   curStats = { name, bytes, st, size }; $('srcUnit').value = curUnit(); renderStats();
-  renderThumbStrip(asset);
+  renderThumbStrip(asset); renderInfo();
   $('subtitle').textContent = name;
   $('empty').style.display = 'none';
   $('shading').disabled = hasPoints; if (hasPoints) { $('shading').value = 'orig'; }
@@ -966,7 +986,7 @@ function clearViewer() {
   resetOverlays(); buildInspectors(new THREE.Group()); buildScene(null);
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   currentAsset = null; clips = []; $('animBox').hidden = true;
-  curStats = null; $('stats').textContent = ''; $('tstrip').textContent = ''; $('subtitle').textContent = 'No model loaded';
+  curStats = null; $('stats').textContent = ''; $('tstrip').textContent = ''; renderInfo(); $('subtitle').textContent = 'No model loaded';
   needsRender = true;
 }
 
@@ -1793,6 +1813,8 @@ async function openAsset(id) {
     const { obj, anims } = await parseModel(main, files.filter(f => f !== main));
     show(obj, anims, a.name, a.size, a);
     await restoreExtras(a);
+    a.openCount = (a.openCount || 0) + 1; a.lastOpenedAt = Date.now(); saveAsset(a);
+    renderInfo(); renderLibrary();
     showView('viewer');
   } catch (err) { console.error(err); toast('Could not open asset: ' + (err && err.message ? err.message : err)); }
   finally { loading(false); }
@@ -1916,20 +1938,36 @@ function assetMenu(anchor, a) {
     { label: 'Open', fn: () => openAsset(a.id) },
     { label: 'Rename…', fn: () => renameAsset(a) },
     { label: 'Collections…', fn: () => assignCollections(a) },
+    { label: 'Tags…', fn: () => editTags(a) },
     { label: 'Delete…', danger: true, fn: () => deleteAsset(a) },
   ]);
 }
 
 /* ---- rendering ---- */
+const SMART = { recent: 'Recently opened', used: 'Most used', imported: 'Recently imported' };
+function matchToken(x, t) {
+  const m = /^(tag|format|fmt|type|col|collection|note|notes):(.*)$/.exec(t);
+  if (m) {
+    const k = m[1], v = m[2]; if (!v) return true;
+    if (k === 'tag') return (x.tags || []).some(g => g.toLowerCase().includes(v));
+    if (k === 'format' || k === 'fmt' || k === 'type') return x.ext.includes(v.replace(/^\./, ''));
+    if (k === 'col' || k === 'collection') return x.collectionIds.some(id => colName(id).toLowerCase().includes(v));
+    return (x.notes || '').toLowerCase().includes(v);
+  }
+  const tt = t.replace(/^\./, '');
+  return x.name.toLowerCase().includes(tt) || x.ext.includes(tt) || x.collectionIds.some(id => colName(id).toLowerCase().includes(tt)) || (x.tags || []).some(g => g.toLowerCase().includes(tt)) || (x.notes || '').toLowerCase().includes(tt);
+}
 function filtered() {
-  const toks = lib.q.toLowerCase().split(/\s+/).map(t => t.replace(/^\./, '')).filter(Boolean);
+  const toks = lib.q.toLowerCase().split(/\s+/).filter(Boolean);
   let a = lib.assets;
   if (lib.col === 'none') a = a.filter(x => !x.collectionIds.length);
-  else if (lib.col !== 'all') a = a.filter(x => x.collectionIds.includes(lib.col));
-  if (toks.length) a = a.filter(x => {
-    const hay = [x.name.toLowerCase(), x.ext, ...x.collectionIds.map(id => colName(id).toLowerCase())];
-    return toks.every(t => hay.some(s => s.includes(t)));
-  });
+  else if (lib.col === 'recent') a = a.filter(x => x.lastOpenedAt);
+  else if (lib.col === 'used') a = a.filter(x => x.openCount);
+  else if (lib.col.startsWith('tag:')) a = a.filter(x => (x.tags || []).some(g => g.toLowerCase() === lib.col.slice(4)));
+  else if (lib.col !== 'all' && lib.col !== 'imported') a = a.filter(x => x.collectionIds.includes(lib.col));
+  if (toks.length) a = a.filter(x => toks.every(t => matchToken(x, t)));
+  const smart = { recent: (p, q) => q.lastOpenedAt - p.lastOpenedAt, used: (p, q) => (q.openCount || 0) - (p.openCount || 0) || q.lastOpenedAt - p.lastOpenedAt, imported: (p, q) => q.importedAt - p.importedAt }[lib.col];
+  if (smart) return [...a].sort(smart).slice(0, 20);
   const S = {
     new: (p, q) => q.importedAt - p.importedAt, old: (p, q) => p.importedAt - q.importedAt,
     name: (p, q) => p.name.localeCompare(q.name, undefined, { numeric: true, sensitivity: 'base' }),
@@ -1944,12 +1982,16 @@ function renderSidebar() {
     h('span', { class: 'n', text: label }), h('span', { class: 'c', text: String(n) }), extra);
   side.append(h('div', { class: 'side-h' }, 'Library'),
     item('all', 'All assets', lib.assets.length), item('none', 'Uncollected', count(a => !a.collectionIds.length)),
+    item('recent', SMART.recent, Math.min(20, count(a => a.lastOpenedAt))), item('used', SMART.used, Math.min(20, count(a => a.openCount))),
+    item('imported', SMART.imported, Math.min(20, lib.assets.length)),
     h('div', { class: 'side-h' }, 'Collections'));
   for (const c of lib.cols) side.append(item(c.id, c.name, count(a => a.collectionIds.includes(c.id)),
     h('button', { class: 'mm', title: 'Collection options', onclick: e => { e.stopPropagation(); popMenu(e.currentTarget, [
       { label: 'Rename…', fn: () => renameCollection(c.id) }, { label: 'Delete collection…', danger: true, fn: () => deleteCollection(c.id) }]); } }, '⋯')));
   side.append(h('div', { class: 'side-i muted', onclick: newCollection }, h('span', { class: 'n', text: '+ New collection' })));
   if (!lib.cols.length) side.append(h('div', { class: 'side-i muted', onclick: addStarterCollections }, h('span', { class: 'n', text: '+ Add starter set' })));
+  const tg = allTags();
+  if (tg.length) { side.append(h('div', { class: 'side-h' }, 'Tags')); tg.forEach(t => side.append(item('tag:' + t.key, t.name, t.n))); }
   side.append(h('div', { class: 'side-i muted', onclick: addSample }, h('span', { class: 'n', text: '+ Add sample model' })));
 }
 function thumbBox(a, withBadge) {
@@ -1981,7 +2023,7 @@ function gridCard(a) {
     h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
 }
 function listRow(a) {
-  const chips = a.collectionIds.map(colName).filter(Boolean).map(n => h('span', { class: 'chip', text: n }));
+  const chips = [...a.collectionIds.map(colName).filter(Boolean), ...(a.tags || []).map(t => '#' + t)].map(n => h('span', { class: 'chip', text: n }));
   return h('div', { class: 'lrow' + (newIds.has(a.id) ? ' new' : ''), 'data-id': a.id, onclick: () => openAsset(a.id) },
     thumbBox(a, false),
     h('div', { style: 'min-width:0' }, h('div', { class: 'nm', text: a.name, title: a.name }),
@@ -2015,7 +2057,63 @@ function renderStatus() {
   $('libStat').textContent = `${n} asset${n === 1 ? '' : 's'} · ${fmtBytes(total)} stored`;
   $('libWarn').textContent = persistent ? '' : '⚠ ' + storageWarn;
 }
-function renderLibrary() { renderSidebar(); renderGrid(); renderStatus(); }
+function renderLibrary() {
+  if (lib.col.startsWith('tag:') && !allTags().some(t => 'tag:' + t.key === lib.col)) lib.col = 'all';
+  renderSidebar(); renderGrid(); renderStatus();
+}
+
+/* ---------- V2: usage tracking, asset info panel, notes, tags ---------- */
+const fmtDateTime = t => t ? new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+const saveAsset = a => db.put('assets', a).catch(err => { logErr('saveAsset', err); toast('Could not save: ' + (err && err.message ? err.message : err)); });
+function allTags() {
+  const m = new Map();
+  lib.assets.forEach(a => (a.tags || []).forEach(t => { const k = t.toLowerCase(), e = m.get(k) || { key: k, name: t, n: 0 }; e.n++; m.set(k, e); }));
+  return [...m.values()].sort((x, y) => x.name.localeCompare(y.name, undefined, { sensitivity: 'base' }));
+}
+async function setTags(a, list) {
+  const seen = new Set(), clean = [];
+  for (let t of list) { t = String(t).trim().replace(/\s+/g, ' ').slice(0, 30); const k = t.toLowerCase(); if (!t || seen.has(k)) continue; seen.add(k); clean.push(t); }
+  a.tags = clean; await saveAsset(a); renderInfo(); renderLibrary();
+}
+async function editTags(a) {
+  const inp = h('input', { type: 'text', value: (a.tags || []).join(', '), placeholder: 'sci-fi, character, stylized', autocomplete: 'off', maxlength: '300' });
+  const known = allTags().map(t => t.name);
+  const r = await modal({ title: 'Tags — ' + a.name, message: 'Separate tags with commas.', body: h('div', {}, inp, known.length ? h('p', { class: 'hint', style: 'margin:8px 0 0', text: 'Existing: ' + known.join(', ') }) : null),
+    enter: () => inp.value, buttons: [{ label: 'Cancel', value: null }, { label: 'Save', kind: 'primary', value: () => inp.value }] });
+  if (r === null) return;
+  await setTags(a, r.split(','));
+}
+function renderInfo() {
+  const a = currentAsset;
+  $('infoNone').hidden = !!a; $('infoBody').hidden = !a;
+  if (!a) return;
+  const box = $('infoThumbs'); box.textContent = '';
+  const t = thumbURLs.get(a.id);
+  if (t) VIEW_KEYS.forEach(k => { if (!t[k]) return; const im = h('img', { src: t[k], alt: k, title: VIEW_LABELS[k], onclick: () => openImage(t[k], `${a.name} — ${k}`) }); box.append(im); });
+  const u = a.unit || 'm', disp = dispUnit === 'auto' ? u : dispUnit, d = v => fmtLen(v * UNIT_M[u] / UNIT_M[disp]);
+  const dl = $('infoStats'); dl.textContent = '';
+  [['Name', a.name], ['Format', (a.ext || '').toUpperCase()], ['File size', fmtBytes(a.size) + (a.fileCount > 1 ? ` (${a.fileCount} files)` : '')],
+    ['Imported', fmtDateTime(a.importedAt)], ['Last opened', fmtDateTime(a.lastOpenedAt)], ['Times opened', fmtN(a.openCount || 0)],
+    ['Triangles', fmtN(a.tris)], ['Vertices', fmtN(a.verts)], ['Meshes', fmtN(a.meshes)], ['Materials', fmtN(a.materials)], ['Textures', fmtN(a.textures)],
+    ['Dimensions', a.dims ? `${d(a.dims.x)} × ${d(a.dims.y)} × ${d(a.dims.z)} ${disp}` : '—']]
+    .forEach(([k, v]) => dl.append(h('dt', { text: k }), h('dd', { text: String(v) })));
+  const chips = $('infoTags'); chips.textContent = '';
+  (a.tags || []).forEach(tag => chips.append(h('span', { class: 'chip rm', title: 'Remove tag', onclick: () => setTags(a, (a.tags || []).filter(x => x !== tag)) }, tag + ' ×')));
+  if (!(a.tags || []).length) chips.append(h('span', { class: 'hint', style: 'margin:0', text: 'No tags yet.' }));
+  $('tagList').textContent = ''; allTags().forEach(tg => $('tagList').append(h('option', { value: tg.name })));
+  if (document.activeElement !== $('notesTa')) $('notesTa').value = a.notes || '';
+}
+function addTagFromInput() {
+  const a = currentAsset, v = $('tagInp').value; if (!a) return;
+  $('tagInp').value = '';
+  if (v.trim()) setTags(a, [...(a.tags || []), ...v.split(',')]);
+}
+$('tagInp').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTagFromInput(); } });
+$('tagAdd').onclick = addTagFromInput;
+let notesTimer = 0;
+const saveNotes = () => { clearTimeout(notesTimer); const a = currentAsset; if (!a) return; const v = $('notesTa').value; if ((a.notes || '') === v) return; a.notes = v; saveAsset(a); $('notesHint').textContent = 'Saved on this device.'; };
+$('notesTa').addEventListener('input', () => { clearTimeout(notesTimer); $('notesHint').textContent = ''; notesTimer = setTimeout(saveNotes, 600); });
+$('notesTa').addEventListener('blur', saveNotes);
 
 $('q').oninput = e => { lib.q = e.target.value; renderGrid(); };
 $('sortSel').onchange = e => { lib.sort = e.target.value; savePref(); renderGrid(); };

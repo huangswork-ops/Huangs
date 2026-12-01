@@ -228,10 +228,15 @@ body.in-lib #library{display:flex}
 .presets{display:flex;gap:6px;margin:8px 0}
 .presets .btn{flex:1;justify-content:center;min-height:36px;padding:6px 4px;font-size:13px}
 .panel{width:310px}
+.vh{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0;margin-left:auto}
+.diag{width:100%;height:240px;background:#12151a;border:1px solid var(--line);border-radius:8px;color:var(--text);font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px;resize:vertical}
+.modal.wide{max-width:640px}
 </style>
 </head>
 <body class="in-lib">
 <div id="stage"></div>
+<input type="file" id="fileInput" class="vh" multiple tabindex="-1" aria-hidden="true">
 
 <section id="library">
   <div class="lib-head">
@@ -257,7 +262,7 @@ body.in-lib #library{display:flex}
     <nav class="side" id="side"></nav>
     <div class="lib-main">
       <div class="lib-scroll" id="libScroll"><div id="libGrid"></div></div>
-      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span></div>
+      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="diagBtn">Diagnostics</button></div>
     </div>
   </div>
 </section>
@@ -272,7 +277,6 @@ body.in-lib #library{display:flex}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
     <span class="lbl">Import</span>
   </label>
-  <input type="file" id="fileInput" multiple hidden>
   <button class="btn" id="fsBtn" title="Fullscreen" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
   </button>
@@ -437,6 +441,14 @@ function toast(msg, kind = 'err', ms = 5000) {
   clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
 }
 const loading = (on, msg = '') => { $('loading').classList.toggle('show', on); $('loadMsg').textContent = on ? msg : ''; };
+const errLog = [];
+function logErr(where, err) {
+  const msg = err && err.stack ? String(err.stack).split('\n').slice(0, 4).join(' | ') : String(err && err.message || err);
+  errLog.push(`[${new Date().toLocaleTimeString()}] ${where}: ${msg}`); if (errLog.length > 60) errLog.shift();
+  console.error('[viewer]', where, err);
+}
+window.addEventListener('error', e => { logErr('window.error', e.error || e.message); toast('Script error: ' + (e.message || 'see Diagnostics'), 'err', 8000); });
+window.addEventListener('unhandledrejection', e => { logErr('unhandledrejection', e.reason); toast('Error: ' + ((e.reason && e.reason.message) || e.reason), 'err', 8000); });
 const fmtN = n => n.toLocaleString();
 const fmtBytes = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
 const ext = n => (n.split('.').pop() || '').toLowerCase();
@@ -671,14 +683,19 @@ function groupFiles(files) {
 const DB_NAME = 'asset-library-v1', STORES = ['assets', 'blobs', 'thumbs', 'collections'];
 let idb = null, persistent = false;
 const mem = Object.fromEntries(STORES.map(n => [n, new Map()]));
+let storageWarn = 'Browser storage is unavailable — the library will be lost when this page closes.';
 function openDB() {
   return new Promise(res => {
+    let done = false;
+    const fin = v => { if (!done) { done = true; clearTimeout(t); res(v); } };
+    const t = setTimeout(() => { storageWarn = 'Browser storage did not respond — the library will be lost when this page closes.'; fin(null); }, 4000);
     try {
       const rq = indexedDB.open(DB_NAME, 1);
       rq.onupgradeneeded = () => { STORES.forEach(n => rq.result.createObjectStore(n, { keyPath: 'id' })); };
-      rq.onsuccess = () => res(rq.result);
-      rq.onerror = () => res(null); rq.onblocked = () => res(null);
-    } catch { res(null); }
+      rq.onsuccess = () => fin(rq.result);
+      rq.onerror = () => { logErr('indexedDB.open', rq.error); fin(null); };
+      rq.onblocked = () => fin(null);
+    } catch (err) { logErr('indexedDB.open', err); fin(null); }
   });
 }
 const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -686,22 +703,41 @@ const txDone = t => new Promise((res, rej) => {
   t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Storage transaction aborted (quota?)'));
 });
 const db = {
-  async all(n) { return idb ? reqP(idb.transaction(n, 'readonly').objectStore(n).getAll()) : [...mem[n].values()]; },
-  async get(n, id) { return idb ? reqP(idb.transaction(n, 'readonly').objectStore(n).get(id)) : mem[n].get(id); },
+  async all(n) {
+    let a = [];
+    if (idb) { try { a = await reqP(idb.transaction(n, 'readonly').objectStore(n).getAll()); } catch (e) { logErr('db.all ' + n, e); } }
+    const ids = new Set(a.map(x => x.id)); mem[n].forEach(v => { if (!ids.has(v.id)) a.push(v); });
+    return a;
+  },
+  async get(n, id) {
+    if (mem[n].has(id)) return mem[n].get(id);
+    return idb ? reqP(idb.transaction(n, 'readonly').objectStore(n).get(id)) : undefined;
+  },
   async put(n, v) { return db.putMany([[n, v]]); },
+  /** Returns true when written to IndexedDB, false when kept in memory (session only). */
   async putMany(entries) {
-    if (!idb) { entries.forEach(([n, v]) => mem[n].set(v.id, v)); return; }
-    const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
-    entries.forEach(([n, v]) => t.objectStore(n).put(v));
-    await txDone(t);
+    if (idb) {
+      try {
+        const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
+        entries.forEach(([n, v]) => t.objectStore(n).put(v));
+        await txDone(t); return true;
+      } catch (e) {
+        logErr('db.putMany -> memory fallback', e);
+        persistent = false; storageWarn = 'The browser refused to store data (' + (e && e.message ? e.message : e) + ') — new items are kept for this session only.';
+        if (typeof renderStatus === 'function') renderStatus();
+      }
+    }
+    entries.forEach(([n, v]) => mem[n].set(v.id, v)); return false;
   },
   async delMany(entries) {
-    if (!idb) { entries.forEach(([n, id]) => mem[n].delete(id)); return; }
+    entries.forEach(([n, id]) => mem[n].delete(id));
+    if (!idb) return;
     const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
     entries.forEach(([n, id]) => t.objectStore(n).delete(id));
     await txDone(t);
   },
 };
+const toBlob = x => (x instanceof Blob ? x : new Blob([x.data], { type: x.type || 'application/octet-stream' }));
 
 /* ---------- thumbnails (rendered with the main WebGL context) ---------- */
 const THUMB = 320, VIEW_KEYS = ['hero', 'front', 'side', 'top'];
@@ -761,58 +797,64 @@ const stem = n => n.replace(/\.[^.]+$/, '');
 const DEFAULT_UNIT = { glb: 'm', gltf: 'm', stl: 'mm', '3mf': 'mm', fbx: 'cm' };
 let importing = false;
 
-async function importOne({ main, side }) {
-  const { obj, ext: e } = await parseModel(main, side);
+async function importOne({ main, side }, label) {
+  const stage = async (name, fn) => {
+    loading(true, `${label} — ${name}…`); await nextFrame();
+    try { return await fn(); }
+    catch (err) { logErr('import: ' + name + ' [' + main.name + ']', err); throw new Error(`${name} failed (${err && err.message ? err.message : err})`); }
+  };
+  const { obj, ext: e } = await stage('reading model', () => parseModel(main, side));
   const st = computeStats(obj);
-  const blobs = {};
-  try {
-    const canv = makeThumbs(obj);
-    for (const k of VIEW_KEYS) blobs[k] = await canvasBlob(canv[k], 'image/webp', 0.85);
-  } catch (err) { console.warn('thumbnail failed', err); }
+  const thumbs = {};
+  await stage('making thumbnails', async () => {
+    try {
+      const canv = makeThumbs(obj);
+      for (const k of VIEW_KEYS) { const b = await canvasBlob(canv[k], 'image/webp', 0.85); if (b) thumbs[k] = { type: b.type, data: await b.arrayBuffer() }; }
+    } catch (err) { logErr('thumbnails (non-fatal)', err); }     // import continues without previews
+  });
   disposeObject(obj);
-  const files = [main, ...side];
+  const files = [main, ...side], id = uid();
+  const fileRecs = await stage('reading files', () => Promise.all(files.map(async f => ({ name: f.name, type: f.type, data: await f.arrayBuffer() }))));
   const rec = {
-    id: uid(), name: stem(main.name), ext: e, mainName: main.name,
+    id, name: stem(main.name), ext: e, mainName: main.name,
     size: files.reduce((s, f) => s + f.size, 0), fileCount: files.length,
     tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size,
     dims: { x: st.size.x, y: st.size.y, z: st.size.z }, unit: DEFAULT_UNIT[e] || 'm',
     importedAt: Date.now(), collectionIds: [],
   };
-  await db.putMany([
-    ['assets', rec],
-    ['blobs', { id: rec.id, files: files.map(f => ({ name: f.name, type: f.type, blob: f })) }],
-    ['thumbs', { id: rec.id, ...blobs }],
-  ]);
-  registerThumbs({ id: rec.id, ...blobs });
+  const saved = await stage('saving to library', () => db.putMany([['assets', rec], ['blobs', { id, files: fileRecs }], ['thumbs', { id, ...thumbs }]]));
+  registerThumbs({ id, ...thumbs });
   lib.assets.push(rec);
+  console.info('[import] ok', rec.name, e, rec.tris + ' tris', saved ? 'stored' : 'session-only');
   return rec;
 }
 
 async function importFiles(fileList) {
   const files = [...fileList];                       // copy before the input is reset
+  console.info('[import] files received:', files.map(f => f.name + ' (' + f.size + ')'));
   if (!files.length) return;
   const groups = groupFiles(files);
-  if (!groups.length) { toast('No supported 3D file found. Supported: GLB, glTF, FBX, OBJ, STL, PLY (also DAE, 3MF).'); return; }
+  if (!groups.length) { toast('No supported 3D file found (got: ' + files.map(f => f.name).join(', ') + '). Supported: GLB, glTF, FBX, OBJ, STL, PLY (also DAE, 3MF).', 'err', 8000); return; }
   if (importing) { toast('An import is already running.', 'info'); return; }
   importing = true;
   const fromViewer = currentView === 'viewer', added = [], errors = [];
   try {
     for (let i = 0; i < groups.length; i++) {
-      loading(true, `Importing ${i + 1} of ${groups.length}: ${groups[i].main.name}`);
-      await nextFrame();
-      try { added.push(await importOne(groups[i])); }
-      catch (err) { console.error(err); errors.push(`${groups[i].main.name}: ${err && err.message ? err.message : err}`); }
+      const label = `Importing ${i + 1} of ${groups.length}: ${groups[i].main.name}`;
+      loading(true, label); await nextFrame();
+      try { added.push(await importOne(groups[i], label)); }
+      catch (err) { errors.push(`${groups[i].main.name}: ${err && err.message ? err.message : err}`); }
     }
   } finally { importing = false; loading(false); }
   if (added.length) {
     newIds = new Set(added.map(a => a.id));
     renderLibrary();
-    setTimeout(() => document.querySelectorAll('.card.new').forEach(c => c.classList.remove('new')), 4000);
+    setTimeout(() => document.querySelectorAll('.card.new,.lrow.new').forEach(c => c.classList.remove('new')), 4000);
     if (fromViewer) await openAsset(added[0].id);
     else { const el = document.querySelector(`[data-id="${added[0].id}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); }
   }
-  if (errors.length) toast(`Could not import: ${errors.join(' | ')}`, 'err', 9000);
-  else if (added.length) toast(`Imported ${added.length} asset${added.length > 1 ? 's' : ''} into the library`, 'info', 2800);
+  if (errors.length) toast(`Import problem — ${errors.join(' | ')}`, 'err', 12000);
+  else if (added.length) toast(`Imported ${added.length} asset${added.length > 1 ? 's' : ''} into the library` + (persistent ? '' : ' (this session only)'), 'info', 3000);
 }
 
 /* ---------- show a model ---------- */
@@ -1380,7 +1422,7 @@ function h(tag, props, ...kids) {
 }
 function registerThumbs(rec) {
   const old = thumbURLs.get(rec.id); if (old) Object.values(old).forEach(u => URL.revokeObjectURL(u));
-  const o = {}; VIEW_KEYS.forEach(k => { if (rec[k]) o[k] = URL.createObjectURL(rec[k]); });
+  const o = {}; VIEW_KEYS.forEach(k => { if (rec[k]) { try { o[k] = URL.createObjectURL(toBlob(rec[k])); } catch (e) { logErr('thumb ' + k, e); } } });
   thumbURLs.set(rec.id, o);
 }
 
@@ -1404,7 +1446,7 @@ async function openAsset(id) {
   try {
     const rec = await db.get('blobs', id);
     if (!rec) throw new Error('The stored file is missing.');
-    const files = rec.files.map(f => new File([f.blob], f.name, { type: f.type }));
+    const files = rec.files.map(f => new File([f.data || f.blob], f.name, { type: f.type }));
     const main = files.find(f => f.name === a.mainName) || files[0];
     const { obj, anims } = await parseModel(main, files.filter(f => f !== main));
     show(obj, anims, a.name, a.size, a);
@@ -1565,6 +1607,7 @@ function renderSidebar() {
       { label: 'Rename…', fn: () => renameCollection(c.id) }, { label: 'Delete collection…', danger: true, fn: () => deleteCollection(c.id) }]); } }, '⋯')));
   side.append(h('div', { class: 'side-i muted', onclick: newCollection }, h('span', { class: 'n', text: '+ New collection' })));
   if (!lib.cols.length) side.append(h('div', { class: 'side-i muted', onclick: addStarterCollections }, h('span', { class: 'n', text: '+ Add starter set' })));
+  side.append(h('div', { class: 'side-i muted', onclick: addSample }, h('span', { class: 'n', text: '+ Add sample model' })));
 }
 function thumbBox(a, withBadge) {
   const t = thumbURLs.get(a.id), box = h('div', { class: 'thumb' });
@@ -1613,7 +1656,8 @@ function renderGrid() {
     host.append(h('div', { class: 'libempty' },
       h('div', { class: 'big', text: 'Your library is empty' }),
       h('div', {}, 'Drop 3D files (or a whole folder) here, or tap ', h('b', { text: 'Import' }), '.'),
-      h('div', { class: 'hint', text: 'GLB · glTF · FBX · OBJ · STL · PLY — select textures and .mtl / .bin files together with the model.' })));
+      h('div', { class: 'hint', text: 'GLB · glTF · FBX · OBJ · STL · PLY — select textures and .mtl / .bin files together with the model.' }),
+      h('div', { style: 'margin-top:16px' }, h('button', { class: 'btn primary', onclick: addSample }, 'Add the sample model'))));
     return;
   }
   const list = filtered();
@@ -1626,7 +1670,7 @@ function renderGrid() {
 function renderStatus() {
   const total = lib.assets.reduce((s, a) => s + a.size, 0), n = lib.assets.length;
   $('libStat').textContent = `${n} asset${n === 1 ? '' : 's'} · ${fmtBytes(total)} stored`;
-  $('libWarn').textContent = persistent ? '' : '⚠ Browser storage is unavailable — the library will be lost when this page closes.';
+  $('libWarn').textContent = persistent ? '' : '⚠ ' + storageWarn;
 }
 function renderLibrary() { renderSidebar(); renderGrid(); renderStatus(); }
 
@@ -1634,6 +1678,55 @@ $('q').oninput = e => { lib.q = e.target.value; renderGrid(); };
 $('sortSel').onchange = e => { lib.sort = e.target.value; savePref(); renderGrid(); };
 $('vGrid').onclick = () => { lib.view = 'grid'; savePref(); renderGrid(); };
 $('vList').onclick = () => { lib.view = 'list'; savePref(); renderGrid(); };
+
+/* ---- sample model: exported to a real GLB (with textures) and imported like any other file ---- */
+async function addSample() {
+  if (importing) return;
+  loading(true, 'Building the sample model…'); await nextFrame();
+  let file = null;
+  try {
+    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+    const checker = document.createElement('canvas'); checker.width = checker.height = 512;
+    const cx = checker.getContext('2d');
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { cx.fillStyle = (x + y) % 2 ? '#e8e8e8' : '#3b4252'; cx.fillRect(x * 64, y * 64, 64, 64); }
+    const nc = document.createElement('canvas'); nc.width = nc.height = 256;
+    const nx = nc.getContext('2d'), nd = nx.createImageData(256, 256);
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+      const i = (y * 256 + x) * 4; nd.data[i] = 128 + 40 * Math.sin(x / 8); nd.data[i + 1] = 128 + 40 * Math.sin(y / 8); nd.data[i + 2] = 255; nd.data[i + 3] = 255;
+    }
+    nx.putImageData(nd, 0, 0);
+    const baseTex = new THREE.CanvasTexture(checker); baseTex.colorSpace = THREE.SRGBColorSpace; baseTex.name = 'pedestal_basecolor';
+    const nrmTex = new THREE.CanvasTexture(nc); nrmTex.name = 'pedestal_normal';
+    const g = new THREE.Group(); g.name = 'Sample';
+    const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.6, 0.2, 256, 40), new THREE.MeshPhysicalMaterial({ name: 'Blue metal', color: 0x4f8cff, metalness: 0.6, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1 }));
+    knot.name = 'Knot'; knot.position.y = 1.1;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.05, 0.2, 64), new THREE.MeshStandardMaterial({ name: 'Pedestal', map: baseTex, normalMap: nrmTex, roughness: 0.5 }));
+    base.name = 'Pedestal'; base.position.y = 0.1;
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.22, 48, 32), new THREE.MeshStandardMaterial({ name: 'Orange plastic', color: 0xff6b4a, roughness: 0.3, metalness: 0.1 }));
+    ball.name = 'Ball'; ball.position.set(0.95, 0.31, 0.2);
+    g.add(base, knot, ball);
+    const buf = await new GLTFExporter().parseAsync(g, { binary: true });
+    disposeObject(g); baseTex.dispose(); nrmTex.dispose();
+    file = new File([buf], 'Sample - Torus Knot.glb', { type: 'model/gltf-binary' });
+  } catch (err) { logErr('sample', err); toast('Could not build the sample model: ' + (err && err.message ? err.message : err)); }
+  finally { loading(false); }
+  if (file) await importFiles([file]);
+}
+$('diagBtn').onclick = () => {
+  const gl = renderer.getContext();
+  const info = [
+    'three r' + THREE.REVISION, navigator.userAgent,
+    'IndexedDB: ' + (idb ? 'open' : 'NOT available') + ', persistent writes: ' + persistent + (persistent ? '' : ' — ' + storageWarn),
+    'WebGL max texture: ' + renderer.capabilities.maxTextureSize + ', max viewport: ' + [...gl.getParameter(gl.MAX_VIEWPORT_DIMS)].join('x'),
+    'downloads capability: ' + (downloads ? 'available' : 'not available (PNG will open in a preview instead)'),
+    'assets: ' + lib.assets.length + ', collections: ' + lib.cols.length,
+    '--- errors (' + errLog.length + ') ---', ...errLog,
+  ].join('\n');
+  const ta = h('textarea', { class: 'diag', readonly: true }); ta.value = info;
+  modal({ title: 'Diagnostics', message: 'If something fails, copy this and send it over.', body: ta,
+    buttons: [{ label: 'Copy', value: () => { try { navigator.clipboard.writeText(info); toast('Copied', 'info', 1500); } catch { ta.select(); toast('Select the text and copy it manually', 'info', 2500); } return null; } }, { label: 'Close', kind: 'primary', value: null }] })
+    .then(() => {});
+};
 
 (async function initLibrary() {
   idb = await openDB(); persistent = !!idb;
@@ -1643,8 +1736,11 @@ $('vList').onclick = () => { lib.view = 'list'; savePref(); renderGrid(); };
     lib.assets = assets.map(a => ({ collectionIds: [], ...a }));
     lib.cols = cols.sort((p, q) => p.createdAt - q.createdAt);
     thumbs.forEach(registerThumbs);
-  } catch (err) { console.error(err); toast('Could not read the saved library: ' + err.message); }
+  } catch (err) { logErr('initLibrary', err); toast('Could not read the saved library: ' + err.message); }
   renderLibrary();
+  // first run: put the sample model in so there is something to test with
+  let seeded = true; try { seeded = localStorage.getItem('seeded') === '1'; } catch {}
+  if (!lib.assets.length && !seeded) { try { localStorage.setItem('seeded', '1'); } catch {} await addSample(); }
 })();
 
 /* ---------- panel, fullscreen, keys ---------- */

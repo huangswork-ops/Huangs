@@ -2,6 +2,20 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.2.1 import hardening + sample asset
+Reported: "import does not work" (no error text available; not reproducible here, see test status below).
+
+Changes (all in `index.html`):
+- **Storage format:** files and thumbnails are saved as ArrayBuffers instead of `File`/`Blob` objects (more widely supported by IndexedDB implementations). Old-style records still load.
+- **Storage fallback:** if IndexedDB cannot open (4 s timeout) or rejects a write, the asset is kept in memory for the session and a visible warning explains why, instead of failing the import.
+- **Thumbnails are non-fatal:** a thumbnail failure no longer aborts the import.
+- **Named steps:** each import step (reading model / making thumbnails / reading files / saving to library) updates the progress text, and any error says which step failed and for which file. Errors stay on screen for 12 s.
+- **Diagnostics:** footer button in the library shows environment info (IndexedDB, WebGL limits, downloads capability) plus a log of recent errors, with Copy. Global `error` / `unhandledrejection` handlers feed it.
+- **File input** moved out of the (hidden) viewer top bar to a visually-hidden element at page level, so the Import button does not depend on a `display:none` ancestor.
+- **Sample model:** the earlier sample scene (torus knot on a textured pedestal) is exported to a real GLB with textures and imported through the normal pipeline. Added automatically on the very first run (empty library), plus "Add sample model" in the sidebar / empty state.
+
+Test status: still not run in a browser from the build sandbox. Next step is a live check with console output.
+
 ## 2026-12-01 — v0.2 Personal Asset Library (published, awaiting first in-browser test)
 Plan: `docs/PLAN-v0.2.md`. Existing viewer functionality kept; only `index.html` changed.
 

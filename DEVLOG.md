@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.5.3 Back to the all-in-one panel, now with minimise
+Request: prefer the previous layout (all panels together); keep the ability to minimise.
+
+- Reverted the v0.5.2 dock rail and pop-up layout: the full-height right panel with its tab bar (View · Scene · Materials · Textures · Info) is back, and on phones the bottom sheet is back to its previous size.
+- **Minimise:** a ▾ button at the end of the tab bar collapses the panel to just its tab bar (▴ expands it again); picking any tab also expands it. The state is remembered. The Controls button still hides / shows the whole panel.
+- Kept from v0.5.2: clicking empty viewport (or Esc) clears the selection.
+- Not run in a browser.
+
 ## 2026-12-01 — v0.5.2 Click-off to deselect + Maya-style dock rail and pop-up panel
 Requests: click empty space to cancel a selection; panels as a simple pop-up (like Maya's side panels) so the model stays visible, especially on phones.
 

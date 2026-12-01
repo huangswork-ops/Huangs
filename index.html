@@ -345,6 +345,14 @@ body.in-lib #library{display:flex}
   <div class="row" style="margin-top:10px"><button class="btn" id="fitBtn" style="flex:1;justify-content:center">Fit to screen</button>
     <button class="btn" id="sampleBtn" style="flex:1;justify-content:center">Load sample</button></div>
 
+  <h3>Screenshot</h3>
+  <div class="row"><label for="shotRes">Resolution</label>
+    <select id="shotRes"><option value="1024">1K (1024 px)</option><option value="2048" selected>2K (2048 px)</option><option value="4096">4K (4096 px)</option></select></div>
+  <div class="row"><label>Transparent background</label><span class="sw2"><input type="checkbox" id="shotAlpha"><i></i></span></div>
+  <div class="row"><label>Include grid &amp; axes</label><span class="sw2"><input type="checkbox" id="shotHelpers"><i></i></span></div>
+  <div class="isub" id="shotDims"></div>
+  <div class="row"><button class="btn primary" id="shotBtn" style="flex:1;justify-content:center">Save PNG</button></div>
+
   <p class="hint"><b>Formats:</b> GLB/glTF, OBJ(+MTL), STL, PLY, FBX, DAE, 3MF.<br>
   For glTF/OBJ with separate textures or .bin files, select or drop all files together.<br>
   <b>Touch:</b> 1 finger rotate · 2 fingers pan/zoom · double‑tap to refit.<br>
@@ -1244,6 +1252,62 @@ $('pEdges').onclick = () => setTopo({ surf: false, edg: true, vtx: false, wire: 
 $('pVerts').onclick = () => setTopo({ surf: false, vtx: true, edg: false, wire: false });
 $('pReset').onclick = () => setTopo({ surf: true, edg: false, vtx: false, wire: false, xray: false });
 syncOvStyle();
+
+/* ---------- screenshot export (PNG, transparent option, 1K / 2K / 4K) ---------- */
+let downloads = null;
+(async () => { try { if (window.claude && window.claude.use) downloads = await window.claude.use('downloads'); } catch {} })();
+
+function shotSize() {
+  const long = +$('shotRes').value, cw = stage.clientWidth || window.innerWidth, ch = stage.clientHeight || window.innerHeight;
+  let W = cw >= ch ? long : Math.round(long * cw / ch), H = cw >= ch ? Math.round(long * ch / cw) : long, note = '';
+  const gl = renderer.getContext(), vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS), lim = Math.min(vp[0], vp[1], gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+  if (Math.max(W, H) > lim) { const k = lim / Math.max(W, H); W = Math.floor(W * k); H = Math.floor(H * k); note = ' (device limit)'; }
+  return { W, H, note };
+}
+function updateShotDims() { const { W, H, note } = shotSize(); $('shotDims').textContent = `Output: ${W} × ${H} px${note} — same framing as the current view`; }
+$('shotRes').onchange = updateShotDims; window.addEventListener('resize', updateShotDims); updateShotDims();
+
+function snapshot(W, H, { transparent, helpers }) {
+  const cw = stage.clientWidth || window.innerWidth, ch = stage.clientHeight || window.innerHeight, ratio = W / cw;
+  return offscreen(W, H, () => {
+    const bg = scene.background, gV = grid && grid.visible, aV = axes && axes.visible, hlV = ov.hl.map(o => o.visible);
+    const vs = vtxMat.size, tw = edgeMatThick && edgeMatThick.linewidth;
+    try {
+      camera.aspect = W / H; camera.updateProjectionMatrix();
+      if (transparent) scene.background = null;
+      if (!helpers) { if (grid) grid.visible = false; if (axes) axes.visible = false; }
+      ov.hl.forEach(o => { o.visible = false; });
+      vtxMat.size = vs * ratio;                                   // keep overlay sizes proportional to the frame
+      if (edgeMatThick) { edgeMatThick.linewidth = +$('edgThick').value * ratio; edgeMatThick.resolution.set(W, H); }
+      drawScene();
+    } finally {
+      scene.background = bg; if (grid) grid.visible = gV; if (axes) axes.visible = aV;
+      ov.hl.forEach((o, i) => { o.visible = hlV[i]; });
+      vtxMat.size = vs; if (edgeMatThick) edgeMatThick.linewidth = tw;
+      camera.aspect = cw / ch; camera.updateProjectionMatrix(); updateLineRes();
+    }
+  });
+}
+async function exportPNG() {
+  if (!currentModel) { toast('Open a model first.'); return; }
+  const { W, H } = shotSize(), transparent = $('shotAlpha').checked;
+  $('shotBtn').disabled = true;
+  try {
+    const canvas = snapshot(W, H, { transparent, helpers: $('shotHelpers').checked });
+    const blob = await canvasBlob(canvas, 'image/png');
+    if (!blob) throw new Error('The browser could not encode this image size.');
+    const name = `${((currentAsset && currentAsset.name) || 'model').replace(/[^\w\- ]+/g, '_')}_${W}x${H}${transparent ? '_transparent' : ''}.png`;
+    if (downloads) {
+      try { await downloads.save({ filename: name, data: blob }); toast('Saved ' + name, 'info', 2800); }
+      catch (e) {
+        if (e && e.code === 'declined') return;
+        toast('Could not save directly — showing the image instead.', 'info', 3000); openImage(URL.createObjectURL(blob), name);
+      }
+    } else openImage(URL.createObjectURL(blob), name + ' — long-press or right-click the image to save it');
+  } catch (err) { console.error(err); toast('Screenshot failed: ' + (err && err.message ? err.message : err) + ' Try a lower resolution.'); }
+  finally { $('shotBtn').disabled = false; needsRender = true; }
+}
+$('shotBtn').onclick = exportPNG;
 
 /* ---------- sample model ---------- */
 function loadSample() {

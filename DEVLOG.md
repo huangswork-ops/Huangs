@@ -2,6 +2,16 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.3.1 single Import button + live thumbnails
+Request: merge Texture import and Material import into one button named "Import"; thumbnails must reflect the model's current state (e.g. untextured silhouette → textured look after a texture is added).
+
+- **One button:** "Import" (bottom-right of the panel, on the Materials and Textures tabs). One file picker, one dialog. The dialog has a switch: **Add to a material** (apply each image to the chosen material / all materials, other settings kept) or **Create new material** (images become one new PBR material that replaces the chosen material). Map type is still guessed from the filename and editable per file.
+- **Live thumbnails:** after every import — and after removing an imported texture — the asset's four thumbnails (hero/front/side/top) are re-rendered from the model's current materials/textures, saved to IndexedDB, and the library cards and the thumbnail strip update. Thumbnails always show the surface even if "Show surface" is off in the viewer; vertex/edge/highlight overlays are never included.
+- Internals: `startImport(files)` replaces the two mode-specific entry points; new `regenThumbs()` reuses `makeThumbs()` and temporarily re-parents the viewer model into the thumbnail scene.
+- Stored data format is unchanged (the `extras` items still carry `kind: tex|mat`), so imports saved by v0.3 keep working.
+
+Checks: syntax, element-id audit, startup smoke test. **Not yet run in a browser.**
+
 ## 2026-12-01 — v0.3 Texture import + Material import
 Request: in the texturing section add an import button (like Import) for the user's own texture images (usually PNG); same for materials; button at the bottom right of the panel.
 

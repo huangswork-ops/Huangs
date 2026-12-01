@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.9 (V3 steps F) Missing resources, texture analysis, material usage, warnings
+- **Missing resource detection:** while a model is read, every file it references (textures, .bin, .mtl, anything else) that was not imported with it is recorded, and OBJ files that name an `.mtl` which was not supplied are flagged. Stored on the asset (`missing`), refreshed each time the asset is opened, included in backups.
+- **Warnings panel** at the top of the **Info** tab lists: missing textures / .mtl / resources (red), oversized textures (> 4096 px), non-power-of-two textures, very high texture memory (> 256 MB estimated), duplicate materials, unused materials stored in a glTF, textured meshes without UVs, and empty meshes — or "No problems detected".
+- **Library badge:** cards show "⚠ N missing" when an asset has unresolved references.
+- **Texture analysis (Textures tab):** each texture shows resolution, **format** (PNG/JPEG/WebP…), file size, and amber warning chips (oversized, non-power-of-two, large file). The tab header counts warnings.
+- **Material usage (Materials tab):** rows show type, number of textures, mesh count and a ⚠ "duplicate of …" note (same type, colour, values and the same texture images); the header counts duplicates; the details list which texture file is in each slot.
+- Not browser-tested.
+
 ## 2026-12-01 — v0.8 (V3 step E) Rich notes workspace
 - New **Notes** tab in the viewer panel (the plain text box in Info is gone). Per-asset rich-text editor with toolbar: **Style** (Normal / Heading 1–3), **Size** (Small / Normal / Large / Huge), **B**, *I*, <u>U</u>, text colour (8 swatches + custom colour picker), bulleted list, numbered list, Link / Unlink, Clear formatting.
 - **Autosave** 0.6 s after typing, on leaving the editor and when the page is hidden; "Saved on this device · time" shows under the editor. Notes belong to the asset they were written for (switching assets saves the old one first, then loads the new one).

@@ -373,6 +373,17 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
 .hrow .thumb{width:46px;flex:none;border-radius:3px;overflow:hidden;border:1px solid var(--hudl)}
 
 .hudpre{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.hudpre .btn{min-height:32px;padding:0 10px}
+
+/* ===================== v1.6: grouped viewer panel, corner settings button ===================== */
+.grp{border-top:1px solid var(--line);margin-top:10px}
+.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:12px 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:600;user-select:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:"▸";font-size:10px;display:inline-block;transition:transform .15s}
+.grp[open]>summary::before{transform:rotate(90deg)}.grp>summary:hover{color:var(--text)}
+.gear{position:fixed;left:12px;bottom:12px;z-index:5;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(20,23,28,.55);border:1px solid var(--line);color:var(--muted);opacity:.5;cursor:pointer;transition:opacity .15s,color .15s}
+.gear:hover,.gear:focus-visible{opacity:1;color:var(--text)}.gear svg{width:15px;height:15px}
+body.in-lib .gear{display:none}
+html.light .gear{filter:invert(1) hue-rotate(180deg)}
 </style>
 </head>
 <body class="in-lib">
@@ -432,6 +443,7 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
   </button>
 </div>
 
+<button class="gear" id="gearBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <button class="phandle" id="phandle" title="Show / hide panel" aria-label="Show or hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
@@ -441,47 +453,47 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
   <h3>Model</h3>
   <dl class="stats" id="stats"><dt>—</dt><dd>Nothing loaded</dd></dl>
   <div class="tstrip" id="tstrip"></div>
-  <div class="row"><label for="srcUnit" title="What one unit in the file means">Model units are</label>
-    <select id="srcUnit"><option value="mm">millimeters</option><option value="cm">centimeters</option><option value="m">meters</option></select></div>
-  <div class="row"><label for="dispUnit">Show dimensions in</label>
-    <select id="dispUnit"><option value="auto">As modeled</option><option value="mm">Millimeters</option><option value="cm">Centimeters</option><option value="m">Meters</option></select></div>
 
-  <h3>Display</h3>
-  <div class="row"><label for="preset">Render preset</label>
-    <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="wireframe">Wireframe</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="custom" hidden>Custom</option></select></div>
-  <div class="row"><label for="shading">Shading</label>
-    <select id="shading"><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option><option value="matcap">Matcap</option></select></div>
-  <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
-  <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div></div>
-  <div class="row"><label>Grid</label><span class="sw2"><input type="checkbox" id="grid" checked><i></i></span></div>
-  <div class="row"><label>Axes</label><span class="sw2"><input type="checkbox" id="axes"><i></i></span></div>
-  <div class="row"><label>Auto-rotate</label><span class="sw2"><input type="checkbox" id="rotate"><i></i></span></div>
-  <div class="row"><label for="expo">Brightness</label><input type="range" id="expo" min="0.2" max="2.5" step="0.05" value="1"></div>
-  <div class="row"><label>Background</label>
-    <div class="sw" id="bgSw">
-      <button data-c="#0f1115" style="background:#0f1115" class="sel" aria-label="Dark"></button>
-      <button data-c="#2b303b" style="background:#2b303b" aria-label="Slate"></button>
-      <button data-c="#d9dde3" style="background:#d9dde3" aria-label="Light"></button>
-      <button data-c="#ffffff" style="background:#ffffff" aria-label="White"></button>
-      <input type="color" id="bgCustom" value="#0f1115" aria-label="Custom">
-    </div></div>
+  <details class="grp" data-g="display" open><summary>Display</summary>
+    <div class="row"><label for="preset">Render mode</label>
+      <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option></select></div>
+    <select id="shading" hidden><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option><option value="matcap">Matcap</option></select>
+    <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
+    <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div></div>
+    <div class="row"><label for="expo">Brightness</label><input type="range" id="expo" min="0.2" max="2.5" step="0.05" value="1"></div>
+    <div class="row"><label>Background</label>
+      <div class="sw" id="bgSw">
+        <button data-c="#0f1115" style="background:#0f1115" class="sel" aria-label="Dark"></button>
+        <button data-c="#2b303b" style="background:#2b303b" aria-label="Slate"></button>
+        <button data-c="#d9dde3" style="background:#d9dde3" aria-label="Light"></button>
+        <button data-c="#ffffff" style="background:#ffffff" aria-label="White"></button>
+        <input type="color" id="bgCustom" value="#0f1115" aria-label="Custom">
+      </div></div>
+  </details>
 
-  <h3>Topology</h3>
-  <div class="presets"><button class="btn" id="pEdges">Edges only</button><button class="btn" id="pVerts">Vertices only</button><button class="btn" id="pReset">Reset</button></div>
-  <div class="row"><label>Show surface</label><span class="sw2"><input type="checkbox" id="surf" checked><i></i></span></div>
-  <div class="row"><label>Vertices</label><span class="sw2"><input type="checkbox" id="vtx"><i></i></span></div>
-  <div class="sopts" id="vtxOpts" hidden>
-    <div class="row col"><label>Vertex color</label><div id="vtxColor"></div></div>
-    <div class="row"><label for="vtxSize">Vertex size</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="vtxSize" min="1" max="14" step="0.5" value="3"><output id="vtxSizeV">3</output></span></div>
-  </div>
-  <div class="row"><label>Edges</label><span class="sw2"><input type="checkbox" id="edg"><i></i></span></div>
-  <div class="sopts" id="edgOpts" hidden>
-    <div class="row col"><label>Edge color</label><div id="edgColor"></div></div>
-    <div class="row"><label for="edgThick">Thickness</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgThick" min="1" max="8" step="0.5" value="1"><output id="edgThickV">1</output></span></div>
-    <div class="row"><label for="edgAngle">Crease angle</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgAngle" min="1" max="89" step="1" value="20"><output id="edgAngleV">20°</output></span></div>
-  </div>
-  <div class="row"><label>See-through overlays</label><span class="sw2"><input type="checkbox" id="xray"><i></i></span></div>
-  <p class="hint">Edges draw where faces meet at more than the crease angle (use 1° to see every hard edge). Vertex/edge overlays show the bind pose on animated skinned meshes.</p>
+  <details class="grp" data-g="scene"><summary>Scene</summary>
+    <div class="row"><label>Grid</label><span class="sw2"><input type="checkbox" id="grid" checked><i></i></span></div>
+    <div class="row"><label>Axes</label><span class="sw2"><input type="checkbox" id="axes"><i></i></span></div>
+    <div class="row"><label>Auto-rotate</label><span class="sw2"><input type="checkbox" id="rotate"><i></i></span></div>
+    <div class="row"><label for="rotSpeed">Rotation speed</label><input type="range" id="rotSpeed" min="0.2" max="8" step="0.1" value="1.5"></div>
+  </details>
+
+  <details class="grp" data-g="topo"><summary>Topology</summary>
+    <div class="presets"><button class="btn" id="pEdges">Edges only</button><button class="btn" id="pVerts">Vertices only</button><button class="btn" id="pReset">Reset</button></div>
+    <div class="row"><label>Show surface</label><span class="sw2"><input type="checkbox" id="surf" checked><i></i></span></div>
+    <div class="row"><label>Vertices</label><span class="sw2"><input type="checkbox" id="vtx"><i></i></span></div>
+    <div class="sopts" id="vtxOpts" hidden>
+      <div class="row col"><label>Vertex color</label><div id="vtxColor"></div></div>
+      <div class="row"><label for="vtxSize">Vertex size</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="vtxSize" min="1" max="14" step="0.5" value="3"><output id="vtxSizeV">3</output></span></div>
+    </div>
+    <div class="row"><label>Edges</label><span class="sw2"><input type="checkbox" id="edg"><i></i></span></div>
+    <div class="sopts" id="edgOpts" hidden>
+      <div class="row col"><label>Edge color</label><div id="edgColor"></div></div>
+      <div class="row"><label for="edgThick">Thickness</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgThick" min="1" max="8" step="0.5" value="1"><output id="edgThickV">1</output></span></div>
+      <div class="row"><label for="edgAngle">Crease angle</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgAngle" min="1" max="89" step="1" value="20"><output id="edgAngleV">20°</output></span></div>
+    </div>
+    <p class="hint">Edges draw where faces meet at more than the crease angle (use 1° to see every hard edge). Vertex/edge overlays show the bind pose on animated skinned meshes.</p>
+  </details>
 
   <div id="animBox" hidden>
     <h3>Animation</h3>
@@ -490,28 +502,29 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
     <div class="row"><label for="speed">Speed</label><input type="range" id="speed" min="0.1" max="3" step="0.1" value="1"></div>
   </div>
 
-  <h3>View</h3>
-  <div class="views">
-    <button class="btn" data-v="iso">Iso</button><button class="btn" data-v="front">Front</button><button class="btn" data-v="back">Back</button>
-    <button class="btn" data-v="left">Left</button><button class="btn" data-v="right">Right</button><button class="btn" data-v="top">Top</button>
-  </div>
-  <div class="row" style="margin-top:10px"><button class="btn" id="fitBtn" style="flex:1;justify-content:center">Fit to screen</button>
-    <button class="btn" id="sampleBtn" style="flex:1;justify-content:center">Load sample</button></div>
+  <details class="grp" data-g="cam" open><summary>Camera</summary>
+    <div class="views">
+      <button class="btn" data-v="iso">Iso</button><button class="btn" data-v="front">Front</button><button class="btn" data-v="back">Back</button>
+      <button class="btn" data-v="left">Left</button><button class="btn" data-v="right">Right</button><button class="btn" data-v="top">Top</button>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="fitBtn" style="flex:1;justify-content:center">Fit to screen</button></div>
+  </details>
 
-  <h3>Screenshot</h3>
-  <div class="row"><label for="shotRes">Resolution</label>
-    <select id="shotRes"><option value="1024">1K (1024 px)</option><option value="2048" selected>2K (2048 px)</option><option value="4096">4K (4096 px)</option></select></div>
-  <div class="row"><label>Transparent background</label><span class="sw2"><input type="checkbox" id="shotAlpha"><i></i></span></div>
-  <div class="row"><label>Include grid &amp; axes</label><span class="sw2"><input type="checkbox" id="shotHelpers"><i></i></span></div>
-  <div class="isub" id="shotDims"></div>
-  <div class="row"><button class="btn primary" id="shotBtn" style="flex:1;justify-content:center">Save PNG</button></div>
+  <details class="grp" data-g="shot"><summary>Screenshot</summary>
+    <div class="row"><label for="shotRes">Resolution</label>
+      <select id="shotRes"><option value="1024">1K (1024 px)</option><option value="2048" selected>2K (2048 px)</option><option value="4096">4K (4096 px)</option></select></div>
+    <div class="row"><label>Transparent background</label><span class="sw2"><input type="checkbox" id="shotAlpha"><i></i></span></div>
+    <div class="row"><label>Include grid &amp; axes</label><span class="sw2"><input type="checkbox" id="shotHelpers"><i></i></span></div>
+    <div class="isub" id="shotDims"></div>
+    <div class="row"><button class="btn primary" id="shotBtn" style="flex:1;justify-content:center">Save PNG</button></div>
+  </details>
 
-  <div class="row" style="margin-top:12px"><button class="btn" id="setBtn2" style="flex:1;justify-content:center">Settings…</button></div>
-
-  <p class="hint"><b>Formats:</b> GLB/glTF, OBJ(+MTL), STL, PLY, FBX, DAE, 3MF.<br>
-  For glTF/OBJ with separate textures or .bin files, select or drop all files together.<br>
-  <b>Touch:</b> 1 finger rotate · 2 fingers pan/zoom · double‑tap to refit.<br>
-  <b>Mouse:</b> left or right drag rotate · middle drag pan · wheel zoom. Keys: F fit, W wireframe, G grid, Space spin.</p>
+  <details class="grp" data-g="help"><summary>Help &amp; shortcuts</summary>
+    <p class="hint"><b>Formats:</b> GLB/glTF, OBJ(+MTL), STL, PLY, FBX, DAE, 3MF.<br>
+    For glTF/OBJ with separate textures or .bin files, select or drop all files together.<br>
+    <b>Touch:</b> 1 finger rotate · 2 fingers pan/zoom · double‑tap to refit.<br>
+    <b>Mouse:</b> left or right drag rotate · middle drag pan · wheel zoom. Keys: F fit, W wireframe, G grid, Space spin.</p>
+  </details>
   </div>
   <div class="tab" id="tab-scene">
     <h3>Hierarchy</h3>
@@ -617,9 +630,11 @@ let currentModel = null, hasPoints = false;
 const wireOn = () => $('wire').checked;
 
 /* ---------- sizing ---------- */
+let ao = { on: false, composer: null, pass: null, loading: null };
+let aoSuspend = false;                                     // thumbnails and screenshots render without the post chain   // ambient-occlusion post chain (see ensureAO)
 function resize() {
   const w = stage.clientWidth || window.innerWidth, h = stage.clientHeight || window.innerHeight;
-  renderer.setSize(w, h, false);
+  renderer.setSize(w, h, false); if (ao.composer) ao.composer.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   if (typeof updateLineRes === 'function') updateLineRes();
   needsRender = true;
@@ -968,7 +983,7 @@ thumbCam.add(thumbLight); thumbLight.position.set(0.5, 1, 1); thumbScene.add(thu
 /** Render at an arbitrary pixel size, copy to a 2D canvas, then restore the viewport. */
 function offscreen(W, H, draw) {
   const pr = renderer.getPixelRatio(), cw = stage.clientWidth || window.innerWidth, ch = stage.clientHeight || window.innerHeight;
-  const expo = renderer.toneMappingExposure;
+  const expo = renderer.toneMappingExposure, aoS = aoSuspend; aoSuspend = true;
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
   try {
     draw();
@@ -976,7 +991,7 @@ function offscreen(W, H, draw) {
     c.getContext('2d').drawImage(renderer.domElement, 0, 0);
     return c;
   } finally {
-    renderer.toneMappingExposure = expo;
+    renderer.toneMappingExposure = expo; aoSuspend = aoS;
     renderer.setPixelRatio(pr); renderer.setSize(cw, ch, false); needsRender = true;
   }
 }
@@ -1083,7 +1098,7 @@ function show(obj, anims, name, bytes, asset = null) {
   obj.traverse(c => { if (c.isSkinnedMesh) c.frustumCulled = false; });
   const size = frame(obj);
 
-  curStats = { name, bytes, st, size }; $('srcUnit').value = curUnit(); renderStats();
+  curStats = { name, bytes, st, size }; renderStats();
   renderThumbStrip(asset); renderInfo();
   $('subtitle').textContent = name;
   $('empty').style.display = 'none';
@@ -1105,15 +1120,15 @@ function show(obj, anims, name, bytes, asset = null) {
 }
 /* statistics + unit display */
 const UNIT_M = { mm: 0.001, cm: 0.01, m: 1 };
-let curStats = null, tmpUnit = 'm', dispUnit = 'auto';
-try { dispUnit = localStorage.getItem('dispUnit') || 'auto'; } catch {}
+let curStats = null, tmpUnit = 'm';
+const dispUnit = 'cm';                                  // dimensions are always shown in centimeters
 const curUnit = () => (currentAsset && currentAsset.unit) || tmpUnit;
 const fmtLen = x => Math.abs(x) >= 1e5 ? Math.round(x).toLocaleString() : String(+x.toPrecision(4));
 function renderStats() {
   const dl = $('stats'); dl.textContent = '';
   if (!curStats) return;
   const { name, bytes, st, size } = curStats;
-  const disp = dispUnit === 'auto' ? curUnit() : dispUnit;
+  const disp = dispUnit;
   const dim = v => `${fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp])} ${disp}`;
   const rows = [
     ['File', name], ['File size', bytes ? fmtBytes(bytes) : 'built-in'],
@@ -1126,13 +1141,6 @@ function renderStats() {
     const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd);
   });
 }
-$('dispUnit').value = dispUnit;
-$('dispUnit').onchange = e => { dispUnit = e.target.value; try { localStorage.setItem('dispUnit', dispUnit); } catch {} renderStats(); };
-$('srcUnit').onchange = e => {
-  if (currentAsset) { currentAsset.unit = e.target.value; db.put('assets', currentAsset).catch(err => toast('Could not save unit: ' + err.message)); }
-  else tmpUnit = e.target.value;
-  renderStats();
-};
 function renderThumbStrip(asset) {
   const box = $('tstrip'); box.textContent = '';
   const t = asset && thumbURLs.get(asset.id); if (!t) return;
@@ -1182,6 +1190,7 @@ $('wire').onchange = applyWire;
 $('grid').onchange = () => { if (grid) grid.visible = $('grid').checked; needsRender = true; };
 $('axes').onchange = () => { if (axes) axes.visible = $('axes').checked; needsRender = true; };
 $('rotate').onchange = () => { controls.autoRotate = $('rotate').checked; needsRender = true; };
+$('rotSpeed').oninput = e => { controls.autoRotateSpeed = +e.target.value; needsRender = true; };
 $('expo').oninput = e => { renderer.toneMappingExposure = +e.target.value; needsRender = true; };
 function setBg(c) {
   scene.background.set(c);
@@ -1211,7 +1220,7 @@ function clearOv(list) {
 }
 function drawScene() {
   camera.layers.set(0);
-  renderer.render(scene, camera);
+  if (ao.on && ao.composer && !aoSuspend) { tuneAO(); ao.composer.render(); } else renderer.render(scene, camera);
   if (!hasOv()) return;
   const bg = scene.background, om = scene.overrideMaterial;
   scene.background = null; scene.overrideMaterial = null;
@@ -1528,7 +1537,7 @@ function renderSceneInfo() {
   if (!info) { dl.append(h('dt', { text: '—' }), h('dd', { text: 'Nothing selected' })); return; }
   o.updateWorldMatrix(true, true);
   const box = new THREE.Box3().setFromObject(o), sz = box.getSize(new THREE.Vector3());
-  const disp = dispUnit === 'auto' ? curUnit() : dispUnit, d = v => fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp]);
+  const disp = dispUnit, d = v => fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp]);
   const mats = new Set(); nodeMeshes(o).forEach(c => matList(c.material).forEach(m => mats.add(m.name || '(unnamed)')));
   const uvTxt = !info.meshes ? '—' : info.uv === info.meshes ? 'Yes' : info.uv ? `${info.uv} of ${info.meshes} meshes` : 'None';
   [['Name', nodeName(o)], ['Type', o.type], ['Meshes', fmtN(info.meshes)], ['Triangles', fmtN(info.tris)], ['Vertices', fmtN(info.verts)],
@@ -1610,12 +1619,10 @@ function updateLineRes() {
   edgeMatThick.resolution.copy(v); edgeMatThick.linewidth = +$('edgThick').value * renderer.getPixelRatio();
 }
 function syncOvStyle() {
-  const xr = $('xray').checked;
   wireMat.color.set(wireCP.get());
-  vtxMat.color.set(vtxCP.get()); vtxMat.size = +$('vtxSize').value; vtxMat.depthTest = !xr;
-  edgeMatThin.color.set(edgCP.get()); edgeMatThin.depthTest = !xr;
-  if (edgeMatThick) { edgeMatThick.color.set(edgCP.get()); edgeMatThick.depthTest = !xr; updateLineRes(); }
-  [...ov.verts, ...ov.edges].forEach(o => { o.renderOrder = xr ? 10 : 0; });
+  vtxMat.color.set(vtxCP.get()); vtxMat.size = +$('vtxSize').value; vtxMat.depthTest = true;
+  edgeMatThin.color.set(edgCP.get()); edgeMatThin.depthTest = true;
+  if (edgeMatThick) { edgeMatThick.color.set(edgCP.get()); edgeMatThick.depthTest = true; updateLineRes(); }
   $('vtxSizeV').textContent = vtxMat.size; $('edgThickV').textContent = $('edgThick').value; $('edgAngleV').textContent = $('edgAngle').value + '°';
   needsRender = true;
 }
@@ -1696,7 +1703,6 @@ function applyTopology() { topoOptsVisibility(); applySurface(); applyVerts(); a
 $('surf').onchange = applySurface;
 $('vtx').onchange = () => { topoOptsVisibility(); applyVerts(); setSurfaceOffset(); };
 $('edg').onchange = () => { topoOptsVisibility(); applyEdges(); setSurfaceOffset(); };
-$('xray').onchange = syncOvStyle;
 $('vtxSize').oninput = syncOvStyle;
 $('edgThick').oninput = () => { syncOvStyle(); if ($('edg').checked && ((+$('edgThick').value > 1) !== edgeIsThick)) applyEdges(); };
 let edgeTimer = 0;
@@ -1704,7 +1710,7 @@ $('edgAngle').oninput = () => { syncOvStyle(); clearTimeout(edgeTimer); edgeTime
 function setTopo(o) { Object.entries(o).forEach(([k, v]) => { $(k).checked = v; }); applyWire(); applyTopology(); }
 $('pEdges').onclick = () => setTopo({ surf: false, edg: true, vtx: false, wire: false });
 $('pVerts').onclick = () => setTopo({ surf: false, vtx: true, edg: false, wire: false });
-$('pReset').onclick = () => setTopo({ surf: true, edg: false, vtx: false, wire: false, xray: false });
+$('pReset').onclick = () => setTopo({ surf: true, edg: false, vtx: false, wire: false });
 syncOvStyle();
 
 /* ---------- screenshot export (PNG, transparent option, 1K / 2K / 4K) ---------- */
@@ -1983,7 +1989,6 @@ function loadSample() {
   g.add(base, knot, ball);
   show(g, [], 'Sample scene', 0);
 }
-$('sampleBtn').onclick = loadSample;
 
 /* ---------- file input / drag & drop (everything goes through the permanent import workflow) ---------- */
 $('fileInput').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
@@ -2295,7 +2300,7 @@ function renderInfo() {
   const box = $('infoThumbs'); box.textContent = '';
   const t = thumbURLs.get(a.id);
   if (t) VIEW_KEYS.forEach(k => { if (!t[k]) return; const im = h('img', { src: t[k], alt: k, title: VIEW_LABELS[k], onclick: () => openImage(t[k], `${a.name} — ${k}`) }); box.append(im); });
-  const u = a.unit || 'm', disp = dispUnit === 'auto' ? u : dispUnit, d = v => fmtLen(v * UNIT_M[u] / UNIT_M[disp]);
+  const u = a.unit || 'm', disp = dispUnit, d = v => fmtLen(v * UNIT_M[u] / UNIT_M[disp]);
   const dl = $('infoStats'); dl.textContent = '';
   [['Name', a.name], ['Format', (a.ext || '').toUpperCase()], ['File size', fmtBytes(a.size) + (a.fileCount > 1 ? ` (${a.fileCount} files)` : '')],
     ['Imported', fmtDateTime(a.importedAt)], ['Last opened', fmtDateTime(a.lastOpenedAt)], ['Times opened', fmtN(a.openCount || 0)],
@@ -2866,10 +2871,9 @@ $('storBtn').onclick = openStorageManager;
 
 /* ---------- V3: render presets + settings page ---------- */
 const PRESETS = {
-  studio: { shading: 'orig', wire: false, mat: null }, clay: { shading: 'clay', wire: false, mat: null }, wireframe: { shading: 'orig', wire: true, mat: null },
-  textured: { shading: 'orig', wire: false, mat: 'textured' }, unlit: { shading: 'orig', wire: false, mat: 'unlit' }, matcap: { shading: 'matcap', wire: false, mat: null },
+  studio: { shading: 'orig', mat: null }, clay: { shading: 'clay', mat: null }, textured: { shading: 'orig', mat: 'textured' }, unlit: { shading: 'orig', mat: 'unlit' },
+  matcap: { shading: 'matcap', mat: null }, normals: { shading: 'normal', mat: null }, ao: { shading: 'clay', mat: null, ao: true },
 };
-const PRESET_LABEL = { studio: 'Studio', clay: 'Clay', wireframe: 'Wireframe', textured: 'Textured', unlit: 'Unlit', matcap: 'Matcap' };
 let curPreset = 'studio';
 const presetSaved = new WeakMap();
 function eachMat(fn) {
@@ -2901,11 +2905,35 @@ const reapplyPreset = () => applyPresetMats((PRESETS[curPreset] || {}).mat || nu
 function setPreset(name) {
   const p = PRESETS[name]; if (!p) return; curPreset = name; $('preset').value = name;
   if (!hasPoints) $('shading').value = p.shading;
-  $('wire').checked = p.wire; applyWire(); applyPresetMats(p.mat);
+  setAO(!!p.ao); applyWire(); applyPresetMats(p.mat);
 }
-function markCustom() { if (curPreset === 'custom') return; curPreset = 'custom'; $('preset').value = 'custom'; applyPresetMats(null); }
 $('preset').onchange = e => setPreset(e.target.value);
-$('shading').addEventListener('change', markCustom); $('wire').addEventListener('change', markCustom);
+
+/* ambient occlusion: screen-space AO via a lazily loaded post-processing chain (only used by the "Ambient occlusion" mode) */
+function ensureAO() {
+  if (ao.composer) return Promise.resolve(true);
+  if (ao.loading) return ao.loading;
+  return ao.loading = (async () => {
+    try {
+      const [{ EffectComposer }, { RenderPass }, { SSAOPass }, { OutputPass }] = await Promise.all(['EffectComposer', 'RenderPass', 'SSAOPass', 'OutputPass'].map(n => import(`three/addons/postprocessing/${n}.js`)));
+      const sz = renderer.getSize(new THREE.Vector2()), comp = new EffectComposer(renderer);
+      comp.setPixelRatio(renderer.getPixelRatio()); comp.setSize(sz.x, sz.y);
+      comp.addPass(new RenderPass(scene, camera));
+      const pass = new SSAOPass(scene, camera, sz.x, sz.y); pass.output = SSAOPass.OUTPUT.Default; comp.addPass(pass);
+      comp.addPass(new OutputPass());
+      ao.composer = comp; ao.pass = pass; return true;
+    } catch (err) { logErr('ambient occlusion', err); return false; }
+    finally { ao.loading = null; }
+  })();
+}
+function setAO(on) {
+  ao.on = on; needsRender = true; if (!on) return;
+  ensureAO().then(ok => { if (!ok) { ao.on = false; toast('Ambient occlusion could not load — showing Clay instead.', 'err'); } needsRender = true; });
+}
+function tuneAO() {
+  const sz = Math.max(home.size, 1e-6), range = Math.max(camera.far - camera.near, 1e-6);
+  ao.pass.kernelRadius = sz * 0.12; ao.pass.minDistance = sz * 0.0005 / range; ao.pass.maxDistance = sz * 0.2 / range;
+}
 
 const SETTINGS_KEY = 'viewer.settings';
 const DEFAULT_SETTINGS = { theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#0f1115', hudColor: '#35e0ff', hudColor2: '#8b5cff' };
@@ -2956,19 +2984,26 @@ function openSettings() {
     h('div', { class: 'hudpre' }, [['Cyan', '#35e0ff', '#8b5cff'], ['Emerald', '#3dff9a', '#00b3a4'], ['Magenta', '#ff4fd8', '#7a5cff'], ['Amber', '#ffb43d', '#ff5c3d'], ['Crimson', '#ff4d5e', '#b34dff'], ['Ice', '#9ad7ff', '#e0f2ff']].map(([n, c1, c2]) =>
       h('button', { class: 'btn', title: n, style: `background:linear-gradient(90deg,${c1},${c2});color:#041018;font-weight:600`, onclick: () => { settings.hudColor = c1; settings.hudColor2 = c2; saveSettings(); applyHud(); close(); openSettings(); } }, n))),
     sec('Import'),
-    row('Assume imported models are in', sel([['', 'By file type (default)'], ['mm', 'Millimeters'], ['cm', 'Centimeters'], ['m', 'Meters']], settings.defUnit, v => set('defUnit', v)), 'Applies to models imported from now on; change a single asset in its View tab'),
+    row('Assume imported models are in', sel([['', 'By file type (default)'], ['mm', 'Millimeters'], ['cm', 'Centimeters'], ['m', 'Meters']], settings.defUnit, v => set('defUnit', v)), 'Applies to models imported from now on. Dimensions are always shown in centimeters.'),
     h('div', { class: 'macts', style: 'justify-content:space-between' },
       h('button', { class: 'btn', onclick: () => { settings = { ...DEFAULT_SETTINGS }; saveSettings(); applySettings(); close(); openSettings(); } }, 'Reset to defaults'),
       h('button', { class: 'btn primary', onclick: close }, 'Done')));
   ov.append(box); document.body.append(ov);
 }
-$('setBtn').onclick = openSettings; $('setBtn2').onclick = openSettings;
+$('setBtn').onclick = openSettings; $('gearBtn').onclick = openSettings;
+{ // remember which panel groups are open
+  let st = {}; try { st = JSON.parse(localStorage.getItem('panel.groups') || '{}'); } catch {}
+  document.querySelectorAll('details.grp').forEach(d => {
+    if (d.dataset.g in st) d.open = !!st[d.dataset.g];
+    d.addEventListener('toggle', () => { st[d.dataset.g] = d.open; try { localStorage.setItem('panel.groups', JSON.stringify(st)); } catch {} });
+  });
+}
 loadSettings(); applySettings();
 { // viewer-panel options are remembered automatically (no duplicate controls in Settings)
   const keep = () => setTimeout(() => {
     settings.wireColor = wireCP.get(); settings.vtxColor = vtxCP.get(); settings.edgColor = edgCP.get();
     settings.shotRes = $('shotRes').value; settings.shotAlpha = $('shotAlpha').checked; settings.shotHelpers = $('shotHelpers').checked;
-    if (PRESETS[curPreset]) settings.preset = curPreset; saveSettings();
+    settings.preset = curPreset; saveSettings();
   }, 0);
   ['wireColor', 'vtxColor', 'edgColor'].forEach(id => { $(id).addEventListener('click', keep); $(id).addEventListener('input', keep); });
   ['shotRes', 'shotAlpha', 'shotHelpers', 'preset'].forEach(id => $(id).addEventListener('change', keep));
@@ -3101,7 +3136,7 @@ async function restoreBackup(bk, mode) {
     }
     for (const [k, v] of Object.entries(hdr.settings || {})) if (BK_SETTING_KEYS.includes(k) && typeof v === 'string') { try { localStorage.setItem(k, v); } catch {} }
     loadSettings(); applySettings();
-    try { lib.view = localStorage.getItem('lib.view') || lib.view; lib.sort = localStorage.getItem('lib.sort') || lib.sort; dispUnit = localStorage.getItem('dispUnit') || dispUnit; $('dispUnit').value = dispUnit; } catch {}
+    try { lib.view = localStorage.getItem('lib.view') || lib.view; lib.sort = localStorage.getItem('lib.sort') || lib.sort; } catch {}
     renderLibrary();
     return out;
   } finally { loading(false); }
@@ -3258,7 +3293,7 @@ window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'escape') clearSelections();
   else if (k === 'f') fit();
-  else if (k === 'w') { $('wire').checked = !wireOn(); markCustom(); applyWire(); }
+  else if (k === 'w') { $('wire').checked = !wireOn(); applyWire(); }
   else if (k === 'g') { $('grid').checked = !$('grid').checked; $('grid').onchange(); }
   else if (k === ' ') { e.preventDefault(); $('rotate').checked = !$('rotate').checked; $('rotate').onchange(); }
 });

@@ -2,6 +2,15 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v1.6 Viewer panel decluttered
+- **View tab is now grouped** into collapsible sections (open/closed state remembered): **Display** (open), **Scene**, **Topology**, **Camera** (open), **Screenshot**, **Help & shortcuts**. Animation controls still appear only for animated models.
+- **Units:** the "Model units" and "Show dimensions in" controls are gone; dimensions always show in **centimeters**. The unit assumed for newly imported models is still set in Settings → Import. (A per-asset unit override no longer exists in the UI.)
+- **Render mode** replaces Render preset + Shading: Studio, Clay, Textured, Unlit, Matcap, Normals and the new **Ambient occlusion** (screen-space AO on a clay look, loaded on first use). The Wireframe toggle stays as an independent overlay. Thumbnails and screenshots are rendered without AO.
+- **Auto-rotate** gained a **Rotation speed** slider (Scene group).
+- Removed **See-through overlays** and the panel's *Load sample* / *Settings…* buttons.
+- **Settings** is now a small gear in the bottom-left corner of the viewer (always available, dimmed until hovered, hidden over the library which has its own Settings link).
+- Known limits: in AO mode vertex/edge overlays are not hidden behind the surface. Not browser-tested — AO in particular is untested and may need tuning.
+
 ## 2026-12-01 — v1.5 Settings decluttered
 - **Settings** now only holds general preferences: Theme, default viewport background, Dashboard colours (accent, glow, palettes) and the assumed unit for new imports.
 - Wireframe/vertex/edge colours, display units, screenshot defaults and the render preset were removed from Settings (they were duplicates). They live only in the viewer panel and are **remembered automatically** between sessions.

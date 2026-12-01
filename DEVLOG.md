@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.5.2 Click-off to deselect + Maya-style dock rail and pop-up panel
+Requests: click empty space to cancel a selection; panels as a simple pop-up (like Maya's side panels) so the model stays visible, especially on phones.
+
+- **Click-off:** a click or tap (not a drag) on empty viewport clears the selection — selected materials and the selected scene node. Esc does the same. On phones, a tap with nothing selected closes the panel instead, so the first tap clears and the next tap closes.
+- **Dock rail:** a slim vertical icon strip on the right (View, Scene, Materials, Textures, Info). Tap an icon to pop that panel open; tap the same icon again (or ✕) to close it. The old tab bar inside the panel is hidden — the rail replaces it. The Controls button still toggles the panel.
+- **Pop-up panel:** on desktop the panel now sizes to its content (max height = window) and sits beside the rail instead of being a full-height column; on phones it is a shorter bottom sheet (44% of the screen, was 56%) with a title bar and close button.
+- Not run in a browser.
+
 ## 2026-12-01 — v0.5.1 Multi-select materials, linked textures, mouse buttons
 Requests: select several materials at once (desktop-style shift-click ranges) and assign imports to them; keep materials linked to their textures; middle-drag to pan and right-drag to rotate.
 

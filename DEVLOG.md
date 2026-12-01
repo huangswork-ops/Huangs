@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v1.7 AO fix, wireframe brightness, colour wheel
+- **Ambient occlusion fix:** the AO pass cleared the scene's override material (the clay look) after the first frame, so the model fell back to its base colours as soon as the camera moved. The override is now restored after each AO render. Still unverified in a browser.
+- **Wireframe brightness** slider (under the wireframe colour; default 0.7, softer than before). Remembered between sessions.
+- **Colour selection simplified:** every colour control (wireframe / vertex / edge colour, viewport background, and the colour pickers in Settings) is now one swatch. Clicking it opens a popup colour wheel with a brightness slider, a hex field and a few base colours underneath. The old rows of preset dots and the browser colour input are gone. (The note editor's text-colour tools are unchanged.)
+- Not browser-tested; the colour maths (hex ↔ HSV) was checked on 20 000 random colours in Node.
+
 ## 2026-12-01 — v1.6 Viewer panel decluttered
 - **View tab is now grouped** into collapsible sections (open/closed state remembered): **Display** (open), **Scene**, **Topology**, **Camera** (open), **Screenshot**, **Help & shortcuts**. Animation controls still appear only for animated models.
 - **Units:** the "Model units" and "Show dimensions in" controls are gone; dimensions always show in **centimeters**. The unit assumed for newly imported models is still set in Settings → Import. (A per-asset unit override no longer exists in the UI.)

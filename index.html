@@ -384,6 +384,20 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
 .gear:hover,.gear:focus-visible{opacity:1;color:var(--text)}.gear svg{width:15px;height:15px}
 body.in-lib .gear{display:none}
 html.light .gear{filter:invert(1) hue-rotate(180deg)}
+
+/* ===================== v1.7: colour wheel popup ===================== */
+.cswatch{width:34px;height:26px;border-radius:8px;border:2px solid rgba(255,255,255,.28);padding:0;cursor:pointer;flex:none}.cswatch:hover{border-color:#fff}
+.cpick,#bgSw{display:flex;align-items:center}
+.cpop{position:fixed;z-index:90;width:208px;background:#1c2028;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px}
+.cpw{position:relative;width:168px;height:168px;margin:0 auto;touch-action:none;cursor:crosshair;border-radius:50%}
+.cpwheel{display:block;border-radius:50%}.cpmk{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+.cpbright{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:6px;border:1px solid var(--line);outline:none}
+.cpbright::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #222;cursor:pointer}
+.cpbright::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #222;cursor:pointer}
+.cphex{width:100%;background:#12151a;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 8px;font:inherit;font-size:13px;text-align:center;text-transform:lowercase}
+.cpsws{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.cpsw{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.2);padding:0;cursor:pointer}.cpsw.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(110,168,255,.7)}
+html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .cpop canvas,html.light .cpop .cpsw,html.light .cpop .cpbright,html.light .cpop .cpmk,html.light .cswatch{filter:invert(1) hue-rotate(180deg)}
 </style>
 </head>
 <body class="in-lib">
@@ -459,16 +473,11 @@ html.light .gear{filter:invert(1) hue-rotate(180deg)}
       <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option></select></div>
     <select id="shading" hidden><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option><option value="matcap">Matcap</option></select>
     <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
-    <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div></div>
+    <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div>
+      <label for="wireBright" style="margin-top:8px">Wireframe brightness</label><input type="range" id="wireBright" min="0.1" max="1.5" step="0.05" value="0.7" style="width:100%"></div>
     <div class="row"><label for="expo">Brightness</label><input type="range" id="expo" min="0.2" max="2.5" step="0.05" value="1"></div>
     <div class="row"><label>Background</label>
-      <div class="sw" id="bgSw">
-        <button data-c="#0f1115" style="background:#0f1115" class="sel" aria-label="Dark"></button>
-        <button data-c="#2b303b" style="background:#2b303b" aria-label="Slate"></button>
-        <button data-c="#d9dde3" style="background:#d9dde3" aria-label="Light"></button>
-        <button data-c="#ffffff" style="background:#ffffff" aria-label="White"></button>
-        <input type="color" id="bgCustom" value="#0f1115" aria-label="Custom">
-      </div></div>
+      <div id="bgSw"></div></div>
   </details>
 
   <details class="grp" data-g="scene"><summary>Scene</summary>
@@ -1194,15 +1203,12 @@ $('rotSpeed').oninput = e => { controls.autoRotateSpeed = +e.target.value; needs
 $('expo').oninput = e => { renderer.toneMappingExposure = +e.target.value; needsRender = true; };
 function setBg(c) {
   scene.background.set(c);
-  document.querySelectorAll('#bgSw button').forEach(b => b.classList.toggle('sel', b.dataset.c === c));
   if (grid) { const [c1, c2] = gridColors(); grid.material.dispose(); const g2 = new THREE.GridHelper(1, 20, c1, c2);
     scene.remove(grid); grid.geometry.dispose(); grid = g2;
     const sz = home.size; const span = Math.pow(10, Math.ceil(Math.log10(sz * 2.2))); const extent = span >= sz * 4 ? span / 2 : span;
     grid.scale.setScalar(extent); grid.material.transparent = true; grid.material.opacity = 0.6; grid.visible = $('grid').checked; scene.add(grid); }
   needsRender = true;
 }
-document.querySelectorAll('#bgSw button').forEach(b => b.onclick = () => { setBg(b.dataset.c); $('bgCustom').value = b.dataset.c; });
-$('bgCustom').oninput = e => setBg(e.target.value);
 
 $('clip').onchange = e => playClip(+e.target.value);
 $('playBtn').onclick = () => { playing = !playing; if (action) action.paused = !playing; $('playBtn').textContent = playing ? 'Pause' : 'Play'; };
@@ -1220,7 +1226,8 @@ function clearOv(list) {
 }
 function drawScene() {
   camera.layers.set(0);
-  if (ao.on && ao.composer && !aoSuspend) { tuneAO(); ao.composer.render(); } else renderer.render(scene, camera);
+  if (ao.on && ao.composer && !aoSuspend) { const om0 = scene.overrideMaterial; tuneAO(); try { ao.composer.render(); } finally { scene.overrideMaterial = om0; } }   // SSAOPass clears the override material
+  else renderer.render(scene, camera);
   if (!hasOv()) return;
   const bg = scene.background, om = scene.overrideMaterial;
   scene.background = null; scene.overrideMaterial = null;
@@ -1588,20 +1595,73 @@ $('scnExp').onclick = () => { scn.info.forEach((_, o) => scn.open.add(o.uuid)); 
 $('scnCol').onclick = () => { scn.open.clear(); if (currentModel) scn.open.add(currentModel.uuid); renderScene(); };
 
 /* ---------- topology tools: wire colour, vertices, edges ---------- */
-const PRESET_COLORS = [['Green', '#2ecc71'], ['Red', '#ff4d4d'], ['Blue', '#4d8dff'], ['Yellow', '#ffd633'], ['Orange', '#ff9f1a'], ['White', '#ffffff']];
-function colorPicker(host, initial, onChange) {
-  const norm = c => c.toLowerCase();
-  const btns = PRESET_COLORS.map(([n, c]) => h('button', { class: 'cp', title: n, 'aria-label': n, style: `background:${c}`, 'data-c': c, onclick: () => set(c) }));
-  const inp = h('input', { type: 'color', value: initial, title: 'Custom color', 'aria-label': 'Custom color', oninput: () => set(inp.value) });
-  function mark(c) { btns.forEach(b => b.classList.toggle('sel', b.dataset.c === norm(c))); }
-  function set(c) { inp.value = c; mark(c); onChange(norm(c)); }
-  host.classList.add('cpick'); host.append(...btns, inp); mark(initial);
-  return { get: () => norm(inp.value), set };
+/* colour control = one swatch button; clicking opens a colour wheel + brightness + a few base colours */
+const BASE_COLORS = ['#ffffff', '#ff4d4d', '#ff9f1a', '#ffd633', '#2ecc71', '#35e0ff', '#4d8dff', '#b06cff'];
+const BG_SWATCHES = ['#0f1115', '#1b2030', '#2b303b', '#8a93a3', '#d9dde3', '#ffffff'];
+function hsv2hex(hh, ss, vv) {
+  const f = n => { const k = (n + hh / 60) % 6; return vv - vv * ss * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+}
+function hex2hsv(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let hh = 0; if (d) hh = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [hh * 60, mx ? d / mx : 0, mx];
+}
+let cpopEl = null;
+function closeColorPop() { if (cpopEl) { cpopEl._off(); cpopEl.remove(); cpopEl = null; } }
+function openColorPop(anchor, initial, onChange, swatches) {
+  closeColorPop();
+  const R = 80, SZ = 168; let [hh, ss, vv] = hex2hsv(/^#[0-9a-f]{6}$/i.test(initial) ? initial : '#ffffff');
+  const cv = h('canvas', { width: SZ, height: SZ, class: 'cpwheel' }), g = cv.getContext('2d'), img = g.createImageData(SZ, SZ);
+  for (let y = 0; y < SZ; y++) for (let x = 0; x < SZ; x++) {
+    const dx = x - SZ / 2 + .5, dy = y - SZ / 2 + .5, r = Math.hypot(dx, dy), i = (y * SZ + x) * 4;
+    if (r > R) continue;
+    const c = parseInt(hsv2hex((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, r / R, 1).slice(1), 16);
+    img.data[i] = c >> 16 & 255; img.data[i + 1] = c >> 8 & 255; img.data[i + 2] = c & 255; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const mk = h('i', { class: 'cpmk' }), wheel = h('div', { class: 'cpw' }, cv, mk);
+  const bright = h('input', { type: 'range', min: '0', max: '100', value: String(Math.round(vv * 100)), class: 'cpbright', 'aria-label': 'Brightness' });
+  const hexIn = h('input', { type: 'text', class: 'cphex', maxlength: '7', spellcheck: 'false', 'aria-label': 'Hex colour' });
+  const sw = (swatches || BASE_COLORS).map(c => h('button', { type: 'button', class: 'cpsw', style: `background:${c}`, title: c, 'aria-label': c, onclick: () => { [hh, ss, vv] = hex2hsv(c); apply(); } }));
+  function apply(skipHex, silent) {
+    const hex = hsv2hex(hh, ss, vv), a = ss * R;
+    mk.style.left = (SZ / 2 + Math.cos(hh * Math.PI / 180) * a) + 'px'; mk.style.top = (SZ / 2 + Math.sin(hh * Math.PI / 180) * a) + 'px'; mk.style.background = hex;
+    cv.style.filter = `brightness(${(0.15 + 0.85 * vv).toFixed(3)})`; bright.value = String(Math.round(vv * 100));
+    bright.style.background = `linear-gradient(90deg,#000,${hsv2hex(hh, ss, 1)})`;
+    if (!skipHex) hexIn.value = hex; sw.forEach(b => b.classList.toggle('sel', b.title.toLowerCase() === hex)); if (!silent) onChange(hex);
+  }
+  const pick = e => { const r = cv.getBoundingClientRect(), dx = e.clientX - r.left - SZ / 2, dy = e.clientY - r.top - SZ / 2; hh = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360; ss = Math.min(1, Math.hypot(dx, dy) / R); apply(); };
+  wheel.addEventListener('pointerdown', e => { wheel.setPointerCapture(e.pointerId); pick(e); wheel.onpointermove = pick; });
+  wheel.addEventListener('pointerup', () => { wheel.onpointermove = null; });
+  bright.oninput = () => { vv = +bright.value / 100; apply(); };
+  hexIn.oninput = () => { if (/^#[0-9a-f]{6}$/i.test(hexIn.value)) { [hh, ss, vv] = hex2hsv(hexIn.value); apply(true); } };
+  const pop = h('div', { class: 'cpop', role: 'dialog', 'aria-label': 'Colour' }, wheel, bright, h('div', { class: 'cprow' }, hexIn), h('div', { class: 'cpsws' }, sw));
+  document.body.append(pop); cpopEl = pop; pop._anchor = anchor; apply(false, true);
+  const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, hgt = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  pop.style.top = (r.bottom + hgt + 8 > window.innerHeight ? Math.max(8, r.top - hgt - 6) : r.bottom + 6) + 'px';
+  const off = e => { if (!pop.contains(e.target) && !anchor.contains(e.target)) closeColorPop(); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); closeColorPop(); } };
+  document.addEventListener('pointerdown', off, true); window.addEventListener('keydown', key, true);
+  pop._off = () => { document.removeEventListener('pointerdown', off, true); window.removeEventListener('keydown', key, true); };
+}
+function colorBtn(initial, onChange, swatches) {
+  let cur = initial.toLowerCase();
+  const b = h('button', { type: 'button', class: 'cswatch', title: 'Choose colour', 'aria-label': 'Choose colour', style: `background:${cur}` });
+  b.show = c => { cur = c.toLowerCase(); b.style.background = cur; }; b.get = () => cur;
+  b.onclick = e => { e.stopPropagation(); if (cpopEl && cpopEl._anchor === b) { closeColorPop(); return; } openColorPop(b, cur, c => { b.show(c); onChange(cur); }, swatches); };
+  return b;
+}
+function colorPicker(host, initial, onChange, swatches) {
+  const b = colorBtn(initial, onChange, swatches); host.classList.add('cpick'); host.append(b);
+  return { get: () => b.get(), set: c => { b.show(c); onChange(b.get()); } };
 }
 const wireMat = new THREE.MeshBasicMaterial({ color: 0x2ecc71, wireframe: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 const vtxMat = new THREE.PointsMaterial({ color: 0xffd633, size: 3, sizeAttenuation: false, toneMapped: false });
 const edgeMatThin = new THREE.LineBasicMaterial({ color: 0xff9f1a, toneMapped: false });
 var edgeMatThick = null, LineMod = null, edgeSeq = 0, edgeIsThick = false, currentTris = 0;   // var: read by resize() before this line runs
+const bgCP = colorPicker($('bgSw'), '#0f1115', c => setBg(c), BG_SWATCHES);
 const wireCP = colorPicker($('wireColor'), '#2ecc71', () => syncOvStyle());
 const vtxCP = colorPicker($('vtxColor'), '#ffd633', () => syncOvStyle());
 const edgCP = colorPicker($('edgColor'), '#ff9f1a', () => syncOvStyle());
@@ -1619,7 +1679,7 @@ function updateLineRes() {
   edgeMatThick.resolution.copy(v); edgeMatThick.linewidth = +$('edgThick').value * renderer.getPixelRatio();
 }
 function syncOvStyle() {
-  wireMat.color.set(wireCP.get());
+  wireMat.color.set(wireCP.get()).multiplyScalar(+$('wireBright').value);
   vtxMat.color.set(vtxCP.get()); vtxMat.size = +$('vtxSize').value; vtxMat.depthTest = true;
   edgeMatThin.color.set(edgCP.get()); edgeMatThin.depthTest = true;
   if (edgeMatThick) { edgeMatThick.color.set(edgCP.get()); edgeMatThick.depthTest = true; updateLineRes(); }
@@ -1703,7 +1763,7 @@ function applyTopology() { topoOptsVisibility(); applySurface(); applyVerts(); a
 $('surf').onchange = applySurface;
 $('vtx').onchange = () => { topoOptsVisibility(); applyVerts(); setSurfaceOffset(); };
 $('edg').onchange = () => { topoOptsVisibility(); applyEdges(); setSurfaceOffset(); };
-$('vtxSize').oninput = syncOvStyle;
+$('vtxSize').oninput = syncOvStyle; $('wireBright').oninput = syncOvStyle;
 $('edgThick').oninput = () => { syncOvStyle(); if ($('edg').checked && ((+$('edgThick').value > 1) !== edgeIsThick)) applyEdges(); };
 let edgeTimer = 0;
 $('edgAngle').oninput = () => { syncOvStyle(); clearTimeout(edgeTimer); edgeTimer = setTimeout(() => { if ($('edg').checked) applyEdges(); }, 160); };
@@ -2936,7 +2996,7 @@ function tuneAO() {
 }
 
 const SETTINGS_KEY = 'viewer.settings';
-const DEFAULT_SETTINGS = { theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#0f1115', hudColor: '#35e0ff', hudColor2: '#8b5cff' };
+const DEFAULT_SETTINGS = { theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#0f1115', hudColor: '#35e0ff', hudColor2: '#8b5cff', wireBright: 0.7 };
 let settings = { ...DEFAULT_SETTINGS };
 function loadSettings() {
   settings = { ...DEFAULT_SETTINGS };
@@ -2947,6 +3007,7 @@ function loadSettings() {
   const hex = v => /^#[0-9a-f]{6}$/i.test(v);
   ['wireColor', 'vtxColor', 'edgColor', 'bg', 'hudColor', 'hudColor2'].forEach(k => { if (!hex(settings[k])) settings[k] = DEFAULT_SETTINGS[k]; });
   if (!['dark', 'light', 'auto'].includes(settings.theme)) settings.theme = 'dark';
+  settings.wireBright = Math.max(0.1, Math.min(1.5, +settings.wireBright || 0.7));
   if (!['', 'mm', 'cm', 'm'].includes(settings.defUnit)) settings.defUnit = '';
   if (!['1024', '2048', '4096'].includes(settings.shotRes)) settings.shotRes = '2048';
   if (!PRESETS[settings.preset]) settings.preset = 'studio';
@@ -2958,9 +3019,9 @@ if (lightMQ && lightMQ.addEventListener) lightMQ.addEventListener('change', appl
 function applyHud() { const r = document.documentElement.style; r.setProperty('--hudc', settings.hudColor); r.setProperty('--hudc2', settings.hudColor2); }
 function applySettings() {
   applyTheme(); applyHud();
-  wireCP.set(settings.wireColor); vtxCP.set(settings.vtxColor); edgCP.set(settings.edgColor);
+  $('wireBright').value = settings.wireBright; wireCP.set(settings.wireColor); vtxCP.set(settings.vtxColor); edgCP.set(settings.edgColor);
   $('shotRes').value = settings.shotRes; $('shotAlpha').checked = settings.shotAlpha; $('shotHelpers').checked = settings.shotHelpers; updateShotDims();
-  $('bgCustom').value = settings.bg; setBg(settings.bg);
+  bgCP.set(settings.bg);
   setPreset(settings.preset);
 }
 function openSettings() {
@@ -2969,7 +3030,7 @@ function openSettings() {
   window.addEventListener('keydown', onKey, true); ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
   const set = (k, v, after) => { settings[k] = v; saveSettings(); if (after) after(); };
   const sel = (opts, val, fn) => { const s = h('select', {}, opts.map(([v, l]) => h('option', { value: v }, l))); s.value = val; s.onchange = () => fn(s.value); return s; };
-  const color = (val, fn) => h('input', { type: 'color', value: val, oninput: e => fn(e.target.value), style: 'width:44px;height:32px;padding:0;border:0;background:none;cursor:pointer' });
+  const color = (val, fn) => colorBtn(val, fn);
   const chk = (val, fn) => h('span', { class: 'sw2' }, h('input', { type: 'checkbox', checked: val, onchange: e => fn(e.target.checked) }), h('i'));
   const row = (label, ctl, hint) => h('div', { class: 'row', title: hint || '' }, h('label', { text: label }), ctl);
   const sec = t => h('h3', { text: t });
@@ -2977,7 +3038,7 @@ function openSettings() {
     h('h4', { text: 'Settings' }), h('p', { class: 'hint', style: 'margin:0 0 4px', text: 'General preferences, saved on this device and in backups. Model options (wireframe colours, units, screenshots, render preset) are in the viewer panel and remembered automatically.' }),
     sec('Appearance'),
     row('Theme', sel([['dark', 'Dark'], ['light', 'Light'], ['auto', 'Match system']], settings.theme, v => set('theme', v, applyTheme))),
-    row('Default viewport background', color(settings.bg, v => set('bg', v, () => { $('bgCustom').value = v; setBg(v); }))),
+    row('Default viewport background', color(settings.bg, v => set('bg', v, () => bgCP.set(v)))),
     sec('Dashboard colours'),
     row('Accent', color(settings.hudColor, v => set('hudColor', v, applyHud))),
     row('Secondary glow', color(settings.hudColor2, v => set('hudColor2', v, applyHud))),
@@ -3002,10 +3063,12 @@ loadSettings(); applySettings();
 { // viewer-panel options are remembered automatically (no duplicate controls in Settings)
   const keep = () => setTimeout(() => {
     settings.wireColor = wireCP.get(); settings.vtxColor = vtxCP.get(); settings.edgColor = edgCP.get();
+    settings.wireBright = +$('wireBright').value;
     settings.shotRes = $('shotRes').value; settings.shotAlpha = $('shotAlpha').checked; settings.shotHelpers = $('shotHelpers').checked;
     settings.preset = curPreset; saveSettings();
   }, 0);
   ['wireColor', 'vtxColor', 'edgColor'].forEach(id => { $(id).addEventListener('click', keep); $(id).addEventListener('input', keep); });
+  document.addEventListener('pointerup', keep); $('wireBright').addEventListener('input', keep);
   ['shotRes', 'shotAlpha', 'shotHelpers', 'preset'].forEach(id => $(id).addEventListener('change', keep));
 }
 

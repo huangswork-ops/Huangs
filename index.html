@@ -545,7 +545,7 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
     <div class="presets"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button></div>
     <div class="isub" id="toolHint" style="margin:6px 0"></div>
     <div id="measList"></div>
-    <h3 style="margin-top:12px">Pins</h3>
+    <h3 style="margin-top:12px" id="pinHead">Pins</h3>
     <div id="pinList"></div>
   </details>
 
@@ -3498,7 +3498,7 @@ function buildRef(kind) {
   const parts = [], P = (geo, x, y, z) => parts.push([geo, x, y, z]); let halfW = 32, H = 175;       // everything below is in centimetres
   if (kind === 'person') {
     P(new THREE.CylinderGeometry(9, 8, 85, 14), -10, 42.5, 0); P(new THREE.CylinderGeometry(9, 8, 85, 14), 10, 42.5, 0); P(new THREE.BoxGeometry(46, 58, 22), 0, 114, 0);
-    P(new THREE.BoxGeometry(9, 56, 10), -27, 114, 0); P(new THREE.BoxGeometry(9, 56, 10), 27, 114, 0); P(new THREE.SphereGeometry(11, 16, 12), 0, 163, 0);
+    P(new THREE.BoxGeometry(9, 56, 10), -27, 114, 0); P(new THREE.BoxGeometry(9, 56, 10), 27, 114, 0); P(new THREE.CylinderGeometry(5, 5, 14, 10), 0, 149, 0); P(new THREE.SphereGeometry(11, 16, 12), 0, 163, 0);
   } else if (kind === 'door') { P(new THREE.BoxGeometry(90, 200, 4), 0, 100, 0); halfW = 45; H = 200; }
   else if (kind === 'car') { P(new THREE.BoxGeometry(450, 70, 180), 0, 55, 0); P(new THREE.BoxGeometry(250, 55, 170), -20, 117, 0); halfW = 225; H = 145; }
   else { P(new THREE.CylinderGeometry(4.5, 4, 10, 20), 0, 5, 0); halfW = 5; H = 10; }
@@ -3560,7 +3560,7 @@ function openPinEditor(pin, anchor, isNew) {
   const done = () => { pin.t = ta.value.trim(); closePinEditor(); if (!pin.t && isNew) removePin(pin); else { savePins(); rebuildPins(); } };
   const pop = h('div', { class: 'pinpop' }, ta, h('div', { class: 'macts', style: 'margin:0' },
     h('button', { class: 'btn', onclick: () => { closePinEditor(); removePin(pin); } }, 'Delete'), h('button', { class: 'btn primary', onclick: done }, 'Save')));
-  document.body.append(pop); pinPop = pop;
+  document.body.append(pop); pinPop = pop; updateLabels();          // make sure the marker is positioned before measuring it
   const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, hh = pop.offsetHeight;
   pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left - w / 2 + 12)) + 'px';
   pop.style.top = (r.bottom + hh + 12 > window.innerHeight ? Math.max(8, r.top - hh - 10) : r.bottom + 10) + 'px';
@@ -3577,7 +3577,7 @@ function flyToPin(p) {
   flyTo(w.clone().add(dir.multiplyScalar(home.dist * 0.45)), w);
 }
 function renderToolLists() {
-  const ml = $('measList'), pl = $('pinList'); if (!ml || !pl) return; ml.textContent = ''; pl.textContent = '';
+  const ml = $('measList'), pl = $('pinList'); if (!ml || !pl) return; ml.textContent = ''; pl.textContent = ''; $('pinHead').hidden = !pinsOf().length;
   meas.forEach((m, i) => ml.append(h('div', { class: 'trow' }, h('span', { text: `Distance ${i + 1}: ${fmtCm(m.cm)}` }), h('button', { class: 'x', title: 'Remove', 'aria-label': 'Remove measurement', onclick: () => removeMeasure(m) }, '✕'))));
   pinsOf().forEach((p, i) => pl.append(h('div', { class: 'trow' }, h('button', { class: 'lk', title: 'Fly to this pin', onclick: () => flyToPin(p) }, `${i + 1}. ${p.t || '(empty)'}`),
     h('button', { class: 'x', title: 'Delete pin', 'aria-label': 'Delete pin', onclick: () => removePin(p) }, '✕'))));

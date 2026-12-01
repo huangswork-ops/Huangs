@@ -2,6 +2,13 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v1.9 V4 stage 1: model health, scale reference, measure, pins
+- **Model health** (Info tab): pick a budget — Web / Mobile / Desktop — and get a 0–100 score with a verdict plus pass / warn / fail rows (triangles, meshes, materials, textures, file size, largest texture, GPU texture memory, missing resources, textured meshes without UVs) and concrete fix hints (e.g. "reduce triangles by ~40%"). Budget choice is remembered.
+- **Scale reference** (View → Tools): translucent real-size Person (175 cm), Door, Car or Mug placed beside the model, honouring the model's unit. Drawn in the overlay layer so render modes never restyle it; hidden in screenshots unless "Include grid & axes" is on.
+- **Measure tool**: click two points on the model → distance in cm drawn as a line with a label; list with delete; Esc stops. Session-only.
+- **3D pins**: drop a pin on the model, type a note, click the numbered marker to edit. Stored on the asset (model-local position + face normal), markers hide when they face away, list with fly-to / delete, included in backups (sanitised).
+- Browser-tested on the sample: health report, reference, measure, pin create/save/persist across assets. Fixed during the test: a CSS class clash that displaced the top-bar button labels.
+
 ## 2026-12-01 — v1.8 First real browser test pass
 First time the app was actually run in a browser (loaded from GitHub into a clean page): start-up, library, dashboard, viewer, all six panel tabs, render modes, colour wheel, Settings, light theme, OBJ/STL import incl. missing-MTL detection, collections, drag & drop into a collection, filters and the storage manager all worked with **no console errors**. The AO camera-move fix from v1.7 was confirmed. Fixes from that pass:
 - **Filters:** a stray text "null" appeared in the filter bar when there were no tags; the size filter is now in **cm** (matches the viewer).

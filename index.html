@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Universal 3D Viewer</title>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root{
+    --bg:#0f1115; --panel:rgba(22,25,31,.92); --line:rgba(255,255,255,.09);
+    --text:#e8eaed; --muted:#9aa0aa; --accent:#6ea8ff; --accent-ink:#06111f;
+    --r:12px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+  #stage{position:fixed;inset:0}
+  canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+
+  .topbar{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;
+    padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));pointer-events:none;z-index:5}
+  .topbar>*{pointer-events:auto}
+  .title{font-weight:600;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    min-width:0;flex:1;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+  .title small{display:block;font-weight:400;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+  button,select,.btn{font:inherit;color:var(--text)}
+  .btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 13px;
+    cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);user-select:none;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;min-height:40px}
+  .btn:hover{border-color:rgba(255,255,255,.25)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+  .btn.on{border-color:var(--accent);color:var(--accent)}
+  .btn svg{width:18px;height:18px;flex:none}
+
+  .panel{position:fixed;z-index:6;background:var(--panel);border:1px solid var(--line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:auto;
+    -webkit-overflow-scrolling:touch}
+  /* desktop: right side panel */
+  .panel{top:64px;right:12px;bottom:12px;width:290px;border-radius:var(--r);padding:6px 14px 16px;
+    transition:transform .25s ease,opacity .25s}
+  .panel.hidden{transform:translateX(320px);opacity:0;pointer-events:none}
+  .grip{display:none}
+  h3{margin:16px 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:600}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;min-height:30px}
+  .row label{color:var(--text)}
+  .stats{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+  .stats dt{color:var(--muted)} .stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  select{background:#252932;border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-height:36px;max-width:150px}
+  input[type=range]{width:150px;accent-color:var(--accent);height:30px}
+  .sw{display:flex;gap:8px}
+  .sw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
+  .sw button.sel{border-color:var(--accent)}
+  .sw input[type=color]{width:30px;height:30px;border:none;padding:0;background:none;border-radius:50%;cursor:pointer}
+  /* switch */
+  .sw2{position:relative;width:42px;height:24px;flex:none}
+  .sw2 input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+  .sw2 i{position:absolute;inset:0;background:#3a3f4b;border-radius:12px;transition:.2s}
+  .sw2 i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+  .sw2 input:checked+i{background:var(--accent)} .sw2 input:checked+i::after{transform:translateX(18px)}
+  .views{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .views .btn{justify-content:center;padding:7px 4px;min-height:36px;font-size:13px}
+  .hint{color:var(--muted);font-size:12px;margin-top:14px}
+
+  .drop{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+    background:rgba(10,14,22,.78);border:3px dashed var(--accent);margin:10px;border-radius:20px;
+    font-size:22px;pointer-events:none}
+  .drop.show{display:flex}
+
+  .empty{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;
+    text-align:center;color:var(--muted);font-size:13px;pointer-events:none;width:max-content;max-width:90vw}
+  .toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);background:#3a1f24;border:1px solid #7a3a44;
+    padding:10px 14px;border-radius:10px;z-index:30;opacity:0;transition:.25s;max-width:90vw;pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.info{background:#1d2a3d;border-color:#35527c}
+  .loading{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;
+    background:rgba(10,12,16,.55);pointer-events:none}
+  .loading.show{display:flex}
+  .spin{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* mobile: bottom sheet */
+  @media (max-width:720px){
+    .panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:56vh;border-radius:18px 18px 0 0;
+      padding:0 16px max(20px,env(safe-area-inset-bottom));border-bottom:none}
+    .panel.hidden{transform:translateY(105%)}
+    .grip{display:block;position:sticky;top:0;height:26px;margin:0 -16px;background:var(--panel);z-index:1;cursor:pointer}
+    .grip::after{content:"";position:absolute;left:50%;top:10px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,255,255,.25)}
+    .btn .lbl{display:none}
+    .empty{bottom:max(20px,env(safe-area-inset-bottom))}
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div class="topbar">
+  <div class="title">Universal 3D Viewer<small id="subtitle">No model loaded</small></div>
+  <label class="btn primary" id="openBtn" for="fileInput">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <span class="lbl">Open</span>
+  </label>
+  <input type="file" id="fileInput" multiple hidden>
+  <button class="btn" id="fsBtn" title="Fullscreen" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+  </button>
+  <button class="btn" id="panelBtn" title="Controls">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    <span class="lbl">Controls</span>
+  </button>
+</div>
+
+<aside class="panel hidden" id="panel">
+  <div class="grip" id="grip"></div>
+
+  <h3>Model</h3>
+  <dl class="stats" id="stats"><dt>—</dt><dd>Nothing loaded</dd></dl>
+
+  <h3>Display</h3>
+  <div class="row"><label for="shading">Shading</label>
+    <select id="shading"><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option></select></div>
+  <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
+  <div class="row"><label>Grid</label><span class="sw2"><input type="checkbox" id="grid" checked><i></i></span></div>
+  <div class="row"><label>Axes</label><span class="sw2"><input type="checkbox" id="axes"><i></i></span></div>
+  <div class="row"><label>Auto-rotate</label><span class="sw2"><input type="checkbox" id="rotate"><i></i></span></div>
+  <div class="row"><label for="expo">Brightness</label><input type="range" id="expo" min="0.2" max="2.5" step="0.05" value="1"></div>
+  <div class="row"><label>Background</label>
+    <div class="sw" id="bgSw">
+      <button data-c="#0f1115" style="background:#0f1115" class="sel" aria-label="Dark"></button>
+      <button data-c="#2b303b" style="background:#2b303b" aria-label="Slate"></button>
+      <button data-c="#d9dde3" style="background:#d9dde3" aria-label="Light"></button>
+      <button data-c="#ffffff" style="background:#ffffff" aria-label="White"></button>
+      <input type="color" id="bgCustom" value="#0f1115" aria-label="Custom">
+    </div></div>
+
+  <div id="animBox" hidden>
+    <h3>Animation</h3>
+    <div class="row"><select id="clip" style="max-width:100%;flex:1"></select>
+      <button class="btn" id="playBtn" style="min-height:36px;padding:6px 12px">Pause</button></div>
+    <div class="row"><label for="speed">Speed</label><input type="range" id="speed" min="0.1" max="3" step="0.1" value="1"></div>
+  </div>
+
+  <h3>View</h3>
+  <div class="views">
+    <button class="btn" data-v="iso">Iso</button><button class="btn" data-v="front">Front</button><button class="btn" data-v="back">Back</button>
+    <button class="btn" data-v="left">Left</button><button class="btn" data-v="right">Right</button><button class="btn" data-v="top">Top</button>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="fitBtn" style="flex:1;justify-content:center">Fit to screen</button>
+    <button class="btn" id="sampleBtn" style="flex:1;justify-content:center">Load sample</button></div>
+
+  <p class="hint"><b>Formats:</b> GLB/glTF, OBJ(+MTL), STL, PLY, FBX, DAE, 3MF.<br>
+  For glTF/OBJ with separate textures or .bin files, select or drop all files together.<br>
+  <b>Touch:</b> 1 finger rotate · 2 fingers pan/zoom · double‑tap to refit.<br>
+  <b>Mouse:</b> left rotate · right pan · wheel zoom. Keys: F fit, W wireframe, G grid, Space spin.</p>
+</aside>
+
+<div class="empty" id="empty">Drop 3D files here, or tap <b>Open</b></div>
+<div class="drop" id="drop">Drop to open</div>
+<div class="loading" id="loading"><div class="spin"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0f1115');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
+camera.position.set(3, 2.5, 4);
+const headlight = new THREE.DirectionalLight(0xffffff, 0.8);
+camera.add(headlight); headlight.position.set(0.5, 1, 1);
+scene.add(camera);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.screenSpacePanning = true;
+controls.autoRotateSpeed = 1.5;
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+
+const holder = new THREE.Group(); scene.add(holder);
+let grid = null, axes = null;
+const clock = new THREE.Clock();
+let needsRender = true;
+let home = { pos: new THREE.Vector3(3,2.5,4), target: new THREE.Vector3(), dist: 6, size: 2 };
+let mixer = null, clips = [], action = null, playing = true;
+let currentModel = null, hasPoints = false;
+const wireOn = () => $('wire').checked;
+
+/* ---------- sizing ---------- */
+function resize() {
+  const w = stage.clientWidth || window.innerWidth, h = stage.clientHeight || window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  needsRender = true;
+}
+new ResizeObserver(resize).observe(stage);
+window.addEventListener('resize', resize);
+resize();
+
+/* ---------- helpers ---------- */
+const toastEl = $('toast'); let toastT;
+function toast(msg, kind = 'err', ms = 5000) {
+  toastEl.textContent = msg; toastEl.className = 'toast show ' + (kind === 'info' ? 'info' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+const loading = on => $('loading').classList.toggle('show', on);
+const fmtN = n => n.toLocaleString();
+const fmtBytes = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+const ext = n => (n.split('.').pop() || '').toLowerCase();
+const base = n => decodeURIComponent(n.split(/[\\/]/).pop().split('?')[0]).toLowerCase();
+
+function disposeObject(o) {
+  o.traverse(c => {
+    if (c.geometry) c.geometry.dispose();
+    const mats = c.material ? (Array.isArray(c.material) ? c.material : [c.material]) : [];
+    mats.forEach(m => {
+      for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); }
+      m.dispose();
+    });
+  });
+}
+
+/* ---------- framing ---------- */
+function gridColors() {
+  const c = scene.background; const lum = 0.2126*c.r + 0.7152*c.g + 0.0722*c.b;
+  return lum > 0.5 ? [0x666b75, 0xaab0ba] : [0x6b7280, 0x2c313b];
+}
+function rebuildHelpers(size) {
+  if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); }
+  if (axes) { scene.remove(axes); axes.geometry.dispose(); axes.material.dispose(); }
+  const span = Math.pow(10, Math.ceil(Math.log10(size * 2.2)));
+  const extent = span >= size * 4 ? span / 2 : span;
+  const [c1, c2] = gridColors();
+  grid = new THREE.GridHelper(extent, 20, c1, c2);
+  grid.material.transparent = true; grid.material.opacity = 0.6;
+  grid.visible = $('grid').checked; scene.add(grid);
+  axes = new THREE.AxesHelper(size * 0.6);
+  axes.visible = $('axes').checked; scene.add(axes);
+}
+function frame(obj) {
+  holder.position.set(0, 0, 0); holder.updateMatrixWorld(true);
+  let box = new THREE.Box3().setFromObject(obj);
+  if (box.isEmpty()) { box = new THREE.Box3(new THREE.Vector3(-1,-1,-1), new THREE.Vector3(1,1,1)); }
+  const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
+  holder.position.set(-center.x, -box.min.y, -center.z);
+  const radius = Math.max(size.length() / 2, 1e-6);
+  const fov = THREE.MathUtils.degToRad(camera.fov);
+  let dist = radius / Math.sin(fov / 2) * 0.95;
+  if (camera.aspect < 1) dist /= Math.max(camera.aspect, 0.45) * 0.9;
+  const target = new THREE.Vector3(0, size.y / 2, 0);
+  home = { pos: target.clone().add(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(dist)), target, dist, size: radius * 2 };
+  camera.near = dist / 200; camera.far = dist * 200; camera.updateProjectionMatrix();
+  controls.minDistance = dist * 0.02; controls.maxDistance = dist * 30;
+  camera.position.copy(home.pos); controls.target.copy(target); controls.update();
+  rebuildHelpers(radius * 2);
+  needsRender = true;
+  return size;
+}
+
+/* animated camera moves */
+let tween = null;
+function flyTo(pos, target, ms = 450) {
+  tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, s: performance.now(), ms };
+}
+const dirs = { iso:[1,.7,1], front:[0,0,1], back:[0,0,-1], left:[-1,0,0], right:[1,0,0], top:[0,1,0.0001] };
+function setView(name) {
+  const d = new THREE.Vector3(...dirs[name]).normalize();
+  flyTo(home.target.clone().add(d.multiplyScalar(home.dist)), home.target.clone());
+}
+const fit = () => flyTo(home.pos.clone(), home.target.clone());
+
+/* ---------- loading ---------- */
+const SUPPORTED = ['glb','gltf','obj','stl','ply','fbx','dae','3mf'];
+let blobUrls = [];
+
+async function loadFiles(fileList) {
+  const files = [...fileList];
+  if (!files.length) return;
+  const main = SUPPORTED.map(e => files.find(f => ext(f.name) === e)).find(Boolean);
+  if (!main) { toast('Unsupported file. Try GLB, glTF, OBJ, STL, PLY, FBX, DAE or 3MF.'); return; }
+
+  loading(true);
+  try {
+    blobUrls.forEach(u => URL.revokeObjectURL(u)); blobUrls = [];
+    const map = new Map();
+    for (const f of files) { if (f !== main) { const u = URL.createObjectURL(f); blobUrls.push(u); map.set(base(f.name), u); } }
+
+    const manager = new THREE.LoadingManager();
+    manager.setURLModifier(url => {
+      if (/^data:/.test(url)) return url;
+      return map.get(base(url)) || url;
+    });
+
+    const e = ext(main.name);
+    let obj, anims = [];
+    if (e === 'glb' || e === 'gltf') {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const l = new GLTFLoader(manager);
+      try { const m = await import('three/addons/libs/meshopt_decoder.module.js'); l.setMeshoptDecoder(m.MeshoptDecoder); } catch {}
+      const data = e === 'glb' ? await main.arrayBuffer() : await main.text();
+      const gltf = await new Promise((res, rej) => l.parse(data, '', res, rej));
+      obj = gltf.scene; anims = gltf.animations || [];
+    } else if (e === 'obj') {
+      const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js');
+      const l = new OBJLoader(manager);
+      const mtlFile = files.find(f => ext(f.name) === 'mtl');
+      if (mtlFile) {
+        const { MTLLoader } = await import('three/addons/loaders/MTLLoader.js');
+        const mats = new MTLLoader(manager).parse(await mtlFile.text(), '');
+        mats.preload(); l.setMaterials(mats);
+      }
+      obj = l.parse(await main.text());
+      obj.traverse(c => { if (c.isMesh && !c.geometry.attributes.normal) c.geometry.computeVertexNormals(); });
+    } else if (e === 'stl') {
+      const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
+      const g = new STLLoader(manager).parse(await main.arrayBuffer());
+      const mat = new THREE.MeshStandardMaterial({ color: 0xb8c0cc, roughness: 0.55, metalness: 0.1 });
+      if (g.hasColors) { mat.vertexColors = true; mat.color.set(0xffffff); }
+      obj = new THREE.Mesh(g, mat);
+    } else if (e === 'ply') {
+      const { PLYLoader } = await import('three/addons/loaders/PLYLoader.js');
+      const g = new PLYLoader(manager).parse(await main.arrayBuffer());
+      const hasCol = !!g.attributes.color;
+      if (g.index || (g.attributes.position.count % 3 === 0 && g.attributes.normal)) {
+        if (!g.attributes.normal) g.computeVertexNormals();
+        obj = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: hasCol ? 0xffffff : 0xb8c0cc, vertexColors: hasCol, roughness: 0.6, metalness: 0.05 }));
+      } else {
+        obj = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.01, vertexColors: hasCol, color: hasCol ? 0xffffff : 0xcfd6e0, sizeAttenuation: true }));
+      }
+    } else if (e === 'fbx') {
+      const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
+      obj = new FBXLoader(manager).parse(await main.arrayBuffer(), '');
+      anims = obj.animations || [];
+    } else if (e === 'dae') {
+      const { ColladaLoader } = await import('three/addons/loaders/ColladaLoader.js');
+      const c = new ColladaLoader(manager).parse(await main.text(), '');
+      obj = c.scene; anims = c.animations || [];
+    } else if (e === '3mf') {
+      const { ThreeMFLoader } = await import('three/addons/loaders/3MFLoader.js');
+      obj = new ThreeMFLoader(manager).parse(await main.arrayBuffer());
+    }
+    if (!obj) throw new Error('Nothing could be read from this file.');
+    // Z-up formats (STL/3MF/PLY usually) → rotate to Y-up so it sits on the grid
+    if (['stl', '3mf', 'ply'].includes(e)) obj.rotation.x = -Math.PI / 2;
+    show(obj, anims, main.name, main.size);
+  } catch (err) {
+    console.error(err);
+    toast('Could not open file: ' + (err && err.message ? err.message : err));
+  } finally { loading(false); }
+}
+
+/* ---------- show a model ---------- */
+function show(obj, anims, name, bytes) {
+  if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); }
+  if (mixer) { mixer.stopAllAction(); mixer = null; }
+  action = null; clips = anims || [];
+  currentModel = obj; holder.add(obj);
+
+  hasPoints = false; let tris = 0, verts = 0, meshes = 0; const mats = new Set();
+  obj.traverse(c => {
+    if (c.isPoints) { hasPoints = true; verts += c.geometry.attributes.position.count; }
+    if (c.isMesh) {
+      meshes++;
+      const g = c.geometry, pos = g.attributes.position; if (!pos) return;
+      verts += pos.count; tris += (g.index ? g.index.count : pos.count) / 3;
+      (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => mats.add(m));
+      if (c.isSkinnedMesh) c.frustumCulled = false;
+    }
+  });
+  const size = frame(obj);
+
+  $('stats').innerHTML = [
+    ['File', name], ['Size', fmtBytes(bytes)], ['Meshes', fmtN(meshes)],
+    ['Triangles', fmtN(Math.round(tris))], ['Vertices', fmtN(verts)], ['Materials', fmtN(mats.size)],
+    ['Dimensions', [size.x, size.y, size.z].map(v => +v.toPrecision(3)).join(' × ')],
+  ].map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join('');
+  [...$('stats').querySelectorAll('dd')].forEach((dd, i) => {
+    dd.textContent = [name, fmtBytes(bytes), fmtN(meshes), fmtN(Math.round(tris)), fmtN(verts), fmtN(mats.size),
+      [size.x, size.y, size.z].map(v => +v.toPrecision(3)).join(' × ')][i];
+  });
+  $('subtitle').textContent = name;
+  $('empty').style.display = 'none';
+  $('shading').disabled = hasPoints; if (hasPoints) { $('shading').value = 'orig'; }
+  applyShading(); applyWire();
+
+  // animations
+  $('animBox').hidden = !clips.length;
+  if (clips.length) {
+    mixer = new THREE.AnimationMixer(obj);
+    $('clip').innerHTML = clips.map((c, i) => `<option value="${i}"></option>`).join('');
+    [...$('clip').options].forEach((o, i) => o.textContent = clips[i].name || ('Clip ' + (i + 1)));
+    playClip(0);
+  }
+  needsRender = true;
+}
+function playClip(i) {
+  if (!mixer) return;
+  if (action) action.stop();
+  action = mixer.clipAction(clips[i]); action.reset().play(); action.paused = !playing;
+  $('playBtn').textContent = playing ? 'Pause' : 'Play';
+}
+
+/* ---------- display options ---------- */
+const clay = new THREE.MeshStandardMaterial({ color: 0xc4c9d2, roughness: 0.85, metalness: 0 });
+const normalMat = new THREE.MeshNormalMaterial();
+function applyShading() {
+  const v = $('shading').value;
+  scene.overrideMaterial = v === 'clay' ? clay : v === 'normal' ? normalMat : null;
+  needsRender = true;
+}
+function applyWire() {
+  const on = wireOn();
+  clay.wireframe = normalMat.wireframe = on;
+  if (currentModel) currentModel.traverse(c => {
+    if (!c.isMesh) return;
+    (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => { if (m) m.wireframe = on; });
+  });
+  needsRender = true;
+}
+$('shading').onchange = applyShading;
+$('wire').onchange = applyWire;
+$('grid').onchange = () => { if (grid) grid.visible = $('grid').checked; needsRender = true; };
+$('axes').onchange = () => { if (axes) axes.visible = $('axes').checked; needsRender = true; };
+$('rotate').onchange = () => { controls.autoRotate = $('rotate').checked; needsRender = true; };
+$('expo').oninput = e => { renderer.toneMappingExposure = +e.target.value; needsRender = true; };
+function setBg(c) {
+  scene.background.set(c);
+  document.querySelectorAll('#bgSw button').forEach(b => b.classList.toggle('sel', b.dataset.c === c));
+  if (grid) { const [c1, c2] = gridColors(); grid.material.dispose(); const g2 = new THREE.GridHelper(1, 20, c1, c2);
+    scene.remove(grid); grid.geometry.dispose(); grid = g2;
+    const sz = home.size; const span = Math.pow(10, Math.ceil(Math.log10(sz * 2.2))); const extent = span >= sz * 4 ? span / 2 : span;
+    grid.scale.setScalar(extent); grid.material.transparent = true; grid.material.opacity = 0.6; grid.visible = $('grid').checked; scene.add(grid); }
+  needsRender = true;
+}
+document.querySelectorAll('#bgSw button').forEach(b => b.onclick = () => { setBg(b.dataset.c); $('bgCustom').value = b.dataset.c; });
+$('bgCustom').oninput = e => setBg(e.target.value);
+
+$('clip').onchange = e => playClip(+e.target.value);
+$('playBtn').onclick = () => { playing = !playing; if (action) action.paused = !playing; $('playBtn').textContent = playing ? 'Pause' : 'Play'; };
+$('speed').oninput = e => { if (mixer) mixer.timeScale = +e.target.value; };
+document.querySelectorAll('.views [data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
+$('fitBtn').onclick = fit;
+
+/* ---------- sample model ---------- */
+function loadSample() {
+  const g = new THREE.Group();
+  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.6, 0.2, 256, 40),
+    new THREE.MeshPhysicalMaterial({ color: 0x4f8cff, metalness: 0.6, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1 }));
+  knot.position.y = 1.1;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.05, 0.2, 64), new THREE.MeshStandardMaterial({ color: 0xdedede, roughness: 0.4 }));
+  base.position.y = 0.1;
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.22, 48, 32), new THREE.MeshStandardMaterial({ color: 0xff6b4a, roughness: 0.3, metalness: 0.1 }));
+  ball.position.set(0.95, 0.31, 0.2);
+  g.add(base, knot, ball);
+  show(g, [], 'Sample scene', 0);
+  $('stats').querySelectorAll('dd')[1].textContent = 'built-in';
+}
+$('sampleBtn').onclick = loadSample;
+
+/* ---------- file input / drag & drop ---------- */
+$('fileInput').onchange = e => { loadFiles(e.target.files); e.target.value = ''; };
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; $('drop').classList.add('show'); });
+window.addEventListener('dragleave', e => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; $('drop').classList.remove('show'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', async e => {
+  e.preventDefault(); dragDepth = 0; $('drop').classList.remove('show');
+  const items = e.dataTransfer && e.dataTransfer.items;
+  let files = [];
+  if (items && items.length && items[0].webkitGetAsEntry) {
+    const walk = entry => new Promise(res => {
+      if (entry.isFile) entry.file(f => res([f]), () => res([]));
+      else if (entry.isDirectory) {
+        const r = entry.createReader(), all = [];
+        const read = () => r.readEntries(async es => {
+          if (!es.length) { res((await Promise.all(all.map(walk))).flat()); return; }
+          all.push(...es); read();
+        }, () => res([]));
+        read();
+      } else res([]);
+    });
+    const entries = [...items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+    files = (await Promise.all(entries.map(walk))).flat();
+  }
+  if (!files.length) files = [...e.dataTransfer.files];
+  loadFiles(files);
+});
+
+/* ---------- panel, fullscreen, keys ---------- */
+const panel = $('panel');
+$('panelBtn').onclick = () => { panel.classList.toggle('hidden'); $('panelBtn').classList.toggle('on', !panel.classList.contains('hidden')); };
+$('grip').onclick = () => { panel.classList.add('hidden'); $('panelBtn').classList.remove('on'); };
+if (window.innerWidth > 720) $('panelBtn').click();
+
+if (document.fullscreenEnabled) {
+  $('fsBtn').hidden = false;
+  $('fsBtn').onclick = () => {
+    try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } catch {}
+  };
+}
+window.addEventListener('keydown', e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'checkbox') return;
+  const k = e.key.toLowerCase();
+  if (k === 'f') fit();
+  else if (k === 'w') { $('wire').checked = !wireOn(); applyWire(); }
+  else if (k === 'g') { $('grid').checked = !$('grid').checked; $('grid').onchange(); }
+  else if (k === ' ') { e.preventDefault(); $('rotate').checked = !$('rotate').checked; $('rotate').onchange(); }
+});
+
+// double click / double tap → refit
+let lastTap = 0, tapXY = [0, 0], downXY = [0, 0];
+renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 8) return;
+  const now = performance.now();
+  if (now - lastTap < 320 && Math.hypot(e.clientX - tapXY[0], e.clientY - tapXY[1]) < 30) { fit(); lastTap = 0; }
+  else { lastTap = now; tapXY = [e.clientX, e.clientY]; }
+  // tap on canvas closes the mobile sheet
+  if (window.innerWidth <= 720 && !panel.classList.contains('hidden')) $('grip').click();
+});
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+controls.addEventListener('change', () => { needsRender = true; });
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); toast('Graphics context lost — reload the page if the view stays blank.'); });
+
+/* ---------- main loop ---------- */
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (tween) {
+    const t = Math.min((performance.now() - tween.s) / tween.ms, 1), k = 1 - Math.pow(1 - t, 3);
+    camera.position.lerpVectors(tween.p0, tween.p1, k); controls.target.lerpVectors(tween.t0, tween.t1, k);
+    if (t >= 1) tween = null; needsRender = true;
+  }
+  let animating = false;
+  if (mixer && playing) { mixer.update(dt); animating = true; }
+  const moved = controls.update();
+  if (needsRender || moved || animating || controls.autoRotate) { renderer.render(scene, camera); needsRender = false; }
+}
+tick();
+loadSample();
+
+// expose for quick debugging
+window.__viewer = { scene, camera, controls, loadFiles };
+</script>
+</body>
+</html>

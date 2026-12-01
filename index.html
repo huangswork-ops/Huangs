@@ -290,6 +290,19 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
 .sentinel{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 
 
+
+/* ===================== v0.8: rich notes ===================== */
+.rtb{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.rtb select,.rtbtn{min-height:32px;background:#1b1e25;border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;font-size:13px;padding:0 9px;cursor:pointer;max-width:112px}
+.rtbtn:hover,.rtb select:hover{border-color:rgba(110,168,255,.5)}
+.rtcols{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.rtcol{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.3);padding:0;cursor:pointer}
+.rtcols input[type=color]{width:26px;height:24px;padding:0;border:0;background:none;cursor:pointer}
+.rte{min-height:230px;max-height:55vh;overflow:auto;background:#12151a;border:1px solid var(--line);border-radius:8px;padding:10px 12px;outline:none;line-height:1.5;font-size:14px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.rte:focus{border-color:var(--accent)}.rte:empty::before{content:attr(data-ph);color:var(--muted)}
+.rte h1{font-size:1.5em;margin:.5em 0 .3em}.rte h2{font-size:1.25em;margin:.5em 0 .3em}.rte h3{font-size:1.08em;margin:.5em 0 .3em}
+.rte ul,.rte ol{padding-left:22px;margin:.4em 0}.rte a{color:var(--accent);text-decoration:underline}.rte blockquote{margin:.4em 0;padding-left:10px;border-left:3px solid var(--line)}
+
 </style>
 </head>
 <body class="in-lib">
@@ -352,7 +365,7 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
 <button class="phandle" id="phandle" title="Show / hide panel" aria-label="Show or hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="info">Info</button></div>
+  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="info">Info</button><button data-tab="notes">Notes</button></div>
   <div class="tab on" id="tab-view">
 
   <h3>Model</h3>
@@ -459,9 +472,16 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
       <div class="row"><input type="text" id="tagInp" list="tagList" placeholder="Add a tag, press Enter" autocomplete="off" maxlength="30" aria-label="Add tag">
         <button class="btn" id="tagAdd" style="min-height:36px">Add</button></div>
       <datalist id="tagList"></datalist>
+    </div>
+  </div>
+  <div class="tab" id="tab-notes">
+    <p class="hint" id="notesNone" style="margin-top:6px">Open an asset from the library to write notes about it.</p>
+    <div id="notesBody" hidden>
       <h3>Notes</h3>
-      <textarea id="notesTa" placeholder="e.g. Use for sci-fi city project. Retopology needed." aria-label="Notes"></textarea>
+      <div class="rtb" id="rtb"></div>
+      <div class="rte" id="notesEd" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Write notes about this asset — headings, lists, colours and links are supported."></div>
       <p class="hint" id="notesHint" style="margin-top:6px"></p>
+      <p class="hint" style="margin-top:2px">Saved automatically with this asset on this device. Ctrl/Cmd-click a link to open it.</p>
     </div>
   </div>
   <div class="pfoot" id="pfoot" hidden>
@@ -2088,8 +2108,8 @@ async function editTags(a) {
 }
 function renderInfo() {
   const a = currentAsset;
-  $('infoNone').hidden = !!a; $('infoBody').hidden = !a;
-  if (!a) return;
+  $('infoNone').hidden = !!a; $('infoBody').hidden = !a; $('notesNone').hidden = !!a; $('notesBody').hidden = !a;
+  if (!a) { loadNotes(null); return; }
   const box = $('infoThumbs'); box.textContent = '';
   const t = thumbURLs.get(a.id);
   if (t) VIEW_KEYS.forEach(k => { if (!t[k]) return; const im = h('img', { src: t[k], alt: k, title: VIEW_LABELS[k], onclick: () => openImage(t[k], `${a.name} — ${k}`) }); box.append(im); });
@@ -2104,7 +2124,7 @@ function renderInfo() {
   (a.tags || []).forEach(tag => chips.append(h('span', { class: 'chip rm', title: 'Remove tag', onclick: () => setTags(a, (a.tags || []).filter(x => x !== tag)) }, tag + ' ×')));
   if (!(a.tags || []).length) chips.append(h('span', { class: 'hint', style: 'margin:0', text: 'No tags yet.' }));
   $('tagList').textContent = ''; allTags().forEach(tg => $('tagList').append(h('option', { value: tg.name })));
-  if (document.activeElement !== $('notesTa')) $('notesTa').value = a.notes || '';
+  loadNotes(a);
 }
 function addTagFromInput() {
   const a = currentAsset, v = $('tagInp').value; if (!a) return;
@@ -2113,10 +2133,106 @@ function addTagFromInput() {
 }
 $('tagInp').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTagFromInput(); } });
 $('tagAdd').onclick = addTagFromInput;
-let notesTimer = 0;
-const saveNotes = () => { clearTimeout(notesTimer); const a = currentAsset; if (!a) return; const v = $('notesTa').value; if ((a.notes || '') === v) return; a.notes = v; saveAsset(a); $('notesHint').textContent = 'Saved on this device.'; };
-$('notesTa').addEventListener('input', () => { clearTimeout(notesTimer); $('notesHint').textContent = ''; notesTimer = setTimeout(saveNotes, 600); });
-$('notesTa').addEventListener('blur', saveNotes);
+/* ---------- V3: rich notes workspace (contentEditable + whitelist sanitiser, per asset, autosave) ---------- */
+const NOTE_SIZES = { 1: '10px', 2: '12px', 3: '14px', 4: '16px', 5: '20px', 6: '26px', 7: '34px' };
+const NOTE_KEEP = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'H1', 'H2', 'H3', 'P', 'DIV', 'BR', 'UL', 'OL', 'LI', 'A', 'BLOCKQUOTE']);
+const NOTE_BLOCK = new Set(['P', 'DIV', 'LI', 'H1', 'H2', 'H3', 'BR', 'BLOCKQUOTE']);
+const NOTE_DROP = /^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|NOSCRIPT|SVG|MATH|LINK|META|FORM|INPUT|BUTTON|TEXTAREA|SELECT)$/;
+const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function cleanColor(v) {
+  v = String(v || '').trim().toLowerCase();
+  return /^#[0-9a-f]{3,8}$/.test(v) || /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)$/.test(v) ? v : '';
+}
+/** Whitelist sanitiser: rebuilds the notes from scratch, so nothing the source contained can survive except what is listed here. */
+function sanitizeNotes(html) {
+  if (typeof DOMParser === 'undefined' || typeof html !== 'string' || !html) return { html: '', text: '' };
+  const doc = new DOMParser().parseFromString('<!doctype html><body>' + html.slice(0, 300000), 'text/html');
+  const out = document.createElement('div'); let text = '', nodes = 0;
+  const walk = (src, dst, depth) => {
+    for (const n of [...src.childNodes]) {
+      if (++nodes > 20000 || depth > 40) return;
+      if (n.nodeType === 3) { dst.append(document.createTextNode(n.nodeValue)); text += n.nodeValue; continue; }
+      if (n.nodeType !== 1) continue;
+      const tag = n.tagName.toUpperCase();
+      if (NOTE_DROP.test(tag)) continue;
+      let el = null;
+      if (tag === 'FONT' || tag === 'SPAN') {
+        const col = cleanColor(tag === 'FONT' ? n.getAttribute('color') : n.style && n.style.color);
+        let fs = '';
+        if (tag === 'FONT') fs = NOTE_SIZES[parseInt(n.getAttribute('size'), 10)] || '';
+        else if (n.style && /^\d{1,2}(\.\d)?px$/.test(n.style.fontSize) && parseFloat(n.style.fontSize) >= 8 && parseFloat(n.style.fontSize) <= 48) fs = n.style.fontSize;
+        const st = (col ? `color:${col};` : '') + (fs ? `font-size:${fs};` : '');
+        if (st) { el = document.createElement('span'); el.setAttribute('style', st); }
+      } else if (NOTE_KEEP.has(tag)) {
+        el = document.createElement(tag.toLowerCase());
+        if (tag === 'A') {
+          let ok = false;
+          try { const u = new URL(n.getAttribute('href') || '', 'https://invalid.example/'); if (/^(https?:|mailto:)$/.test(u.protocol) && u.host !== 'invalid.example' || u.protocol === 'mailto:') { el.setAttribute('href', u.href); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); ok = true; } } catch {}
+          if (!ok) el = null;
+        }
+      }
+      if (el) { dst.append(el); walk(n, el, depth + 1); } else walk(n, dst, depth + 1);
+      if (NOTE_BLOCK.has(tag)) text += '\n';
+    }
+  };
+  walk(doc.body, out, 0);
+  return { html: out.innerHTML, text: text.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim() };
+}
+const plainToHtml = t => String(t || '').split('\n').map(l => `<div>${l ? escHtml(l) : '<br>'}</div>`).join('');
+let notesAsset = null, notesDirty = false, notesTimer = 0, savedRange = null;
+function saveNotes() {
+  clearTimeout(notesTimer); const a = notesAsset; if (!a || !notesDirty) return; notesDirty = false;
+  const r = sanitizeNotes($('notesEd').innerHTML);
+  a.notesHtml = r.html; a.notes = r.text.slice(0, 100000); saveAsset(a);
+  $('notesHint').textContent = 'Saved on this device · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+function loadNotes(a) {
+  if (notesAsset === a) return;                       // same asset: never touch the editor while it is being used
+  saveNotes(); notesAsset = a; notesDirty = false; savedRange = null;
+  $('notesEd').innerHTML = a ? (a.notesHtml ? sanitizeNotes(a.notesHtml).html : plainToHtml(a.notes)) : '';
+  $('notesHint').textContent = '';
+}
+document.addEventListener('selectionchange', () => {
+  const s = getSelection(), ed = $('notesEd'); if (s && s.rangeCount && ed.contains(s.anchorNode)) savedRange = s.getRangeAt(0).cloneRange();
+});
+function restoreSel() { const ed = $('notesEd'); ed.focus(); if (savedRange) { const s = getSelection(); s.removeAllRanges(); s.addRange(savedRange); } }
+function rte(cmd, val) {
+  restoreSel(); try { document.execCommand('styleWithCSS', false, false); document.execCommand(cmd, false, val); } catch (e) { logErr('rte ' + cmd, e); }
+  notesDirty = true; clearTimeout(notesTimer); notesTimer = setTimeout(saveNotes, 600);
+}
+async function rteLink() {
+  const had = savedRange && !savedRange.collapsed;
+  let u = await askText('Link address', 'https://', 'https://example.com', 'Insert'); if (!u || u === 'https://') return;
+  if (!/^(https?:|mailto:)/i.test(u)) u = 'https://' + u;
+  try { new URL(u); } catch { toast('That is not a valid link.'); return; }
+  if (!/^(https?:|mailto:)/i.test(new URL(u).protocol)) { toast('Only http, https and mail links are allowed.'); return; }
+  if (had) rte('createLink', u); else rte('insertHTML', `<a href="${escHtml(u)}">${escHtml(u)}</a>`);
+}
+(function buildRte() {
+  const bar = $('rtb'), ed = $('notesEd');
+  const btn = (label, title, fn, css) => h('button', { class: 'rtbtn', title, 'aria-label': title, style: css || '', onmousedown: e => e.preventDefault(), onclick: fn }, label);
+  const sel = (title, opts, fn) => { const s = h('select', { title, 'aria-label': title }, opts.map(([v, l]) => h('option', { value: v }, l))); s.onchange = () => { fn(s.value); s.selectedIndex = 0; }; return s; };
+  bar.append(
+    sel('Heading', [['', 'Style'], ['div', 'Normal text'], ['h1', 'Heading 1'], ['h2', 'Heading 2'], ['h3', 'Heading 3']], v => v && rte('formatBlock', v)),
+    sel('Font size', [['', 'Size'], ['2', 'Small'], ['3', 'Normal'], ['5', 'Large'], ['6', 'Huge']], v => v && rte('fontSize', v)),
+    btn('B', 'Bold (Ctrl+B)', () => rte('bold'), 'font-weight:700'), btn('I', 'Italic (Ctrl+I)', () => rte('italic'), 'font-style:italic'), btn('U', 'Underline (Ctrl+U)', () => rte('underline'), 'text-decoration:underline'),
+    btn('• List', 'Bulleted list', () => rte('insertUnorderedList')), btn('1. List', 'Numbered list', () => rte('insertOrderedList')),
+    btn('Link', 'Insert link', rteLink), btn('Unlink', 'Remove link', () => rte('unlink')), btn('Clear', 'Clear formatting', () => { rte('removeFormat'); rte('formatBlock', 'div'); }));
+  const colors = h('div', { class: 'rtcols' }, h('span', { class: 'isub', text: 'Text colour' }));
+  ['#ffffff', '#9aa0aa', '#ff6b6b', '#ffb347', '#ffd633', '#4cd964', '#4d8dff', '#c77dff'].forEach(c => colors.append(h('button', { class: 'rtcol', title: c, 'aria-label': 'Colour ' + c, style: `background:${c}`, onmousedown: e => e.preventDefault(), onclick: () => rte('foreColor', c) })));
+  const cust = h('input', { type: 'color', value: '#ff6b6b', title: 'Custom colour', 'aria-label': 'Custom colour' }); cust.onchange = () => rte('foreColor', cust.value);
+  colors.append(cust); bar.after(colors);
+  ed.addEventListener('input', () => { notesDirty = true; $('notesHint').textContent = ''; clearTimeout(notesTimer); notesTimer = setTimeout(saveNotes, 600); });
+  ed.addEventListener('blur', saveNotes);
+  ed.addEventListener('paste', e => {                 // pasted content goes through the same sanitiser
+    e.preventDefault(); const cd = e.clipboardData; if (!cd) return;
+    const html = cd.getData('text/html'), clean = html ? sanitizeNotes(html).html : plainToHtml(cd.getData('text/plain'));
+    document.execCommand('insertHTML', false, clean); notesDirty = true;
+  });
+  ed.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a'); if (a && (e.ctrlKey || e.metaKey) && a.href) { e.preventDefault(); window.open(a.href, '_blank', 'noopener,noreferrer'); } });
+})();
+window.addEventListener('pagehide', saveNotes);
+
 
 /* ---------- V3: favorites, selection, drag & drop, collection covers, filters ---------- */
 const newFilters = () => ({ fmt: new Set(), tags: new Set(), cols: new Set(), fav: false, tris: ['', ''], verts: ['', ''], size: ['', ''], dim: ['', ''] });
@@ -2429,7 +2545,7 @@ function assetMenu(anchor, a) {
 const APP_VERSION = 'v0.6';
 const BK_MAGIC = 'A3DLIB01', BK_SETTING_KEYS = ['lib.view', 'lib.sort', 'dispUnit', 'viewer.settings'];
 const BK_ASSET_FIELDS = ['id', 'name', 'ext', 'mainName', 'size', 'fileCount', 'tris', 'verts', 'meshes', 'materials', 'textures', 'dims', 'unit', 'importedAt',
-  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'tags', 'favorite'];
+  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'notesHtml', 'tags', 'favorite'];
 function packContainer(hdr, payload) {
   const hj = new TextEncoder().encode(JSON.stringify(hdr)), pre = new Uint8Array(16);
   pre.set(new TextEncoder().encode(BK_MAGIC), 0);
@@ -2501,7 +2617,7 @@ function sanitizeAsset(r) {
     size: cleanNum(r.size), fileCount: cleanNum(r.fileCount) || 1, tris: cleanNum(r.tris), verts: cleanNum(r.verts), meshes: cleanNum(r.meshes), materials: cleanNum(r.materials),
     textures: cleanNum(r.textures), dims, unit: UNIT_M[r.unit] ? r.unit : 'm', importedAt: cleanNum(r.importedAt) || Date.now(),
     collectionIds: (Array.isArray(r.collectionIds) ? r.collectionIds : []).filter(x => typeof x === 'string'),
-    openCount: cleanNum(r.openCount), lastOpenedAt: cleanNum(r.lastOpenedAt) || undefined, notes: cleanStr(r.notes, 100000), tags, favorite: !!r.favorite };
+    openCount: cleanNum(r.openCount), lastOpenedAt: cleanNum(r.lastOpenedAt) || undefined, notes: cleanStr(r.notes, 100000), notesHtml: typeof r.notesHtml === 'string' ? sanitizeNotes(r.notesHtml).html : '', tags, favorite: !!r.favorite };
 }
 async function restoreBackup(bk, mode) {
   const { hdr, slice } = bk, out = { added: 0, merged: 0, skipped: 0, failed: 0, cols: 0 };
@@ -2531,7 +2647,7 @@ async function restoreBackup(bk, mode) {
         if (have) {                                           // merge: keep local data, fill the gaps
           const tg = new Map([...(have.tags || []), ...r.tags].map(t => [t.toLowerCase(), t]));
           have.tags = [...tg.values()]; have.collectionIds = [...new Set([...(have.collectionIds || []), ...r.collectionIds])];
-          if (!have.notes && r.notes) have.notes = r.notes;
+          if (!have.notes && !have.notesHtml && (r.notes || r.notesHtml)) { have.notes = r.notes; have.notesHtml = r.notesHtml; }
           have.favorite = !!(have.favorite || r.favorite);
           have.openCount = Math.max(have.openCount || 0, r.openCount); have.lastOpenedAt = Math.max(have.lastOpenedAt || 0, r.lastOpenedAt || 0) || undefined;
           await db.put('assets', have); out.merged++; continue;
@@ -2698,7 +2814,7 @@ if (document.fullscreenEnabled) {
   };
 }
 window.addEventListener('keydown', e => {
-  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'checkbox') return;
+  if ((/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'checkbox') || e.target.isContentEditable) return;
   if (currentView !== 'viewer') {
     if (e.key === '/') { e.preventDefault(); $('q').focus(); }
     else if (e.key === 'Escape') selClear();

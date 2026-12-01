@@ -2,6 +2,15 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.8 (V3 step E) Rich notes workspace
+- New **Notes** tab in the viewer panel (the plain text box in Info is gone). Per-asset rich-text editor with toolbar: **Style** (Normal / Heading 1–3), **Size** (Small / Normal / Large / Huge), **B**, *I*, <u>U</u>, text colour (8 swatches + custom colour picker), bulleted list, numbered list, Link / Unlink, Clear formatting.
+- **Autosave** 0.6 s after typing, on leaving the editor and when the page is hidden; "Saved on this device · time" shows under the editor. Notes belong to the asset they were written for (switching assets saves the old one first, then loads the new one).
+- Stored as sanitised HTML in `notesHtml` on the asset record, with a plain-text copy in `notes` so library search (`note:`) keeps working. Older plain notes open as paragraphs automatically.
+- **Safety:** everything is rebuilt through a whitelist sanitiser on save, load, paste and backup restore — only basic text/heading/list/link elements, colour and font-size styles survive; scripts, event handlers, images, frames and non-http(s)/mailto links are dropped. Links open in a new tab (Ctrl/Cmd-click inside the editor).
+- Keyboard shortcuts (F, W, G, Space) no longer fire while typing in the editor.
+- Backups include `notesHtml` (sanitised again on restore).
+- Not browser-tested; the sanitiser needs a DOM so it was reviewed, not unit-tested.
+
 ## 2026-12-01 — v0.7 (V3 steps B–D, part) Favorites, multi-select, drag & drop, covers, filters
 - **Favorites:** ★ on every card / list row (shown on hover, always on when favorited), a **★ Favorites** entry in the sidebar, and Favorite / Unfavorite in the card menu and the bulk bar.
 - **Multi-select:** tick box on each card (top-left); Ctrl/Cmd-click toggles; Shift-click selects a range in the current order; once something is selected a plain click toggles instead of opening (double-check: use the ⋯ menu → Open). Ctrl/Cmd+A selects everything in view, Esc or clicking empty space clears. A bulk bar appears: Favorite, Add to collection, Remove from this collection, Tags…, Delete…, Select all N, Clear.

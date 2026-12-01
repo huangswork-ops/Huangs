@@ -2,7 +2,7 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
-## 2026-12-01 — v0.2 Personal Asset Library (work in progress, see test notes)
+## 2026-12-01 — v0.2 Personal Asset Library (published, awaiting first in-browser test)
 Plan: `docs/PLAN-v0.2.md`. Existing viewer functionality kept; only `index.html` changed.
 
 **Stage 1 — library**
@@ -24,6 +24,10 @@ Plan: `docs/PLAN-v0.2.md`. Existing viewer functionality kept; only `index.html`
 
 **Stage 5 — screenshot**
 - PNG at 1K/2K/4K (long side), optional transparent background and grid/axes, using the current camera. Saved through the platform `downloads` capability.
+
+### Test status
+- Done: JS syntax check (node), every `$("id")` resolves to an element in the HTML.
+- **Not yet done: running it in a browser.** The build sandbox has no network (cannot load three.js) and neither the built-in browser (not signed in to claude.ai) nor Claude in Chrome (extension not connected) could open the private page. First manual pass should cover: import GLB / OBJ+MTL+textures / STL / PLY / FBX, thumbnails, rename/delete, collections, search, material highlight, texture preview, wire/vertex/edge modes, PNG export at 1K/2K/4K + transparent, mobile layout.
 
 ### Behaviour changes to be aware of
 - Wireframe now draws in one chosen colour (was: each material's own colour) so topology is readable.

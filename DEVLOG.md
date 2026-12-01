@@ -10,6 +10,7 @@ First time the app was actually run in a browser (loaded from GitHub into a clea
 - **Dashboard** level started at 2 with a single asset; now level 1; stat tiles wrap better.
 - **Light theme:** the viewer top bar and panel handle sit over the dark 3D view, so they are no longer inverted (title was unreadable); gradient palette buttons keep their colours.
 - Colour-wheel base swatches fit on one row; shorter empty-collections text.
+- Library footer links no longer break mid-label on phones.
 - Known: in clay-style modes (incl. AO) the grid is drawn with the override material and is barely visible.
 
 ## 2026-12-01 — v1.7 AO fix, wireframe brightness, colour wheel

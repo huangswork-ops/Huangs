@@ -186,6 +186,48 @@ body.in-lib #library{display:flex}
   .search{order:5;flex-basis:100%;max-width:none}
   .lib-head .btn .lbl{display:inline}
 }
+
+/* ===================== v0.2: panel tabs + inspectors ===================== */
+.tabs{display:flex;gap:4px;position:sticky;top:0;z-index:2;background:var(--panel);padding:8px 0 6px;margin:0}
+.tabs button{flex:1;background:none;border:0;color:var(--muted);padding:8px 4px;border-radius:8px;cursor:pointer;font:inherit}
+.tabs button.on{background:#2a3140;color:var(--text)}
+.tab{display:none}.tab.on{display:block}
+.ilist{display:flex;flex-direction:column;gap:4px}
+.irow{display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;cursor:pointer;border:1px solid transparent;background:#1b1e25}
+.irow:hover{border-color:rgba(110,168,255,.4)}
+.irow.sel{border-color:var(--accent);background:#222b3d}
+.sw3{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);flex:none}
+.imain{flex:1;min-width:0}
+.inm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isub{color:var(--muted);font-size:12px}
+.ic{color:var(--muted);font-size:12px;white-space:nowrap}
+.mdet{margin:2px 0 6px;padding:8px 10px;background:#161920;border-radius:8px}
+.tthumb{width:48px;height:48px;border-radius:6px;flex:none;object-fit:contain;background:repeating-conic-gradient(#2a2e36 0 25%,#1d2026 0 50%) 0 0/12px 12px}
+.chipbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.fchip{background:#1b1e25;border:1px solid var(--line);border-radius:14px;padding:4px 10px;font-size:12px;color:var(--muted);cursor:pointer;font-family:inherit}
+.fchip.on{border-color:var(--accent);color:var(--accent)}
+.tlb .tbox{background:#1a1d24;border:1px solid var(--line);border-radius:14px;width:min(96vw,1100px);max-height:94vh;display:flex;flex-direction:column;padding:14px;gap:10px}
+.thead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools .btn{min-height:34px;padding:5px 12px}
+.tview{flex:1;min-height:200px;overflow:auto;border-radius:10px;display:flex;background:repeating-conic-gradient(#2a2e36 0 25%,#1d2026 0 50%) 0 0/16px 16px}
+.tview canvas{margin:auto;image-rendering:auto;display:block}
+.tview.fit canvas{max-width:100%;max-height:calc(94vh - 170px);width:auto;height:auto}
+@media (max-width:720px){.tabs{top:26px}}
+
+/* ===================== v0.2: topology tools ===================== */
+.row.col{flex-direction:column;align-items:flex-start;gap:6px}
+.cpick{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.cp{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.18);padding:0;cursor:pointer}
+.cp.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(110,168,255,.7)}
+.cpick input[type=color]{width:28px;height:28px;border:none;padding:0;background:none;border-radius:50%;cursor:pointer}
+.sopts{margin:2px 0 8px;padding:4px 10px 6px;background:#161920;border-radius:8px}
+.sopts .row{margin:6px 0}
+.sopts input[type=range]{width:140px}
+.sopts output{width:34px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.presets{display:flex;gap:6px;margin:8px 0}
+.presets .btn{flex:1;justify-content:center;min-height:36px;padding:6px 4px;font-size:13px}
+.panel{width:310px}
 </style>
 </head>
 <body class="in-lib">
@@ -242,15 +284,22 @@ body.in-lib #library{display:flex}
 
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
+  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button></div>
+  <div class="tab on" id="tab-view">
 
   <h3>Model</h3>
   <dl class="stats" id="stats"><dt>—</dt><dd>Nothing loaded</dd></dl>
   <div class="tstrip" id="tstrip"></div>
+  <div class="row"><label for="srcUnit" title="What one unit in the file means">Model units are</label>
+    <select id="srcUnit"><option value="mm">millimeters</option><option value="cm">centimeters</option><option value="m">meters</option></select></div>
+  <div class="row"><label for="dispUnit">Show dimensions in</label>
+    <select id="dispUnit"><option value="auto">As modeled</option><option value="mm">Millimeters</option><option value="cm">Centimeters</option><option value="m">Meters</option></select></div>
 
   <h3>Display</h3>
   <div class="row"><label for="shading">Shading</label>
     <select id="shading"><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option></select></div>
   <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
+  <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div></div>
   <div class="row"><label>Grid</label><span class="sw2"><input type="checkbox" id="grid" checked><i></i></span></div>
   <div class="row"><label>Axes</label><span class="sw2"><input type="checkbox" id="axes"><i></i></span></div>
   <div class="row"><label>Auto-rotate</label><span class="sw2"><input type="checkbox" id="rotate"><i></i></span></div>
@@ -263,6 +312,23 @@ body.in-lib #library{display:flex}
       <button data-c="#ffffff" style="background:#ffffff" aria-label="White"></button>
       <input type="color" id="bgCustom" value="#0f1115" aria-label="Custom">
     </div></div>
+
+  <h3>Topology</h3>
+  <div class="presets"><button class="btn" id="pEdges">Edges only</button><button class="btn" id="pVerts">Vertices only</button><button class="btn" id="pReset">Reset</button></div>
+  <div class="row"><label>Show surface</label><span class="sw2"><input type="checkbox" id="surf" checked><i></i></span></div>
+  <div class="row"><label>Vertices</label><span class="sw2"><input type="checkbox" id="vtx"><i></i></span></div>
+  <div class="sopts" id="vtxOpts" hidden>
+    <div class="row col"><label>Vertex color</label><div id="vtxColor"></div></div>
+    <div class="row"><label for="vtxSize">Vertex size</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="vtxSize" min="1" max="14" step="0.5" value="3"><output id="vtxSizeV">3</output></span></div>
+  </div>
+  <div class="row"><label>Edges</label><span class="sw2"><input type="checkbox" id="edg"><i></i></span></div>
+  <div class="sopts" id="edgOpts" hidden>
+    <div class="row col"><label>Edge color</label><div id="edgColor"></div></div>
+    <div class="row"><label for="edgThick">Thickness</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgThick" min="1" max="8" step="0.5" value="1"><output id="edgThickV">1</output></span></div>
+    <div class="row"><label for="edgAngle">Crease angle</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgAngle" min="1" max="89" step="1" value="20"><output id="edgAngleV">20°</output></span></div>
+  </div>
+  <div class="row"><label>See-through overlays</label><span class="sw2"><input type="checkbox" id="xray"><i></i></span></div>
+  <p class="hint">Edges draw where faces meet at more than the crease angle (use 1° to see every hard edge). Vertex/edge overlays show the bind pose on animated skinned meshes.</p>
 
   <div id="animBox" hidden>
     <h3>Animation</h3>
@@ -283,6 +349,18 @@ body.in-lib #library{display:flex}
   For glTF/OBJ with separate textures or .bin files, select or drop all files together.<br>
   <b>Touch:</b> 1 finger rotate · 2 fingers pan/zoom · double‑tap to refit.<br>
   <b>Mouse:</b> left rotate · right pan · wheel zoom. Keys: F fit, W wireframe, G grid, Space spin.</p>
+  </div>
+  <div class="tab" id="tab-mat">
+    <h3 id="matHead">Materials</h3>
+    <div class="ilist" id="matList"></div>
+    <p class="hint">Select a material to highlight every mesh that uses it. Select it again to clear.</p>
+  </div>
+  <div class="tab" id="tab-tex">
+    <h3 id="texHead">Textures</h3>
+    <div class="chipbar" id="texFilter"></div>
+    <div class="ilist" id="texList"></div>
+    <p class="hint">Tap a texture for a large preview with R / G / B / A channel views. File size is shown when the source file reports it.</p>
+  </div>
 </aside>
 
 <div class="empty" id="empty">Drop 3D files here, or tap <b>Open</b></div>
@@ -337,6 +415,7 @@ function resize() {
   const w = stage.clientWidth || window.innerWidth, h = stage.clientHeight || window.innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (typeof updateLineRes === 'function') updateLineRes();
   needsRender = true;
 }
 new ResizeObserver(resize).observe(stage);
@@ -742,12 +821,14 @@ function show(obj, anims, name, bytes, asset = null) {
   obj.traverse(c => { if (c.isSkinnedMesh) c.frustumCulled = false; });
   const size = frame(obj);
 
-  renderStats(name, bytes, st, size);
+  curStats = { name, bytes, st, size }; $('srcUnit').value = curUnit(); renderStats();
   renderThumbStrip(asset);
   $('subtitle').textContent = name;
   $('empty').style.display = 'none';
   $('shading').disabled = hasPoints; if (hasPoints) { $('shading').value = 'orig'; }
   applyShading(); applyWire();
+  currentTris = st.tris;
+  resetOverlays(); buildInspectors(obj); applyTopology();
 
   // animations
   $('animBox').hidden = !clips.length;
@@ -759,18 +840,36 @@ function show(obj, anims, name, bytes, asset = null) {
   }
   needsRender = true;
 }
-function renderStats(name, bytes, st, size) {
-  const rows = [
-    ['File', name], ['Size', bytes ? fmtBytes(bytes) : 'built-in'], ['Meshes', fmtN(st.meshes)],
-    ['Triangles', fmtN(st.tris)], ['Vertices', fmtN(st.verts)], ['Materials', fmtN(st.mats.size)],
-    ['Dimensions', [size.x, size.y, size.z].map(v => +v.toPrecision(3)).join(' × ')],
-  ];
+/* statistics + unit display */
+const UNIT_M = { mm: 0.001, cm: 0.01, m: 1 };
+let curStats = null, tmpUnit = 'm', dispUnit = 'auto';
+try { dispUnit = localStorage.getItem('dispUnit') || 'auto'; } catch {}
+const curUnit = () => (currentAsset && currentAsset.unit) || tmpUnit;
+const fmtLen = x => Math.abs(x) >= 1e5 ? Math.round(x).toLocaleString() : String(+x.toPrecision(4));
+function renderStats() {
   const dl = $('stats'); dl.textContent = '';
+  if (!curStats) return;
+  const { name, bytes, st, size } = curStats;
+  const disp = dispUnit === 'auto' ? curUnit() : dispUnit;
+  const dim = v => `${fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp])} ${disp}`;
+  const rows = [
+    ['File', name], ['File size', bytes ? fmtBytes(bytes) : 'built-in'],
+    ['Meshes', fmtN(st.meshes)], ['Triangles', fmtN(st.tris)], ['Vertices', fmtN(st.verts)],
+    ['Materials', fmtN(st.mats.size)], ['Textures', fmtN(st.texs.size)],
+    ['Width (X)', dim(size.x)], ['Height (Y)', dim(size.y)], ['Depth (Z)', dim(size.z)],
+  ];
   rows.forEach(([k, v]) => {
     const dt = document.createElement('dt'); dt.textContent = k;
     const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd);
   });
 }
+$('dispUnit').value = dispUnit;
+$('dispUnit').onchange = e => { dispUnit = e.target.value; try { localStorage.setItem('dispUnit', dispUnit); } catch {} renderStats(); };
+$('srcUnit').onchange = e => {
+  if (currentAsset) { currentAsset.unit = e.target.value; db.put('assets', currentAsset).catch(err => toast('Could not save unit: ' + err.message)); }
+  else tmpUnit = e.target.value;
+  renderStats();
+};
 function renderThumbStrip(asset) {
   const box = $('tstrip'); box.textContent = '';
   const t = asset && thumbURLs.get(asset.id); if (!t) return;
@@ -783,9 +882,10 @@ function renderThumbStrip(asset) {
 }
 function clearViewer() {
   if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); currentModel = null; }
+  resetOverlays(); buildInspectors(new THREE.Group());
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   currentAsset = null; clips = []; $('animBox').hidden = true;
-  $('stats').textContent = ''; $('tstrip').textContent = ''; $('subtitle').textContent = 'No model loaded';
+  curStats = null; $('stats').textContent = ''; $('tstrip').textContent = ''; $('subtitle').textContent = 'No model loaded';
   needsRender = true;
 }
 
@@ -801,17 +901,12 @@ const clay = new THREE.MeshStandardMaterial({ color: 0xc4c9d2, roughness: 0.85, 
 const normalMat = new THREE.MeshNormalMaterial();
 function applyShading() {
   const v = $('shading').value;
-  scene.overrideMaterial = v === 'clay' ? clay : v === 'normal' ? normalMat : null;
+  scene.overrideMaterial = (wireOn() && !hasPoints) ? wireMat : v === 'clay' ? clay : v === 'normal' ? normalMat : null;
   needsRender = true;
 }
-function applyWire() {
-  const on = wireOn();
-  clay.wireframe = normalMat.wireframe = on;
-  if (currentModel) currentModel.traverse(c => {
-    if (!c.isMesh) return;
-    (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => { if (m) m.wireframe = on; });
-  });
-  needsRender = true;
+function applyWire() {            // wireframe renders every model in one selectable colour (topology inspection)
+  if (typeof topoOptsVisibility === 'function') topoOptsVisibility();
+  applyShading();
 }
 $('shading').onchange = applyShading;
 $('wire').onchange = applyWire;
@@ -836,6 +931,319 @@ $('playBtn').onclick = () => { playing = !playing; if (action) action.paused = !
 $('speed').oninput = e => { if (mixer) mixer.timeScale = +e.target.value; };
 document.querySelectorAll('.views [data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
 $('fitBtn').onclick = fit;
+
+/* ---------- overlays (layer 1, drawn in a 2nd pass without the override material) ---------- */
+const ov = { hl: [], edges: [], verts: [] };
+const hasOv = () => ov.hl.length + ov.edges.length + ov.verts.length > 0;
+const resetOverlays = () => { ov.hl.length = 0; ov.edges.length = 0; ov.verts.length = 0; };
+function clearOv(list) {
+  list.splice(0).forEach(o => { if (o.parent) o.parent.remove(o); if (o.userData.own && o.geometry) o.geometry.dispose(); });
+  needsRender = true;
+}
+function drawScene() {
+  camera.layers.set(0);
+  renderer.render(scene, camera);
+  if (!hasOv()) return;
+  const bg = scene.background, om = scene.overrideMaterial;
+  scene.background = null; scene.overrideMaterial = null;
+  camera.layers.set(1); renderer.autoClear = false;
+  try { renderer.render(scene, camera); }
+  finally { renderer.autoClear = true; camera.layers.set(0); scene.background = bg; scene.overrideMaterial = om; }
+}
+function markOv(o, own = false) {
+  o.layers.set(1); o.userData.ov = 1; if (own) o.userData.own = true;
+  o.raycast = () => {}; o.frustumCulled = false; return o;
+}
+
+/* ---------- inspectors: materials + textures ---------- */
+const inspect = { mats: [], texs: [], sel: null, filter: 'All', meshCount: 0 };
+const SLOT_LABEL = { map: 'Base Color', normalMap: 'Normal', roughnessMap: 'Roughness', metalnessMap: 'Metallic', aoMap: 'AO', emissiveMap: 'Emissive' };
+const SLOT_ORDER = ['Base Color', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Other'];
+const hlMat = new THREE.MeshBasicMaterial({ color: 0xffa31a, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide,
+  polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false });
+const hlPts = new THREE.PointsMaterial({ color: 0xffa31a, size: 6, sizeAttenuation: false, toneMapped: false });
+const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
+
+const matList = m => (Array.isArray(m) ? m : [m]).filter(Boolean);
+function buildInspectors(root) {
+  const mats = new Map(), texs = new Map(); let meshes = 0;
+  root.traverse(c => {
+    if (c.userData && c.userData.ov) return;
+    if (c.isMesh) meshes++;
+    if (!(c.isMesh || c.isPoints) || !c.material) return;
+    matList(c.material).forEach(m => {
+      if (!mats.has(m)) mats.set(m, { mat: m, meshes: new Set() });
+      mats.get(m).meshes.add(c);
+      for (const k in m) {
+        const t = m[k]; if (!t || !t.isTexture || k === 'envMap') continue;
+        const key = t.image || t; let e = texs.get(key);
+        if (!e) { e = { tex: t, slots: new Set(), mats: new Set() }; texs.set(key, e); }
+        e.slots.add(SLOT_LABEL[k] || 'Other'); e.mats.add(m);
+      }
+    });
+  });
+  inspect.mats = [...mats.values()]; inspect.texs = [...texs.values()];
+  inspect.sel = null; inspect.filter = 'All'; inspect.meshCount = meshes;
+  renderMaterials(); renderTextures();
+}
+
+function selectMaterial(m) { inspect.sel = m; rebuildHighlight(); renderMaterials(); }
+function rebuildHighlight() {
+  clearOv(ov.hl);
+  const it = inspect.sel && inspect.mats.find(x => x.mat === inspect.sel); if (!it) return;
+  it.meshes.forEach(c => {
+    let o = null;
+    if (c.isPoints) o = new THREE.Points(c.geometry, hlPts);
+    else if (c.isMesh) {
+      const mats = Array.isArray(c.material) ? c.material.map(m => m === inspect.sel ? hlMat : hiddenMat) : hlMat;
+      if (c.isInstancedMesh) { o = new THREE.InstancedMesh(c.geometry, mats, c.count); o.instanceMatrix = c.instanceMatrix; }
+      else if (c.isSkinnedMesh) { o = new THREE.SkinnedMesh(c.geometry, mats); o.bind(c.skeleton, c.bindMatrix); }
+      else o = new THREE.Mesh(c.geometry, mats);
+    }
+    if (!o) return;
+    c.add(markOv(o)); ov.hl.push(o);
+  });
+  needsRender = true;
+}
+
+function matDetails(m) {
+  const rows = [], add = (k, v) => { if (v !== undefined && v !== null && v !== '') rows.push([k, String(v)]); };
+  if (m.color) add('Color', '#' + m.color.getHexString());
+  if ('roughness' in m) add('Roughness', +m.roughness.toFixed(2));
+  if ('metalness' in m) add('Metalness', +m.metalness.toFixed(2));
+  if (m.emissive && m.emissive.getHex() !== 0) add('Emissive', '#' + m.emissive.getHexString());
+  if (m.transparent || m.opacity < 1) add('Opacity', +m.opacity.toFixed(2));
+  if (m.alphaTest) add('Alpha test', m.alphaTest);
+  add('Sides', ['Front', 'Back', 'Double'][m.side] || '');
+  if (m.vertexColors) add('Vertex colors', 'yes');
+  let tc = 0; for (const k in m) if (m[k] && m[k].isTexture && k !== 'envMap') tc++;
+  add('Texture maps', tc);
+  return h('dl', { class: 'stats mdet' }, rows.map(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
+}
+function renderMaterials() {
+  const host = $('matList'); host.textContent = '';
+  const n = inspect.mats.length;
+  $('matHead').textContent = `Materials · ${n} material${n === 1 ? '' : 's'} · ${inspect.meshCount} mesh${inspect.meshCount === 1 ? '' : 'es'}`;
+  if (!n) { host.append(h('p', { class: 'hint', text: 'No model loaded.' })); return; }
+  inspect.mats.forEach((it, i) => {
+    const m = it.mat, sel = inspect.sel === m, col = m.color ? '#' + m.color.getHexString() : '#808080';
+    host.append(h('div', { class: 'irow' + (sel ? ' sel' : ''), onclick: () => selectMaterial(sel ? null : m) },
+      h('span', { class: 'sw3', style: `background:${col}` }),
+      h('div', { class: 'imain' }, h('div', { class: 'inm', text: m.name || `(unnamed ${i + 1})`, title: m.name || '' }), h('div', { class: 'isub', text: m.type })),
+      h('div', { class: 'ic', text: `${it.meshes.size} mesh${it.meshes.size === 1 ? '' : 'es'}` })));
+    if (sel) host.append(matDetails(m));
+  });
+}
+
+/* texture helpers */
+const texSize = t => { const im = t.image || {}; return [im.width || im.naturalWidth || im.videoWidth || 0, im.height || im.naturalHeight || im.videoHeight || 0]; };
+function texToCanvas(tex, max = 0) {
+  const im = tex.image; if (!im) return null;
+  const [w, hh] = texSize(tex); if (!w || !hh) return null;
+  const k = max ? Math.min(1, max / Math.max(w, hh)) : 1;
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hh * k));
+  const g = c.getContext('2d');
+  try {
+    if (im.data && im.data.length) {                       // DataTexture (e.g. TGA)
+      if (!(im.data instanceof Uint8Array || im.data instanceof Uint8ClampedArray)) return null;
+      const ch = Math.round(im.data.length / (w * hh)), rgba = new Uint8ClampedArray(w * hh * 4);
+      for (let i = 0; i < w * hh; i++) {
+        const s = i * ch, d = i * 4;
+        rgba[d] = im.data[s]; rgba[d + 1] = ch > 1 ? im.data[s + 1] : im.data[s]; rgba[d + 2] = ch > 2 ? im.data[s + 2] : im.data[s]; rgba[d + 3] = ch > 3 ? im.data[s + 3] : 255;
+      }
+      const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = hh;
+      tmp.getContext('2d').putImageData(new ImageData(rgba, w, hh), 0, 0); g.drawImage(tmp, 0, 0, c.width, c.height);
+    } else g.drawImage(im, 0, 0, c.width, c.height);
+  } catch { return null; }
+  return c;
+}
+function texEntry(e) {
+  const info = imgInfo.get(e.tex.image) || null, [w, hh] = texSize(e.tex), slots = SLOT_ORDER.filter(s => e.slots.has(s));
+  return { ...e, w, h: hh, bytes: info && info.bytes != null ? info.bytes : null, name: (info && info.name) || e.tex.name || `${slots[0] || 'Texture'} map`, slotList: slots };
+}
+function renderTextures() {
+  const host = $('texList'), bar = $('texFilter'); host.textContent = ''; bar.textContent = '';
+  const all = inspect.texs.map(texEntry);
+  $('texHead').textContent = `Textures · ${all.length}`;
+  if (!all.length) { host.append(h('p', { class: 'hint', text: currentModel ? 'This model has no texture maps.' : 'No model loaded.' })); return; }
+  const present = ['All', ...SLOT_ORDER.filter(s => all.some(e => e.slotList.includes(s)))];
+  if (!present.includes(inspect.filter)) inspect.filter = 'All';
+  present.forEach(s => bar.append(h('button', { class: 'fchip' + (inspect.filter === s ? ' on' : ''), onclick: () => { inspect.filter = s; renderTextures(); } },
+    s === 'All' ? `All (${all.length})` : `${s} (${all.filter(e => e.slotList.includes(s)).length})`)));
+  all.filter(e => inspect.filter === 'All' || e.slotList.includes(inspect.filter)).forEach(e => {
+    const th = texToCanvas(e.tex, 96) || h('canvas', { width: 48, height: 48 });
+    th.className = 'tthumb';
+    host.append(h('div', { class: 'irow', onclick: () => openTexture(e) }, th,
+      h('div', { class: 'imain' }, h('div', { class: 'inm', text: e.name, title: e.name }),
+        h('div', { class: 'isub', text: `${e.w && e.h ? e.w + ' × ' + e.h : 'unknown size'} · ${e.bytes != null ? fmtBytes(e.bytes) : 'file size n/a'}` }),
+        h('div', { class: 'chips' }, e.slotList.map(s => h('span', { class: 'chip', text: s }))))));
+  });
+}
+function openTexture(e) {
+  const full = texToCanvas(e.tex);
+  if (!full) { toast('This texture format cannot be previewed (compressed or unsupported).'); return; }
+  const W = full.width, H = full.height, view = document.createElement('canvas'); view.width = W; view.height = H;
+  const vg = view.getContext('2d'); let src = null, fit = true, ch = 'rgb';
+  const draw = () => {
+    if (ch === 'rgb') { vg.clearRect(0, 0, W, H); vg.drawImage(full, 0, 0); return; }
+    if (!src) src = full.getContext('2d').getImageData(0, 0, W, H);
+    const o = vg.createImageData(W, H), idx = { r: 0, g: 1, b: 2, a: 3 }[ch];
+    for (let i = 0; i < W * H * 4; i += 4) { const v = src.data[i + idx]; o.data[i] = o.data[i + 1] = o.data[i + 2] = v; o.data[i + 3] = 255; }
+    vg.putImageData(o, 0, 0);
+  };
+  draw();
+  const wrap = h('div', { class: 'tview fit' }, view);
+  const btn = (label, key) => h('button', { class: 'btn' + (ch === key ? ' on' : ''), 'data-ch': key, onclick: ev => {
+    ch = key; draw(); box.querySelectorAll('[data-ch]').forEach(b => b.classList.toggle('on', b.dataset.ch === key)); } }, label);
+  const fitBtn = h('button', { class: 'btn', onclick: () => { fit = !fit; wrap.classList.toggle('fit', fit); fitBtn.textContent = fit ? 'Actual size' : 'Fit'; } }, 'Actual size');
+  const ov2 = h('div', { class: 'modal-ov tlb', onpointerdown: ev => { if (ev.target === ov2) close(); } });
+  const close = () => { ov2.remove(); window.removeEventListener('keydown', onKey, true); };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+  window.addEventListener('keydown', onKey, true);
+  const box = h('div', { class: 'tbox' },
+    h('div', { class: 'thead' }, h('div', { style: 'min-width:0' }, h('div', { class: 'inm', text: e.name }),
+      h('div', { class: 'isub', text: `${W} × ${H} · ${e.bytes != null ? fmtBytes(e.bytes) : 'file size n/a'} · ${e.slotList.join(', ')}` })),
+      h('button', { class: 'btn', onclick: close }, 'Close')),
+    h('div', { class: 'tools' }, btn('RGB', 'rgb'), btn('R', 'r'), btn('G', 'g'), btn('B', 'b'), btn('A', 'a'), fitBtn), wrap);
+  box.querySelector('[data-ch="rgb"]').classList.add('on');
+  ov2.append(box); document.body.append(ov2);
+}
+
+/* panel tabs */
+document.querySelectorAll('.tabs [data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs [data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
+  $('panel').scrollTop = 0;
+});
+
+/* ---------- topology tools: wire colour, vertices, edges ---------- */
+const PRESET_COLORS = [['Green', '#2ecc71'], ['Red', '#ff4d4d'], ['Blue', '#4d8dff'], ['Yellow', '#ffd633'], ['Orange', '#ff9f1a'], ['White', '#ffffff']];
+function colorPicker(host, initial, onChange) {
+  const norm = c => c.toLowerCase();
+  const btns = PRESET_COLORS.map(([n, c]) => h('button', { class: 'cp', title: n, 'aria-label': n, style: `background:${c}`, 'data-c': c, onclick: () => set(c) }));
+  const inp = h('input', { type: 'color', value: initial, title: 'Custom color', 'aria-label': 'Custom color', oninput: () => set(inp.value) });
+  function mark(c) { btns.forEach(b => b.classList.toggle('sel', b.dataset.c === norm(c))); }
+  function set(c) { inp.value = c; mark(c); onChange(norm(c)); }
+  host.classList.add('cpick'); host.append(...btns, inp); mark(initial);
+  return { get: () => norm(inp.value) };
+}
+const wireMat = new THREE.MeshBasicMaterial({ color: 0x2ecc71, wireframe: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const vtxMat = new THREE.PointsMaterial({ color: 0xffd633, size: 3, sizeAttenuation: false, toneMapped: false });
+const edgeMatThin = new THREE.LineBasicMaterial({ color: 0xff9f1a, toneMapped: false });
+let edgeMatThick = null, LineMod = null, edgeSeq = 0, edgeIsThick = false, currentTris = 0;
+const wireCP = colorPicker($('wireColor'), '#2ecc71', () => syncOvStyle());
+const vtxCP = colorPicker($('vtxColor'), '#ffd633', () => syncOvStyle());
+const edgCP = colorPicker($('edgColor'), '#ff9f1a', () => syncOvStyle());
+
+function forEachDrawable(cb) {
+  if (!currentModel) return;
+  currentModel.traverse(c => {
+    if (c.userData && c.userData.ov) return;
+    if ((c.isMesh || c.isPoints) && !c.isInstancedMesh && c.geometry && c.geometry.attributes.position) cb(c);
+  });
+}
+function updateLineRes() {
+  if (!edgeMatThick) return;
+  const v = new THREE.Vector2(); renderer.getDrawingBufferSize(v);
+  edgeMatThick.resolution.copy(v); edgeMatThick.linewidth = +$('edgThick').value * renderer.getPixelRatio();
+}
+function syncOvStyle() {
+  const xr = $('xray').checked;
+  wireMat.color.set(wireCP.get());
+  vtxMat.color.set(vtxCP.get()); vtxMat.size = +$('vtxSize').value; vtxMat.depthTest = !xr;
+  edgeMatThin.color.set(edgCP.get()); edgeMatThin.depthTest = !xr;
+  if (edgeMatThick) { edgeMatThick.color.set(edgCP.get()); edgeMatThick.depthTest = !xr; updateLineRes(); }
+  [...ov.verts, ...ov.edges].forEach(o => { o.renderOrder = xr ? 10 : 0; });
+  $('vtxSizeV').textContent = vtxMat.size; $('edgThickV').textContent = $('edgThick').value; $('edgAngleV').textContent = $('edgAngle').value + '°';
+  needsRender = true;
+}
+/* push the shaded surface back a hair so overlays do not z-fight with it */
+function setSurfaceOffset() {
+  if (!currentModel) return;
+  const on = $('vtx').checked || $('edg').checked, seen = new Set();
+  currentModel.traverse(c => {
+    if (c.userData && c.userData.ov) return;
+    matList(c.material).forEach(m => {
+      if (seen.has(m)) return; seen.add(m);
+      if (!m.userData._po) m.userData._po = { on: m.polygonOffset, f: m.polygonOffsetFactor, u: m.polygonOffsetUnits };
+      const o = m.userData._po;
+      m.polygonOffset = on ? true : o.on; m.polygonOffsetFactor = on ? 1.5 : o.f; m.polygonOffsetUnits = on ? 1.5 : o.u;
+    });
+  });
+  needsRender = true;
+}
+function applySurface() {
+  if (!currentModel) return;
+  const on = $('surf').checked, seen = new Set();
+  currentModel.traverse(c => {
+    if (c.userData && c.userData.ov) return;
+    matList(c.material).forEach(m => {
+      if (seen.has(m)) return; seen.add(m);
+      if (m.userData._vis === undefined) m.userData._vis = m.visible;
+      m.visible = on ? m.userData._vis : false;
+    });
+  });
+  needsRender = true;
+}
+function applyVerts() {
+  clearOv(ov.verts);
+  if (!$('vtx').checked) return;
+  forEachDrawable(c => { const p = markOv(new THREE.Points(c.geometry, vtxMat)); c.add(p); ov.verts.push(p); });
+  syncOvStyle();
+}
+async function applyEdges() {
+  const seq = ++edgeSeq;
+  clearOv(ov.edges);
+  if (!$('edg').checked) return;
+  let thick = +$('edgThick').value > 1;
+  if (thick && !LineMod) {
+    try {
+      const [a, b, c] = await Promise.all([import('three/addons/lines/LineSegments2.js'), import('three/addons/lines/LineSegmentsGeometry.js'), import('three/addons/lines/LineMaterial.js')]);
+      LineMod = { LineSegments2: a.LineSegments2, LineSegmentsGeometry: b.LineSegmentsGeometry, LineMaterial: c.LineMaterial };
+      edgeMatThick = new LineMod.LineMaterial({ color: 0xff9f1a, linewidth: 2, toneMapped: false });
+    } catch (err) { console.warn(err); thick = false; }
+  }
+  if (seq !== edgeSeq) return;
+  const heavy = currentTris > 150000;
+  if (heavy) { loading(true, 'Building edges…'); await nextFrame(); }
+  try {
+    if (seq !== edgeSeq) return;
+    const angle = +$('edgAngle').value, items = []; let total = 0;
+    forEachDrawable(c => {
+      if (!c.isMesh) return;
+      const eg = new THREE.EdgesGeometry(c.geometry, angle); const n = eg.attributes.position.count / 2;
+      if (!n) { eg.dispose(); return; } total += n; items.push([c, eg]);
+    });
+    if (thick && total > 1200000) { thick = false; toast('Very dense model — drawing edges at 1px to stay fast.', 'info', 3500); }
+    edgeIsThick = thick;
+    for (const [c, eg] of items) {
+      let o;
+      if (thick) { const g = new LineMod.LineSegmentsGeometry(); g.fromEdgesGeometry(eg); eg.dispose(); o = new LineMod.LineSegments2(g, edgeMatThick); }
+      else o = new THREE.LineSegments(eg, edgeMatThin);
+      markOv(o, true); c.add(o); ov.edges.push(o);
+    }
+    syncOvStyle();
+  } finally { if (heavy) loading(false); }
+}
+function topoOptsVisibility() {
+  $('wireColorRow').hidden = !wireOn();
+  $('vtxOpts').hidden = !$('vtx').checked;
+  $('edgOpts').hidden = !$('edg').checked;
+}
+function applyTopology() { topoOptsVisibility(); applySurface(); applyVerts(); applyEdges(); setSurfaceOffset(); }
+$('surf').onchange = applySurface;
+$('vtx').onchange = () => { topoOptsVisibility(); applyVerts(); setSurfaceOffset(); };
+$('edg').onchange = () => { topoOptsVisibility(); applyEdges(); setSurfaceOffset(); };
+$('xray').onchange = syncOvStyle;
+$('vtxSize').oninput = syncOvStyle;
+$('edgThick').oninput = () => { syncOvStyle(); if ($('edg').checked && ((+$('edgThick').value > 1) !== edgeIsThick)) applyEdges(); };
+let edgeTimer = 0;
+$('edgAngle').oninput = () => { syncOvStyle(); clearTimeout(edgeTimer); edgeTimer = setTimeout(() => { if ($('edg').checked) applyEdges(); }, 160); };
+function setTopo(o) { Object.entries(o).forEach(([k, v]) => { $(k).checked = v; }); applyWire(); applyTopology(); }
+$('pEdges').onclick = () => setTopo({ surf: false, edg: true, vtx: false, wire: false });
+$('pVerts').onclick = () => setTopo({ surf: false, vtx: true, edg: false, wire: false });
+$('pReset').onclick = () => setTopo({ surf: true, edg: false, vtx: false, wire: false, xray: false });
+syncOvStyle();
 
 /* ---------- sample model ---------- */
 function loadSample() {
@@ -1225,7 +1633,7 @@ function tick() {
   let animating = false;
   if (mixer && playing) { mixer.update(dt); animating = true; }
   const moved = controls.update();
-  if (needsRender || moved || animating || controls.autoRotate) { renderer.render(scene, camera); needsRender = false; }
+  if (needsRender || moved || animating || controls.autoRotate) { drawScene(); needsRender = false; }
 }
 tick();
 

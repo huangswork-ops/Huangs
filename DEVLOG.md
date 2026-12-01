@@ -2,6 +2,11 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v1.5 Settings decluttered
+- **Settings** now only holds general preferences: Theme, default viewport background, Dashboard colours (accent, glow, palettes) and the assumed unit for new imports.
+- Wireframe/vertex/edge colours, display units, screenshot defaults and the render preset were removed from Settings (they were duplicates). They live only in the viewer panel and are **remembered automatically** between sessions.
+- Not browser-tested.
+
 ## 2026-12-01 — v1.4 Sidebar trim + dashboard colours
 - Sidebar: removed the **Activity** group, **Uncollected** and the top-level **Collections** entry. It now reads Home · Library (All assets, Favorites) · My collections (always shown, with a + button) · Tags · ＋ Add….
 - **Settings → Dashboard colours**: accent and secondary glow colour pickers plus six one-click palettes (Cyan, Emerald, Magenta, Amber, Crimson, Ice). The HUD panels, glow, XP bar and rings all follow the chosen colours live; saved with the other settings and in backups.

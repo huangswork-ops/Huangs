@@ -2946,7 +2946,7 @@ function openSettings() {
   const row = (label, ctl, hint) => h('div', { class: 'row', title: hint || '' }, h('label', { text: label }), ctl);
   const sec = t => h('h3', { text: t });
   const box = h('div', { class: 'modal wide', role: 'dialog', 'aria-modal': 'true', style: 'max-height:86vh;overflow:auto' },
-    h('h4', { text: 'Settings' }), h('p', { class: 'hint', style: 'margin:0 0 4px', text: 'Saved on this device and included in backups. Changes apply immediately.' }),
+    h('h4', { text: 'Settings' }), h('p', { class: 'hint', style: 'margin:0 0 4px', text: 'General preferences, saved on this device and in backups. Model options (wireframe colours, units, screenshots, render preset) are in the viewer panel and remembered automatically.' }),
     sec('Appearance'),
     row('Theme', sel([['dark', 'Dark'], ['light', 'Light'], ['auto', 'Match system']], settings.theme, v => set('theme', v, applyTheme))),
     row('Default viewport background', color(settings.bg, v => set('bg', v, () => { $('bgCustom').value = v; setBg(v); }))),
@@ -2955,19 +2955,8 @@ function openSettings() {
     row('Secondary glow', color(settings.hudColor2, v => set('hudColor2', v, applyHud))),
     h('div', { class: 'hudpre' }, [['Cyan', '#35e0ff', '#8b5cff'], ['Emerald', '#3dff9a', '#00b3a4'], ['Magenta', '#ff4fd8', '#7a5cff'], ['Amber', '#ffb43d', '#ff5c3d'], ['Crimson', '#ff4d5e', '#b34dff'], ['Ice', '#9ad7ff', '#e0f2ff']].map(([n, c1, c2]) =>
       h('button', { class: 'btn', title: n, style: `background:linear-gradient(90deg,${c1},${c2});color:#041018;font-weight:600`, onclick: () => { settings.hudColor = c1; settings.hudColor2 = c2; saveSettings(); applyHud(); close(); openSettings(); } }, n))),
-    sec('Wireframe & topology colours'),
-    row('Wireframe', color(settings.wireColor, v => set('wireColor', v, () => wireCP.set(v)))),
-    row('Vertices', color(settings.vtxColor, v => set('vtxColor', v, () => vtxCP.set(v)))),
-    row('Edges', color(settings.edgColor, v => set('edgColor', v, () => edgCP.set(v)))),
-    sec('Units'),
-    row('Show dimensions in', sel([['auto', 'As modeled'], ['mm', 'Millimeters'], ['cm', 'Centimeters'], ['m', 'Meters']], dispUnit, v => { $('dispUnit').value = v; $('dispUnit').onchange({ target: $('dispUnit') }); })),
+    sec('Import'),
     row('Assume imported models are in', sel([['', 'By file type (default)'], ['mm', 'Millimeters'], ['cm', 'Centimeters'], ['m', 'Meters']], settings.defUnit, v => set('defUnit', v)), 'Applies to models imported from now on; change a single asset in its View tab'),
-    sec('Screenshot defaults'),
-    row('Resolution', sel([['1024', '1K (1024 px)'], ['2048', '2K (2048 px)'], ['4096', '4K (4096 px)']], settings.shotRes, v => set('shotRes', v, () => { $('shotRes').value = v; updateShotDims(); }))),
-    row('Transparent background', chk(settings.shotAlpha, v => set('shotAlpha', v, () => { $('shotAlpha').checked = v; }))),
-    row('Include grid & axes', chk(settings.shotHelpers, v => set('shotHelpers', v, () => { $('shotHelpers').checked = v; }))),
-    sec('Render preset'),
-    row('Default preset', sel(Object.entries(PRESET_LABEL), settings.preset, v => set('preset', v, () => setPreset(v))), 'Studio · Clay · Wireframe · Textured · Unlit · Matcap'),
     h('div', { class: 'macts', style: 'justify-content:space-between' },
       h('button', { class: 'btn', onclick: () => { settings = { ...DEFAULT_SETTINGS }; saveSettings(); applySettings(); close(); openSettings(); } }, 'Reset to defaults'),
       h('button', { class: 'btn primary', onclick: close }, 'Done')));
@@ -2975,6 +2964,15 @@ function openSettings() {
 }
 $('setBtn').onclick = openSettings; $('setBtn2').onclick = openSettings;
 loadSettings(); applySettings();
+{ // viewer-panel options are remembered automatically (no duplicate controls in Settings)
+  const keep = () => setTimeout(() => {
+    settings.wireColor = wireCP.get(); settings.vtxColor = vtxCP.get(); settings.edgColor = edgCP.get();
+    settings.shotRes = $('shotRes').value; settings.shotAlpha = $('shotAlpha').checked; settings.shotHelpers = $('shotHelpers').checked;
+    if (PRESETS[curPreset]) settings.preset = curPreset; saveSettings();
+  }, 0);
+  ['wireColor', 'vtxColor', 'edgColor'].forEach(id => { $(id).addEventListener('click', keep); $(id).addEventListener('input', keep); });
+  ['shotRes', 'shotAlpha', 'shotHelpers', 'preset'].forEach(id => $(id).addEventListener('change', keep));
+}
 
 /* ---------- V3: library backup & restore (.a3dlib container: JSON header + binary payload) ---------- */
 const APP_VERSION = 'v0.6';

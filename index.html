@@ -311,6 +311,21 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
 .chip.warn{background:#4a3a14;color:#ffd58a}
 .warnb{position:absolute;left:8px;bottom:78px;background:rgba(90,55,0,.9);color:#ffd58a;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600;z-index:1;pointer-events:none}
 
+
+/* ===================== v1.0: dashboard, storage ===================== */
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.dstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.dstat,.dcard{background:#171a20;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.dk{color:var(--muted);font-size:12px;margin-top:2px}
+.dcard h5{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:600}
+.dbar{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:12.5px}
+.dl{font-weight:600}.dtrack{height:10px;background:#252b38;border-radius:5px;overflow:hidden}.dtrack i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.dn{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.drow{display:flex;gap:10px;align-items:center;padding:5px;border-radius:9px;cursor:pointer}.drow:hover{background:#1f2430}
+.drow .thumb{width:44px;flex:none;border-radius:8px;overflow:hidden}.dnm{min-width:0;flex:1}.dnm .nm{padding-right:0}
+.stor{display:flex;flex-direction:column;gap:2px;margin-top:8px}.srow{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px}.sv{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.pbar{height:8px;border-radius:5px;background:#252b38;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+
 </style>
 </head>
 <body class="in-lib">
@@ -346,7 +361,7 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
     <div class="lib-main">
       <div class="bulk" id="bulk" hidden></div>
       <div class="lib-scroll" id="libScroll"><div id="libGrid"></div></div>
-      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="bkBtn">Backup &amp; restore</button><button class="linkbtn" id="diagBtn" style="margin-left:14px">Diagnostics</button></div>
+      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="storBtn">Storage</button><button class="linkbtn" id="bkBtn" style="margin-left:14px">Backup &amp; restore</button><button class="linkbtn" id="diagBtn" style="margin-left:14px">Diagnostics</button></div>
     </div>
   </div>
 </section>
@@ -854,6 +869,10 @@ const db = {
   async get(n, id) {
     if (mem[n].has(id)) return mem[n].get(id);
     return idb ? reqP(idb.transaction(n, 'readonly').objectStore(n).get(id)) : undefined;
+  },
+  async keys(n) {
+    let k = []; if (idb) { try { k = await reqP(idb.transaction(n, 'readonly').objectStore(n).getAllKeys()); } catch (e) { logErr('db.keys ' + n, e); } }
+    mem[n].forEach((v, id) => { if (!k.includes(id)) k.push(id); }); return k;
   },
   async put(n, v) { return db.putMany([[n, v]]); },
   /** Returns true when written to IndexedDB, false when kept in memory (session only). */
@@ -1851,7 +1870,7 @@ async function startImport(mode, fileList) {
 }
 
 /** Re-render the asset's 4 thumbnails from the model's CURRENT look (textures / materials) and save them. */
-async function regenThumbs() {
+async function regenThumbs(quiet) {
   if (!currentAsset || !currentModel) return;
   const a = currentAsset, model = currentModel, parent = model.parent, mats = new Set();
   model.traverse(c => { if (!(c.userData && c.userData.ov)) matList(c.material).forEach(m => mats.add(m)); });
@@ -1864,7 +1883,7 @@ async function regenThumbs() {
   const rec = { id: a.id };
   for (const k of VIEW_KEYS) { const b = await canvasBlob(canv[k], 'image/webp', 0.85); if (b) rec[k] = { type: b.type, data: await b.arrayBuffer() }; }
   try { await db.put('thumbs', rec); } catch (err) { logErr('regenThumbs save', err); }
-  registerThumbs(rec); renderThumbStrip(a); renderLibrary();
+  registerThumbs(rec); renderThumbStrip(a); if (!quiet) renderLibrary();
 }
 async function removeImported(itemId) {
   if (!currentAsset) return;
@@ -2446,6 +2465,7 @@ function renderBulk() {
       { label: '+ New collection…', fn: async () => { const nm = await askText('New collection', '', 'e.g. Characters', 'Create'); if (!nm) return; const c = await createCollection(nm); if (c) addToCollection(selList(), c.id); } }]) }, 'Add to collection ▾'),
     realCol ? h('button', { class: 'btn', onclick: () => removeFromCollection(selList(), lib.col) }, 'Remove from this collection') : null,
     h('button', { class: 'btn', onclick: () => bulkTags(selList()) }, 'Tags…'),
+    h('button', { class: 'btn', onclick: () => batchThumbs(selList(), plural(selList().length, 'selected asset')) }, 'Rebuild thumbnails'),
     h('button', { class: 'btn', onclick: () => bulkDelete(selList()) }, 'Delete…'),
     h('span', { style: 'flex:1' }),
     lib.cur.length > n ? h('button', { class: 'btn', onclick: selAll }, `Select all ${fmtN(lib.cur.length)}`) : null,
@@ -2494,7 +2514,8 @@ async function coverFromAsset(a, c) {
   try { await saveCover(c, await coverFromSource(t.hero, 'contain')); } catch (err) { toast(err.message); }
 }
 const collectionMenu = c => [{ label: 'Rename…', fn: () => renameCollection(c.id) }, { label: 'Set cover image…', fn: () => pickCover(c) },
-  ...(c.cover ? [{ label: 'Remove cover', fn: () => saveCover(c, undefined) }] : []), { label: 'Delete collection…', danger: true, fn: () => deleteCollection(c.id) }];
+  ...(c.cover ? [{ label: 'Remove cover', fn: () => saveCover(c, undefined) }] : []),
+  { label: 'Rebuild thumbnails…', fn: () => batchThumbs(lib.assets.filter(a => a.collectionIds.includes(c.id)), `collection “${c.name}”`) }, { label: 'Delete collection…', danger: true, fn: () => deleteCollection(c.id) }];
 function collectionStats() {
   const n = new Map(), first = new Map();
   for (const a of lib.assets) for (const id of a.collectionIds) { n.set(id, (n.get(id) || 0) + 1); if (!first.has(id) && thumbURLs.has(a.id)) first.set(id, a.id); }
@@ -2511,7 +2532,7 @@ function renderSidebar() {
     if (drop) bindDrop(el, drop); return el;
   };
   side.append(h('div', { class: 'side-h' }, 'Library'),
-    item('all', 'All assets', lib.assets.length), item('fav', '★ Favorites', fav, null, null, { fav: true }), item('none', 'Uncollected', none),
+    item('dash', 'Dashboard', ''), item('all', 'All assets', lib.assets.length), item('fav', '★ Favorites', fav, null, null, { fav: true }), item('none', 'Uncollected', none),
     item('recent', SMART.recent, Math.min(20, rec)), item('used', SMART.used, Math.min(20, used)), item('imported', SMART.imported, Math.min(20, lib.assets.length)),
     h('div', { class: 'side-h' }, 'Collections'), item('cols', 'Browse collections', lib.cols.length));
   for (const c of lib.cols) {
@@ -2576,6 +2597,7 @@ function renderGrid() {
       h('div', { style: 'margin-top:16px' }, h('button', { class: 'btn primary', onclick: addSample }, 'Add the sample model'))));
     renderBulk(); renderStatus(); return;
   }
+  if (lib.col === 'dash') { lib.cur = []; renderDashboard(host); renderBulk(); renderStatus(); return; }
   if (lib.col === 'cols') {
     lib.cur = [];
     if (!lib.cols.length) { host.append(h('div', { class: 'libempty' }, h('div', { class: 'big', text: 'No collections yet' }), h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', onclick: newCollection }, 'New collection')))); renderBulk(); renderStatus(); return; }
@@ -2621,9 +2643,111 @@ function assetMenu(anchor, a) {
     { label: 'Collections…', fn: () => assignCollections(a) },
     ...(lib.cols.some(c => c.id === lib.col) ? [{ label: 'Use as cover of this collection', fn: () => coverFromAsset(a, colById(lib.col)) }] : []),
     { label: 'Tags…', fn: () => editTags(a) },
+    { label: 'Rebuild thumbnails', fn: () => batchThumbs([a], a.name) },
     { label: 'Delete…', danger: true, fn: () => deleteAsset(a) },
   ]);
 }
+
+/* ---------- V3: dashboard, storage manager, batch thumbnails ---------- */
+function renderDashboard(host) {
+  host.className = 'dash';
+  const A = lib.assets, total = A.reduce((s, a) => s + (a.size || 0), 0), tris = A.reduce((s, a) => s + (a.tris || 0), 0), warn = A.filter(a => a.missing && a.missing.length).length;
+  const stat = (k, v, sub) => h('div', { class: 'dstat' }, h('div', { class: 'dv', text: v }), h('div', { class: 'dk', text: k }), sub ? h('div', { class: 'isub', text: sub }) : null);
+  host.append(h('div', { class: 'dstats' },
+    stat('Total assets', fmtN(A.length)), stat('Storage used', fmtBytes(total), 'model files and textures'), stat('Total triangles', fmtN(tris)),
+    stat('Collections', fmtN(lib.cols.length), `${fmtN(allTags().length)} tags`), stat('Favorites', fmtN(A.filter(a => a.favorite).length)),
+    stat('With warnings', fmtN(warn), warn ? 'missing resources' : 'none')));
+  const fm = new Map(); A.forEach(a => { const e = fm.get(a.ext) || { n: 0, b: 0 }; e.n++; e.b += a.size || 0; fm.set(a.ext, e); });
+  const fl = [...fm.entries()].sort((x, y) => y[1].n - x[1].n), mx = Math.max(1, ...fl.map(x => x[1].n));
+  host.append(h('div', { class: 'dcard' }, h('h5', { text: 'Format breakdown' }),
+    ...fl.map(([x, e]) => h('div', { class: 'dbar' }, h('span', { class: 'dl', text: (x || '?').toUpperCase() }), h('span', { class: 'dtrack' }, h('i', { style: `width:${Math.max(3, e.n / mx * 100)}%` })),
+      h('span', { class: 'dn', text: `${fmtN(e.n)} · ${fmtBytes(e.b)}` })))));
+  const top = (title, arr, sub) => h('div', { class: 'dcard' }, h('h5', { text: title }), ...(arr.length ? arr.map(a => h('div', { class: 'drow', onclick: () => openAsset(a.id) },
+    thumbBox(a, false), h('div', { class: 'dnm' }, h('div', { class: 'nm', text: a.name, title: a.name }), h('div', { class: 'sub', text: sub(a) })))) : [h('div', { class: 'isub', text: 'Nothing yet.' })]));
+  host.append(top('Largest files', [...A].sort((p, q) => q.size - p.size).slice(0, 8), a => `${fmtBytes(a.size)} · ${a.ext.toUpperCase()}`),
+    top('Most complex models', [...A].sort((p, q) => q.tris - p.tris).slice(0, 8), a => `${fmtN(a.tris)} triangles · ${fmtN(a.verts)} vertices`),
+    top('Recently added', [...A].sort((p, q) => q.importedAt - p.importedAt).slice(0, 8), a => fmtDate(a.importedAt)));
+}
+function progressDialog(title) {
+  let cancelled = false;
+  const fill = h('i'), msg = h('div', { class: 'isub', style: 'margin:8px 0', text: 'Starting…' });
+  const ov = h('div', { class: 'modal-ov' }, h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' }, h('h4', { text: title }), h('div', { class: 'pbar' }, fill), msg,
+    h('div', { class: 'macts' }, h('button', { class: 'btn', onclick: () => { cancelled = true; msg.textContent = 'Cancelling after this asset…'; } }, 'Cancel'))));
+  document.body.append(ov);
+  return { update(i, n, t) { fill.style.width = (n ? i / n * 100 : 0) + '%'; msg.textContent = `${fmtN(i)} / ${fmtN(n)} — ${t}`; }, get cancelled() { return cancelled; }, close() { ov.remove(); } };
+}
+let batchBusy = false;
+async function batchThumbs(list, what) {
+  if (!list.length) { toast('Nothing to rebuild.', 'info'); return; }
+  if (batchBusy) { toast('A rebuild is already running.', 'info'); return; }
+  batchBusy = true;
+  const pd = progressDialog(`Rebuilding thumbnails — ${what || plural(list.length, 'asset')}`); let ok = 0, fail = 0, done = 0;
+  try {
+    for (const a of list) {
+      if (pd.cancelled) break; pd.update(done, list.length, a.name); await nextFrame();
+      try {
+        const rec = await db.get('blobs', a.id); if (!rec) throw new Error('stored file missing');
+        const files = rec.files.map(f => new File([f.data || f.blob], f.name, { type: f.type })), main = files.find(f => f.name === a.mainName) || files[0];
+        const { obj, anims } = await parseModel(main, files.filter(f => f !== main));
+        show(obj, anims, a.name, a.size, a); await restoreExtras(a);
+        await regenThumbs(true); ok++;
+      } catch (err) { logErr('batch thumbnails: ' + a.name, err); fail++; }
+      done++;
+    }
+  } finally { pd.close(); batchBusy = false; clearViewer(); renderLibrary(); }
+  toast(`Thumbnails rebuilt for ${plural(ok, 'asset')}` + (fail ? `, ${fail} failed (see Diagnostics)` : '') + (done < list.length ? ' — cancelled.' : '.'), fail ? 'err' : 'info', 5000);
+}
+const recBytes = v => { let t = 0; const walk = x => { if (!x) return; if (x instanceof ArrayBuffer) t += x.byteLength; else if (ArrayBuffer.isView(x)) t += x.byteLength; else if (x instanceof Blob) t += x.size; else if (typeof x === 'string') t += x.length; else if (typeof x === 'object') for (const k in x) walk(x[k]); }; walk(v); return t; };
+function scanStore(name) {
+  return new Promise(res => {
+    let n = 0, bytes = 0;
+    if (!idb) { mem[name].forEach(v => { n++; bytes += recBytes(v); }); res({ n, bytes }); return; }
+    try {
+      const rq = idb.transaction(name, 'readonly').objectStore(name).openCursor();
+      rq.onsuccess = () => { const c = rq.result; if (!c) { res({ n, bytes }); return; } n++; bytes += recBytes(c.value); c.continue(); };
+      rq.onerror = () => res({ n, bytes });
+    } catch { res({ n, bytes }); }
+  });
+}
+async function clearCache() {
+  let n = 0; try { if (window.caches) for (const k of await caches.keys()) { await caches.delete(k); n++; } } catch {}
+  thumbURLs.forEach(o => Object.values(o).forEach(u => URL.revokeObjectURL(u))); thumbURLs.clear();
+  (await db.all('thumbs')).forEach(registerThumbs);
+  renderLibrary(); return n;
+}
+async function optimizeDb() {
+  const ids = new Set(lib.assets.map(a => a.id)); let removed = 0;
+  for (const st of ['blobs', 'thumbs', 'extras']) {
+    for (const id of await db.keys(st)) if (!ids.has(id)) { await db.delMany([[st, id]]); removed++; }
+  }
+  const have = new Set(await db.keys('blobs')), noFile = lib.assets.filter(a => !have.has(a.id));
+  let persisted = false; try { persisted = !!(navigator.storage && navigator.storage.persist && await navigator.storage.persist()); } catch {}
+  return { removed, noFile, persisted };
+}
+async function openStorageManager() {
+  const ov = h('div', { class: 'modal-ov' }), close = () => { ov.remove(); window.removeEventListener('keydown', onKey, true); };
+  const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  window.addEventListener('keydown', onKey, true); ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
+  const rows = h('div', { class: 'stor' }), note = h('div', { class: 'isub', style: 'margin-top:10px' });
+  const row = (label, val, hint) => { const v = h('span', { class: 'sv', text: val }); rows.append(h('div', { class: 'srow' }, h('span', { text: label, title: hint || '' }), v)); return v; };
+  const total = row('Browser storage in use', '…', 'Everything this page stores (IndexedDB, caches)'), quota = row('Available to this page', '…');
+  const fAssets = row('Asset files (models + textures)', fmtBytes(lib.assets.reduce((s, a) => s + (a.size || 0), 0)), 'Sum of the stored model and texture files');
+  const fThumb = row('Thumbnails', '…'), fExtra = row('Imported textures / materials', '…'), fDb = row('Database (records, notes, collections)', '…');
+  const fCache = row('Cache (memory thumbnails + browser cache)', `${fmtN(thumbURLs.size)} thumbnail sets in memory`);
+  const act = (label, fn, cls) => h('button', { class: 'btn ' + (cls || ''), onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await fn(); } catch (err) { logErr('storage action', err); toast('Failed: ' + (err && err.message ? err.message : err)); } b.disabled = false; } }, label);
+  const box = h('div', { class: 'modal wide', role: 'dialog', 'aria-modal': 'true' }, h('h4', { text: 'Storage manager' }), rows, note,
+    h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px' },
+      act('Clear cache', async () => { const n = await clearCache(); note.textContent = `Cache cleared (${n} browser cache${n === 1 ? '' : 's'}; thumbnails reloaded from the library).`; fCache.textContent = `${fmtN(thumbURLs.size)} thumbnail sets in memory`; }),
+      act('Rebuild all thumbnails', async () => { close(); await batchThumbs([...lib.assets], 'entire library'); }),
+      act('Optimize database', async () => { const r = await optimizeDb(); note.textContent = `Removed ${fmtN(r.removed)} orphaned record${r.removed === 1 ? '' : 's'}.` + (r.noFile.length ? ` ${r.noFile.length} asset${r.noFile.length === 1 ? ' has' : 's have'} no stored file (${r.noFile.slice(0, 3).map(a => a.name).join(', ')}${r.noFile.length > 3 ? '…' : ''}).` : ' Every asset has its file.') + (r.persisted ? ' Storage is marked persistent.' : ''); })),
+    h('div', { class: 'macts' }, h('button', { class: 'btn', onclick: close }, 'Close')));
+  ov.append(box); document.body.append(ov);
+  try { const e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; total.textContent = e ? fmtBytes(e.usage || 0) : 'unknown'; quota.textContent = e && e.quota ? fmtBytes(e.quota) : 'unknown'; } catch { total.textContent = quota.textContent = 'unknown'; }
+  const [t, x, a, c] = await Promise.all([scanStore('thumbs'), scanStore('extras'), scanStore('assets'), scanStore('collections')]);
+  fThumb.textContent = `${fmtBytes(t.bytes)} (${fmtN(t.n)})`; fExtra.textContent = `${fmtBytes(x.bytes)} (${fmtN(x.n)})`; fDb.textContent = fmtBytes(a.bytes + c.bytes);
+  if (!persistent) note.textContent = '⚠ ' + storageWarn;
+}
+$('storBtn').onclick = openStorageManager;
 
 /* ---------- V3: library backup & restore (.a3dlib container: JSON header + binary payload) ---------- */
 const APP_VERSION = 'v0.6';

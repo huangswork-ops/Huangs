@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v1.0 (V3 step G) Dashboard, storage manager, batch thumbnails
+- **Dashboard** (sidebar → *Dashboard*): total assets, storage used, total triangles, collections / tags, favorites, assets with warnings; **format breakdown** bars (count + size); lists of the **largest files**, **most complex models** and **recently added** (click to open).
+- **Storage manager** (footer → *Storage*): browser storage in use and quota, asset files, thumbnails, imported textures/materials, database records, and cache (thumbnails held in memory + any browser cache). Actions: **Clear cache** (drops and reloads thumbnail memory, deletes Cache Storage entries), **Rebuild all thumbnails**, **Optimize database** (deletes orphaned files/thumbnails/imported textures that no asset points to, reports assets whose file is missing, asks the browser to keep storage persistent). Note: browsers cannot compact IndexedDB on request, so "optimize" means orphan clean-up, not shrinking the file on disk.
+- **Batch thumbnail regeneration:** a progress dialog with Cancel; each asset is reopened with its imported textures applied, then its four thumbnails are re-rendered and saved. Available for one asset (card menu → Rebuild thumbnails), a collection (collection menu), the selection (bulk bar), or the whole library (Storage manager).
+- Not browser-tested.
+
 ## 2026-12-01 — v0.9 (V3 steps F) Missing resources, texture analysis, material usage, warnings
 - **Missing resource detection:** while a model is read, every file it references (textures, .bin, .mtl, anything else) that was not imported with it is recorded, and OBJ files that name an `.mtl` which was not supplied are flagged. Stored on the asset (`missing`), refreshed each time the asset is opened, included in backups.
 - **Warnings panel** at the top of the **Info** tab lists: missing textures / .mtl / resources (red), oversized textures (> 4096 px), non-power-of-two textures, very high texture memory (> 256 MB estimated), duplicate materials, unused materials stored in a glTF, textured meshes without UVs, and empty meshes — or "No problems detected".

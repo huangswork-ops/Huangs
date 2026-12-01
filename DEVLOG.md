@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.3.2 split Import back into two buttons
+Request: revert the merge of the material and texture buttons but keep the name "Import".
+
+- Two separate buttons again, both labelled **Import**: one on the Textures tab (adds images to a material / all materials), one on the Materials tab (creates a new PBR material). The combined mode-switch dialog is gone; each dialog is titled for its mode.
+- Kept from v0.3.1: thumbnails are regenerated from the model's current look after every import/removal.
+
 ## 2026-12-01 — v0.3.1 single Import button + live thumbnails
 Request: merge Texture import and Material import into one button named "Import"; thumbnails must reflect the model's current state (e.g. untextured silhouette → textured look after a texture is added).
 

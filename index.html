@@ -375,7 +375,7 @@ body.in-lib #library{display:flex}
   <div class="tab" id="tab-mat">
     <h3 id="matHead">Materials</h3>
     <div class="ilist" id="matList"></div>
-    <p class="hint">Select a material to highlight every mesh that uses it. Select it again to clear. Use <b>Import</b> (bottom right) to add images to a material or turn a set of PBR images into a new one.</p>
+    <p class="hint">Select a material to highlight every mesh that uses it. Select it again to clear. Use <b>Import</b> (bottom right) to turn a set of PBR images into a new material.</p>
   </div>
   <div class="tab" id="tab-tex">
     <h3 id="texHead">Textures</h3>
@@ -384,7 +384,8 @@ body.in-lib #library{display:flex}
     <p class="hint">Use <b>Import</b> (bottom right) to add PNG/JPG/WebP maps — they are saved with the asset. Tap a texture for a large preview with R / G / B / A channel views. File size is shown when the source file reports it.</p>
   </div>
   <div class="pfoot" id="pfoot" hidden>
-    <button class="btn primary" id="impBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Import</button>
+    <button class="btn primary" id="impTex" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Import</button>
+    <button class="btn primary" id="impMat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Import</button>
   </div>
 </aside>
 
@@ -1464,7 +1465,7 @@ async function restoreExtras(a) {
 }
 const saveExtras = () => db.put('extras', { id: currentAsset.id, items: extrasItems });
 
-async function startImport(fileList) {
+async function startImport(mode, fileList) {
   const files = [...fileList].filter(f => (f.type && f.type.startsWith('image/')) || IMG_EXT.includes(ext(f.name)));
   if (!files.length) { toast('Pick image files (PNG, JPG or WebP).'); return; }
   if (files.some(f => ext(f.name) === 'tga')) toast('TGA is not supported by browsers — convert it to PNG.', 'info', 4000);
@@ -1472,7 +1473,6 @@ async function startImport(fileList) {
   const rows = files.filter(f => ext(f.name) !== 'tga').map(f => ({ f, url: URL.createObjectURL(f), sel: h('select', {}, ...IMPORT_SLOTS.map(s => h('option', { value: s }, s)), h('option', { value: '' }, 'Skip')) }));
   rows.forEach(r => { r.sel.value = guessSlot(r.f.name); });
   const selIdx = inspect.sel ? mats.findIndex(x => x.mat === inspect.sel) : -1;
-  let mode = 'tex';
   const target = h('select', { style: 'max-width:100%;flex:1' }), tgtLabel = h('label'), desc = h('p', { class: 'hint', style: 'margin:0 0 10px' });
   const fillTarget = () => {
     const keep = target.value; target.textContent = '';
@@ -1482,21 +1482,16 @@ async function startImport(fileList) {
   };
   const nameInp = h('input', { type: 'text', value: groupName(rows.map(r => r.f)), autocomplete: 'off' });
   const nameRow = h('div', { style: 'margin-top:10px' }, h('div', { class: 'row' }, h('label', { text: 'New material name' })), nameInp);
-  const modeBtns = [['tex', 'Add to a material'], ['mat', 'Create new material']].map(([m, label]) => h('button', { 'data-m': m, onclick: () => setMode(m) }, label));
-  function setMode(m) {
-    mode = m; modeBtns.forEach(b => b.classList.toggle('on', b.dataset.m === m));
-    nameRow.hidden = m !== 'mat'; tgtLabel.textContent = m === 'mat' ? 'Replace material' : 'Apply to';
-    desc.textContent = m === 'tex' ? 'Each image is applied to the chosen material; its other settings are kept.'
-      : 'The images become one new PBR material that replaces the chosen material on all of its meshes.';
-    fillTarget();
-  }
-  setMode('tex');
-  const body = h('div', {}, h('div', { class: 'seg', style: 'margin-bottom:10px;display:flex' }, modeBtns), desc,
+  nameRow.hidden = mode !== 'mat'; tgtLabel.textContent = mode === 'mat' ? 'Replace material' : 'Apply to';
+  desc.textContent = mode === 'tex' ? 'Each image is applied to the chosen material; its other settings are kept.'
+    : 'The images become one new PBR material that replaces the chosen material on all of its meshes.';
+  fillTarget();
+  const body = h('div', {}, desc,
     h('div', { class: 'row' }, tgtLabel, target), nameRow,
     h('div', { class: 'ilist', style: 'margin-top:10px' }, rows.map(r => h('div', { class: 'irow', style: 'cursor:default' },
       h('img', { src: r.url, class: 'tthumb', alt: '' }), h('div', { class: 'imain' }, h('div', { class: 'inm', text: r.f.name, title: r.f.name }), h('div', { class: 'isub', text: fmtBytes(r.f.size) })), r.sel))));
   const res = await modal({
-    title: 'Import', message: 'Check the map type of each image (guessed from its filename), then choose how to apply them.',
+    title: mode === 'mat' ? 'Import material' : 'Import textures', message: 'Check the map type of each image (guessed from its filename).',
     body, buttons: [{ label: 'Cancel', value: null }, { label: 'Apply', kind: 'primary', value: () => ({ mode, t: target.value, name: nameInp.value.trim() }) }],
   });
   if (!res) { rows.forEach(r => URL.revokeObjectURL(r.url)); return; }
@@ -1548,6 +1543,7 @@ async function removeImported(itemId) {
 function syncImportFoot() {
   const t = ((document.querySelector('.tabs .on') || {}).dataset || {}).tab;
   $('pfoot').hidden = !(t === 'tex' || t === 'mat');
+  $('impTex').hidden = t !== 'tex'; $('impMat').hidden = t !== 'mat';
 }
 document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', syncImportFoot));
 const importReady = () => {
@@ -1555,8 +1551,10 @@ const importReady = () => {
   if (!currentAsset) { toast('Open an asset from the library first — imported images are saved with the asset.', 'info', 4000); return false; }
   return true;
 };
-$('impBtn').onclick = () => { if (importReady()) $('impInput').click(); };
-$('impInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; startImport(f); };
+let impMode = 'tex';
+$('impTex').onclick = () => { if (importReady()) { impMode = 'tex'; $('impInput').click(); } };
+$('impMat').onclick = () => { if (importReady()) { impMode = 'mat'; $('impInput').click(); } };
+$('impInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; startImport(impMode, f); };
 syncImportFoot();
 
 /* ---------- sample model ---------- */

@@ -189,7 +189,14 @@ body.in-lib #library{display:flex}
 
 /* ===================== v0.2: panel tabs + inspectors ===================== */
 .tabs{display:flex;gap:4px;position:sticky;top:0;z-index:2;background:var(--panel);padding:8px 0 6px;margin:0}
-.tabs button{flex:1;background:none;border:0;color:var(--muted);padding:8px 4px;border-radius:8px;cursor:pointer;font:inherit}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;background:none;border:0;color:var(--muted);padding:8px 10px;border-radius:8px;cursor:pointer;font:inherit}
+.tree{display:flex;flex-direction:column;gap:1px;max-height:44vh;overflow:auto;margin:6px 0 10px;padding:4px;background:#171a21;border-radius:10px}
+.tnode{display:flex;align-items:center;gap:2px;padding:2px 4px;border-radius:7px;cursor:pointer;border:1px solid transparent;font-size:13px;min-height:32px;flex:none}
+.tnode:hover{background:#1f2430}.tnode.sel{background:#222b3d;border-color:var(--accent)}.tnode.off .tname{opacity:.4}.tnode.root{cursor:default;color:var(--muted);font-weight:600}.tnode.root:hover{background:none}
+.tcaret{width:22px;height:24px;flex:none;background:none;border:0;color:var(--muted);cursor:pointer;padding:0;font:inherit}
+.tname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tcnt{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;padding:0 4px}
+.tbtn{width:28px;height:28px;flex:none;background:none;border:0;border-radius:6px;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}.tbtn:hover{color:var(--text);background:#2a3140}.tbtn.on{color:var(--accent)}
 .tabs button.on{background:#2a3140;color:var(--text)}
 .tab{display:none}.tab.on{display:block}
 .ilist{display:flex;flex-direction:column;gap:4px}
@@ -298,7 +305,7 @@ body.in-lib #library{display:flex}
 
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button></div>
+  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button></div>
   <div class="tab on" id="tab-view">
 
   <h3>Model</h3>
@@ -371,6 +378,15 @@ body.in-lib #library{display:flex}
   For glTF/OBJ with separate textures or .bin files, select or drop all files together.<br>
   <b>Touch:</b> 1 finger rotate · 2 fingers pan/zoom · double‑tap to refit.<br>
   <b>Mouse:</b> left rotate · right pan · wheel zoom. Keys: F fit, W wireframe, G grid, Space spin.</p>
+  </div>
+  <div class="tab" id="tab-scene">
+    <h3>Hierarchy</h3>
+    <div class="presets"><button class="btn" id="scnFocus" disabled>Focus</button><button class="btn" id="scnIso" disabled>Isolate</button><button class="btn" id="scnAll" disabled>Show all</button></div>
+    <div class="tree" id="scnTree"></div>
+    <div class="presets"><button class="btn" id="scnExp">Expand all</button><button class="btn" id="scnCol">Collapse all</button></div>
+    <h3>Selected</h3>
+    <dl class="stats" id="scnInfo"></dl>
+    <p class="hint">Tap a row to highlight it and fly the camera to it; tap it again to clear. The eye hides a part, the ring isolates it (everything else is hidden until you exit isolate or use Show all). Hiding only affects the view — thumbnails and saved data are unchanged.</p>
   </div>
   <div class="tab" id="tab-mat">
     <h3 id="matHead">Materials</h3>
@@ -892,7 +908,7 @@ function show(obj, anims, name, bytes, asset = null) {
   $('shading').disabled = hasPoints; if (hasPoints) { $('shading').value = 'orig'; }
   applyShading(); applyWire();
   currentTris = st.tris;
-  resetOverlays(); buildInspectors(obj); applyTopology();
+  resetOverlays(); buildInspectors(obj); buildScene(obj); applyTopology();
   curMat = inspect.mats.map(x => x.mat); extrasItems = []; texCache.clear();
 
   // animations
@@ -947,7 +963,7 @@ function renderThumbStrip(asset) {
 }
 function clearViewer() {
   if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); currentModel = null; }
-  resetOverlays(); buildInspectors(new THREE.Group());
+  resetOverlays(); buildInspectors(new THREE.Group()); buildScene(null);
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   currentAsset = null; clips = []; $('animBox').hidden = true;
   curStats = null; $('stats').textContent = ''; $('tstrip').textContent = ''; $('subtitle').textContent = 'No model loaded';
@@ -1052,22 +1068,24 @@ function buildInspectors(root) {
   renderMaterials(); renderTextures();
 }
 
-function selectMaterial(m) { inspect.sel = m; rebuildHighlight(); renderMaterials(); }
+function selectMaterial(m) { inspect.sel = m; if (m) scn.sel = null; rebuildHighlight(); renderMaterials(); renderScene(); }
+function hlOverlay(c, sel) {          // sel: a material to light up, or null for the whole mesh
+  let o = null;
+  if (c.isPoints) o = new THREE.Points(c.geometry, hlPts);
+  else if (c.isMesh) {
+    const mats = (sel && Array.isArray(c.material)) ? c.material.map(m => m === sel ? hlMat : hiddenMat) : hlMat;
+    if (c.isInstancedMesh) { o = new THREE.InstancedMesh(c.geometry, mats, c.count); o.instanceMatrix = c.instanceMatrix; }
+    else if (c.isSkinnedMesh) { o = new THREE.SkinnedMesh(c.geometry, mats); o.bind(c.skeleton, c.bindMatrix); }
+    else o = new THREE.Mesh(c.geometry, mats);
+  }
+  if (!o) return;
+  c.add(markOv(o)); ov.hl.push(o);
+}
 function rebuildHighlight() {
   clearOv(ov.hl);
-  const it = inspect.sel && inspect.mats.find(x => x.mat === inspect.sel); if (!it) return;
-  it.meshes.forEach(c => {
-    let o = null;
-    if (c.isPoints) o = new THREE.Points(c.geometry, hlPts);
-    else if (c.isMesh) {
-      const mats = Array.isArray(c.material) ? c.material.map(m => m === inspect.sel ? hlMat : hiddenMat) : hlMat;
-      if (c.isInstancedMesh) { o = new THREE.InstancedMesh(c.geometry, mats, c.count); o.instanceMatrix = c.instanceMatrix; }
-      else if (c.isSkinnedMesh) { o = new THREE.SkinnedMesh(c.geometry, mats); o.bind(c.skeleton, c.bindMatrix); }
-      else o = new THREE.Mesh(c.geometry, mats);
-    }
-    if (!o) return;
-    c.add(markOv(o)); ov.hl.push(o);
-  });
+  const it = inspect.sel && inspect.mats.find(x => x.mat === inspect.sel);
+  if (it) it.meshes.forEach(c => hlOverlay(c, inspect.sel));
+  else if (scn && scn.sel) nodeMeshes(scn.sel).forEach(c => hlOverlay(c, null));
   needsRender = true;
 }
 
@@ -1181,6 +1199,114 @@ document.querySelectorAll('.tabs [data-tab]').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
   $('panel').scrollTop = 0;
 });
+
+/* ---------- scene explorer: hierarchy tree, selection, show / hide, isolate ---------- */
+const scn = { open: new Set(), sel: null, iso: null, info: new Map(), more: 0 };
+const isOv = o => !!(o.userData && o.userData.ov);
+const isGeo = o => !!(o.isMesh || o.isPoints || o.isLine);
+function buildScene(root) {
+  scn.sel = null; scn.iso = null; scn.open = new Set(); scn.info = new Map();
+  if (root) {
+    const walk = o => {
+      if (isOv(o)) return null;
+      const g = o.geometry, pos = g && g.attributes && g.attributes.position, mul = o.isInstancedMesh ? o.count : 1;
+      const me = { tris: o.isMesh && pos ? Math.floor((g.index ? g.index.count : pos.count) / 3) * mul : 0, verts: (o.isMesh || o.isPoints) && pos ? pos.count * mul : 0,
+        meshes: o.isMesh ? 1 : 0, geo: isGeo(o) ? 1 : 0, uv: o.isMesh && g.attributes.uv ? 1 : 0 };
+      for (const c of o.children) { const r = walk(c); if (r && r.geo) { me.tris += r.tris; me.verts += r.verts; me.meshes += r.meshes; me.geo += r.geo; me.uv += r.uv; } }
+      if (me.geo) scn.info.set(o, me);
+      return me;
+    };
+    walk(root);
+    if (scn.info.size <= 60) scn.info.forEach((_, o) => scn.open.add(o.uuid)); else scn.open.add(root.uuid);
+  }
+  renderScene();
+}
+const nodeName = o => o.name || (o.isMesh ? 'Mesh' : o.isPoints ? 'Points' : o.isLine ? 'Line' : o.isBone ? 'Bone' : 'Group');
+const ICON_EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18 18 0 0 1 5-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c7 0 11 7 11 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
+const ICON_ISO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>';
+function renderScene() {
+  const host = $('scnTree'); host.textContent = '';
+  if (!currentModel) { host.append(h('p', { class: 'hint', style: 'margin:6px 0', text: 'Open a model to see its hierarchy.' })); renderSceneInfo(); syncSceneBtns(); return; }
+  let rows = 0; const MAX = 1500; scn.more = 0;
+  host.append(h('div', { class: 'tnode root' }, h('span', { class: 'tname', text: 'Scene' }), h('span', { class: 'tcnt', text: fmtN(scn.info.get(currentModel) ? scn.info.get(currentModel).tris : 0) + ' tris' })));
+  const add = (o, depth) => {
+    const info = scn.info.get(o); if (!info) return;
+    if (rows >= MAX) { scn.more++; return; }
+    rows++;
+    const kids = o.children.filter(c => scn.info.has(c)), open = scn.open.has(o.uuid);
+    const row = h('div', { class: 'tnode' + (scn.sel === o ? ' sel' : '') + (o.visible ? '' : ' off'), style: `padding-left:${4 + depth * 14}px`, 'data-uuid': o.uuid, onclick: () => selectNode(o) },
+      kids.length ? h('button', { class: 'tcaret', title: open ? 'Collapse' : 'Expand', onclick: e => { e.stopPropagation(); if (open) scn.open.delete(o.uuid); else scn.open.add(o.uuid); renderScene(); } }, open ? '▾' : '▸')
+        : h('span', { class: 'tcaret' }),
+      h('span', { class: 'tname', text: nodeName(o), title: nodeName(o) + (o.isMesh ? ' (mesh)' : '') }),
+      h('span', { class: 'tcnt', text: info.tris ? fmtN(info.tris) : '' }),
+      h('button', { class: 'tbtn' + (scn.iso && scn.iso.node === o ? ' on' : ''), title: 'Isolate — show only this', onclick: e => { e.stopPropagation(); toggleIsolate(o); } }),
+      h('button', { class: 'tbtn' + (o.visible ? '' : ' on'), title: o.visible ? 'Hide' : 'Show', onclick: e => { e.stopPropagation(); o.visible = !o.visible; needsRender = true; renderScene(); } }));
+    row.children[row.children.length - 2].innerHTML = ICON_ISO;
+    row.children[row.children.length - 1].innerHTML = o.visible ? ICON_EYE : ICON_EYE_OFF;
+    host.append(row);
+    if (open) kids.forEach(c => add(c, depth + 1));
+  };
+  add(currentModel, 0);
+  if (scn.more) host.append(h('p', { class: 'hint', style: 'margin:6px 4px', text: `…and ${fmtN(scn.more)} more not shown. Collapse groups to see them.` }));
+  renderSceneInfo(); syncSceneBtns();
+}
+function nodeMeshes(o) { const out = []; o.traverse(c => { if (!isOv(c) && (c.isMesh || c.isPoints)) out.push(c); }); return out; }
+function renderSceneInfo() {
+  const dl = $('scnInfo'); dl.textContent = '';
+  const o = scn.sel, info = o && scn.info.get(o);
+  if (!info) { dl.append(h('dt', { text: '—' }), h('dd', { text: 'Nothing selected' })); return; }
+  o.updateWorldMatrix(true, true);
+  const box = new THREE.Box3().setFromObject(o), sz = box.getSize(new THREE.Vector3());
+  const disp = dispUnit === 'auto' ? curUnit() : dispUnit, d = v => fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp]);
+  const mats = new Set(); nodeMeshes(o).forEach(c => matList(c.material).forEach(m => mats.add(m.name || '(unnamed)')));
+  const uvTxt = !info.meshes ? '—' : info.uv === info.meshes ? 'Yes' : info.uv ? `${info.uv} of ${info.meshes} meshes` : 'None';
+  [['Name', nodeName(o)], ['Type', o.type], ['Meshes', fmtN(info.meshes)], ['Triangles', fmtN(info.tris)], ['Vertices', fmtN(info.verts)],
+    ['Materials', mats.size ? [...mats].join(', ') : '—'], ['UVs', uvTxt],
+    ['Size', box.isEmpty() ? '—' : `${d(sz.x)} × ${d(sz.y)} × ${d(sz.z)} ${disp}`], ['Visible', o.visible ? 'Yes' : 'No']]
+    .forEach(([k, v]) => dl.append(h('dt', { text: k }), h('dd', { text: v })));
+}
+function syncSceneBtns() {
+  const has = !!scn.sel, iso = !!scn.iso;
+  $('scnFocus').disabled = !has; $('scnIso').disabled = !has && !iso;
+  $('scnIso').textContent = iso && (!has || scn.iso.node === scn.sel) ? 'Exit isolate' : 'Isolate';
+  let anyHidden = iso; if (!anyHidden && currentModel) currentModel.traverse(c => { if (!c.visible && !isOv(c)) anyHidden = true; });
+  $('scnAll').disabled = !anyHidden;
+}
+function selectNode(o, focus = true) {
+  if (scn.sel === o) { scn.sel = null; }
+  else { scn.sel = o; inspect.sel = null; renderMaterials(); if (focus) focusNode(o); }
+  rebuildHighlight(); renderScene();
+}
+function focusNode(o) {
+  o.updateWorldMatrix(true, true);
+  const box = new THREE.Box3().setFromObject(o); if (box.isEmpty()) return;
+  const c = box.getCenter(new THREE.Vector3()), r = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1e-6);
+  let dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov) / 2) * 1.15;
+  if (camera.aspect < 1) dist /= Math.max(camera.aspect, 0.45) * 0.9;
+  const dir = camera.position.clone().sub(controls.target); if (dir.lengthSq() < 1e-12) dir.set(1, 0.7, 1);
+  flyTo(c.clone().add(dir.normalize().multiplyScalar(dist)), c);
+}
+function exitIsolate() { if (!scn.iso) return; scn.iso.prev.forEach((v, d) => { d.visible = v; }); scn.iso = null; needsRender = true; }
+function toggleIsolate(o) {
+  if (scn.iso && scn.iso.node === o) { exitIsolate(); renderScene(); return; }
+  exitIsolate();
+  const keep = new Set(); for (let p = o; p; p = p.parent) keep.add(p); o.traverse(d => keep.add(d));
+  const prev = new Map();
+  currentModel.traverse(d => { if (isOv(d)) return; prev.set(d, d.visible); d.visible = keep.has(d); });
+  scn.iso = { node: o, prev }; needsRender = true; renderScene();
+}
+function showAllNodes() { exitIsolate(); if (currentModel) currentModel.traverse(c => { c.visible = true; }); needsRender = true; renderScene(); }
+/** Run fn with every node visible (thumbnails always show the whole asset), then restore. */
+function withAllVisible(fn) {
+  const hid = []; if (currentModel) currentModel.traverse(c => { if (!c.visible && !isOv(c)) { hid.push(c); c.visible = true; } });
+  try { return fn(); } finally { hid.forEach(c => { c.visible = false; }); }
+}
+$('scnFocus').onclick = () => { if (scn.sel) focusNode(scn.sel); };
+$('scnIso').onclick = () => { if (scn.sel) toggleIsolate(scn.sel); else { exitIsolate(); renderScene(); } };
+$('scnAll').onclick = showAllNodes;
+$('scnExp').onclick = () => { scn.info.forEach((_, o) => scn.open.add(o.uuid)); renderScene(); };
+$('scnCol').onclick = () => { scn.open.clear(); if (currentModel) scn.open.add(currentModel.uuid); renderScene(); };
 
 /* ---------- topology tools: wire colour, vertices, edges ---------- */
 const PRESET_COLORS = [['Green', '#2ecc71'], ['Red', '#ff4d4d'], ['Blue', '#4d8dff'], ['Yellow', '#ffd633'], ['Orange', '#ff9f1a'], ['White', '#ffffff']];
@@ -1533,7 +1659,7 @@ async function regenThumbs() {
   const vis = new Map([...mats].map(m => [m, m.visible]));
   mats.forEach(m => { m.visible = m.userData._vis !== undefined ? m.userData._vis : true; });   // thumbnails always show the surface
   let canv;
-  try { canv = makeThumbs(model); }
+  try { canv = withAllVisible(() => makeThumbs(model)); }
   catch (err) { logErr('regenThumbs', err); return; }
   finally { mats.forEach(m => { m.visible = vis.get(m); }); if (parent) parent.add(model); needsRender = true; }
   const rec = { id: a.id };

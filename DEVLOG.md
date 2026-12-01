@@ -2,6 +2,16 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.4 (V2 step 1) Mesh hierarchy explorer + isolation
+Plan: docs/PLAN-v2.md (features mapped to V1, build order).
+
+- New **Scene** tab: tree of every object in the loaded model (expand / collapse, expand all / collapse all, triangle count per node). Helpers, bones and empty nodes are left out; very long trees stop at 1,500 rows with a note.
+- Selecting a row highlights that part (orange overlay, reuses the V1 highlight layer), flies the camera to it and shows its statistics (meshes, triangles, vertices, materials, UV availability, size in the chosen unit). Tap again to clear. Selecting a material in the Materials tab clears the node selection and vice versa.
+- Per-row **Hide / Show** (eye) and **Isolate** (ring). Isolate hides everything except the node, its parents and its children; "Exit isolate" restores exactly the previous visibility; **Show all** unhides everything.
+- Visibility is view state only: thumbnails regenerate with everything visible (`withAllVisible`); screenshots show what you see.
+- Panel tab bar now scrolls horizontally so more tabs fit on phones.
+- Checks: syntax, id audit, startup smoke test. Not run in a browser.
+
 ## 2026-12-01 — v0.3.3 choose where to save screenshots
 Request: Save PNG should let you browse your files and pick the save location.
 

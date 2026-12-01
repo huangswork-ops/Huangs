@@ -95,12 +95,16 @@
   }
 
 
-/* ===================== v0.5.3: minimisable panel ===================== */
-.tabs .tmin{flex:0 0 36px;padding:8px 0;color:var(--muted)}.tabs .tmin:hover{color:var(--text);background:#2a3140}
-.panel.min{max-height:none;overflow:hidden;padding-bottom:0}
-@media (min-width:721px){.panel.min{bottom:auto}}
-.panel.min>:not(.tabs):not(.grip){display:none}
-.panel.min .tabs{padding-bottom:8px}
+/* ===================== v0.5.4: side handle (slides the panel off to the right, leaving a tab) ===================== */
+.phandle{position:fixed;z-index:7;top:calc(50% + 26px);right:0;transform:translateY(-50%);width:22px;height:58px;display:grid;place-items:center;padding:0;
+  background:var(--panel);border:1px solid var(--line);border-right:none;border-radius:12px 0 0 12px;color:var(--muted);cursor:pointer;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:right .25s ease,color .15s,background .15s}
+.phandle:hover{color:var(--text);background:#2a3140}
+.phandle svg{width:14px;height:14px;transition:transform .25s ease;transform:rotate(180deg)}      /* closed: points left = "pull out" */
+.phandle.open svg{transform:rotate(0deg)}                                                          /* open: points right = "tuck away" */
+@media (min-width:721px){.phandle.open{right:322px}}
+@media (max-width:720px){.phandle{top:30%}}
+body.in-lib .phandle{display:none}
 
 /* ===================== v0.2: asset library ===================== */
 body.in-lib .topbar,body.in-lib .panel,body.in-lib .empty{display:none}
@@ -315,9 +319,10 @@ body.in-lib #library{display:flex}
   </button>
 </div>
 
+<button class="phandle" id="phandle" title="Show / hide panel" aria-label="Show or hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="info">Info</button><button id="phMin" class="tmin" title="Minimise panel" aria-label="Minimise panel">▾</button></div>
+  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="info">Info</button></div>
   <div class="tab on" id="tab-view">
 
   <h3>Model</h3>
@@ -2229,16 +2234,10 @@ $('diagBtn').onclick = () => {
 
 /* ---------- panel, fullscreen, keys ---------- */
 const panel = $('panel');
-function setPanel(open) { panel.classList.toggle('hidden', !open); $('panelBtn').classList.toggle('on', open); }
-function setMin(on) {
-  panel.classList.toggle('min', on); $('phMin').textContent = on ? '▴' : '▾'; $('phMin').title = on ? 'Expand panel' : 'Minimise panel';
-  try { localStorage.setItem('panel.min', on ? '1' : '0'); } catch {}
-}
-$('panelBtn').onclick = () => { if (panel.classList.contains('hidden')) { setPanel(true); } else setPanel(false); };
+function setPanel(open) { panel.classList.toggle('hidden', !open); $('panelBtn').classList.toggle('on', open); $('phandle').classList.toggle('open', open); }
+$('panelBtn').onclick = () => setPanel(panel.classList.contains('hidden'));
+$('phandle').onclick = () => setPanel(panel.classList.contains('hidden'));
 $('grip').onclick = () => setPanel(false);
-$('phMin').onclick = () => setMin(!panel.classList.contains('min'));
-document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => { if (panel.classList.contains('min')) setMin(false); }));   // picking a tab expands it
-try { if (localStorage.getItem('panel.min') === '1') setMin(true); } catch {}
 /** Click on empty viewport = clear every selection (materials, scene nodes). Returns true if something was cleared. */
 function clearSelections() {
   const had = inspect.multi.size > 0 || !!scn.sel;

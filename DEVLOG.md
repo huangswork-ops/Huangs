@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.5.4 Side handle replaces the minimise button
+Request: the ▾ minimise button was not visible; instead add a small Chrome-style extension on the panel that slides it off to the right, leaving the tab showing, with an arrow that flips to show open / closed.
+
+- Removed the tab-bar minimise button and its collapsed state.
+- New **side handle**: a slim rounded tab fixed to the panel's left edge. Click it and the panel slides out of view to the right while the tab stays at the screen edge; click again to bring it back. The chevron points right while open (tuck away) and flips to point left while closed (pull out), animated. On phones the tab sits on the right edge near the upper third and drives the bottom sheet the same way.
+- The Controls button and the sheet grip still work and stay in sync with the handle.
+- Not run in a browser.
+
 ## 2026-12-01 — v0.5.3 Back to the all-in-one panel, now with minimise
 Request: prefer the previous layout (all panels together); keep the ability to minimise.
 

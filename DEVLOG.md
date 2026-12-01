@@ -2,6 +2,13 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.3.3 choose where to save screenshots
+Request: Save PNG should let you browse your files and pick the save location.
+
+- Save PNG now opens the system "Save as" dialog (File System Access API: `showSaveFilePicker`) so you choose folder and filename; it is called first, then the image is rendered and written there.
+- Fallbacks: if the browser or embedding frame blocks the picker (Firefox, Safari, mobile, some sandboxes) it uses the previous downloads capability, then the on-screen image. Cancelling the dialog cancels the export.
+- Not browser-tested.
+
 ## 2026-12-01 — v0.3.2 split Import back into two buttons
 Request: revert the merge of the material and texture buttons but keep the name "Import".
 

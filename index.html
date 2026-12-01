@@ -1351,10 +1351,20 @@ async function exportPNG() {
   const { W, H } = shotSize(), transparent = $('shotAlpha').checked;
   $('shotBtn').disabled = true;
   try {
+    const name = `${((currentAsset && currentAsset.name) || 'model').replace(/[^\w\- ]+/g, '_')}_${W}x${H}${transparent ? '_transparent' : ''}.png`;
+    // Ask where to save first (the file picker needs the click that started this), then render.
+    let handle = null;
+    if (window.showSaveFilePicker) {
+      try { handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'PNG image', accept: { 'image/png': ['.png'] } }] }); }
+      catch (e) { if (e && e.name === 'AbortError') return; handle = null; }   // blocked here (e.g. embedded frame) → fall back below
+    }
     const canvas = snapshot(W, H, { transparent, helpers: $('shotHelpers').checked });
     const blob = await canvasBlob(canvas, 'image/png');
     if (!blob) throw new Error('The browser could not encode this image size.');
-    const name = `${((currentAsset && currentAsset.name) || 'model').replace(/[^\w\- ]+/g, '_')}_${W}x${H}${transparent ? '_transparent' : ''}.png`;
+    if (handle) {
+      try { const w = await handle.createWritable(); await w.write(blob); await w.close(); toast('Saved ' + handle.name, 'info', 2800); return; }
+      catch (e) { logErr('save picker write', e); toast('Could not write to that location — trying another way.', 'info', 3000); }
+    }
     if (downloads) {
       try { await downloads.save({ filename: name, data: blob }); toast('Saved ' + name, 'info', 2800); }
       catch (e) {

@@ -232,11 +232,22 @@ body.in-lib #library{display:flex}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0;margin-left:auto}
 .diag{width:100%;height:240px;background:#12151a;border:1px solid var(--line);border-radius:8px;color:var(--text);font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px;resize:vertical}
 .modal.wide{max-width:640px}
+
+/* ===================== v0.3: texture / material import ===================== */
+.pfoot{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-end;padding:18px 0 2px;margin-top:8px;background:linear-gradient(to bottom,transparent,var(--panel) 55%);pointer-events:none}
+.pfoot .btn{pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.pfoot[hidden],.pfoot .btn[hidden]{display:none}
+.rm{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px;border-radius:6px}
+.rm:hover{background:rgba(255,255,255,.1);color:#ff7b7b}
+.modal select{max-width:150px}
+.modal .irow select{max-width:130px}
 </style>
 </head>
 <body class="in-lib">
 <div id="stage"></div>
 <input type="file" id="fileInput" class="vh" multiple tabindex="-1" aria-hidden="true">
+<input type="file" id="texInput" class="vh" multiple accept="image/*,.png,.jpg,.jpeg,.webp,.bmp,.gif" tabindex="-1" aria-hidden="true">
+<input type="file" id="matInput" class="vh" multiple accept="image/*,.png,.jpg,.jpeg,.webp,.bmp,.gif" tabindex="-1" aria-hidden="true">
 
 <section id="library">
   <div class="lib-head">
@@ -365,13 +376,17 @@ body.in-lib #library{display:flex}
   <div class="tab" id="tab-mat">
     <h3 id="matHead">Materials</h3>
     <div class="ilist" id="matList"></div>
-    <p class="hint">Select a material to highlight every mesh that uses it. Select it again to clear.</p>
+    <p class="hint">Select a material to highlight every mesh that uses it. Select it again to clear. Use <b>Material import</b> (bottom right) to turn a set of PBR images into a new material.</p>
   </div>
   <div class="tab" id="tab-tex">
     <h3 id="texHead">Textures</h3>
     <div class="chipbar" id="texFilter"></div>
     <div class="ilist" id="texList"></div>
-    <p class="hint">Tap a texture for a large preview with R / G / B / A channel views. File size is shown when the source file reports it.</p>
+    <p class="hint">Use <b>Texture import</b> (bottom right) to add PNG/JPG/WebP maps — they are saved with the asset. Tap a texture for a large preview with R / G / B / A channel views. File size is shown when the source file reports it.</p>
+  </div>
+  <div class="pfoot" id="pfoot" hidden>
+    <button class="btn primary" id="impTex" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Texture import</button>
+    <button class="btn primary" id="impMat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Material import</button>
   </div>
 </aside>
 
@@ -680,7 +695,7 @@ function groupFiles(files) {
 }
 
 /* ---------- library storage (IndexedDB, with in-memory fallback) ---------- */
-const DB_NAME = 'asset-library-v1', STORES = ['assets', 'blobs', 'thumbs', 'collections'];
+const DB_NAME = 'asset-library-v1', STORES = ['assets', 'blobs', 'thumbs', 'collections', 'extras'];
 let idb = null, persistent = false;
 const mem = Object.fromEntries(STORES.map(n => [n, new Map()]));
 let storageWarn = 'Browser storage is unavailable — the library will be lost when this page closes.';
@@ -690,8 +705,8 @@ function openDB() {
     const fin = v => { if (!done) { done = true; clearTimeout(t); res(v); } };
     const t = setTimeout(() => { storageWarn = 'Browser storage did not respond — the library will be lost when this page closes.'; fin(null); }, 4000);
     try {
-      const rq = indexedDB.open(DB_NAME, 1);
-      rq.onupgradeneeded = () => { STORES.forEach(n => rq.result.createObjectStore(n, { keyPath: 'id' })); };
+      const rq = indexedDB.open(DB_NAME, 2);
+      rq.onupgradeneeded = () => { STORES.forEach(n => { if (!rq.result.objectStoreNames.contains(n)) rq.result.createObjectStore(n, { keyPath: 'id' }); }); };
       rq.onsuccess = () => fin(rq.result);
       rq.onerror = () => { logErr('indexedDB.open', rq.error); fin(null); };
       rq.onblocked = () => fin(null);
@@ -879,6 +894,7 @@ function show(obj, anims, name, bytes, asset = null) {
   applyShading(); applyWire();
   currentTris = st.tris;
   resetOverlays(); buildInspectors(obj); applyTopology();
+  curMat = inspect.mats.map(x => x.mat); extrasItems = []; texCache.clear();
 
   // animations
   $('animBox').hidden = !clips.length;
@@ -1079,7 +1095,7 @@ function renderMaterials() {
     const m = it.mat, sel = inspect.sel === m, col = m.color ? '#' + m.color.getHexString() : '#808080';
     host.append(h('div', { class: 'irow' + (sel ? ' sel' : ''), onclick: () => selectMaterial(sel ? null : m) },
       h('span', { class: 'sw3', style: `background:${col}` }),
-      h('div', { class: 'imain' }, h('div', { class: 'inm', text: m.name || `(unnamed ${i + 1})`, title: m.name || '' }), h('div', { class: 'isub', text: m.type })),
+      h('div', { class: 'imain' }, h('div', { class: 'inm', text: m.name || `(unnamed ${i + 1})`, title: m.name || '' }), h('div', { class: 'isub', text: m.type + (m.userData && m.userData.imported ? ' · imported' : '') })),
       h('div', { class: 'ic', text: `${it.meshes.size} mesh${it.meshes.size === 1 ? '' : 'es'}` })));
     if (sel) host.append(matDetails(m));
   });
@@ -1109,7 +1125,7 @@ function texToCanvas(tex, max = 0) {
 }
 function texEntry(e) {
   const info = imgInfo.get(e.tex.image) || null, [w, hh] = texSize(e.tex), slots = SLOT_ORDER.filter(s => e.slots.has(s));
-  return { ...e, w, h: hh, bytes: info && info.bytes != null ? info.bytes : null, name: (info && info.name) || e.tex.name || `${slots[0] || 'Texture'} map`, slotList: slots };
+  return { ...e, itemId: info && info.itemId, w, h: hh, bytes: info && info.bytes != null ? info.bytes : null, name: (info && info.name) || e.tex.name || `${slots[0] || 'Texture'} map`, slotList: slots };
 }
 function renderTextures() {
   const host = $('texList'), bar = $('texFilter'); host.textContent = ''; bar.textContent = '';
@@ -1126,7 +1142,8 @@ function renderTextures() {
     host.append(h('div', { class: 'irow', onclick: () => openTexture(e) }, th,
       h('div', { class: 'imain' }, h('div', { class: 'inm', text: e.name, title: e.name }),
         h('div', { class: 'isub', text: `${e.w && e.h ? e.w + ' × ' + e.h : 'unknown size'} · ${e.bytes != null ? fmtBytes(e.bytes) : 'file size n/a'}` }),
-        h('div', { class: 'chips' }, e.slotList.map(s => h('span', { class: 'chip', text: s }))))));
+        h('div', { class: 'chips' }, e.slotList.map(s => h('span', { class: 'chip', text: s })), e.itemId ? h('span', { class: 'chip', text: 'imported' }) : null)),
+      e.itemId ? h('button', { class: 'rm', title: 'Remove imported texture', onclick: ev => { ev.stopPropagation(); removeImported(e.itemId); } }, '✕') : null));
   });
 }
 function openTexture(e) {
@@ -1351,6 +1368,170 @@ async function exportPNG() {
 }
 $('shotBtn').onclick = exportPNG;
 
+/* ---------- texture / material import (saved with the asset, re-applied on open) ---------- */
+const SLOT_KEY = { 'Base Color': 'map', 'Normal': 'normalMap', 'Roughness': 'roughnessMap', 'Metallic': 'metalnessMap', 'AO': 'aoMap', 'Emissive': 'emissiveMap' };
+const IMPORT_SLOTS = Object.keys(SLOT_KEY);
+let curMat = [], extrasItems = [];
+const texCache = new Map();
+
+function guessSlot(name) {
+  const n = name.toLowerCase().replace(/\.[^.]+$/, ''), has = re => re.test(n);
+  const w = words => new RegExp('(?:^|[^a-z])(?:' + words + ')(?:[^a-z]|$)');
+  if (/normal|nrm/.test(n) || has(w('nor|norm')) || /_n$/.test(n)) return 'Normal';
+  if (/rough|gloss/.test(n) || has(w('rgh')) || /_r$/.test(n)) return 'Roughness';
+  if (/metal/.test(n) || has(w('mtl|met')) || /_m$/.test(n)) return 'Metallic';
+  if (/occlusion/.test(n) || has(w('ao|ambient'))) return 'AO';
+  if (/emiss|glow|illum/.test(n) || has(w('emit'))) return 'Emissive';
+  return 'Base Color';
+}
+const groupName = files => {
+  const strip = f => f.name.replace(/\.[^.]+$/, '').replace(/[_\-. ]*(base ?color|basecolor|albedo|diffuse|diff|color|colour|col|normal|normals|nrm|nor|norm|roughness|rough|metallic|metalness|metal|ambient ?occlusion|occlusion|ao|emissive|emission|height|disp|displacement|opacity|alpha|gl|dx|[ndrmc])$/i, '');
+  const s = files.map(strip).filter(Boolean); return (s[0] || 'Imported material');
+};
+
+async function loadItemTexture(it) {
+  if (texCache.has(it.id)) return texCache.get(it.id);
+  const url = URL.createObjectURL(new Blob([it.data], { type: it.type || 'image/png' }));
+  try {
+    const tex = await new THREE.TextureLoader().loadAsync(url);
+    tex.name = it.name; imgInfo.set(tex.image, { name: it.name, bytes: it.data.byteLength, itemId: it.id });
+    texCache.set(it.id, tex); return tex;
+  } finally { URL.revokeObjectURL(url); }
+}
+function setSlot(m, slot, tex) {
+  tex.colorSpace = (slot === 'Base Color' || slot === 'Emissive') ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  tex.flipY = !(currentAsset && ['glb', 'gltf'].includes(currentAsset.ext));      // glTF UVs are top-left based
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  tex.needsUpdate = true;
+  m[SLOT_KEY[slot]] = tex;
+  if (slot === 'Base Color' && m.color) m.color.set(0xffffff);
+  if (slot === 'Emissive' && m.emissive) { m.emissive.set(0xffffff); m.emissiveIntensity = 1; }
+  if (slot === 'Roughness') m.roughness = 1;
+  if (slot === 'Metallic') m.metalness = 1;
+  m.needsUpdate = true;
+}
+function replaceMaterial(i, neu) {
+  const old = curMat[i];
+  currentModel.traverse(c => {
+    if (c.userData && c.userData.ov) return;
+    if (c.material === old) c.material = neu;
+    else if (Array.isArray(c.material)) c.material = c.material.map(m => (m === old ? neu : m));
+  });
+  curMat[i] = neu; old.dispose();
+}
+function ensureStandard(i) {
+  const cur = curMat[i]; if (cur.isMeshStandardMaterial) return cur;
+  const n = new THREE.MeshStandardMaterial({
+    name: cur.name, color: cur.color ? cur.color.clone() : new THREE.Color(0xffffff), roughness: 0.8, metalness: 0,
+    map: cur.map || null, normalMap: cur.normalMap || null, aoMap: cur.aoMap || null, alphaMap: cur.alphaMap || null,
+    emissive: cur.emissive ? cur.emissive.clone() : new THREE.Color(0), emissiveMap: cur.emissiveMap || null,
+    opacity: cur.opacity, transparent: cur.transparent, side: cur.side, vertexColors: !!cur.vertexColors,
+  });
+  replaceMaterial(i, n); return n;
+}
+async function applyTexItem(it) {
+  const tex = await loadItemTexture(it);
+  const idxs = it.target.all ? curMat.map((_, i) => i) : [it.target.i];
+  for (const i of idxs) { if (!curMat[i]) continue; setSlot(ensureStandard(i), it.slot, tex); }
+}
+async function applyMatGroup(g) {
+  const i = g[0].target.i; if (!curMat[i]) return;
+  const m = new THREE.MeshStandardMaterial({ name: g[0].matName || 'Imported material', color: 0xffffff, roughness: 0.8, metalness: 0 });
+  m.userData.imported = true;
+  for (const it of g) setSlot(m, it.slot, await loadItemTexture(it));
+  replaceMaterial(i, m);
+}
+async function applyItems(items) {
+  const groups = new Map();
+  for (const it of items) {
+    if (it.kind === 'mat') { if (!groups.has(it.groupId)) groups.set(it.groupId, []); groups.get(it.groupId).push(it); }
+    else await applyTexItem(it);
+  }
+  for (const g of groups.values()) await applyMatGroup(g);
+  refreshAfterImport();
+}
+function refreshAfterImport() {
+  buildInspectors(currentModel);                       // same traversal order -> indices stay valid
+  curMat = inspect.mats.map(x => x.mat);
+  applySurface(); setSurfaceOffset(); applyShading();
+  if (curStats) { curStats.st = computeStats(currentModel); renderStats(); }
+  needsRender = true;
+}
+async function restoreExtras(a) {
+  extrasItems = [];
+  try {
+    const rec = await db.get('extras', a.id);
+    if (rec && rec.items && rec.items.length) { extrasItems = rec.items.slice(); await applyItems(extrasItems); }
+  } catch (err) { logErr('restoreExtras', err); toast('Some imported textures could not be restored: ' + (err && err.message ? err.message : err)); }
+}
+const saveExtras = () => db.put('extras', { id: currentAsset.id, items: extrasItems });
+
+async function startImport(mode, fileList) {
+  const files = [...fileList].filter(f => (f.type && f.type.startsWith('image/')) || IMG_EXT.includes(ext(f.name)));
+  if (!files.length) { toast('Pick image files (PNG, JPG or WebP).'); return; }
+  if (files.some(f => ext(f.name) === 'tga')) toast('TGA is not supported by browsers — convert it to PNG.', 'info', 4000);
+  const mats = inspect.mats;
+  const rows = files.filter(f => ext(f.name) !== 'tga').map(f => ({ f, url: URL.createObjectURL(f), sel: h('select', {}, ...IMPORT_SLOTS.map(s => h('option', { value: s }, s)), h('option', { value: '' }, 'Skip')) }));
+  rows.forEach(r => { r.sel.value = guessSlot(r.f.name); });
+  const selIdx = inspect.sel ? mats.findIndex(x => x.mat === inspect.sel) : -1;
+  const target = h('select', { style: 'max-width:100%;flex:1' },
+    ...(mode === 'tex' ? [h('option', { value: 'all' }, 'All materials')] : []),
+    ...mats.map((x, i) => h('option', { value: String(i) }, `${x.mat.name || '(unnamed ' + (i + 1) + ')'} — ${x.meshes.size} mesh${x.meshes.size === 1 ? '' : 'es'}`)));
+  target.value = selIdx >= 0 ? String(selIdx) : '0';
+  const nameInp = h('input', { type: 'text', value: groupName(rows.map(r => r.f)), autocomplete: 'off' });
+  const body = h('div', {},
+    mode === 'mat' ? h('div', { class: 'row' }, h('label', { text: 'New material name' })) : null, mode === 'mat' ? nameInp : null,
+    h('div', { class: 'row', style: 'margin-top:10px' }, h('label', { text: mode === 'mat' ? 'Replace material' : 'Apply to' }), target),
+    h('div', { class: 'ilist', style: 'margin-top:8px' }, rows.map(r => h('div', { class: 'irow', style: 'cursor:default' },
+      h('img', { src: r.url, class: 'tthumb', alt: '' }), h('div', { class: 'imain' }, h('div', { class: 'inm', text: r.f.name, title: r.f.name }), h('div', { class: 'isub', text: fmtBytes(r.f.size) })), r.sel))));
+  const res = await modal({
+    title: mode === 'mat' ? 'Material import' : 'Texture import',
+    message: mode === 'mat' ? 'The images below become one new PBR material that replaces the chosen material. Check each map type.' : 'Check each map type, then choose where to apply the textures.',
+    body, buttons: [{ label: 'Cancel', value: null }, { label: 'Apply', kind: 'primary', value: () => ({ t: target.value, name: nameInp.value.trim() }) }],
+  });
+  if (!res) { rows.forEach(r => URL.revokeObjectURL(r.url)); return; }
+  loading(true, 'Applying…'); await nextFrame();
+  try {
+    const chosen = rows.filter(r => r.sel.value);
+    if (!chosen.length) { toast('Nothing to apply — every file was set to Skip.', 'info'); return; }
+    const groupId = uid(), items = [];
+    for (const r of chosen) {
+      const it = { id: uid(), kind: mode, slot: r.sel.value, name: r.f.name, type: r.f.type || 'image/png', data: await r.f.arrayBuffer(),
+        target: res.t === 'all' ? { all: true } : { i: +res.t }, groupId, matName: res.name || 'Imported material' };
+      items.push(it);
+    }
+    await applyItems(items);
+    extrasItems.push(...items);
+    try { await saveExtras(); } catch (err) { logErr('saveExtras', err); toast('Applied, but could not save with the asset: ' + (err && err.message ? err.message : err)); }
+    const noUV = []; forEachDrawable(c => { if (c.isMesh && !c.geometry.attributes.uv) noUV.push(c); });
+    toast(noUV.length ? 'Applied — note: some meshes have no UV coordinates, so textures will not show on them.' : `Applied ${items.length} image${items.length === 1 ? '' : 's'} and saved with this asset.`, noUV.length ? 'err' : 'info', 4500);
+  } catch (err) { logErr('texture import', err); toast('Import failed: ' + (err && err.message ? err.message : err)); }
+  finally { loading(false); rows.forEach(r => URL.revokeObjectURL(r.url)); }
+}
+async function removeImported(itemId) {
+  if (!currentAsset) return;
+  if (!await confirmBox('Remove imported texture?', 'The model is reloaded without it. The original model file is not changed.', 'Remove', true)) return;
+  extrasItems = extrasItems.filter(i => i.id !== itemId);
+  try { await saveExtras(); } catch (err) { toast('Could not save: ' + err.message); return; }
+  await openAsset(currentAsset.id);
+}
+function syncImportFoot() {
+  const tab = (document.querySelector('.tabs .on') || {}).dataset;
+  const t = tab && tab.tab; $('pfoot').hidden = !(t === 'tex' || t === 'mat');
+  $('impTex').hidden = t !== 'tex'; $('impMat').hidden = t !== 'mat';
+}
+document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', syncImportFoot));
+const importReady = () => {
+  if (!currentModel) { toast('Open a model from the library first.', 'info'); return false; }
+  if (!currentAsset) { toast('Open an asset from the library first — imported textures are saved with the asset.', 'info', 4000); return false; }
+  return true;
+};
+$('impTex').onclick = () => { if (importReady()) $('texInput').click(); };
+$('impMat').onclick = () => { if (importReady()) $('matInput').click(); };
+$('texInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; startImport('tex', f); };
+$('matInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; startImport('mat', f); };
+syncImportFoot();
+
 /* ---------- sample model ---------- */
 function loadSample() {
   const g = new THREE.Group();
@@ -1450,6 +1631,7 @@ async function openAsset(id) {
     const main = files.find(f => f.name === a.mainName) || files[0];
     const { obj, anims } = await parseModel(main, files.filter(f => f !== main));
     show(obj, anims, a.name, a.size, a);
+    await restoreExtras(a);
     showView('viewer');
   } catch (err) { console.error(err); toast('Could not open asset: ' + (err && err.message ? err.message : err)); }
   finally { loading(false); }
@@ -1560,7 +1742,7 @@ async function deleteAsset(a) {
   const ok = await confirmBox('Delete asset?',
     `“${a.name}” will be permanently removed from the library, including its stored file(s), metadata, thumbnails and cached information. This cannot be undone.`, 'Delete', true);
   if (!ok) return;
-  try { await db.delMany([['assets', a.id], ['blobs', a.id], ['thumbs', a.id]]); }
+  try { await db.delMany([['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id]]); }
   catch (e) { toast('Delete failed: ' + e.message); return; }
   lib.assets = lib.assets.filter(x => x.id !== a.id);
   const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u));

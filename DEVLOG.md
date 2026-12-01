@@ -2,6 +2,18 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.3 Texture import + Material import
+Request: in the texturing section add an import button (like Import) for the user's own texture images (usually PNG); same for materials; button at the bottom right of the panel.
+
+- **Buttons:** a sticky footer at the bottom-right of the side panel / bottom sheet shows **Texture import** on the Textures tab and **Material import** on the Materials tab (hidden on the View tab).
+- **Texture import:** pick one or many images (PNG/JPG/WebP). A dialog lists each file with a map type guessed from its name (Base Color, Normal, Roughness, Metallic, AO, Emissive, or Skip) and a target material (default: the selected material; "All materials" also available). Non-PBR materials (e.g. from MTL) are converted to MeshStandardMaterial when a PBR slot is applied. glTF assets use flipY=false, other formats true.
+- **Material import:** pick the images of one PBR material; they become one new MeshStandardMaterial (name editable) that replaces the chosen material on every mesh that used it.
+- **Persistence:** imports are stored with the asset in a new IndexedDB store (`extras`, DB version 2, upgrade-safe) and re-applied automatically whenever the asset is opened. Deleting the asset removes them. Imported textures show an "imported" chip and a ✕ to remove (reloads the asset without it). The original model file is never modified.
+- Texture browser shows imported files with their real file size; statistics refresh after an import. A warning appears if meshes have no UVs.
+- Requires an asset opened from the library (imports are saved with it); the built-in "Load sample" in the panel is not an asset.
+
+Checks: syntax, element-id audit, startup smoke test (`tools/startup-check.mjs`), filename→slot guessing tested in Node. **Not yet run in a browser.**
+
 ## 2026-12-01 — v0.2.2 fix: page did not start (blank library, dead buttons)
 Reported (screenshot): library header visible but sidebar/grid empty, Diagnostics and Import did nothing; user suspected the camera.
 

@@ -402,8 +402,8 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
 
 /* ===================== v1.9: model health, tools, labels, pins ===================== */
 .labels{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
-.lbl{position:absolute;left:0;top:0;background:rgba(15,17,21,.85);border:1px solid var(--line);color:var(--text);padding:2px 8px;border-radius:8px;font-size:12px;white-space:nowrap;will-change:transform}
-.lbl.meas{border-color:#ffd633;color:#ffd633;font-weight:600}
+.vlab{position:absolute;left:0;top:0;background:rgba(15,17,21,.85);border:1px solid var(--line);color:var(--text);padding:2px 8px;border-radius:8px;font-size:12px;white-space:nowrap;will-change:transform}
+.vlab.meas{border-color:#ffd633;color:#ffd633;font-weight:600}
 .pin{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid #fff;cursor:pointer;pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.5);will-change:transform}
 .pinpop{position:fixed;z-index:60;width:240px;background:#1c2028;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
 .pinpop textarea{width:100%;resize:vertical;background:#12151a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px;box-sizing:border-box}
@@ -3517,7 +3517,7 @@ function setRef(kind) {
   g.scale.setScalar(u); g.position.set(size.x / 2 + halfW * u + gap, 0, 0);
   g.traverse(o => markOv(o)); scene.add(g); ov.meas.push(g); refObj = g;
   const top = new THREE.Vector3(g.position.x, (H + 12) * u, 0);
-  refLbl = addLabel('lbl', REF_LABEL[kind], v => v.copy(top));
+  refLbl = addLabel('vlab', REF_LABEL[kind], v => v.copy(top));
 }
 $('refSel').onchange = e => setRef(e.target.value);
 
@@ -3528,7 +3528,7 @@ function mkMeasure(a, b) {
   const pts = markOv(new THREE.Points(new THREE.BufferGeometry().setFromPoints([a, b]), measPtMat), true);
   [line, pts].forEach(o => { o.renderOrder = 999; scene.add(o); ov.meas.push(o); });
   const cm = a.distanceTo(b) * UNIT_M[curUnit()] * 100, mid = a.clone().add(b).multiplyScalar(0.5);
-  meas.push({ a, b, cm, objs: [line, pts], L: addLabel('lbl meas', fmtCm(cm), v => v.copy(mid)) }); renderToolLists();
+  meas.push({ a, b, cm, objs: [line, pts], L: addLabel('vlab meas', fmtCm(cm), v => v.copy(mid)) }); renderToolLists();
 }
 function removeMeasure(m) {
   m.objs.forEach(o => { scene.remove(o); o.geometry.dispose(); const i = ov.meas.indexOf(o); if (i >= 0) ov.meas.splice(i, 1); });

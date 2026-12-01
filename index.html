@@ -399,6 +399,25 @@ body.in-lib .gear{display:none}
 .cpsws{display:flex;flex-wrap:nowrap;gap:4px;justify-content:center}
 .cpsw{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.2);padding:0;cursor:pointer}.cpsw.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(110,168,255,.7)}
 html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,html.light .cpop canvas,html.light .cpop .cpsw,html.light .cpop .cpbright,html.light .cpop .cpmk,html.light .cswatch{filter:invert(1) hue-rotate(180deg)}
+
+/* ===================== v1.9: model health, tools, labels, pins ===================== */
+.labels{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.lbl{position:absolute;left:0;top:0;background:rgba(15,17,21,.85);border:1px solid var(--line);color:var(--text);padding:2px 8px;border-radius:8px;font-size:12px;white-space:nowrap;will-change:transform}
+.lbl.meas{border-color:#ffd633;color:#ffd633;font-weight:600}
+.pin{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid #fff;cursor:pointer;pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.5);will-change:transform}
+.pinpop{position:fixed;z-index:60;width:240px;background:#1c2028;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
+.pinpop textarea{width:100%;resize:vertical;background:#12151a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px;box-sizing:border-box}
+.trow{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.trow .lk{background:none;border:0;color:var(--text);text-align:left;cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;font:inherit}
+.trow .x{background:none;border:0;color:var(--muted);cursor:pointer}
+.presets .btn.on{background:#25304a;border-color:var(--accent)}
+.hlth{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.hscore{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;border:3px solid #2ecc71;flex:none}
+.hlth.warn .hscore{border-color:#ffb43d}.hlth.fail .hscore{border-color:#ff5c6c}
+.hverd{font-weight:600}.hlth select{max-width:100%}
+.hchk{display:grid;grid-template-columns:18px 1fr auto;gap:6px;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.hchk .hi{font-weight:700}.hchk.ok .hi{color:#6fdc8c}.hchk.warn .hi{color:#ffd58a}.hchk.fail .hi{color:#ff8a93}
+.htips{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 </style>
 </head>
 <body class="in-lib">
@@ -520,6 +539,16 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
     <div class="row" style="margin-top:10px"><button class="btn" id="fitBtn" style="flex:1;justify-content:center">Fit to screen</button></div>
   </details>
 
+  <details class="grp" data-g="tools"><summary>Tools</summary>
+    <div class="row"><label for="refSel">Scale reference</label>
+      <select id="refSel"><option value="">None</option><option value="person">Person · 175 cm</option><option value="door">Door · 200 cm</option><option value="car">Car · 4.5 m</option><option value="mug">Mug · 10 cm</option></select></div>
+    <div class="presets"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button></div>
+    <div class="isub" id="toolHint" style="margin:6px 0"></div>
+    <div id="measList"></div>
+    <h3 style="margin-top:12px">Pins</h3>
+    <div id="pinList"></div>
+  </details>
+
   <details class="grp" data-g="shot"><summary>Screenshot</summary>
     <div class="row"><label for="shotRes">Resolution</label>
       <select id="shotRes"><option value="1024">1K (1024 px)</option><option value="2048" selected>2K (2048 px)</option><option value="4096">4K (4096 px)</option></select></div>
@@ -563,6 +592,8 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
     <div id="infoBody" hidden>
       <h3>Overview</h3>
       <div id="infoThumbs"></div>
+      <h3>Model health</h3>
+      <div id="infoHealth"></div>
       <h3>Warnings</h3>
       <div class="warns" id="infoWarn"></div>
       <dl class="stats" id="infoStats"></dl>
@@ -1102,6 +1133,7 @@ function show(obj, anims, name, bytes, asset = null) {
   action = null; clips = anims || [];
   currentAsset = asset;
   currentModel = obj; holder.add(obj);
+  toolsReset();
 
   const st = computeStats(obj);
   hasPoints = st.hasPoints;
@@ -1109,7 +1141,7 @@ function show(obj, anims, name, bytes, asset = null) {
   const size = frame(obj);
 
   curStats = { name, bytes, st, size }; renderStats();
-  renderThumbStrip(asset); renderInfo();
+  renderThumbStrip(asset); renderInfo(); toolsAfterShow();
   $('subtitle').textContent = name;
   $('empty').style.display = 'none';
   $('shading').disabled = hasPoints; if (hasPoints) { $('shading').value = 'orig'; }
@@ -1163,7 +1195,7 @@ function renderThumbStrip(asset) {
 }
 function clearViewer() {
   if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); currentModel = null; }
-  resetOverlays(); buildInspectors(new THREE.Group()); buildScene(null);
+  toolsReset(); resetOverlays(); buildInspectors(new THREE.Group()); buildScene(null);
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   currentAsset = null; clips = []; $('animBox').hidden = true;
   curStats = null; $('stats').textContent = ''; $('tstrip').textContent = ''; renderInfo(); $('subtitle').textContent = 'No model loaded';
@@ -1218,8 +1250,8 @@ document.querySelectorAll('.views [data-v]').forEach(b => b.onclick = () => setV
 $('fitBtn').onclick = fit;
 
 /* ---------- overlays (layer 1, drawn in a 2nd pass without the override material) ---------- */
-const ov = { hl: [], edges: [], verts: [] };
-const hasOv = () => ov.hl.length + ov.edges.length + ov.verts.length > 0;
+const ov = { hl: [], edges: [], verts: [], meas: [] };       // meas: measure lines, scale reference (managed by the tools block)
+const hasOv = () => ov.hl.length + ov.edges.length + ov.verts.length + ov.meas.length > 0;
 const resetOverlays = () => { ov.hl.length = 0; ov.edges.length = 0; ov.verts.length = 0; };
 function clearOv(list) {
   list.splice(0).forEach(o => { if (o.parent) o.parent.remove(o); if (o.userData.own && o.geometry) o.geometry.dispose(); });
@@ -1229,6 +1261,7 @@ function drawScene() {
   camera.layers.set(0);
   if (ao.on && ao.composer && !aoSuspend) { const om0 = scene.overrideMaterial; tuneAO(); try { ao.composer.render(); } finally { scene.overrideMaterial = om0; } }   // SSAOPass clears the override material
   else renderer.render(scene, camera);
+  if (!aoSuspend) updateLabels();
   if (!hasOv()) return;
   const bg = scene.background, om = scene.overrideMaterial;
   scene.background = null; scene.overrideMaterial = null;
@@ -1791,19 +1824,19 @@ $('shotRes').onchange = updateShotDims; window.addEventListener('resize', update
 function snapshot(W, H, { transparent, helpers }) {
   const cw = stage.clientWidth || window.innerWidth, ch = stage.clientHeight || window.innerHeight, ratio = W / cw;
   return offscreen(W, H, () => {
-    const bg = scene.background, gV = grid && grid.visible, aV = axes && axes.visible, hlV = ov.hl.map(o => o.visible);
+    const bg = scene.background, gV = grid && grid.visible, aV = axes && axes.visible, hlV = ov.hl.map(o => o.visible), mV = ov.meas.map(o => o.visible);
     const vs = vtxMat.size, tw = edgeMatThick && edgeMatThick.linewidth;
     try {
       camera.aspect = W / H; camera.updateProjectionMatrix();
       if (transparent) scene.background = null;
       if (!helpers) { if (grid) grid.visible = false; if (axes) axes.visible = false; }
-      ov.hl.forEach(o => { o.visible = false; });
+      ov.hl.forEach(o => { o.visible = false; }); if (!helpers) ov.meas.forEach(o => { o.visible = false; });
       vtxMat.size = vs * ratio;                                   // keep overlay sizes proportional to the frame
       if (edgeMatThick) { edgeMatThick.linewidth = +$('edgThick').value * ratio; edgeMatThick.resolution.set(W, H); }
       drawScene();
     } finally {
       scene.background = bg; if (grid) grid.visible = gV; if (axes) axes.visible = aV;
-      ov.hl.forEach((o, i) => { o.visible = hlV[i]; });
+      ov.hl.forEach((o, i) => { o.visible = hlV[i]; }); ov.meas.forEach((o, i) => { o.visible = mV[i]; });
       vtxMat.size = vs; if (edgeMatThick) edgeMatThick.linewidth = tw;
       camera.aspect = cw / ch; camera.updateProjectionMatrix(); updateLineRes();
     }
@@ -2368,7 +2401,7 @@ function renderInfo() {
     ['Triangles', fmtN(a.tris)], ['Vertices', fmtN(a.verts)], ['Meshes', fmtN(a.meshes)], ['Materials', fmtN(a.materials)], ['Textures', fmtN(a.textures)],
     ['Dimensions', a.dims ? `${d(a.dims.x)} × ${d(a.dims.y)} × ${d(a.dims.z)} ${disp}` : '—']]
     .forEach(([k, v]) => dl.append(h('dt', { text: k }), h('dd', { text: String(v) })));
-  renderWarnings();
+  renderHealth(); renderWarnings();
   const chips = $('infoTags'); chips.textContent = '';
   (a.tags || []).forEach(tag => chips.append(h('span', { class: 'chip rm', title: 'Remove tag', onclick: () => setTags(a, (a.tags || []).filter(x => x !== tag)) }, tag + ' ×')));
   if (!(a.tags || []).length) chips.append(h('span', { class: 'hint', style: 'margin:0', text: 'No tags yet.' }));
@@ -3077,7 +3110,7 @@ loadSettings(); applySettings();
 const APP_VERSION = 'v0.6';
 const BK_MAGIC = 'A3DLIB01', BK_SETTING_KEYS = ['lib.view', 'lib.sort', 'dispUnit', 'viewer.settings'];
 const BK_ASSET_FIELDS = ['id', 'name', 'ext', 'mainName', 'size', 'fileCount', 'tris', 'verts', 'meshes', 'materials', 'textures', 'dims', 'unit', 'importedAt',
-  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'notesHtml', 'tags', 'favorite', 'missing'];
+  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'notesHtml', 'tags', 'favorite', 'missing', 'pins'];
 function packContainer(hdr, payload) {
   const hj = new TextEncoder().encode(JSON.stringify(hdr)), pre = new Uint8Array(16);
   pre.set(new TextEncoder().encode(BK_MAGIC), 0);
@@ -3141,6 +3174,7 @@ async function createBackup(includeFiles, sink) {
 }
 const cleanStr = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const cleanNum = v => (Number.isFinite(+v) ? +v : 0);
+const vec3 = a => [0, 1, 2].map(i => cleanNum(Array.isArray(a) ? a[i] : 0));
 function sanitizeAsset(r) {
   if (!r || typeof r.id !== 'string' || !r.id || r.id.length > 80) return null;
   const dims = r.dims && typeof r.dims === 'object' ? { x: cleanNum(r.dims.x), y: cleanNum(r.dims.y), z: cleanNum(r.dims.z) } : undefined;
@@ -3150,6 +3184,7 @@ function sanitizeAsset(r) {
     textures: cleanNum(r.textures), dims, unit: UNIT_M[r.unit] ? r.unit : 'm', importedAt: cleanNum(r.importedAt) || Date.now(),
     collectionIds: (Array.isArray(r.collectionIds) ? r.collectionIds : []).filter(x => typeof x === 'string'),
     openCount: cleanNum(r.openCount), lastOpenedAt: cleanNum(r.lastOpenedAt) || undefined, notes: cleanStr(r.notes, 100000), notesHtml: typeof r.notesHtml === 'string' ? sanitizeNotes(r.notesHtml).html : '', tags, favorite: !!r.favorite,
+    pins: (Array.isArray(r.pins) ? r.pins : []).slice(0, 200).map(p => ({ id: cleanStr(p && p.id, 40) || uid(), p: vec3(p && p.p), n: vec3(p && p.n), t: cleanStr(p && p.t, 500) })).filter(p => p.t),
     missing: (Array.isArray(r.missing) ? r.missing : []).slice(0, 50).map(m => ({ name: cleanStr(m && m.name, 200), kind: ['texture', 'mtl', 'resource'].includes(m && m.kind) ? m.kind : 'resource' })).filter(m => m.name) };
 }
 async function restoreBackup(bk, mode) {
@@ -3367,6 +3402,7 @@ let lastTap = 0, tapXY = [0, 0], downXY = [0, 0];
 renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', e => {
   if (Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 8) return;
+  if (toolMode) return;                              // measure / pin tools use their own click handler
   const now = performance.now();
   if (now - lastTap < 320 && Math.hypot(e.clientX - tapXY[0], e.clientY - tapXY[1]) < 30) { fit(); lastTap = 0; }
   else { lastTap = now; tapXY = [e.clientX, e.clientY]; }
@@ -3377,6 +3413,207 @@ renderer.domElement.addEventListener('pointerup', e => {
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 controls.addEventListener('change', () => { needsRender = true; });
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); toast('Graphics context lost — reload the page if the view stays blank.'); });
+
+/* ---------- V4: model health, scale reference, measure tool, 3D pins ---------- */
+var lbls = [], meas = [], toolMode = null, pendA = null, pendMk = null, refObj = null, refLbl = null, pinPop = null;
+const BUDGETS = {
+  web:     { label: 'Web',     tris: 100e3, meshes: 50,  mats: 12, texs: 10, texPx: 2048, gpu: 96e6,  file: 15e6 },
+  mobile:  { label: 'Mobile',  tris: 40e3,  meshes: 25,  mats: 6,  texs: 6,  texPx: 1024, gpu: 48e6,  file: 8e6 },
+  desktop: { label: 'Desktop', tris: 1e6,   meshes: 300, mats: 40, texs: 32, texPx: 4096, gpu: 512e6, file: 100e6 },
+};
+let healthTarget = 'web'; try { const t = localStorage.getItem('health.target'); if (BUDGETS[t]) healthTarget = t; } catch {}
+/** Pass / warn (up to 2x the budget) / fail per check; the score is 100 minus weighted penalties. */
+function healthReport(target) {
+  const B = BUDGETS[target], a = currentAsset; if (!a) return null;
+  const checks = []; let score = 100;
+  const lim = (label, val, limit, fmt, w, tip) => {
+    const r = val / limit, st = r <= 1 ? 'ok' : r <= 2 ? 'warn' : 'fail';
+    if (st === 'warn') score -= w * 0.5; else if (st === 'fail') score -= w;
+    checks.push({ st, label, val: fmt(val), limit: fmt(limit), tip: st === 'ok' ? '' : tip(r) });
+  };
+  lim('Triangles', a.tris || 0, B.tris, fmtN, 22, r => `Reduce triangles by about ${Math.round((1 - 1 / r) * 100)}% (decimate or retopologise).`);
+  lim('Meshes (draw calls)', a.meshes || 0, B.meshes, fmtN, 10, () => 'Merge meshes that share a material.');
+  lim('Materials', a.materials || 0, B.mats, fmtN, 8, () => 'Combine materials or use a texture atlas.');
+  lim('Textures', a.textures || 0, B.texs, fmtN, 6, () => 'Pack maps together (e.g. occlusion-roughness-metal) to cut the count.');
+  lim('File size', a.size || 0, B.file, fmtBytes, 10, () => 'Compress textures (WebP / KTX2) and geometry (Draco / meshopt).');
+  let noUV = 0, empty = 0;
+  if (currentModel) {
+    const ts = inspect.texs.map(texEntry);
+    lim('Largest texture', Math.max(0, ...ts.map(e => Math.max(e.w || 0, e.h || 0))), B.texPx, v => v + ' px', 10, () => `Resize textures to ${B.texPx} px or smaller.`);
+    lim('Texture memory (GPU)', ts.reduce((s, e) => s + (e.gpu || 0), 0), B.gpu, fmtBytes, 14, () => 'Lower texture resolution or remove unused maps.');
+    currentModel.traverse(c => { if (isOv(c) || !c.isMesh) return; if (!c.geometry.attributes.uv && matList(c.material).some(m => m && (m.map || m.normalMap))) noUV++; if (!c.geometry.attributes.position || !c.geometry.attributes.position.count) empty++; });
+  }
+  const miss = (a.missing || []).length;
+  checks.push({ st: miss ? 'fail' : 'ok', label: 'Missing resources', val: miss ? String(miss) : 'none', limit: '0', tip: miss ? 'Add the missing files and re-import.' : '' }); if (miss) score -= 12;
+  checks.push({ st: noUV ? 'warn' : 'ok', label: 'Textured meshes without UVs', val: noUV ? String(noUV) : 'none', limit: '0', tip: noUV ? 'Unwrap UVs so the textures can display.' : '' }); if (noUV) score -= 4;
+  if (empty) { checks.push({ st: 'warn', label: 'Empty meshes', val: String(empty), limit: '0', tip: 'Delete meshes without geometry.' }); score -= 4; }
+  score = Math.max(0, Math.round(score));
+  const st = score >= 85 ? 'ok' : score >= 60 ? 'warn' : 'fail';
+  return { score, st, checks, tips: checks.filter(c => c.tip), verdict: st === 'ok' ? `Ready for ${B.label.toLowerCase()}` : st === 'warn' ? `Usable on ${B.label.toLowerCase()} with some fixes` : `Needs work for ${B.label.toLowerCase()}` };
+}
+function renderHealth() {
+  const box = $('infoHealth'); if (!box) return; box.textContent = '';
+  const r = healthReport(healthTarget); if (!r) return;
+  const sel = h('select', { 'aria-label': 'Budget target', onchange: e => { healthTarget = e.target.value; try { localStorage.setItem('health.target', healthTarget); } catch {} renderHealth(); } },
+    Object.entries(BUDGETS).map(([k, b]) => h('option', { value: k }, b.label)));
+  sel.value = healthTarget;
+  box.append(h('div', { class: 'hlth ' + r.st }, h('div', { class: 'hscore', text: String(r.score) }),
+    h('div', { style: 'flex:1;min-width:0' }, h('div', { class: 'hverd', text: r.verdict }), h('div', { class: 'isub', style: 'margin:3px 0' }, 'Budget for'), sel)));
+  r.checks.forEach(c => box.append(h('div', { class: 'hchk ' + c.st, title: c.tip },
+    h('span', { class: 'hi', text: c.st === 'ok' ? '✓' : c.st === 'warn' ? '!' : '✕' }), h('span', { text: c.label }), h('span', { class: 'isub', text: c.limit === '0' ? c.val : `${c.val} / ${c.limit}` }))));
+  if (r.tips.length) box.append(h('div', { class: 'htips' }, r.tips.slice(0, 4).map(c => h('div', { class: 'isub', text: '→ ' + c.tip }))));
+}
+
+/* HTML labels (measure results, pin markers, reference caption) follow 3D points */
+const labelsEl = h('div', { class: 'labels' }); stage.appendChild(labelsEl);
+const _lv = new THREE.Vector3(), _pv = new THREE.Vector3(), _nv = new THREE.Vector3(), _dv = new THREE.Vector3();
+function addLabel(cls, text, get, hide) { const el = h('div', { class: cls, text }); labelsEl.append(el); const L = { el, get, hide }; lbls.push(L); needsRender = true; return L; }
+function dropLabel(L) { const i = lbls.indexOf(L); if (i >= 0) lbls.splice(i, 1); L.el.remove(); }
+function updateLabels() {
+  if (!lbls.length) return;
+  const w = stage.clientWidth || window.innerWidth, hh = stage.clientHeight || window.innerHeight;
+  for (const L of lbls) {
+    L.get(_lv); _lv.project(camera);
+    const vis = _lv.z > -1 && _lv.z < 1 && !(L.hide && L.hide());
+    L.el.style.display = vis ? '' : 'none';
+    if (vis) L.el.style.transform = `translate(${(_lv.x * 0.5 + 0.5) * w}px,${(-_lv.y * 0.5 + 0.5) * hh}px) translate(-50%,-50%)`;
+  }
+}
+const fmtCm = cm => `${fmtLen(cm)} cm`;
+const measLineMat = new THREE.LineBasicMaterial({ color: 0xffd633, depthTest: false, transparent: true, toneMapped: false });
+const measPtMat = new THREE.PointsMaterial({ color: 0xffd633, size: 9, sizeAttenuation: false, depthTest: false, toneMapped: false });
+const ray = new THREE.Raycaster();
+function pickModel(e) {
+  if (!currentModel) return null;
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)), camera);
+  return ray.intersectObject(currentModel, true).find(x => (x.object.isMesh || x.object.isPoints) && x.object.visible && !isOv(x.object)) || null;
+}
+
+/* scale reference: translucent real-size figures next to the model (overlay layer, so render modes never restyle them) */
+const REF_LABEL = { person: 'Person · 175 cm', door: 'Door · 200 cm', car: 'Car · 4.5 m', mug: 'Mug · 10 cm' };
+function buildRef(kind) {
+  const m = new THREE.MeshBasicMaterial({ color: 0x7fb2ff, transparent: true, opacity: 0.28, depthWrite: false, toneMapped: false });
+  const e = new THREE.LineBasicMaterial({ color: 0xaed0ff, transparent: true, opacity: 0.85, toneMapped: false });
+  const parts = [], P = (geo, x, y, z) => parts.push([geo, x, y, z]); let halfW = 32, H = 175;       // everything below is in centimetres
+  if (kind === 'person') {
+    P(new THREE.CylinderGeometry(9, 8, 85, 14), -10, 42.5, 0); P(new THREE.CylinderGeometry(9, 8, 85, 14), 10, 42.5, 0); P(new THREE.BoxGeometry(46, 58, 22), 0, 114, 0);
+    P(new THREE.BoxGeometry(9, 56, 10), -27, 114, 0); P(new THREE.BoxGeometry(9, 56, 10), 27, 114, 0); P(new THREE.SphereGeometry(11, 16, 12), 0, 163, 0);
+  } else if (kind === 'door') { P(new THREE.BoxGeometry(90, 200, 4), 0, 100, 0); halfW = 45; H = 200; }
+  else if (kind === 'car') { P(new THREE.BoxGeometry(450, 70, 180), 0, 55, 0); P(new THREE.BoxGeometry(250, 55, 170), -20, 117, 0); halfW = 225; H = 145; }
+  else { P(new THREE.CylinderGeometry(4.5, 4, 10, 20), 0, 5, 0); halfW = 5; H = 10; }
+  const g = new THREE.Group();
+  parts.forEach(([geo, x, y, z]) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); const ls = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), e); ls.position.copy(mesh.position); g.add(mesh, ls); });
+  return { g, halfW, H };
+}
+function clearRef() {
+  if (refLbl) { dropLabel(refLbl); refLbl = null; }
+  if (refObj) { refObj.traverse(o => { if (o.geometry) o.geometry.dispose(); }); scene.remove(refObj); const i = ov.meas.indexOf(refObj); if (i >= 0) ov.meas.splice(i, 1); refObj = null; }
+  needsRender = true;
+}
+function setRef(kind) {
+  clearRef(); if (!kind || !currentModel || !curStats || !REF_LABEL[kind]) return;
+  const { g, halfW, H } = buildRef(kind), u = 0.01 / UNIT_M[curUnit()], size = curStats.size, gap = Math.max(size.x * 0.12, 15 * u);
+  g.scale.setScalar(u); g.position.set(size.x / 2 + halfW * u + gap, 0, 0);
+  g.traverse(o => markOv(o)); scene.add(g); ov.meas.push(g); refObj = g;
+  const top = new THREE.Vector3(g.position.x, (H + 12) * u, 0);
+  refLbl = addLabel('lbl', REF_LABEL[kind], v => v.copy(top));
+}
+$('refSel').onchange = e => setRef(e.target.value);
+
+/* measure tool */
+function removePend() { if (pendMk) { scene.remove(pendMk); pendMk.geometry.dispose(); const i = ov.meas.indexOf(pendMk); if (i >= 0) ov.meas.splice(i, 1); pendMk = null; } pendA = null; needsRender = true; }
+function mkMeasure(a, b) {
+  const line = markOv(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), measLineMat), true);
+  const pts = markOv(new THREE.Points(new THREE.BufferGeometry().setFromPoints([a, b]), measPtMat), true);
+  [line, pts].forEach(o => { o.renderOrder = 999; scene.add(o); ov.meas.push(o); });
+  const cm = a.distanceTo(b) * UNIT_M[curUnit()] * 100, mid = a.clone().add(b).multiplyScalar(0.5);
+  meas.push({ a, b, cm, objs: [line, pts], L: addLabel('lbl meas', fmtCm(cm), v => v.copy(mid)) }); renderToolLists();
+}
+function removeMeasure(m) {
+  m.objs.forEach(o => { scene.remove(o); o.geometry.dispose(); const i = ov.meas.indexOf(o); if (i >= 0) ov.meas.splice(i, 1); });
+  dropLabel(m.L); const i = meas.indexOf(m); if (i >= 0) meas.splice(i, 1); renderToolLists(); needsRender = true;
+}
+
+/* 3D pins: notes stored on the asset in model-local coordinates */
+const pinsOf = () => (currentAsset ? (currentAsset.pins || (currentAsset.pins = [])) : []);
+const savePins = () => { if (currentAsset) db.put('assets', currentAsset).catch(err => toast('Could not save pins: ' + err.message)); };
+function pinHidden(pin) {
+  if (!currentModel) return true;
+  _nv.fromArray(pin.n).transformDirection(currentModel.matrixWorld); currentModel.localToWorld(_pv.fromArray(pin.p));
+  return _nv.lengthSq() > 0 && _nv.dot(_dv.copy(camera.position).sub(_pv)) < 0;
+}
+let pinLbls = [];
+function rebuildPins() {
+  pinLbls.forEach(dropLabel); pinLbls = [];
+  pinsOf().forEach((pin, i) => {
+    const L = addLabel('pin', String(i + 1), v => (currentModel ? currentModel.localToWorld(v.fromArray(pin.p)) : v.set(0, 0, 0)), () => pinHidden(pin));
+    L.el.title = pin.t; L.el.onclick = e => { e.stopPropagation(); openPinEditor(pin, L.el, false); }; pinLbls.push(L);
+  });
+  renderToolLists();
+}
+function removePin(pin) { const l = pinsOf(), i = l.indexOf(pin); if (i >= 0) { l.splice(i, 1); savePins(); } rebuildPins(); }
+function closePinEditor() { if (pinPop) { pinPop._off(); pinPop.remove(); pinPop = null; } }
+function openPinEditor(pin, anchor, isNew) {
+  closePinEditor();
+  const ta = h('textarea', { maxlength: '500', rows: '3', placeholder: 'Note for this spot…', 'aria-label': 'Pin note' }); ta.value = pin.t || '';
+  const done = () => { pin.t = ta.value.trim(); closePinEditor(); if (!pin.t && isNew) removePin(pin); else { savePins(); rebuildPins(); } };
+  const pop = h('div', { class: 'pinpop' }, ta, h('div', { class: 'macts', style: 'margin:0' },
+    h('button', { class: 'btn', onclick: () => { closePinEditor(); removePin(pin); } }, 'Delete'), h('button', { class: 'btn primary', onclick: done }, 'Save')));
+  document.body.append(pop); pinPop = pop;
+  const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, hh = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left - w / 2 + 12)) + 'px';
+  pop.style.top = (r.bottom + hh + 12 > window.innerHeight ? Math.max(8, r.top - hh - 10) : r.bottom + 10) + 'px';
+  const off = e => { if (!pop.contains(e.target) && !anchor.contains(e.target)) done(); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); done(); } };
+  setTimeout(() => document.addEventListener('pointerdown', off, true), 0); window.addEventListener('keydown', key, true);
+  pop._off = () => { document.removeEventListener('pointerdown', off, true); window.removeEventListener('keydown', key, true); };
+  ta.focus();
+}
+function flyToPin(p) {
+  if (!currentModel) return;
+  const w = currentModel.localToWorld(new THREE.Vector3().fromArray(p.p)), n = new THREE.Vector3().fromArray(p.n).transformDirection(currentModel.matrixWorld);
+  const dir = n.lengthSq() > 0.01 ? n : camera.position.clone().sub(controls.target).normalize();
+  flyTo(w.clone().add(dir.multiplyScalar(home.dist * 0.45)), w);
+}
+function renderToolLists() {
+  const ml = $('measList'), pl = $('pinList'); if (!ml || !pl) return; ml.textContent = ''; pl.textContent = '';
+  meas.forEach((m, i) => ml.append(h('div', { class: 'trow' }, h('span', { text: `Distance ${i + 1}: ${fmtCm(m.cm)}` }), h('button', { class: 'x', title: 'Remove', 'aria-label': 'Remove measurement', onclick: () => removeMeasure(m) }, '✕'))));
+  pinsOf().forEach((p, i) => pl.append(h('div', { class: 'trow' }, h('button', { class: 'lk', title: 'Fly to this pin', onclick: () => flyToPin(p) }, `${i + 1}. ${p.t || '(empty)'}`),
+    h('button', { class: 'x', title: 'Delete pin', 'aria-label': 'Delete pin', onclick: () => removePin(p) }, '✕'))));
+}
+function setTool(m) {
+  toolMode = toolMode === m ? null : m; removePend();
+  $('measBtn').classList.toggle('on', toolMode === 'measure'); $('pinBtn').classList.toggle('on', toolMode === 'pin');
+  renderer.domElement.style.cursor = toolMode ? 'crosshair' : '';
+  $('toolHint').textContent = toolMode === 'measure' ? 'Click two points on the model. Esc to stop.' : toolMode === 'pin' ? 'Click a spot on the model to drop a pin. Esc to stop.' : '';
+}
+$('measBtn').onclick = () => setTool('measure'); $('pinBtn').onclick = () => setTool('pin');
+$('toolClear').onclick = () => { removePend(); [...meas].forEach(removeMeasure); };
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && toolMode && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) setTool(null); });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!toolMode || e.button !== 0 || !currentModel) return;
+  if (Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 8) return;
+  const hit = pickModel(e); if (!hit) { toast('Click on the model.', 'info', 1500); return; }
+  if (toolMode === 'measure') {
+    const p = hit.point.clone();
+    if (!pendA) { pendA = p; pendMk = markOv(new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]), measPtMat), true); pendMk.renderOrder = 999; scene.add(pendMk); ov.meas.push(pendMk); needsRender = true; }
+    else { const a = pendA; removePend(); mkMeasure(a, p); }
+  } else {
+    if (!currentAsset) { toast('Pins are saved with library assets — open one from the library.', 'info', 3500); return; }
+    const local = currentModel.worldToLocal(hit.point.clone()), inv = new THREE.Matrix4().copy(currentModel.matrixWorld).invert();
+    const nrm = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(inv) : new THREE.Vector3();
+    const pin = { id: uid(), p: local.toArray().map(x => +x.toFixed(5)), n: nrm.toArray().map(x => +x.toFixed(3)), t: '' };
+    pinsOf().push(pin); rebuildPins(); openPinEditor(pin, pinLbls[pinLbls.length - 1].el, true);
+  }
+});
+/** called whenever the model changes */
+function toolsReset() {
+  if (!lbls) return;
+  closePinEditor(); removePend(); [...meas].forEach(removeMeasure); clearRef(); pinLbls.forEach(dropLabel); pinLbls = [];
+  if (toolMode) setTool(null);
+}
+function toolsAfterShow() { rebuildPins(); setRef($('refSel').value); }
 
 /* ---------- main loop ---------- */
 function tick() {

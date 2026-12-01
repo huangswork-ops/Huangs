@@ -66,7 +66,7 @@
   .views .btn{justify-content:center;padding:7px 4px;min-height:36px;font-size:13px}
   .hint{color:var(--muted);font-size:12px;margin-top:14px}
 
-  .drop{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+  .drop{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;
     background:rgba(10,14,22,.78);border:3px dashed var(--accent);margin:10px;border-radius:20px;
     font-size:22px;pointer-events:none}
   .drop.show{display:flex}
@@ -74,10 +74,10 @@
   .empty{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;
     text-align:center;color:var(--muted);font-size:13px;pointer-events:none;width:max-content;max-width:90vw}
   .toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);background:#3a1f24;border:1px solid #7a3a44;
-    padding:10px 14px;border-radius:10px;z-index:30;opacity:0;transition:.25s;max-width:90vw;pointer-events:none}
+    padding:10px 14px;border-radius:10px;z-index:60;opacity:0;transition:.25s;max-width:90vw;pointer-events:none}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .toast.info{background:#1d2a3d;border-color:#35527c}
-  .loading{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;
+  .loading{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;
     background:rgba(10,12,16,.55);pointer-events:none}
   .loading.show{display:flex}
   .spin{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:sp .8s linear infinite}
@@ -93,16 +93,142 @@
     .btn .lbl{display:none}
     .empty{bottom:max(20px,env(safe-area-inset-bottom))}
   }
+
+/* ===================== v0.2: asset library ===================== */
+body.in-lib .topbar,body.in-lib .panel,body.in-lib .empty{display:none}
+#library{position:fixed;inset:0;z-index:8;background:var(--bg);display:none;flex-direction:column}
+body.in-lib #library{display:flex}
+.lib-head{display:flex;gap:10px;align-items:center;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lib-title{font-weight:600;font-size:16px;margin-right:6px;white-space:nowrap}
+.search{flex:1;min-width:150px;max-width:520px;position:relative}
+.search input{width:100%;background:#1b1e25;border:1px solid var(--line);border-radius:10px;padding:9px 12px 9px 36px;color:var(--text);font:inherit;min-height:40px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:11px;top:11px;width:18px;height:18px;color:var(--muted);pointer-events:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:#1b1e25;border:0;padding:0 12px;color:var(--muted);cursor:pointer;min-height:40px;display:flex;align-items:center}
+.seg button.on{background:#2a3140;color:var(--text)}
+.seg svg{width:18px;height:18px}
+.lib-head select{min-height:40px;max-width:none}
+.lib-body{flex:1;display:flex;min-height:0}
+.side{width:230px;flex:none;border-right:1px solid var(--line);padding:6px 8px;overflow:auto}
+.side-h{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.9px;font-weight:600;padding:14px 8px 6px}
+.side-i{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text);user-select:none}
+.side-i:hover{background:#1b1e25}
+.side-i.on{background:#25304a;color:#fff}
+.side-i.muted{color:var(--muted)}
+.side-i .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-i .c{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.side-i .mm{background:none;border:0;color:var(--muted);cursor:pointer;padding:0 6px;border-radius:6px;visibility:hidden;font-size:16px}
+.side-i:hover .mm,.side-i.on .mm{visibility:visible}
+.lib-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.lib-scroll{flex:1;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:#171a20;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;position:relative;outline:none}
+.card:hover,.card:focus-visible{border-color:rgba(110,168,255,.55)}
+.card.new,.lrow.new{border-color:var(--accent)}
+.thumb{aspect-ratio:1/1;background:radial-gradient(circle at 50% 35%,#2b313d,#14171c);position:relative;display:flex;align-items:center;justify-content:center}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.thumb .ph{color:var(--muted);font-size:12px}
+.badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.vlabel{position:absolute;bottom:6px;left:8px;font-size:11px;color:var(--muted)}
+.cinfo{padding:10px 12px 11px}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}
+.sub{color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{position:absolute;right:6px;bottom:8px;background:none;border:0;color:var(--muted);cursor:pointer;width:34px;height:34px;border-radius:8px;font-size:20px;line-height:1}
+.more:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.list{display:flex;flex-direction:column;gap:4px}
+.lrow{display:grid;grid-template-columns:52px minmax(0,1fr) 60px 100px 84px 110px 36px;gap:12px;align-items:center;padding:6px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:#14171c}
+.lrow:hover{border-color:rgba(110,168,255,.45)}
+.lrow .thumb{border-radius:8px;overflow:hidden}
+.lrow .nm{padding-right:0}
+.lrow .c{color:var(--muted);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lrow .more{position:static}
+.lrow.lhead{background:none;cursor:default;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px;padding-top:0;padding-bottom:0}
+.lrow.lhead:hover{border-color:transparent}
+.msub{display:none}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.chip{background:#252b38;border-radius:10px;padding:1px 8px;font-size:11px;color:var(--muted)}
+.lib-foot{border-top:1px solid var(--line);padding:6px 14px;padding-bottom:max(6px,env(safe-area-inset-bottom));color:var(--muted);font-size:12px;display:flex;gap:14px;justify-content:space-between}
+.lib-foot .warn{color:#ffb347}
+.libempty{border:2px dashed var(--line);border-radius:16px;padding:48px 20px;text-align:center;color:var(--muted);margin:10px auto;max-width:560px}
+.libempty .big{font-size:18px;color:var(--text);margin-bottom:6px}
+.libempty .hint{margin-top:10px}
+.tstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.tstrip img{width:100%;aspect-ratio:1;object-fit:contain;background:radial-gradient(circle at 50% 35%,#2b313d,#14171c);border-radius:8px;cursor:pointer}
+.menu{position:fixed;z-index:70;background:#1c2028;border:1px solid var(--line);border-radius:10px;padding:4px;min-width:170px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.mi{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:10px 12px;border-radius:7px;cursor:pointer;font:inherit}
+.mi:hover{background:#2a3140}
+.mi.danger{color:#ff7b7b}
+.modal-ov{position:fixed;inset:0;z-index:80;background:rgba(5,7,10,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#1a1d24;border:1px solid var(--line);border-radius:14px;width:100%;max-width:420px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:85vh;overflow:auto}
+.modal h4{margin:0 0 10px;font-size:16px}
+.modal p{margin:0 0 14px;color:var(--muted)}
+.modal input[type=text]{width:100%;background:#12151a;border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);font:inherit;outline:none}
+.modal input[type=text]:focus{border-color:var(--accent)}
+.macts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.btn.danger{background:#c0392b;border-color:transparent;color:#fff;font-weight:600}
+.chk{display:flex;align-items:center;gap:10px;padding:8px 4px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.imgbox{max-width:min(92vw,720px);text-align:center}
+.imgbox img{max-width:100%;max-height:72vh;background:radial-gradient(circle at 50% 35%,#2b313d,#14171c);border-radius:12px}
+.imgtitle{margin-bottom:8px;color:var(--muted)}
+#loadMsg{max-width:80vw;text-align:center;text-shadow:0 1px 6px #000}
+@media (max-width:720px){
+  .lib-body{flex-direction:column}
+  .side{width:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px;overflow-x:auto;overflow-y:hidden;flex:none;align-items:center}
+  .side-h{display:none}
+  .side-i{flex:none;border:1px solid var(--line);white-space:nowrap}
+  .side-i .mm{visibility:visible}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .lrow{grid-template-columns:48px minmax(0,1fr) 36px}
+  .lrow .c,.lrow.lhead{display:none}
+  .msub{display:block}
+  .search{order:5;flex-basis:100%;max-width:none}
+  .lib-head .btn .lbl{display:inline}
+}
 </style>
 </head>
-<body>
+<body class="in-lib">
 <div id="stage"></div>
 
+<section id="library">
+  <div class="lib-head">
+    <div class="lib-title">Asset Library</div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="text" placeholder="Search name, type or collection…  ( / )" autocomplete="off" spellcheck="false">
+    </div>
+    <select id="sortSel" aria-label="Sort">
+      <option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name A–Z</option>
+      <option value="size">Largest file</option><option value="tris">Most triangles</option>
+    </select>
+    <div class="seg">
+      <button id="vGrid" title="Grid view" aria-label="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
+      <button id="vList" title="List view" aria-label="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+    <label class="btn primary" for="fileInput">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>
+      <span class="lbl">Import</span>
+    </label>
+  </div>
+  <div class="lib-body">
+    <nav class="side" id="side"></nav>
+    <div class="lib-main">
+      <div class="lib-scroll" id="libScroll"><div id="libGrid"></div></div>
+      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span></div>
+    </div>
+  </div>
+</section>
+
 <div class="topbar">
+  <button class="btn" id="backBtn" title="Back to library">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    <span class="lbl">Library</span>
+  </button>
   <div class="title">Universal 3D Viewer<small id="subtitle">No model loaded</small></div>
   <label class="btn primary" id="openBtn" for="fileInput">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-    <span class="lbl">Open</span>
+    <span class="lbl">Import</span>
   </label>
   <input type="file" id="fileInput" multiple hidden>
   <button class="btn" id="fsBtn" title="Fullscreen" hidden>
@@ -119,6 +245,7 @@
 
   <h3>Model</h3>
   <dl class="stats" id="stats"><dt>—</dt><dd>Nothing loaded</dd></dl>
+  <div class="tstrip" id="tstrip"></div>
 
   <h3>Display</h3>
   <div class="row"><label for="shading">Shading</label>
@@ -159,8 +286,8 @@
 </aside>
 
 <div class="empty" id="empty">Drop 3D files here, or tap <b>Open</b></div>
-<div class="drop" id="drop">Drop to open</div>
-<div class="loading" id="loading"><div class="spin"></div></div>
+<div class="drop" id="drop">Drop to import into library</div>
+<div class="loading" id="loading"><div class="spin"></div><div id="loadMsg"></div></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -172,7 +299,7 @@ const $ = id => document.getElementById(id);
 const stage = $('stage');
 
 /* ---------- renderer / scene ---------- */
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1;
@@ -222,7 +349,7 @@ function toast(msg, kind = 'err', ms = 5000) {
   toastEl.textContent = msg; toastEl.className = 'toast show ' + (kind === 'info' ? 'info' : '');
   clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
 }
-const loading = on => $('loading').classList.toggle('show', on);
+const loading = (on, msg = '') => { $('loading').classList.toggle('show', on); $('loadMsg').textContent = on ? msg : ''; };
 const fmtN = n => n.toLocaleString();
 const fmtBytes = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
 const ext = n => (n.split('.').pop() || '').toLowerCase();
@@ -288,115 +415,335 @@ function setView(name) {
 }
 const fit = () => flyTo(home.pos.clone(), home.target.clone());
 
-/* ---------- loading ---------- */
+/* ---------- loading / parsing ---------- */
 const SUPPORTED = ['glb','gltf','obj','stl','ply','fbx','dae','3mf'];
+const IMG_EXT = ['png','jpg','jpeg','webp','bmp','gif','tga'];
+const SIDE_EXT = [...IMG_EXT, 'bin', 'mtl'];
 let blobUrls = [];
+const imgInfo = new WeakMap();   // decoded image -> { name, bytes }  (used by the texture browser)
+const urlInfo = new Map();       // blob url -> { name, bytes }
 
-async function loadFiles(fileList) {
-  const files = [...fileList];
-  if (!files.length) return;
-  const main = SUPPORTED.map(e => files.find(f => ext(f.name) === e)).find(Boolean);
-  if (!main) { toast('Unsupported file. Try GLB, glTF, OBJ, STL, PLY, FBX, DAE or 3MF.'); return; }
+/** Parse one model (main file + optional sidecar files). Does not touch the viewer. */
+async function parseModel(main, side = []) {
+  blobUrls.forEach(u => URL.revokeObjectURL(u)); blobUrls = []; urlInfo.clear();
+  const map = new Map();
+  for (const f of side) {
+    const u = URL.createObjectURL(f); blobUrls.push(u);
+    map.set(base(f.name), u); urlInfo.set(u, { name: f.name, bytes: f.size });
+  }
+  const manager = new THREE.LoadingManager();
+  let pending = 0; const waiters = [];
+  const iStart = manager.itemStart, iEnd = manager.itemEnd;
+  manager.itemStart = u => { pending++; iStart(u); };
+  manager.itemEnd = u => { pending--; iEnd(u); if (pending <= 0) { pending = 0; waiters.splice(0).forEach(f => f()); } };
+  manager.setURLModifier(url => /^data:/.test(url) ? url : (map.get(base(url)) || url));
+  const idle = () => new Promise(res => setTimeout(() => {
+    if (pending === 0) res(); else { waiters.push(res); setTimeout(res, 20000); }
+  }, 0));
 
-  loading(true);
-  try {
-    blobUrls.forEach(u => URL.revokeObjectURL(u)); blobUrls = [];
-    const map = new Map();
-    for (const f of files) { if (f !== main) { const u = URL.createObjectURL(f); blobUrls.push(u); map.set(base(f.name), u); } }
-
-    const manager = new THREE.LoadingManager();
-    manager.setURLModifier(url => {
-      if (/^data:/.test(url)) return url;
-      return map.get(base(url)) || url;
-    });
-
-    const e = ext(main.name);
-    let obj, anims = [];
-    if (e === 'glb' || e === 'gltf') {
-      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-      const l = new GLTFLoader(manager);
-      try { const m = await import('three/addons/libs/meshopt_decoder.module.js'); l.setMeshoptDecoder(m.MeshoptDecoder); } catch {}
-      const data = e === 'glb' ? await main.arrayBuffer() : await main.text();
-      const gltf = await new Promise((res, rej) => l.parse(data, '', res, rej));
-      obj = gltf.scene; anims = gltf.animations || [];
-    } else if (e === 'obj') {
-      const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js');
-      const l = new OBJLoader(manager);
-      const mtlFile = files.find(f => ext(f.name) === 'mtl');
-      if (mtlFile) {
-        const { MTLLoader } = await import('three/addons/loaders/MTLLoader.js');
-        const mats = new MTLLoader(manager).parse(await mtlFile.text(), '');
-        mats.preload(); l.setMaterials(mats);
-      }
-      obj = l.parse(await main.text());
-      obj.traverse(c => { if (c.isMesh && !c.geometry.attributes.normal) c.geometry.computeVertexNormals(); });
-    } else if (e === 'stl') {
-      const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
-      const g = new STLLoader(manager).parse(await main.arrayBuffer());
-      const mat = new THREE.MeshStandardMaterial({ color: 0xb8c0cc, roughness: 0.55, metalness: 0.1 });
-      if (g.hasColors) { mat.vertexColors = true; mat.color.set(0xffffff); }
-      obj = new THREE.Mesh(g, mat);
-    } else if (e === 'ply') {
-      const { PLYLoader } = await import('three/addons/loaders/PLYLoader.js');
-      const g = new PLYLoader(manager).parse(await main.arrayBuffer());
-      const hasCol = !!g.attributes.color;
-      if (g.index || (g.attributes.position.count % 3 === 0 && g.attributes.normal)) {
-        if (!g.attributes.normal) g.computeVertexNormals();
-        obj = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: hasCol ? 0xffffff : 0xb8c0cc, vertexColors: hasCol, roughness: 0.6, metalness: 0.05 }));
-      } else {
-        obj = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.01, vertexColors: hasCol, color: hasCol ? 0xffffff : 0xcfd6e0, sizeAttenuation: true }));
-      }
-    } else if (e === 'fbx') {
-      const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
-      obj = new FBXLoader(manager).parse(await main.arrayBuffer(), '');
-      anims = obj.animations || [];
-    } else if (e === 'dae') {
-      const { ColladaLoader } = await import('three/addons/loaders/ColladaLoader.js');
-      const c = new ColladaLoader(manager).parse(await main.text(), '');
-      obj = c.scene; anims = c.animations || [];
-    } else if (e === '3mf') {
-      const { ThreeMFLoader } = await import('three/addons/loaders/3MFLoader.js');
-      obj = new ThreeMFLoader(manager).parse(await main.arrayBuffer());
+  const e = ext(main.name);
+  let obj, anims = [];
+  if (e === 'glb' || e === 'gltf') {
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const l = new GLTFLoader(manager);
+    try { const m = await import('three/addons/libs/meshopt_decoder.module.js'); l.setMeshoptDecoder(m.MeshoptDecoder); } catch {}
+    const data = e === 'glb' ? await main.arrayBuffer() : await main.text();
+    const gltf = await new Promise((res, rej) => l.parse(data, '', res, rej));
+    obj = gltf.scene; anims = gltf.animations || [];
+    registerGltf(gltf, side);
+  } else if (e === 'obj') {
+    const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js');
+    const l = new OBJLoader(manager);
+    const stemName = base(main.name).replace(/\.[^.]+$/, '');
+    const mtls = side.filter(f => ext(f.name) === 'mtl');
+    const mtlFile = mtls.find(f => base(f.name).replace(/\.[^.]+$/, '') === stemName) || mtls[0];
+    if (mtlFile) {
+      const { MTLLoader } = await import('three/addons/loaders/MTLLoader.js');
+      const mats = new MTLLoader(manager).parse(await mtlFile.text(), '');
+      mats.preload(); l.setMaterials(mats);
     }
-    if (!obj) throw new Error('Nothing could be read from this file.');
-    // Z-up formats (STL/3MF/PLY usually) → rotate to Y-up so it sits on the grid
-    if (['stl', '3mf', 'ply'].includes(e)) obj.rotation.x = -Math.PI / 2;
-    show(obj, anims, main.name, main.size);
-  } catch (err) {
-    console.error(err);
-    toast('Could not open file: ' + (err && err.message ? err.message : err));
-  } finally { loading(false); }
+    obj = l.parse(await main.text());
+    obj.traverse(c => { if (c.isMesh && !c.geometry.attributes.normal) c.geometry.computeVertexNormals(); });
+  } else if (e === 'stl') {
+    const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
+    const g = new STLLoader(manager).parse(await main.arrayBuffer());
+    const mat = new THREE.MeshStandardMaterial({ color: 0xb8c0cc, roughness: 0.55, metalness: 0.1 });
+    if (g.hasColors) { mat.vertexColors = true; mat.color.set(0xffffff); }
+    obj = new THREE.Mesh(g, mat);
+  } else if (e === 'ply') {
+    const { PLYLoader } = await import('three/addons/loaders/PLYLoader.js');
+    const g = new PLYLoader(manager).parse(await main.arrayBuffer());
+    const hasCol = !!g.attributes.color;
+    if (g.index || (g.attributes.position.count % 3 === 0 && g.attributes.normal)) {
+      if (!g.attributes.normal) g.computeVertexNormals();
+      obj = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: hasCol ? 0xffffff : 0xb8c0cc, vertexColors: hasCol, roughness: 0.6, metalness: 0.05 }));
+    } else {
+      obj = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.01, vertexColors: hasCol, color: hasCol ? 0xffffff : 0xcfd6e0, sizeAttenuation: true }));
+    }
+  } else if (e === 'fbx') {
+    const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
+    obj = new FBXLoader(manager).parse(await main.arrayBuffer(), '');
+    anims = obj.animations || [];
+  } else if (e === 'dae') {
+    const { ColladaLoader } = await import('three/addons/loaders/ColladaLoader.js');
+    const c = new ColladaLoader(manager).parse(await main.text(), '');
+    obj = c.scene; anims = c.animations || [];
+  } else if (e === '3mf') {
+    const { ThreeMFLoader } = await import('three/addons/loaders/3MFLoader.js');
+    obj = new ThreeMFLoader(manager).parse(await main.arrayBuffer());
+  }
+  if (!obj) throw new Error('Nothing could be read from this file.');
+  await idle();                                  // wait for external textures
+  if (e !== 'glb' && e !== 'gltf') annotateByUrl(obj);
+  // Z-up formats → rotate to Y-up so the model sits on the grid
+  if (['stl', '3mf', 'ply'].includes(e)) obj.rotation.x = -Math.PI / 2;
+  obj.updateMatrixWorld(true);
+  return { obj, anims, ext: e };
 }
 
-/* ---------- show a model ---------- */
-function show(obj, anims, name, bytes) {
-  if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); }
-  if (mixer) { mixer.stopAllAction(); mixer = null; }
-  action = null; clips = anims || [];
-  currentModel = obj; holder.add(obj);
-
-  hasPoints = false; let tris = 0, verts = 0, meshes = 0; const mats = new Set();
+/** glTF: record per-image name + byte size from the JSON (for the texture browser). */
+function registerGltf(gltf, side) {
+  try {
+    const p = gltf.parser, json = p.json, sizeOf = {};
+    side.forEach(f => { sizeOf[base(f.name)] = f.size; });
+    for (const [k, v] of p.associations) {
+      if (!k || !k.isTexture || v.textures === undefined) continue;
+      const tDef = (json.textures || [])[v.textures]; if (!tDef) continue;
+      const src = tDef.source ?? Object.values(tDef.extensions || {}).find(x => x && x.source !== undefined)?.source;
+      const im = (json.images || [])[src]; if (!im || !k.image) continue;
+      let bytes = null, name = im.name || tDef.name || null;
+      if (im.bufferView !== undefined) bytes = json.bufferViews[im.bufferView].byteLength;
+      else if (im.uri) {
+        if (im.uri.startsWith('data:')) bytes = Math.floor((im.uri.length - im.uri.indexOf(',') - 1) * 3 / 4);
+        else { bytes = sizeOf[base(im.uri)] ?? null; name = name || decodeURIComponent(im.uri.split('/').pop()); }
+      }
+      imgInfo.set(k.image, { name: name || ('image ' + src), bytes });
+    }
+  } catch (err) { console.warn('texture info', err); }
+}
+/** OBJ/FBX/DAE: textures loaded through the URL modifier carry their blob url. */
+function annotateByUrl(obj) {
   obj.traverse(c => {
-    if (c.isPoints) { hasPoints = true; verts += c.geometry.attributes.position.count; }
+    if (!c.material) return;
+    (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => {
+      for (const k in m) {
+        const t = m[k];
+        if (t && t.isTexture && t.image && !imgInfo.has(t.image)) {
+          const src = t.image.src || t.image.currentSrc, i = src && urlInfo.get(src);
+          if (i) imgInfo.set(t.image, i);
+        }
+      }
+    });
+  });
+}
+
+/** Geometry / material statistics for a parsed object. */
+function computeStats(obj) {
+  let tris = 0, verts = 0, meshes = 0, hasPts = false;
+  const mats = new Set(), texs = new Set();
+  obj.traverse(c => {
+    if (c.userData && c.userData.ov) return;
+    if (c.isPoints) { hasPts = true; verts += c.geometry.attributes.position.count; }
     if (c.isMesh) {
       meshes++;
       const g = c.geometry, pos = g.attributes.position; if (!pos) return;
-      verts += pos.count; tris += (g.index ? g.index.count : pos.count) / 3;
-      (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => mats.add(m));
-      if (c.isSkinnedMesh) c.frustumCulled = false;
+      verts += pos.count; tris += ((g.index ? g.index.count : pos.count) / 3) * (c.isInstancedMesh ? c.count : 1);
     }
+    if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => {
+      if (!m) return; mats.add(m);
+      for (const k in m) { const v = m[k]; if (v && v.isTexture) texs.add(v.image || v); }
+    });
   });
+  obj.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
+  return { tris: Math.round(tris), verts, meshes, mats, texs, hasPoints: hasPts, size };
+}
+
+/** Group a mixed list of files into assets: each model file + its sidecars (.mtl/.bin/textures). */
+function groupFiles(files) {
+  const models = files.filter(f => SUPPORTED.includes(ext(f.name)));
+  const others = files.filter(f => SIDE_EXT.includes(ext(f.name)));
+  if (!models.length) return [];
+  if (models.length === 1) return [{ main: models[0], side: others }];
+  const st = n => base(n).replace(/\.[^.]+$/, '');
+  return models.map(m => {
+    const e = ext(m.name), s = st(m.name);
+    let side = others.filter(f => {
+      const fe = ext(f.name);
+      if (fe === 'mtl') return e === 'obj';
+      if (fe === 'bin') return e === 'gltf';
+      return e !== 'stl' && e !== 'ply';
+    });
+    const sameMtl = side.find(f => ext(f.name) === 'mtl' && st(f.name) === s);
+    if (sameMtl) side = side.filter(f => ext(f.name) !== 'mtl' || f === sameMtl);
+    return { main: m, side };
+  });
+}
+
+/* ---------- library storage (IndexedDB, with in-memory fallback) ---------- */
+const DB_NAME = 'asset-library-v1', STORES = ['assets', 'blobs', 'thumbs', 'collections'];
+let idb = null, persistent = false;
+const mem = Object.fromEntries(STORES.map(n => [n, new Map()]));
+function openDB() {
+  return new Promise(res => {
+    try {
+      const rq = indexedDB.open(DB_NAME, 1);
+      rq.onupgradeneeded = () => { STORES.forEach(n => rq.result.createObjectStore(n, { keyPath: 'id' })); };
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = () => res(null); rq.onblocked = () => res(null);
+    } catch { res(null); }
+  });
+}
+const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const txDone = t => new Promise((res, rej) => {
+  t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Storage transaction aborted (quota?)'));
+});
+const db = {
+  async all(n) { return idb ? reqP(idb.transaction(n, 'readonly').objectStore(n).getAll()) : [...mem[n].values()]; },
+  async get(n, id) { return idb ? reqP(idb.transaction(n, 'readonly').objectStore(n).get(id)) : mem[n].get(id); },
+  async put(n, v) { return db.putMany([[n, v]]); },
+  async putMany(entries) {
+    if (!idb) { entries.forEach(([n, v]) => mem[n].set(v.id, v)); return; }
+    const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
+    entries.forEach(([n, v]) => t.objectStore(n).put(v));
+    await txDone(t);
+  },
+  async delMany(entries) {
+    if (!idb) { entries.forEach(([n, id]) => mem[n].delete(id)); return; }
+    const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
+    entries.forEach(([n, id]) => t.objectStore(n).delete(id));
+    await txDone(t);
+  },
+};
+
+/* ---------- thumbnails (rendered with the main WebGL context) ---------- */
+const THUMB = 320, VIEW_KEYS = ['hero', 'front', 'side', 'top'];
+const THUMB_VIEWS = {
+  hero:  { dir: [1, 0.65, 1], up: [0, 1, 0], fov: 32 },
+  front: { dir: [0, 0, 1],    up: [0, 1, 0], fov: 26 },
+  side:  { dir: [1, 0, 0],    up: [0, 1, 0], fov: 26 },
+  top:   { dir: [0, 1, 0],    up: [0, 0, -1], fov: 26 },
+};
+const thumbScene = new THREE.Scene();
+thumbScene.environment = scene.environment;
+const thumbCam = new THREE.PerspectiveCamera(30, 1, 0.01, 1000);
+const thumbLight = new THREE.DirectionalLight(0xffffff, 0.8);
+thumbCam.add(thumbLight); thumbLight.position.set(0.5, 1, 1); thumbScene.add(thumbCam);
+
+/** Render at an arbitrary pixel size, copy to a 2D canvas, then restore the viewport. */
+function offscreen(W, H, draw) {
+  const pr = renderer.getPixelRatio(), cw = stage.clientWidth || window.innerWidth, ch = stage.clientHeight || window.innerHeight;
+  const expo = renderer.toneMappingExposure;
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  try {
+    draw();
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    c.getContext('2d').drawImage(renderer.domElement, 0, 0);
+    return c;
+  } finally {
+    renderer.toneMappingExposure = expo;
+    renderer.setPixelRatio(pr); renderer.setSize(cw, ch, false); needsRender = true;
+  }
+}
+const canvasBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
+
+/** Four auto-framed thumbnails (transparent background) from the model's bounding sphere. */
+function makeThumbs(obj) {
+  thumbScene.add(obj); obj.updateMatrixWorld(true);
+  const sph = new THREE.Box3().setFromObject(obj).getBoundingSphere(new THREE.Sphere());
+  const r = Math.max(sph.radius, 1e-4), out = {};
+  try {
+    for (const k of VIEW_KEYS) {
+      const v = THUMB_VIEWS[k];
+      thumbCam.fov = v.fov; thumbCam.aspect = 1;
+      const dist = r / Math.sin(THREE.MathUtils.degToRad(v.fov) / 2) * 1.06;
+      thumbCam.up.set(...v.up);
+      thumbCam.position.copy(sph.center).addScaledVector(new THREE.Vector3(...v.dir).normalize(), dist);
+      thumbCam.near = dist / 100; thumbCam.far = dist * 100; thumbCam.updateProjectionMatrix();
+      thumbCam.lookAt(sph.center); thumbCam.updateMatrixWorld(true);
+      out[k] = offscreen(THUMB, THUMB, () => { renderer.toneMappingExposure = 1; renderer.render(thumbScene, thumbCam); });
+    }
+  } finally { thumbScene.remove(obj); }
+  return out;
+}
+
+/* ---------- import ---------- */
+const nextFrame = () => new Promise(r => setTimeout(r, 30));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+const stem = n => n.replace(/\.[^.]+$/, '');
+const DEFAULT_UNIT = { glb: 'm', gltf: 'm', stl: 'mm', '3mf': 'mm', fbx: 'cm' };
+let importing = false;
+
+async function importOne({ main, side }) {
+  const { obj, ext: e } = await parseModel(main, side);
+  const st = computeStats(obj);
+  const blobs = {};
+  try {
+    const canv = makeThumbs(obj);
+    for (const k of VIEW_KEYS) blobs[k] = await canvasBlob(canv[k], 'image/webp', 0.85);
+  } catch (err) { console.warn('thumbnail failed', err); }
+  disposeObject(obj);
+  const files = [main, ...side];
+  const rec = {
+    id: uid(), name: stem(main.name), ext: e, mainName: main.name,
+    size: files.reduce((s, f) => s + f.size, 0), fileCount: files.length,
+    tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size,
+    dims: { x: st.size.x, y: st.size.y, z: st.size.z }, unit: DEFAULT_UNIT[e] || 'm',
+    importedAt: Date.now(), collectionIds: [],
+  };
+  await db.putMany([
+    ['assets', rec],
+    ['blobs', { id: rec.id, files: files.map(f => ({ name: f.name, type: f.type, blob: f })) }],
+    ['thumbs', { id: rec.id, ...blobs }],
+  ]);
+  registerThumbs({ id: rec.id, ...blobs });
+  lib.assets.push(rec);
+  return rec;
+}
+
+async function importFiles(fileList) {
+  const files = [...fileList];                       // copy before the input is reset
+  if (!files.length) return;
+  const groups = groupFiles(files);
+  if (!groups.length) { toast('No supported 3D file found. Supported: GLB, glTF, FBX, OBJ, STL, PLY (also DAE, 3MF).'); return; }
+  if (importing) { toast('An import is already running.', 'info'); return; }
+  importing = true;
+  const fromViewer = currentView === 'viewer', added = [], errors = [];
+  try {
+    for (let i = 0; i < groups.length; i++) {
+      loading(true, `Importing ${i + 1} of ${groups.length}: ${groups[i].main.name}`);
+      await nextFrame();
+      try { added.push(await importOne(groups[i])); }
+      catch (err) { console.error(err); errors.push(`${groups[i].main.name}: ${err && err.message ? err.message : err}`); }
+    }
+  } finally { importing = false; loading(false); }
+  if (added.length) {
+    newIds = new Set(added.map(a => a.id));
+    renderLibrary();
+    setTimeout(() => document.querySelectorAll('.card.new').forEach(c => c.classList.remove('new')), 4000);
+    if (fromViewer) await openAsset(added[0].id);
+    else { const el = document.querySelector(`[data-id="${added[0].id}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); }
+  }
+  if (errors.length) toast(`Could not import: ${errors.join(' | ')}`, 'err', 9000);
+  else if (added.length) toast(`Imported ${added.length} asset${added.length > 1 ? 's' : ''} into the library`, 'info', 2800);
+}
+
+/* ---------- show a model ---------- */
+let currentAsset = null;
+function show(obj, anims, name, bytes, asset = null) {
+  if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); }
+  if (mixer) { mixer.stopAllAction(); mixer = null; }
+  action = null; clips = anims || [];
+  currentAsset = asset;
+  currentModel = obj; holder.add(obj);
+
+  const st = computeStats(obj);
+  hasPoints = st.hasPoints;
+  obj.traverse(c => { if (c.isSkinnedMesh) c.frustumCulled = false; });
   const size = frame(obj);
 
-  $('stats').innerHTML = [
-    ['File', name], ['Size', fmtBytes(bytes)], ['Meshes', fmtN(meshes)],
-    ['Triangles', fmtN(Math.round(tris))], ['Vertices', fmtN(verts)], ['Materials', fmtN(mats.size)],
-    ['Dimensions', [size.x, size.y, size.z].map(v => +v.toPrecision(3)).join(' × ')],
-  ].map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join('');
-  [...$('stats').querySelectorAll('dd')].forEach((dd, i) => {
-    dd.textContent = [name, fmtBytes(bytes), fmtN(meshes), fmtN(Math.round(tris)), fmtN(verts), fmtN(mats.size),
-      [size.x, size.y, size.z].map(v => +v.toPrecision(3)).join(' × ')][i];
-  });
+  renderStats(name, bytes, st, size);
+  renderThumbStrip(asset);
   $('subtitle').textContent = name;
   $('empty').style.display = 'none';
   $('shading').disabled = hasPoints; if (hasPoints) { $('shading').value = 'orig'; }
@@ -412,6 +759,36 @@ function show(obj, anims, name, bytes) {
   }
   needsRender = true;
 }
+function renderStats(name, bytes, st, size) {
+  const rows = [
+    ['File', name], ['Size', bytes ? fmtBytes(bytes) : 'built-in'], ['Meshes', fmtN(st.meshes)],
+    ['Triangles', fmtN(st.tris)], ['Vertices', fmtN(st.verts)], ['Materials', fmtN(st.mats.size)],
+    ['Dimensions', [size.x, size.y, size.z].map(v => +v.toPrecision(3)).join(' × ')],
+  ];
+  const dl = $('stats'); dl.textContent = '';
+  rows.forEach(([k, v]) => {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd);
+  });
+}
+function renderThumbStrip(asset) {
+  const box = $('tstrip'); box.textContent = '';
+  const t = asset && thumbURLs.get(asset.id); if (!t) return;
+  VIEW_KEYS.forEach(k => {
+    if (!t[k]) return;
+    const im = document.createElement('img'); im.src = t[k]; im.alt = k; im.title = k[0].toUpperCase() + k.slice(1) + ' thumbnail';
+    im.onclick = () => openImage(t[k], `${asset.name} — ${k}`);
+    box.append(im);
+  });
+}
+function clearViewer() {
+  if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); currentModel = null; }
+  if (mixer) { mixer.stopAllAction(); mixer = null; }
+  currentAsset = null; clips = []; $('animBox').hidden = true;
+  $('stats').textContent = ''; $('tstrip').textContent = ''; $('subtitle').textContent = 'No model loaded';
+  needsRender = true;
+}
+
 function playClip(i) {
   if (!mixer) return;
   if (action) action.stop();
@@ -472,12 +849,11 @@ function loadSample() {
   ball.position.set(0.95, 0.31, 0.2);
   g.add(base, knot, ball);
   show(g, [], 'Sample scene', 0);
-  $('stats').querySelectorAll('dd')[1].textContent = 'built-in';
 }
 $('sampleBtn').onclick = loadSample;
 
-/* ---------- file input / drag & drop ---------- */
-$('fileInput').onchange = e => { loadFiles(e.target.files); e.target.value = ''; };
+/* ---------- file input / drag & drop (everything goes through the permanent import workflow) ---------- */
+$('fileInput').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
 let dragDepth = 0;
 window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; $('drop').classList.add('show'); });
 window.addEventListener('dragleave', e => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; $('drop').classList.remove('show'); } });
@@ -502,8 +878,302 @@ window.addEventListener('drop', async e => {
     files = (await Promise.all(entries.map(walk))).flat();
   }
   if (!files.length) files = [...e.dataTransfer.files];
-  loadFiles(files);
+  importFiles(files);
 });
+
+/* ======================================================================
+   Asset library (entry point of the app)
+   ====================================================================== */
+const VIEW_LABELS = { hero: 'Hero', front: 'Front', side: 'Side', top: 'Top' };
+const lib = { assets: [], cols: [], q: '', col: 'all', sort: 'new', view: 'grid' };
+const thumbURLs = new Map();
+let newIds = new Set();
+try { lib.view = localStorage.getItem('lib.view') || 'grid'; lib.sort = localStorage.getItem('lib.sort') || 'new'; } catch {}
+const savePref = () => { try { localStorage.setItem('lib.view', lib.view); localStorage.setItem('lib.sort', lib.sort); } catch {} };
+const colById = id => lib.cols.find(c => c.id === id);
+const colName = id => (colById(id) || {}).name || '';
+const fmtDate = t => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function registerThumbs(rec) {
+  const old = thumbURLs.get(rec.id); if (old) Object.values(old).forEach(u => URL.revokeObjectURL(u));
+  const o = {}; VIEW_KEYS.forEach(k => { if (rec[k]) o[k] = URL.createObjectURL(rec[k]); });
+  thumbURLs.set(rec.id, o);
+}
+
+/* ---- views ---- */
+let currentView = 'lib';
+function showView(v) {
+  currentView = v;
+  document.body.classList.toggle('in-lib', v === 'lib');
+  if (v === 'viewer') { resize(); needsRender = true; if (location.hash !== '#viewer') location.hash = 'viewer'; }
+  else if (location.hash === '#viewer') location.hash = 'library';
+}
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#viewer' && currentModel) { if (currentView !== 'viewer') showView('viewer'); }
+  else if (currentView !== 'lib') showView('lib');
+});
+$('backBtn').onclick = () => showView('lib');
+
+async function openAsset(id) {
+  const a = lib.assets.find(x => x.id === id); if (!a) return;
+  loading(true, 'Opening ' + a.name);
+  try {
+    const rec = await db.get('blobs', id);
+    if (!rec) throw new Error('The stored file is missing.');
+    const files = rec.files.map(f => new File([f.blob], f.name, { type: f.type }));
+    const main = files.find(f => f.name === a.mainName) || files[0];
+    const { obj, anims } = await parseModel(main, files.filter(f => f !== main));
+    show(obj, anims, a.name, a.size, a);
+    showView('viewer');
+  } catch (err) { console.error(err); toast('Could not open asset: ' + (err && err.message ? err.message : err)); }
+  finally { loading(false); }
+}
+
+/* ---- small UI helpers: menu, modal ---- */
+let menuEl = null;
+function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
+function popMenu(anchor, items) {
+  closeMenu();
+  const m = h('div', { class: 'menu' }, items.map(it => h('button', { class: 'mi' + (it.danger ? ' danger' : ''), onclick: () => { closeMenu(); it.fn(); } }, it.label)));
+  document.body.append(m); menuEl = m;
+  const r = anchor.getBoundingClientRect(), w = m.offsetWidth, hh = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+  m.style.top = (r.bottom + hh + 8 > window.innerHeight ? Math.max(8, r.top - hh - 4) : r.bottom + 4) + 'px';
+  setTimeout(() => {
+    const off = e => { if (menuEl && !menuEl.contains(e.target)) { closeMenu(); document.removeEventListener('pointerdown', off, true); } };
+    document.addEventListener('pointerdown', off, true);
+  }, 0);
+}
+function modal({ title, message, body, buttons, enter }) {
+  return new Promise(res => {
+    const ov = h('div', { class: 'modal-ov' });
+    const done = v => { ov.remove(); window.removeEventListener('keydown', onKey, true); res(v); };
+    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } };
+    window.addEventListener('keydown', onKey, true);
+    ov.addEventListener('pointerdown', e => { if (e.target === ov) done(null); });
+    const box = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
+      h('h4', { text: title }), message ? h('p', { text: message }) : null, body || null,
+      h('div', { class: 'macts' }, buttons.map(b => h('button', { class: 'btn ' + (b.kind || ''), onclick: () => done(typeof b.value === 'function' ? b.value() : b.value) }, b.label))));
+    if (enter) box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[type=text]')) { e.preventDefault(); done(enter()); } });
+    ov.append(box); document.body.append(ov);
+    const f = box.querySelector('input[type=text]'); if (f) { f.focus(); f.select(); }
+  });
+}
+async function askText(title, value = '', placeholder = '', ok = 'Save') {
+  const inp = h('input', { type: 'text', value, placeholder, autocomplete: 'off', maxlength: '120' });
+  const get = () => inp.value.trim() || null;
+  const r = await modal({ title, body: inp, enter: get, buttons: [{ label: 'Cancel', value: null }, { label: ok, kind: 'primary', value: get }] });
+  return r || null;
+}
+const confirmBox = (title, message, okLabel = 'OK', danger = false) =>
+  modal({ title, message, buttons: [{ label: 'Cancel', value: false }, { label: okLabel, kind: danger ? 'danger' : 'primary', value: true }] }).then(v => !!v);
+function openImage(url, title) {
+  const ov = h('div', { class: 'modal-ov', onpointerdown: e => { if (e.target === ov) ov.remove(); } },
+    h('div', { class: 'imgbox' }, h('div', { class: 'imgtitle', text: title || '' }), h('img', { src: url, alt: title || '' }),
+      h('button', { class: 'btn', style: 'margin-top:10px', onclick: () => ov.remove() }, 'Close')));
+  document.body.append(ov);
+}
+
+/* ---- collections ---- */
+async function createCollection(name) {
+  const ex = lib.cols.find(c => c.name.toLowerCase() === name.toLowerCase()); if (ex) return ex;
+  const c = { id: uid(), name, createdAt: Date.now() };
+  try { await db.put('collections', c); } catch (e) { toast('Could not save collection: ' + e.message); return null; }
+  lib.cols.push(c); return c;
+}
+async function newCollection() { const n = await askText('New collection', '', 'e.g. Characters', 'Create'); if (!n) return; await createCollection(n); renderLibrary(); }
+async function renameCollection(id) {
+  const c = colById(id); if (!c) return;
+  const n = await askText('Rename collection', c.name, 'Collection name', 'Rename'); if (!n || n === c.name) return;
+  c.name = n; try { await db.put('collections', c); } catch (e) { toast(e.message); } renderLibrary();
+}
+async function deleteCollection(id) {
+  const c = colById(id); if (!c) return;
+  if (!await confirmBox('Delete collection?', `“${c.name}” will be removed. The assets inside it are kept.`, 'Delete collection', true)) return;
+  try {
+    const touched = lib.assets.filter(a => a.collectionIds.includes(id));
+    touched.forEach(a => { a.collectionIds = a.collectionIds.filter(x => x !== id); });
+    await db.putMany(touched.map(a => ['assets', a]));
+    await db.delMany([['collections', id]]);
+  } catch (e) { toast('Delete failed: ' + e.message); return; }
+  lib.cols = lib.cols.filter(x => x.id !== id); if (lib.col === id) lib.col = 'all'; renderLibrary();
+}
+async function addStarterCollections() {
+  for (const n of ['Characters', 'Vehicles', 'Weapons', 'Environment', 'Props']) await createCollection(n);
+  renderLibrary();
+}
+async function assignCollections(a) {
+  const sel = new Set(a.collectionIds), listEl = h('div');
+  const draw = () => {
+    listEl.textContent = '';
+    if (!lib.cols.length) listEl.append(h('p', { text: 'No collections yet — create one below.' }));
+    lib.cols.forEach(c => listEl.append(h('label', { class: 'chk' },
+      h('input', { type: 'checkbox', checked: sel.has(c.id), onchange: e => { e.target.checked ? sel.add(c.id) : sel.delete(c.id); } }), c.name)));
+  };
+  draw();
+  const inp = h('input', { type: 'text', placeholder: 'New collection name', autocomplete: 'off' });
+  const add = async () => { const n = inp.value.trim(); if (!n) return; const c = await createCollection(n); if (c) { sel.add(c.id); inp.value = ''; draw(); } };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  const body = h('div', {}, listEl, h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, inp, h('button', { class: 'btn', onclick: add }, 'Add')));
+  const r = await modal({ title: 'Collections', message: a.name, body, buttons: [{ label: 'Cancel', value: null }, { label: 'Save', kind: 'primary', value: true }] });
+  if (!r) { renderLibrary(); return; }
+  a.collectionIds = [...sel];
+  try { await db.put('assets', a); } catch (e) { toast('Could not save: ' + e.message); }
+  renderLibrary();
+}
+
+/* ---- rename / delete ---- */
+async function renameAsset(a) {
+  const n = await askText('Rename asset', a.name, 'Asset name', 'Rename'); if (!n || n === a.name) return;
+  a.name = n;                                   // library name only; the stored file is untouched
+  try { await db.put('assets', a); } catch (e) { toast('Could not save: ' + e.message); }
+  if (currentAsset && currentAsset.id === a.id) $('subtitle').textContent = n;
+  renderLibrary();
+}
+async function deleteAsset(a) {
+  const ok = await confirmBox('Delete asset?',
+    `“${a.name}” will be permanently removed from the library, including its stored file(s), metadata, thumbnails and cached information. This cannot be undone.`, 'Delete', true);
+  if (!ok) return;
+  try { await db.delMany([['assets', a.id], ['blobs', a.id], ['thumbs', a.id]]); }
+  catch (e) { toast('Delete failed: ' + e.message); return; }
+  lib.assets = lib.assets.filter(x => x.id !== a.id);
+  const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u));
+  thumbURLs.delete(a.id); newIds.delete(a.id);
+  if (currentAsset && currentAsset.id === a.id) clearViewer();
+  renderLibrary(); toast(`Deleted “${a.name}”`, 'info', 2500);
+}
+function assetMenu(anchor, a) {
+  popMenu(anchor, [
+    { label: 'Open', fn: () => openAsset(a.id) },
+    { label: 'Rename…', fn: () => renameAsset(a) },
+    { label: 'Collections…', fn: () => assignCollections(a) },
+    { label: 'Delete…', danger: true, fn: () => deleteAsset(a) },
+  ]);
+}
+
+/* ---- rendering ---- */
+function filtered() {
+  const toks = lib.q.toLowerCase().split(/\s+/).map(t => t.replace(/^\./, '')).filter(Boolean);
+  let a = lib.assets;
+  if (lib.col === 'none') a = a.filter(x => !x.collectionIds.length);
+  else if (lib.col !== 'all') a = a.filter(x => x.collectionIds.includes(lib.col));
+  if (toks.length) a = a.filter(x => {
+    const hay = [x.name.toLowerCase(), x.ext, ...x.collectionIds.map(id => colName(id).toLowerCase())];
+    return toks.every(t => hay.some(s => s.includes(t)));
+  });
+  const S = {
+    new: (p, q) => q.importedAt - p.importedAt, old: (p, q) => p.importedAt - q.importedAt,
+    name: (p, q) => p.name.localeCompare(q.name, undefined, { numeric: true, sensitivity: 'base' }),
+    size: (p, q) => q.size - p.size, tris: (p, q) => q.tris - p.tris,
+  };
+  return [...a].sort(S[lib.sort] || S.new);
+}
+function renderSidebar() {
+  const side = $('side'); side.textContent = '';
+  const count = f => lib.assets.filter(f).length;
+  const item = (id, label, n, extra) => h('div', { class: 'side-i' + (lib.col === id ? ' on' : ''), onclick: () => { lib.col = id; renderLibrary(); } },
+    h('span', { class: 'n', text: label }), h('span', { class: 'c', text: String(n) }), extra);
+  side.append(h('div', { class: 'side-h' }, 'Library'),
+    item('all', 'All assets', lib.assets.length), item('none', 'Uncollected', count(a => !a.collectionIds.length)),
+    h('div', { class: 'side-h' }, 'Collections'));
+  for (const c of lib.cols) side.append(item(c.id, c.name, count(a => a.collectionIds.includes(c.id)),
+    h('button', { class: 'mm', title: 'Collection options', onclick: e => { e.stopPropagation(); popMenu(e.currentTarget, [
+      { label: 'Rename…', fn: () => renameCollection(c.id) }, { label: 'Delete collection…', danger: true, fn: () => deleteCollection(c.id) }]); } }, '⋯')));
+  side.append(h('div', { class: 'side-i muted', onclick: newCollection }, h('span', { class: 'n', text: '+ New collection' })));
+  if (!lib.cols.length) side.append(h('div', { class: 'side-i muted', onclick: addStarterCollections }, h('span', { class: 'n', text: '+ Add starter set' })));
+}
+function thumbBox(a, withBadge) {
+  const t = thumbURLs.get(a.id), box = h('div', { class: 'thumb' });
+  if (t && t.hero) {
+    const img = h('img', { src: t.hero, alt: '', draggable: 'false' }), lab = h('span', { class: 'vlabel' });
+    box.append(img);
+    if (withBadge) {
+      box.append(lab);
+      box.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        const r = box.getBoundingClientRect(), k = VIEW_KEYS[Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4)))];
+        if (t[k]) { img.src = t[k]; lab.textContent = VIEW_LABELS[k]; }
+      });
+      box.addEventListener('pointerleave', () => { img.src = t.hero; lab.textContent = ''; });
+    }
+  } else box.append(h('span', { class: 'ph', text: 'No preview' }));
+  if (withBadge) box.append(h('span', { class: 'badge', text: a.ext }));
+  return box;
+}
+function gridCard(a) {
+  return h('div', { class: 'card' + (newIds.has(a.id) ? ' new' : ''), 'data-id': a.id, tabindex: '0',
+      onclick: () => openAsset(a.id), onkeydown: e => { if (e.key === 'Enter') openAsset(a.id); } },
+    thumbBox(a, true),
+    h('div', { class: 'cinfo' },
+      h('div', { class: 'nm', text: a.name, title: a.name }),
+      h('div', { class: 'sub', text: `${a.ext.toUpperCase()} · ${fmtN(a.tris)} triangles` }),
+      h('div', { class: 'sub', text: `${fmtBytes(a.size)} · ${fmtDate(a.importedAt)}` })),
+    h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
+}
+function listRow(a) {
+  const chips = a.collectionIds.map(colName).filter(Boolean).map(n => h('span', { class: 'chip', text: n }));
+  return h('div', { class: 'lrow' + (newIds.has(a.id) ? ' new' : ''), 'data-id': a.id, onclick: () => openAsset(a.id) },
+    thumbBox(a, false),
+    h('div', { style: 'min-width:0' }, h('div', { class: 'nm', text: a.name, title: a.name }),
+      h('div', { class: 'msub sub', text: `${a.ext.toUpperCase()} · ${fmtN(a.tris)} tris · ${fmtBytes(a.size)}` }),
+      chips.length ? h('div', { class: 'chips' }, chips) : null),
+    h('div', { class: 'c', text: a.ext.toUpperCase() }), h('div', { class: 'c', text: fmtN(a.tris) }),
+    h('div', { class: 'c', text: fmtBytes(a.size) }), h('div', { class: 'c', text: fmtDate(a.importedAt) }),
+    h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
+}
+function renderGrid() {
+  const host = $('libGrid'); host.textContent = ''; host.className = '';
+  $('vGrid').classList.toggle('on', lib.view === 'grid'); $('vList').classList.toggle('on', lib.view === 'list');
+  $('sortSel').value = lib.sort;
+  if (!lib.assets.length) {
+    host.append(h('div', { class: 'libempty' },
+      h('div', { class: 'big', text: 'Your library is empty' }),
+      h('div', {}, 'Drop 3D files (or a whole folder) here, or tap ', h('b', { text: 'Import' }), '.'),
+      h('div', { class: 'hint', text: 'GLB · glTF · FBX · OBJ · STL · PLY — select textures and .mtl / .bin files together with the model.' })));
+    return;
+  }
+  const list = filtered();
+  if (!list.length) { host.append(h('div', { class: 'libempty' }, 'No assets match this search or collection.')); return; }
+  host.className = lib.view === 'grid' ? 'grid' : 'list';
+  if (lib.view === 'list') host.append(h('div', { class: 'lrow lhead' }, h('div'), h('div', { text: 'Name' }), h('div', { text: 'Type' }),
+    h('div', { text: 'Triangles' }), h('div', { text: 'Size' }), h('div', { text: 'Imported' }), h('div')));
+  for (const a of list) host.append(lib.view === 'grid' ? gridCard(a) : listRow(a));
+}
+function renderStatus() {
+  const total = lib.assets.reduce((s, a) => s + a.size, 0), n = lib.assets.length;
+  $('libStat').textContent = `${n} asset${n === 1 ? '' : 's'} · ${fmtBytes(total)} stored`;
+  $('libWarn').textContent = persistent ? '' : '⚠ Browser storage is unavailable — the library will be lost when this page closes.';
+}
+function renderLibrary() { renderSidebar(); renderGrid(); renderStatus(); }
+
+$('q').oninput = e => { lib.q = e.target.value; renderGrid(); };
+$('sortSel').onchange = e => { lib.sort = e.target.value; savePref(); renderGrid(); };
+$('vGrid').onclick = () => { lib.view = 'grid'; savePref(); renderGrid(); };
+$('vList').onclick = () => { lib.view = 'list'; savePref(); renderGrid(); };
+
+(async function initLibrary() {
+  idb = await openDB(); persistent = !!idb;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
+  try {
+    const [assets, cols, thumbs] = await Promise.all([db.all('assets'), db.all('collections'), db.all('thumbs')]);
+    lib.assets = assets.map(a => ({ collectionIds: [], ...a }));
+    lib.cols = cols.sort((p, q) => p.createdAt - q.createdAt);
+    thumbs.forEach(registerThumbs);
+  } catch (err) { console.error(err); toast('Could not read the saved library: ' + err.message); }
+  renderLibrary();
+})();
 
 /* ---------- panel, fullscreen, keys ---------- */
 const panel = $('panel');
@@ -519,6 +1189,7 @@ if (document.fullscreenEnabled) {
 }
 window.addEventListener('keydown', e => {
   if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'checkbox') return;
+  if (currentView !== 'viewer') { if (e.key === '/') { e.preventDefault(); $('q').focus(); } return; }
   const k = e.key.toLowerCase();
   if (k === 'f') fit();
   else if (k === 'w') { $('wire').checked = !wireOn(); applyWire(); }
@@ -545,6 +1216,7 @@ renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault
 function tick() {
   requestAnimationFrame(tick);
   const dt = Math.min(clock.getDelta(), 0.1);
+  if (currentView !== 'viewer') return;            // library is showing: no rendering needed
   if (tween) {
     const t = Math.min((performance.now() - tween.s) / tween.ms, 1), k = 1 - Math.pow(1 - t, 3);
     camera.position.lerpVectors(tween.p0, tween.p1, k); controls.target.lerpVectors(tween.t0, tween.t1, k);
@@ -556,10 +1228,9 @@ function tick() {
   if (needsRender || moved || animating || controls.autoRotate) { renderer.render(scene, camera); needsRender = false; }
 }
 tick();
-loadSample();
 
 // expose for quick debugging
-window.__viewer = { scene, camera, controls, loadFiles };
+window.__viewer = { scene, camera, controls, importFiles, openAsset, lib };
 </script>
 </body>
 </html>

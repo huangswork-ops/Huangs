@@ -2,6 +2,16 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v1.8 First real browser test pass
+First time the app was actually run in a browser (loaded from GitHub into a clean page): start-up, library, dashboard, viewer, all six panel tabs, render modes, colour wheel, Settings, light theme, OBJ/STL import incl. missing-MTL detection, collections, drag & drop into a collection, filters and the storage manager all worked with **no console errors**. The AO camera-move fix from v1.7 was confirmed. Fixes from that pass:
+- **Filters:** a stray text "null" appeared in the filter bar when there were no tags; the size filter is now in **cm** (matches the viewer).
+- **`hidden` rows** (e.g. wireframe colour while Wireframe is off) were still visible because a CSS `display:flex` beat the `hidden` attribute; a global `[hidden]` rule now wins.
+- **AO** was too faint; stronger radius/distance.
+- **Dashboard** level started at 2 with a single asset; now level 1; stat tiles wrap better.
+- **Light theme:** the viewer top bar and panel handle sit over the dark 3D view, so they are no longer inverted (title was unreadable); gradient palette buttons keep their colours.
+- Colour-wheel base swatches fit on one row; shorter empty-collections text.
+- Known: in clay-style modes (incl. AO) the grid is drawn with the override material and is barely visible.
+
 ## 2026-12-01 — v1.7 AO fix, wireframe brightness, colour wheel
 - **Ambient occlusion fix:** the AO pass cleared the scene's override material (the clay look) after the first frame, so the model fell back to its base colours as soon as the camera moved. The override is now restored after each AO render. Still unverified in a browser.
 - **Wireframe brightness** slider (under the wireframe colour; default 0.7, softer than before). Remembered between sessions.

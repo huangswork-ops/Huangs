@@ -328,7 +328,7 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
 
 
 /* ===================== v1.1: light theme (filters the UI layers; the 3D view itself is never inverted) ===================== */
-html.light #library,html.light .panel,html.light .topbar,html.light .phandle,html.light .modal-ov,html.light .menu,html.light .toast,html.light .loading,html.light .drop,html.light .empty{filter:invert(1) hue-rotate(180deg)}
+html.light #library,html.light .panel,html.light .modal-ov,html.light .menu,html.light .toast,html.light .loading,html.light .drop,html.light .empty{filter:invert(1) hue-rotate(180deg)}
 html.light #library img,html.light .panel img,html.light .modal-ov img,html.light #library canvas,html.light .panel canvas,html.light .modal-ov canvas,
 html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.light .ccov,html.light input[type=color],html.light .ccard .thumb,html.light .tview{filter:invert(1) hue-rotate(180deg)}
 
@@ -361,7 +361,7 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
 .xp i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--hud) 0 9px,transparent 9px 12px);filter:drop-shadow(0 0 5px var(--hud));animation:xpgrow .9s ease-out both;transform-origin:left}
 @keyframes xpgrow{from{transform:scaleX(0)}to{transform:none}}
 .hsub{margin-top:7px;font-size:12px;color:var(--muted);letter-spacing:.5px}
-.hstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.hstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:16px}
 .hp.tile{padding:14px 16px 12px}.hv{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 14px color-mix(in srgb,var(--hud) 55%,transparent);line-height:1.1}
 .hk{margin-top:6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--hud);font-weight:600}.hs{font-size:12px;color:var(--muted);margin-top:3px}
 .hbar{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;margin:9px 0;font-size:12.5px}.hl{font-weight:700;letter-spacing:1px}
@@ -374,6 +374,7 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
 
 .hudpre{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.hudpre .btn{min-height:32px;padding:0 10px}
 
+[hidden]{display:none!important}
 /* ===================== v1.6: grouped viewer panel, corner settings button ===================== */
 .grp{border-top:1px solid var(--line);margin-top:10px}
 .grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:12px 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:600;user-select:none}
@@ -383,7 +384,6 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
 .gear{position:fixed;left:12px;bottom:12px;z-index:5;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(20,23,28,.55);border:1px solid var(--line);color:var(--muted);opacity:.5;cursor:pointer;transition:opacity .15s,color .15s}
 .gear:hover,.gear:focus-visible{opacity:1;color:var(--text)}.gear svg{width:15px;height:15px}
 body.in-lib .gear{display:none}
-html.light .gear{filter:invert(1) hue-rotate(180deg)}
 
 /* ===================== v1.7: colour wheel popup ===================== */
 .cswatch{width:34px;height:26px;border-radius:8px;border:2px solid rgba(255,255,255,.28);padding:0;cursor:pointer;flex:none}.cswatch:hover{border-color:#fff}
@@ -395,9 +395,9 @@ html.light .gear{filter:invert(1) hue-rotate(180deg)}
 .cpbright::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #222;cursor:pointer}
 .cpbright::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #222;cursor:pointer}
 .cphex{width:100%;background:#12151a;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 8px;font:inherit;font-size:13px;text-align:center;text-transform:lowercase}
-.cpsws{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.cpsw{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.2);padding:0;cursor:pointer}.cpsw.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(110,168,255,.7)}
-html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .cpop canvas,html.light .cpop .cpsw,html.light .cpop .cpbright,html.light .cpop .cpmk,html.light .cswatch{filter:invert(1) hue-rotate(180deg)}
+.cpsws{display:flex;flex-wrap:nowrap;gap:4px;justify-content:center}
+.cpsw{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.2);padding:0;cursor:pointer}.cpsw.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(110,168,255,.7)}
+html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,html.light .cpop canvas,html.light .cpop .cpsw,html.light .cpop .cpbright,html.light .cpop .cpmk,html.light .cswatch{filter:invert(1) hue-rotate(180deg)}
 </style>
 </head>
 <body class="in-lib">
@@ -2495,7 +2495,7 @@ const filterCount = () => { const f = lib.flt; return f.fmt.size + f.tags.size +
 function compileFilters() {
   const f = lib.flt; if (!filterCount()) return null;
   const rng = (r, mul = 1) => { const lo = parseCount(r[0]), hi = parseCount(r[1]); return [isNaN(lo) ? -Infinity : lo * mul, isNaN(hi) ? Infinity : hi * mul]; };
-  const T = rng(f.tris), V = rng(f.verts), S = rng(f.size, 1e6), D = rng(f.dim);
+  const T = rng(f.tris), V = rng(f.verts), S = rng(f.size, 1e6), D = rng(f.dim, 0.01);                      // typed in cm, compared in metres
   const ok = (v, r) => v >= r[0] && v <= r[1];
   return x => {
     if (f.fav && !x.favorite) return false;
@@ -2521,9 +2521,9 @@ function renderFilters() {
   bar.append(
     h('div', { class: 'frow' }, h('label', { text: 'Format' }), ...(exts.length ? exts.map(e => chip(e.toUpperCase(), f.fmt.has(e), tog(f.fmt, e))) : [h('span', { class: 'isub', text: 'No assets yet' })]),
       chip('★ Favorites only', f.fav, () => { f.fav = !f.fav; })),
-    range('Triangles', 'tris', 'e.g. 5k – 200k'), range('Vertices', 'verts', 'e.g. 10k'), range('File size (MB)', 'size', 'e.g. 0 – 50'), range('Longest side (m)', 'dim', 'in metres'),
-    lib.cols.length ? h('div', { class: 'frow' }, h('label', { text: 'Collections' }), ...lib.cols.map(c => chip(c.name, f.cols.has(c.id), tog(f.cols, c.id)))) : null,
-    tg.length ? h('div', { class: 'frow' }, h('label', { text: 'Tags' }), ...tg.map(t => chip(t.name, f.tags.has(t.key), tog(f.tags, t.key)))) : null,
+    range('Triangles', 'tris', 'e.g. 5k – 200k'), range('Vertices', 'verts', 'e.g. 10k'), range('File size (MB)', 'size', 'e.g. 0 – 50'), range('Longest side (cm)', 'dim', 'in centimetres'),
+    ...(lib.cols.length ? [h('div', { class: 'frow' }, h('label', { text: 'Collections' }), ...lib.cols.map(c => chip(c.name, f.cols.has(c.id), tog(f.cols, c.id))))] : []),
+    ...(tg.length ? [h('div', { class: 'frow' }, h('label', { text: 'Tags' }), ...tg.map(t => chip(t.name, f.tags.has(t.key), tog(f.tags, t.key))))] : []),
     h('div', { class: 'frow' }, h('button', { class: 'btn', style: 'min-height:34px;padding:5px 12px', onclick: () => { lib.flt = newFilters(); lib.limit = 120; renderFilters(); renderGrid(); } }, 'Clear filters'),
       h('span', { class: 'isub', text: 'Filters combine with each other, with search and with the selected collection.' })));
 }
@@ -2704,7 +2704,7 @@ function renderSidebar() {
       return item(c.id, c.name, st.n.get(c.id) || 0,
         h('button', { class: 'mm', title: 'Collection options', onclick: e => { e.stopPropagation(); popMenu(e.currentTarget, collectionMenu(c)); } }, '⋯'),
         h('span', { class: 'ccov', style: u ? `background-image:url("${u}")` : '' }), { col: c.id });
-    }).concat(lib.cols.length ? [] : [h('div', { class: 'side-i muted', onclick: newCollection }, h('span', { class: 'n', text: 'No collections yet — create one' }))]), h('button', { class: 'gadd', title: 'New collection', onclick: e => { e.stopPropagation(); newCollection(); } }, '+'), lib.cols.some(c => c.id === lib.col)));
+    }).concat(lib.cols.length ? [] : [h('div', { class: 'side-i muted', onclick: newCollection }, h('span', { class: 'n', text: 'No collections yet' }))]), h('button', { class: 'gadd', title: 'New collection', onclick: e => { e.stopPropagation(); newCollection(); } }, '+'), lib.cols.some(c => c.id === lib.col)));
   }
   const tg = allTags();
   if (tg.length) side.append(group('tags', 'Tags', tg.map(t => item('tag:' + t.key, t.name, t.n, null, null, { tag: t.name })), null, String(lib.col).startsWith('tag:')));
@@ -2826,7 +2826,7 @@ function renderDashboard(host) {
   let idx = 0; const panel = (cls, ...kids) => h('div', { class: 'hp ' + cls, style: `--i:${idx++}` }, ...kids);
   const ph = t => h('h5', { class: 'hph' }, h('i'), t);
   // vault level: grows with the size of the library
-  const n = A.length, lvl = Math.floor(Math.sqrt(n)) + 1, lo = (lvl - 1) ** 2, hi = lvl ** 2, pct = Math.round((n - lo) / (hi - lo) * 100);
+  const n = A.length, lvl = Math.max(1, Math.floor(Math.sqrt(n))), lo = lvl ** 2, hi = (lvl + 1) ** 2, pct = Math.max(0, Math.round((n - lo) / (hi - lo) * 100));
   const rank = HUD_RANKS[Math.min(HUD_RANKS.length - 1, Math.floor((lvl - 1) / 2))], R = 44, C = 2 * Math.PI * R;
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 110 110'); svg.setAttribute('class', 'hring');
   svg.innerHTML = `<circle cx="55" cy="55" r="${R}" class="rbg"/><circle cx="55" cy="55" r="${R}" class="rfg" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 55 55)"/><text x="55" y="50" class="rl">LVL</text><text x="55" y="76" class="rn">${lvl}</text>`;
@@ -2992,7 +2992,7 @@ function setAO(on) {
 }
 function tuneAO() {
   const sz = Math.max(home.size, 1e-6), range = Math.max(camera.far - camera.near, 1e-6);
-  ao.pass.kernelRadius = sz * 0.12; ao.pass.minDistance = sz * 0.0005 / range; ao.pass.maxDistance = sz * 0.2 / range;
+  ao.pass.kernelRadius = sz * 0.35; ao.pass.minDistance = sz * 0.0002 / range; ao.pass.maxDistance = sz * 0.5 / range;
 }
 
 const SETTINGS_KEY = 'viewer.settings';

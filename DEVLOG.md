@@ -2,6 +2,17 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.2.2 fix: page did not start (blank library, dead buttons)
+Reported (screenshot): library header visible but sidebar/grid empty, Diagnostics and Import did nothing; user suspected the camera.
+
+**Root cause:** startup crash, not import and not the camera. `resize()` runs at module start and calls `updateLineRes()`, which read `edgeMatThick` — a `let` declared further down in the file (topology section). That is a temporal-dead-zone `ReferenceError`, which aborted the whole module, so no handlers were attached and the library never rendered. Introduced in stage 3 (v0.2).
+
+**Fix:** that declaration group is now `var` (hoisted), with a comment explaining why.
+
+**How it was found:** `tools/startup-check.mjs` (new) runs the page's module code in Node with stubbed browser/three globals and then calls the main render functions. It reproduced the exact error and now passes. Run it before every publish: `node tools/startup-check.mjs`.
+
+Note for future changes: anything referenced from code that runs at startup (`resize()`, library init, etc.) must not be a `let`/`const` declared later in the file.
+
 ## 2026-12-01 — v0.2.1 import hardening + sample asset
 Reported: "import does not work" (no error text available; not reproducible here, see test status below).
 

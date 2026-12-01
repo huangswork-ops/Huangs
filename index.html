@@ -1180,7 +1180,7 @@ function colorPicker(host, initial, onChange) {
 const wireMat = new THREE.MeshBasicMaterial({ color: 0x2ecc71, wireframe: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 const vtxMat = new THREE.PointsMaterial({ color: 0xffd633, size: 3, sizeAttenuation: false, toneMapped: false });
 const edgeMatThin = new THREE.LineBasicMaterial({ color: 0xff9f1a, toneMapped: false });
-let edgeMatThick = null, LineMod = null, edgeSeq = 0, edgeIsThick = false, currentTris = 0;
+var edgeMatThick = null, LineMod = null, edgeSeq = 0, edgeIsThick = false, currentTris = 0;   // var: read by resize() before this line runs
 const wireCP = colorPicker($('wireColor'), '#2ecc71', () => syncOvStyle());
 const vtxCP = colorPicker($('vtxColor'), '#ffd633', () => syncOvStyle());
 const edgCP = colorPicker($('edgColor'), '#ff9f1a', () => syncOvStyle());

@@ -340,38 +340,39 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
 .gadd{background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;width:20px;height:20px;line-height:16px;padding:0;cursor:pointer;font-size:14px}.gadd:hover{color:var(--text);border-color:var(--accent)}
 .side-i.addrow{margin-top:10px}
 @media (max-width:720px){.side-g,.side-gb,.side-g.shut .side-gb{display:contents}.side-i.top{font-weight:500}}
-.dash.hud{--hud:#35e0ff;--hud2:#8b5cff;--hudl:rgba(53,224,255,.3);gap:16px;padding:16px;margin:-14px;min-height:calc(100% + 28px);
-  background:radial-gradient(900px 420px at 15% -10%,rgba(53,224,255,.10),transparent 60%),radial-gradient(700px 380px at 100% 0,rgba(139,92,255,.12),transparent 60%),
-  linear-gradient(rgba(53,224,255,.05) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(53,224,255,.05) 1px,transparent 1px) 0 0/34px 34px,#0a0d14}
-.hp{position:relative;background:linear-gradient(165deg,rgba(22,34,52,.92),rgba(11,15,24,.94));border:1px solid var(--hudl);border-radius:4px;padding:14px 16px;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 22px rgba(53,224,255,.07) inset,0 6px 22px rgba(0,0,0,.35);
+.dash.hud{--hud:var(--hudc,#35e0ff);--hud2:var(--hudc2,#8b5cff);--hudl:color-mix(in srgb,var(--hud) 30%,transparent);gap:16px;padding:16px;margin:-14px;min-height:calc(100% + 28px);
+  background:radial-gradient(900px 420px at 15% -10%,color-mix(in srgb,var(--hud) 10%,transparent),transparent 60%),radial-gradient(700px 380px at 100% 0,color-mix(in srgb,var(--hud2) 12%,transparent),transparent 60%),
+  linear-gradient(color-mix(in srgb,var(--hud) 5%,transparent) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,color-mix(in srgb,var(--hud) 5%,transparent) 1px,transparent 1px) 0 0/34px 34px,#0a0d14}
+.hp{position:relative;background:linear-gradient(165deg,rgba(22,34,52,.92),rgba(11,15,24,.94));border:1px solid var(--hudl);border-radius:4px;padding:14px 16px;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 22px color-mix(in srgb,var(--hud) 7%,transparent) inset,0 6px 22px rgba(0,0,0,.35);
   animation:hpin .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
 .hp::before,.hp::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;border:2px solid var(--hud);filter:drop-shadow(0 0 4px var(--hud))}
 .hp::before{top:-2px;left:-2px;border-right:0;border-bottom:0}.hp::after{right:-2px;bottom:-2px;border-left:0;border-top:0}
 @keyframes hpin{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.hp{animation:none}}
-.hps,.hph{margin:0}.hph{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--hud);font-weight:700;text-shadow:0 0 8px rgba(53,224,255,.5)}
+.hps,.hph{margin:0}.hph{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--hud);font-weight:700;text-shadow:0 0 8px color-mix(in srgb,var(--hud) 50%,transparent)}
 .hph i{width:7px;height:7px;background:var(--hud);transform:rotate(45deg);box-shadow:0 0 8px var(--hud);flex:none}.hph::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hudl),transparent)}
 .hp.hero{grid-column:1/-1;display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:18px 22px;background:linear-gradient(110deg,rgba(35,24,70,.9),rgba(11,22,38,.94) 55%,rgba(11,15,24,.95))}
 .hringw{width:112px;height:112px;flex:none}.hring{width:100%;height:100%;overflow:visible}
 .hring circle{fill:none;stroke-width:7}.hring .rbg{stroke:#1d2433}.hring .rfg{stroke:var(--hud);stroke-linecap:round;filter:drop-shadow(0 0 6px var(--hud));transition:stroke-dasharray .8s}
 .hring text{text-anchor:middle;fill:#fff;font-family:inherit}.hring .rl{font-size:10px;letter-spacing:2px;fill:var(--hud)}.hring .rn{font-size:30px;font-weight:800}
-.hmain{flex:1;min-width:200px}.hkick{font-size:11px;letter-spacing:4px;color:var(--hud);font-weight:700;text-shadow:0 0 8px rgba(53,224,255,.55)}
+.hmain{flex:1;min-width:200px}.hkick{font-size:11px;letter-spacing:4px;color:var(--hud);font-weight:700;text-shadow:0 0 8px color-mix(in srgb,var(--hud) 55%,transparent)}
 .hrank{font-size:30px;font-weight:800;letter-spacing:1px;margin:2px 0 10px;background:linear-gradient(90deg,#fff,var(--hud) 60%,var(--hud2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .xp{height:12px;border-radius:2px;background:repeating-linear-gradient(90deg,#1b2231 0 9px,transparent 9px 12px);position:relative;overflow:hidden}
 .xp i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--hud) 0 9px,transparent 9px 12px);filter:drop-shadow(0 0 5px var(--hud));animation:xpgrow .9s ease-out both;transform-origin:left}
 @keyframes xpgrow{from{transform:scaleX(0)}to{transform:none}}
 .hsub{margin-top:7px;font-size:12px;color:var(--muted);letter-spacing:.5px}
 .hstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
-.hp.tile{padding:14px 16px 12px}.hv{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 14px rgba(53,224,255,.55);line-height:1.1}
+.hp.tile{padding:14px 16px 12px}.hv{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 14px color-mix(in srgb,var(--hud) 55%,transparent);line-height:1.1}
 .hk{margin-top:6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--hud);font-weight:600}.hs{font-size:12px;color:var(--muted);margin-top:3px}
 .hbar{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;margin:9px 0;font-size:12.5px}.hl{font-weight:700;letter-spacing:1px}
 .htrack{height:12px;background:repeating-linear-gradient(90deg,#1b2231 0 8px,transparent 8px 11px);overflow:hidden}.htrack i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--hud) 0 8px,transparent 8px 11px);filter:drop-shadow(0 0 4px var(--hud))}
 .hn{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hrow{display:flex;gap:10px;align-items:center;padding:6px 6px;margin:2px -6px;border-left:2px solid transparent;cursor:pointer;transition:background .12s,border-color .12s}
-.hrow:hover{background:linear-gradient(90deg,rgba(53,224,255,.14),transparent);border-left-color:var(--hud)}
+.hrow:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--hud) 14%,transparent),transparent);border-left-color:var(--hud)}
 .hrk{font-size:11px;font-weight:700;color:var(--hud);letter-spacing:1px;width:18px;flex:none;font-variant-numeric:tabular-nums;opacity:.85}
 .hrow .thumb{width:46px;flex:none;border-radius:3px;overflow:hidden;border:1px solid var(--hudl)}
 
+.hudpre{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.hudpre .btn{min-height:32px;padding:0 10px}
 </style>
 </head>
 <body class="in-lib">
@@ -2628,19 +2629,17 @@ function renderSidebar() {
   };
   const ico = t => h('span', { class: 'ico', text: t });
   // two top-level places
-  side.append(item('dash', 'Home', '', null, ico('⌂'), null, 'top'), item('cols', 'Collections', lib.cols.length, null, ico('▦'), null, 'top'));
+  side.append(item('dash', 'Home', '', null, ico('⌂'), null, 'top'));
   // everything else is grouped
   side.append(
-    group('lib', 'Library', [item('all', 'All assets', lib.assets.length), item('fav', '★ Favorites', fav, null, null, { fav: true }), item('none', 'Uncollected', none)]),
-    group('act', 'Activity', [item('recent', SMART.recent, Math.min(20, rec)), item('used', SMART.used, Math.min(20, used)), item('imported', SMART.imported, Math.min(20, lib.assets.length))],
-      null, ['recent', 'used', 'imported'].includes(lib.col)));
-  if (lib.cols.length) {
+    group('lib', 'Library', [item('all', 'All assets', lib.assets.length), item('fav', '★ Favorites', fav, null, null, { fav: true })]));
+  {
     side.append(group('cols', 'My collections', lib.cols.map(c => {
       const u = coverUrl(c, st);
       return item(c.id, c.name, st.n.get(c.id) || 0,
         h('button', { class: 'mm', title: 'Collection options', onclick: e => { e.stopPropagation(); popMenu(e.currentTarget, collectionMenu(c)); } }, '⋯'),
         h('span', { class: 'ccov', style: u ? `background-image:url("${u}")` : '' }), { col: c.id });
-    }), h('button', { class: 'gadd', title: 'New collection', onclick: e => { e.stopPropagation(); newCollection(); } }, '+'), lib.cols.some(c => c.id === lib.col)));
+    }).concat(lib.cols.length ? [] : [h('div', { class: 'side-i muted', onclick: newCollection }, h('span', { class: 'n', text: 'No collections yet — create one' }))]), h('button', { class: 'gadd', title: 'New collection', onclick: e => { e.stopPropagation(); newCollection(); } }, '+'), lib.cols.some(c => c.id === lib.col)));
   }
   const tg = allTags();
   if (tg.length) side.append(group('tags', 'Tags', tg.map(t => item('tag:' + t.key, t.name, t.n, null, null, { tag: t.name })), null, String(lib.col).startsWith('tag:')));
@@ -2909,7 +2908,7 @@ $('preset').onchange = e => setPreset(e.target.value);
 $('shading').addEventListener('change', markCustom); $('wire').addEventListener('change', markCustom);
 
 const SETTINGS_KEY = 'viewer.settings';
-const DEFAULT_SETTINGS = { theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#0f1115' };
+const DEFAULT_SETTINGS = { theme: 'dark', wireColor: '#2ecc71', vtxColor: '#ffd633', edgColor: '#ff9f1a', defUnit: '', shotRes: '2048', shotAlpha: false, shotHelpers: false, preset: 'studio', bg: '#0f1115', hudColor: '#35e0ff', hudColor2: '#8b5cff' };
 let settings = { ...DEFAULT_SETTINGS };
 function loadSettings() {
   settings = { ...DEFAULT_SETTINGS };
@@ -2918,7 +2917,7 @@ function loadSettings() {
     for (const k in DEFAULT_SETTINGS) if (k in o && typeof o[k] === typeof DEFAULT_SETTINGS[k]) settings[k] = o[k];
   } catch {}
   const hex = v => /^#[0-9a-f]{6}$/i.test(v);
-  ['wireColor', 'vtxColor', 'edgColor', 'bg'].forEach(k => { if (!hex(settings[k])) settings[k] = DEFAULT_SETTINGS[k]; });
+  ['wireColor', 'vtxColor', 'edgColor', 'bg', 'hudColor', 'hudColor2'].forEach(k => { if (!hex(settings[k])) settings[k] = DEFAULT_SETTINGS[k]; });
   if (!['dark', 'light', 'auto'].includes(settings.theme)) settings.theme = 'dark';
   if (!['', 'mm', 'cm', 'm'].includes(settings.defUnit)) settings.defUnit = '';
   if (!['1024', '2048', '4096'].includes(settings.shotRes)) settings.shotRes = '2048';
@@ -2928,8 +2927,9 @@ const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.strin
 const lightMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
 function applyTheme() { document.documentElement.classList.toggle('light', settings.theme === 'light' || (settings.theme === 'auto' && !!(lightMQ && lightMQ.matches))); }
 if (lightMQ && lightMQ.addEventListener) lightMQ.addEventListener('change', applyTheme);
+function applyHud() { const r = document.documentElement.style; r.setProperty('--hudc', settings.hudColor); r.setProperty('--hudc2', settings.hudColor2); }
 function applySettings() {
-  applyTheme();
+  applyTheme(); applyHud();
   wireCP.set(settings.wireColor); vtxCP.set(settings.vtxColor); edgCP.set(settings.edgColor);
   $('shotRes').value = settings.shotRes; $('shotAlpha').checked = settings.shotAlpha; $('shotHelpers').checked = settings.shotHelpers; updateShotDims();
   $('bgCustom').value = settings.bg; setBg(settings.bg);
@@ -2950,6 +2950,11 @@ function openSettings() {
     sec('Appearance'),
     row('Theme', sel([['dark', 'Dark'], ['light', 'Light'], ['auto', 'Match system']], settings.theme, v => set('theme', v, applyTheme))),
     row('Default viewport background', color(settings.bg, v => set('bg', v, () => { $('bgCustom').value = v; setBg(v); }))),
+    sec('Dashboard colours'),
+    row('Accent', color(settings.hudColor, v => set('hudColor', v, applyHud))),
+    row('Secondary glow', color(settings.hudColor2, v => set('hudColor2', v, applyHud))),
+    h('div', { class: 'hudpre' }, [['Cyan', '#35e0ff', '#8b5cff'], ['Emerald', '#3dff9a', '#00b3a4'], ['Magenta', '#ff4fd8', '#7a5cff'], ['Amber', '#ffb43d', '#ff5c3d'], ['Crimson', '#ff4d5e', '#b34dff'], ['Ice', '#9ad7ff', '#e0f2ff']].map(([n, c1, c2]) =>
+      h('button', { class: 'btn', title: n, style: `background:linear-gradient(90deg,${c1},${c2});color:#041018;font-weight:600`, onclick: () => { settings.hudColor = c1; settings.hudColor2 = c2; saveSettings(); applyHud(); close(); openSettings(); } }, n))),
     sec('Wireframe & topology colours'),
     row('Wireframe', color(settings.wireColor, v => set('wireColor', v, () => wireCP.set(v)))),
     row('Vertices', color(settings.vtxColor, v => set('vtxColor', v, () => vtxCP.set(v)))),

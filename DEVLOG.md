@@ -2,6 +2,11 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v1.4 Sidebar trim + dashboard colours
+- Sidebar: removed the **Activity** group, **Uncollected** and the top-level **Collections** entry. It now reads Home · Library (All assets, Favorites) · My collections (always shown, with a + button) · Tags · ＋ Add….
+- **Settings → Dashboard colours**: accent and secondary glow colour pickers plus six one-click palettes (Cyan, Emerald, Magenta, Amber, Crimson, Ice). The HUD panels, glow, XP bar and rings all follow the chosen colours live; saved with the other settings and in backups.
+- Not browser-tested.
+
 ## 2026-12-01 — v1.3 Decluttered library sidebar + HUD dashboard
 - **Sidebar** now has two top-level places, **Home** (the dashboard) and **Collections** (browse all), followed by collapsible groups: **Library** (All assets, Favorites, Uncollected), **Activity** (Recently opened, Most used, Recently imported — collapsed by default), **My collections** (with a + button) and **Tags**. Open/closed state is remembered. A group containing the active view always shows open. Starter set / sample model / new collection moved into one **＋ Add…** menu. On phones the groups flatten back into the swipeable pill row.
 - **Dashboard** redesigned as a game-style HUD: neon bracketed panels on a grid backdrop, a **Vault level** hero (ring + segmented XP bar; level grows with library size), count-up stat tiles, segmented format bars and ranked lists. The Collections, Favorites and With-warnings tiles were removed. Animations respect reduced-motion.

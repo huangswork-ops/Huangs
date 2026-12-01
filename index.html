@@ -203,7 +203,7 @@ body.in-lib #library{display:flex}
 .tbtn{width:28px;height:28px;flex:none;background:none;border:0;border-radius:6px;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}.tbtn:hover{color:var(--text);background:#2a3140}.tbtn.on{color:var(--accent)}
 .tabs button.on{background:#2a3140;color:var(--text)}
 .tab{display:none}.tab.on{display:block}
-.ilist{display:flex;flex-direction:column;gap:4px}
+.ilist{display:flex;flex-direction:column;gap:4px}#matList{user-select:none;-webkit-user-select:none}
 .irow{display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;cursor:pointer;border:1px solid transparent;background:#1b1e25}
 .irow:hover{border-color:rgba(110,168,255,.4)}
 .irow.sel{border-color:var(--accent);background:#222b3d}
@@ -381,7 +381,7 @@ body.in-lib #library{display:flex}
   <p class="hint"><b>Formats:</b> GLB/glTF, OBJ(+MTL), STL, PLY, FBX, DAE, 3MF.<br>
   For glTF/OBJ with separate textures or .bin files, select or drop all files together.<br>
   <b>Touch:</b> 1 finger rotate · 2 fingers pan/zoom · double‑tap to refit.<br>
-  <b>Mouse:</b> left rotate · right pan · wheel zoom. Keys: F fit, W wireframe, G grid, Space spin.</p>
+  <b>Mouse:</b> left or right drag rotate · middle drag pan · wheel zoom. Keys: F fit, W wireframe, G grid, Space spin.</p>
   </div>
   <div class="tab" id="tab-scene">
     <h3>Hierarchy</h3>
@@ -394,8 +394,10 @@ body.in-lib #library{display:flex}
   </div>
   <div class="tab" id="tab-mat">
     <h3 id="matHead">Materials</h3>
+    <div class="presets"><button class="btn" id="matMulti">Multi-select</button><button class="btn" id="matAll">Select all</button><button class="btn" id="matNone" disabled>Clear</button></div>
+    <div class="isub" id="matSelInfo" style="margin:6px 0 8px"></div>
     <div class="ilist" id="matList"></div>
-    <p class="hint">Select a material to highlight every mesh that uses it. Select it again to clear. Use <b>Import</b> (bottom right) to turn a set of PBR images into a new material.</p>
+    <p class="hint">Select a material to highlight every mesh that uses it. <b>Ctrl/Cmd-click</b> adds or removes one, <b>Shift-click</b> selects everything from the last click (on touch, switch on Multi-select). <b>Import</b> (bottom right) then applies to all selected materials.</p>
   </div>
   <div class="tab" id="tab-tex">
     <h3 id="texHead">Textures</h3>
@@ -462,6 +464,9 @@ controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.screenSpacePanning = true;
 controls.autoRotateSpeed = 1.5;
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+// Mouse: left or right drag = rotate, middle drag = pan, wheel = zoom
+controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+renderer.domElement.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // no browser auto-scroll on middle click
 
 const holder = new THREE.Group(); scene.add(holder);
 let grid = null, axes = null;
@@ -1057,7 +1062,7 @@ function markOv(o, own = false) {
 }
 
 /* ---------- inspectors: materials + textures ---------- */
-const inspect = { mats: [], texs: [], sel: null, filter: 'All', meshCount: 0 };
+const inspect = { mats: [], texs: [], sel: null, multi: new Set(), anchor: -1, multiMode: false, filter: 'All', meshCount: 0 };
 const SLOT_LABEL = { map: 'Base Color', normalMap: 'Normal', roughnessMap: 'Roughness', metalnessMap: 'Metallic', aoMap: 'AO', emissiveMap: 'Emissive' };
 const SLOT_ORDER = ['Base Color', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Other'];
 const hlMat = new THREE.MeshBasicMaterial({ color: 0xffa31a, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide,
@@ -1084,16 +1089,32 @@ function buildInspectors(root) {
     });
   });
   inspect.mats = [...mats.values()]; inspect.texs = [...texs.values()];
-  inspect.sel = null; inspect.filter = 'All'; inspect.meshCount = meshes;
+  inspect.sel = null; inspect.multi = new Set(); inspect.anchor = -1; inspect.filter = 'All'; inspect.meshCount = meshes;
   renderMaterials(); renderTextures();
 }
 
-function selectMaterial(m) { inspect.sel = m; if (m) scn.sel = null; rebuildHighlight(); renderMaterials(); renderScene(); }
-function hlOverlay(c, sel) {          // sel: a material to light up, or null for the whole mesh
+function syncMatSel() {
+  inspect.sel = inspect.multi.size === 1 ? [...inspect.multi][0] : null;
+  if (inspect.multi.size) scn.sel = null;
+  rebuildHighlight(); renderMaterials(); renderScene();
+}
+function selectMaterial(m) { inspect.multi.clear(); if (m) inspect.multi.add(m); syncMatSel(); }
+/** Desktop-style selection: click = one, Ctrl/Cmd-click = add/remove, Shift-click = range from the last click. */
+function selectMat(i, ev) {
+  const mats = inspect.mats, m = mats[i].mat, multi = inspect.multi, add = !!(ev && (ev.ctrlKey || ev.metaKey));
+  if (ev && ev.shiftKey && inspect.anchor >= 0 && inspect.anchor < mats.length) {
+    const a = Math.min(inspect.anchor, i), b = Math.max(inspect.anchor, i);
+    if (!add) multi.clear();
+    for (let k = a; k <= b; k++) multi.add(mats[k].mat);
+  } else if (add || inspect.multiMode) { if (multi.has(m)) multi.delete(m); else multi.add(m); inspect.anchor = i; }
+  else { const only = multi.size === 1 && multi.has(m); multi.clear(); if (!only) multi.add(m); inspect.anchor = i; }
+  syncMatSel();
+}
+function hlOverlay(c, sel) {          // sel: a Set of materials to light up, or null for the whole mesh
   let o = null;
   if (c.isPoints) o = new THREE.Points(c.geometry, hlPts);
   else if (c.isMesh) {
-    const mats = (sel && Array.isArray(c.material)) ? c.material.map(m => m === sel ? hlMat : hiddenMat) : hlMat;
+    const mats = (sel && Array.isArray(c.material)) ? c.material.map(m => sel.has(m) ? hlMat : hiddenMat) : hlMat;
     if (c.isInstancedMesh) { o = new THREE.InstancedMesh(c.geometry, mats, c.count); o.instanceMatrix = c.instanceMatrix; }
     else if (c.isSkinnedMesh) { o = new THREE.SkinnedMesh(c.geometry, mats); o.bind(c.skeleton, c.bindMatrix); }
     else o = new THREE.Mesh(c.geometry, mats);
@@ -1103,8 +1124,8 @@ function hlOverlay(c, sel) {          // sel: a material to light up, or null fo
 }
 function rebuildHighlight() {
   clearOv(ov.hl);
-  const it = inspect.sel && inspect.mats.find(x => x.mat === inspect.sel);
-  if (it) it.meshes.forEach(c => hlOverlay(c, inspect.sel));
+  const selM = inspect.multi;
+  if (selM.size) { const ms = new Set(); inspect.mats.forEach(x => { if (selM.has(x.mat)) x.meshes.forEach(c => ms.add(c)); }); ms.forEach(c => hlOverlay(c, selM)); }
   else if (scn && scn.sel) nodeMeshes(scn.sel).forEach(c => hlOverlay(c, null));
   needsRender = true;
 }
@@ -1125,18 +1146,26 @@ function matDetails(m) {
 }
 function renderMaterials() {
   const host = $('matList'); host.textContent = '';
-  const n = inspect.mats.length;
+  const n = inspect.mats.length, k = inspect.multi.size;
   $('matHead').textContent = `Materials · ${n} material${n === 1 ? '' : 's'} · ${inspect.meshCount} mesh${inspect.meshCount === 1 ? '' : 'es'}`;
+  $('matSelInfo').textContent = k ? `${k} of ${n} selected` : (n > 1 ? 'Click to select · Ctrl/Cmd-click adds · Shift-click selects a range' : '');
+  $('matMulti').classList.toggle('on', inspect.multiMode); $('matMulti').textContent = inspect.multiMode ? 'Multi-select: on' : 'Multi-select';
+  $('matAll').disabled = !n || k === n; $('matNone').disabled = !k;
   if (!n) { host.append(h('p', { class: 'hint', text: 'No model loaded.' })); return; }
   inspect.mats.forEach((it, i) => {
-    const m = it.mat, sel = inspect.sel === m, col = m.color ? '#' + m.color.getHexString() : '#808080';
-    host.append(h('div', { class: 'irow' + (sel ? ' sel' : ''), onclick: () => selectMaterial(sel ? null : m) },
+    const m = it.mat, sel = inspect.multi.has(m), col = m.color ? '#' + m.color.getHexString() : '#808080';
+    const nt = Object.keys(m).filter(key => key !== 'envMap' && m[key] && m[key].isTexture).length;
+    host.append(h('div', { class: 'irow' + (sel ? ' sel' : ''), onclick: ev => selectMat(i, ev) },
       h('span', { class: 'sw3', style: `background:${col}` }),
-      h('div', { class: 'imain' }, h('div', { class: 'inm', text: m.name || `(unnamed ${i + 1})`, title: m.name || '' }), h('div', { class: 'isub', text: m.type + (m.userData && m.userData.imported ? ' · imported' : '') })),
+      h('div', { class: 'imain' }, h('div', { class: 'inm', text: m.name || `(unnamed ${i + 1})`, title: m.name || '' }),
+        h('div', { class: 'isub', text: m.type + (m.userData && m.userData.imported ? ' · imported' : '') + (nt ? ` · ${nt} texture${nt === 1 ? '' : 's'}` : '') })),
       h('div', { class: 'ic', text: `${it.meshes.size} mesh${it.meshes.size === 1 ? '' : 'es'}` })));
-    if (sel) host.append(matDetails(m));
+    if (sel && k === 1) host.append(matDetails(m));
   });
 }
+$('matMulti').onclick = () => { inspect.multiMode = !inspect.multiMode; renderMaterials(); };
+$('matAll').onclick = () => { inspect.mats.forEach(x => inspect.multi.add(x.mat)); inspect.anchor = 0; syncMatSel(); };
+$('matNone').onclick = () => { inspect.multi.clear(); syncMatSel(); };
 
 /* texture helpers */
 const texSize = t => { const im = t.image || {}; return [im.width || im.naturalWidth || im.videoWidth || 0, im.height || im.naturalHeight || im.videoHeight || 0]; };
@@ -1179,6 +1208,7 @@ function renderTextures() {
     host.append(h('div', { class: 'irow', onclick: () => openTexture(e) }, th,
       h('div', { class: 'imain' }, h('div', { class: 'inm', text: e.name, title: e.name }),
         h('div', { class: 'isub', text: `${e.w && e.h ? e.w + ' × ' + e.h : 'unknown size'} · ${e.bytes != null ? fmtBytes(e.bytes) : 'file size n/a'}` }),
+        e.mats && e.mats.size ? h('div', { class: 'isub', text: 'Used by: ' + (() => { const n = [...e.mats].map(m => m.name || '(unnamed)'); return n.slice(0, 3).join(', ') + (n.length > 3 ? ` +${n.length - 3} more` : ''); })() }) : null,
         h('div', { class: 'chips' }, e.slotList.map(s => h('span', { class: 'chip', text: s })), e.itemId ? h('span', { class: 'chip', text: 'imported' }) : null)),
       e.itemId ? h('button', { class: 'rm', title: 'Remove imported texture', onclick: ev => { ev.stopPropagation(); removeImported(e.itemId); } }, '✕') : null));
   });
@@ -1295,7 +1325,7 @@ function syncSceneBtns() {
 }
 function selectNode(o, focus = true) {
   if (scn.sel === o) { scn.sel = null; }
-  else { scn.sel = o; inspect.sel = null; renderMaterials(); if (focus) focusNode(o); }
+  else { scn.sel = o; inspect.sel = null; inspect.multi.clear(); renderMaterials(); if (focus) focusNode(o); }
   rebuildHighlight(); renderScene();
 }
 function focusNode(o) {
@@ -1584,17 +1614,21 @@ function ensureStandard(i) {
   });
   replaceMaterial(i, n); return n;
 }
+const targetIdxs = t => t.all ? curMat.map((_, i) => i) : t.idx ? t.idx : [t.i];
 async function applyTexItem(it) {
   const tex = await loadItemTexture(it);
-  const idxs = it.target.all ? curMat.map((_, i) => i) : [it.target.i];
+  const idxs = targetIdxs(it.target);
   for (const i of idxs) { if (!curMat[i]) continue; setSlot(ensureStandard(i), it.slot, tex); }
 }
 async function applyMatGroup(g) {
-  const i = g[0].target.i; if (!curMat[i]) return;
-  const m = new THREE.MeshStandardMaterial({ name: g[0].matName || 'Imported material', color: 0xffffff, roughness: 0.8, metalness: 0 });
-  m.userData.imported = true;
-  for (const it of g) setSlot(m, it.slot, await loadItemTexture(it));
-  replaceMaterial(i, m);
+  const idxs = targetIdxs(g[0].target).filter(i => curMat[i]); if (!idxs.length) return;
+  const maps = []; for (const it of g) maps.push([it.slot, await loadItemTexture(it)]);
+  for (const i of idxs) {          // one material per target (same shared textures) so material indices stay stable
+    const m = new THREE.MeshStandardMaterial({ name: g[0].matName || 'Imported material', color: 0xffffff, roughness: 0.8, metalness: 0 });
+    m.userData.imported = true;
+    maps.forEach(([slot, tex]) => setSlot(m, slot, tex));
+    replaceMaterial(i, m);
+  }
 }
 async function applyItems(items) {
   const groups = new Map();
@@ -1628,19 +1662,20 @@ async function startImport(mode, fileList) {
   const mats = inspect.mats;
   const rows = files.filter(f => ext(f.name) !== 'tga').map(f => ({ f, url: URL.createObjectURL(f), sel: h('select', {}, ...IMPORT_SLOTS.map(s => h('option', { value: s }, s)), h('option', { value: '' }, 'Skip')) }));
   rows.forEach(r => { r.sel.value = guessSlot(r.f.name); });
-  const selIdx = inspect.sel ? mats.findIndex(x => x.mat === inspect.sel) : -1;
+  const selIdxs = mats.map((x, i) => (inspect.multi.has(x.mat) ? i : -1)).filter(i => i >= 0), selIdx = selIdxs.length ? selIdxs[0] : -1;
   const target = h('select', { style: 'max-width:100%;flex:1' }), tgtLabel = h('label'), desc = h('p', { class: 'hint', style: 'margin:0 0 10px' });
   const fillTarget = () => {
     const keep = target.value; target.textContent = '';
+    if (selIdxs.length > 1) target.append(h('option', { value: 'sel' }, `Selected materials (${selIdxs.length})`));
     if (mode === 'tex') target.append(h('option', { value: 'all' }, 'All materials'));
     mats.forEach((x, i) => target.append(h('option', { value: String(i) }, `${x.mat.name || '(unnamed ' + (i + 1) + ')'} — ${x.meshes.size} mesh${x.meshes.size === 1 ? '' : 'es'}`)));
-    target.value = keep && [...target.options].some(o => o.value === keep) ? keep : (selIdx >= 0 ? String(selIdx) : '0');
+    target.value = keep && [...target.options].some(o => o.value === keep) ? keep : (selIdxs.length > 1 ? 'sel' : selIdx >= 0 ? String(selIdx) : (mode === 'tex' ? 'all' : '0'));
   };
   const nameInp = h('input', { type: 'text', value: groupName(rows.map(r => r.f)), autocomplete: 'off' });
   const nameRow = h('div', { style: 'margin-top:10px' }, h('div', { class: 'row' }, h('label', { text: 'New material name' })), nameInp);
   nameRow.hidden = mode !== 'mat'; tgtLabel.textContent = mode === 'mat' ? 'Replace material' : 'Apply to';
   desc.textContent = mode === 'tex' ? 'Each image is applied to the chosen material; its other settings are kept.'
-    : 'The images become one new PBR material that replaces the chosen material on all of its meshes.';
+    : 'The images become a new PBR material that replaces each chosen material on all of its meshes (each selected material gets its own copy, sharing the same texture images).';
   fillTarget();
   const body = h('div', {}, desc,
     h('div', { class: 'row' }, tgtLabel, target), nameRow,
@@ -1658,7 +1693,7 @@ async function startImport(mode, fileList) {
     const groupId = uid(), items = [];
     for (const r of chosen) {
       items.push({ id: uid(), kind: res.mode, slot: r.sel.value, name: r.f.name, type: r.f.type || 'image/png', data: await r.f.arrayBuffer(),
-        target: res.t === 'all' ? { all: true } : { i: +res.t }, groupId, matName: res.name || 'Imported material' });
+        target: res.t === 'all' ? { all: true } : res.t === 'sel' ? { idx: selIdxs.slice() } : { i: +res.t }, groupId, matName: res.name || 'Imported material' });
     }
     await applyItems(items);
     extrasItems.push(...items);

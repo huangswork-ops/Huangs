@@ -2,6 +2,15 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## 2026-12-01 — v0.5.1 Multi-select materials, linked textures, mouse buttons
+Requests: select several materials at once (desktop-style shift-click ranges) and assign imports to them; keep materials linked to their textures; middle-drag to pan and right-drag to rotate.
+
+- **Materials tab multi-select:** click selects one; Ctrl/Cmd-click adds or removes; Shift-click selects the range from the last click (Shift+Ctrl adds the range). Buttons: Multi-select (tap-toggle mode for touch screens), Select all, Clear. All selected materials are highlighted in the viewport; details show only when exactly one is selected.
+- **Import to the selection:** the Import dialog offers "Selected materials (N)" (default when 2+ are selected). Add-to-material applies every image to all of them; Create-new-material gives each selected material its own new material (sharing the same texture images, so material indices stay stable when the asset is reopened). Targets are saved with the asset (`target.idx`).
+- **Materials ↔ textures link:** material rows show how many textures they carry; texture rows show "Used by: material names".
+- **Camera mouse:** left or right drag rotates, middle drag pans, wheel zooms (touch unchanged). Middle-click auto-scroll is suppressed over the viewport.
+- Not run in a browser.
+
 ## 2026-12-01 — v0.5 (V2 steps 2–3) Usage tracking, asset info, notes, tags, advanced search
 - **Usage tracking:** every successful open records `openCount` and `lastOpenedAt` on the asset (older assets simply start at 0). Library sidebar gets **Recently opened**, **Most used** and **Recently imported** (top 20 each).
 - **Info tab** (viewer panel): thumbnails, name, format, file size / file count, import date, last opened, times opened, triangles, vertices, meshes, materials, textures, dimensions in the chosen unit.

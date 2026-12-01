@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v2.0 — Colour search, find similar, compare mode
+- Dominant colours (up to 5) extracted from each hero thumbnail; stored as `palette`, backfilled in the background for older assets, included in backup/restore.
+- Search by colour: type `blue`, `color:red`, or use the new Colour chips in Filters.
+- Find similar: asset menu / Info tab; ranks by format, triangle count, proportions, palette, tags, collections.
+- Compare mode (View panel > Tools): load a second asset beside the open one at true scale, with A/B labels and a stats difference table.
+
 ## 2026-12-01 — v1.9 V4 stage 1: model health, scale reference, measure, pins
 - **Model health** (Info tab): pick a budget — Web / Mobile / Desktop — and get a 0–100 score with a verdict plus pass / warn / fail rows (triangles, meshes, materials, textures, file size, largest texture, GPU texture memory, missing resources, textured meshes without UVs) and concrete fix hints (e.g. "reduce triangles by ~40%"). Budget choice is remembered.
 - **Scale reference** (View → Tools): translucent real-size Person (175 cm), Door, Car or Mug placed beside the model, honouring the model's unit. Drawn in the overlay layer so render modes never restyle it; hidden in screenshots unless "Include grid & axes" is on.

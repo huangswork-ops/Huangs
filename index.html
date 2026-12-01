@@ -3710,7 +3710,7 @@ function fillCmpSel() {
 }
 function renderCmpTable(A, B) {
   const box = $('cmpBox'); box.textContent = ''; if (!A || !B) return;
-  const dimTxt = a => a.dims ? [a.dims.x, a.dims.y, a.dims.z].map(v => fmtLen(v * UNIT_M[a.unit || 'm'] * 100)).join(' × ') + ' cm' : '—';
+  const dimTxt = a => a.dims ? [a.dims.x, a.dims.y, a.dims.z].map(v => fmtLen(Math.abs(v) < 1e-9 ? 0 : v * UNIT_M[a.unit || 'm'] * 100)).join(' × ') + ' cm' : '—';
   const longest = a => a.dims ? Math.max(a.dims.x, a.dims.y, a.dims.z) * UNIT_M[a.unit || 'm'] : 0;
   const delta = (p, q) => (p ? `${q >= p ? '+' : '−'}${Math.abs(Math.round((q - p) / p * 100))}%` : '—');
   const rows = [['Triangles', fmtN(A.tris || 0), fmtN(B.tris || 0), delta(A.tris, B.tris)], ['Vertices', fmtN(A.verts || 0), fmtN(B.verts || 0), delta(A.verts, B.verts)],

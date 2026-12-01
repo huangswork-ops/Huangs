@@ -418,6 +418,10 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
 .hchk{display:grid;grid-template-columns:18px 1fr auto;gap:6px;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line);align-items:baseline}
 .hchk .hi{font-weight:700}.hchk.ok .hi{color:#6fdc8c}.hchk.warn .hi{color:#ffd58a}.hchk.fail .hi{color:#ff8a93}
 .htips{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+
+/* ===================== v2.0: colour chips, compare ===================== */
+.cdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid rgba(255,255,255,.35);vertical-align:-1px}
+.cmp{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:3px 10px;font-size:12px;margin-top:8px}.cmp b{color:var(--muted);font-weight:600}.cmp .ck2{color:var(--muted)}
 </style>
 </head>
 <body class="in-lib">
@@ -542,6 +546,8 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
   <details class="grp" data-g="tools"><summary>Tools</summary>
     <div class="row"><label for="refSel">Scale reference</label>
       <select id="refSel"><option value="">None</option><option value="person">Person · 175 cm</option><option value="door">Door · 200 cm</option><option value="car">Car · 4.5 m</option><option value="mug">Mug · 10 cm</option></select></div>
+    <div class="row"><label for="cmpSel">Compare with</label><select id="cmpSel"><option value="">None</option></select></div>
+    <div id="cmpBox"></div>
     <div class="presets"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button></div>
     <div class="isub" id="toolHint" style="margin:6px 0"></div>
     <div id="measList"></div>
@@ -592,6 +598,7 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
     <div id="infoBody" hidden>
       <h3>Overview</h3>
       <div id="infoThumbs"></div>
+      <div class="presets" style="margin:-2px 0 6px"><button class="btn" id="simBtn">Find similar assets</button></div>
       <h3>Model health</h3>
       <div id="infoHealth"></div>
       <h3>Warnings</h3>
@@ -1073,10 +1080,11 @@ async function importOne({ main, side }, label) {
   };
   const { obj, ext: e, missing } = await stage('reading model', () => parseModel(main, side));
   const st = computeStats(obj);
-  const thumbs = {};
+  const thumbs = {}; let palette = [];
   await stage('making thumbnails', async () => {
     try {
       const canv = makeThumbs(obj);
+      try { palette = paletteFrom(canv.hero); } catch (err) { logErr('palette (non-fatal)', err); }
       for (const k of VIEW_KEYS) { const b = await canvasBlob(canv[k], 'image/webp', 0.85); if (b) thumbs[k] = { type: b.type, data: await b.arrayBuffer() }; }
     } catch (err) { logErr('thumbnails (non-fatal)', err); }     // import continues without previews
   });
@@ -1088,7 +1096,7 @@ async function importOne({ main, side }, label) {
     size: files.reduce((s, f) => s + f.size, 0), fileCount: files.length,
     tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size,
     dims: { x: st.size.x, y: st.size.y, z: st.size.z }, unit: settings.defUnit || DEFAULT_UNIT[e] || 'm',
-    importedAt: Date.now(), collectionIds: [], missing,
+    importedAt: Date.now(), collectionIds: [], missing, palette,
   };
   const saved = await stage('saving to library', () => db.putMany([['assets', rec], ['blobs', { id, files: fileRecs }], ['thumbs', { id, ...thumbs }]]));
   registerThumbs({ id, ...thumbs });
@@ -2042,6 +2050,7 @@ async function regenThumbs(quiet) {
   const rec = { id: a.id };
   for (const k of VIEW_KEYS) { const b = await canvasBlob(canv[k], 'image/webp', 0.85); if (b) rec[k] = { type: b.type, data: await b.arrayBuffer() }; }
   try { await db.put('thumbs', rec); } catch (err) { logErr('regenThumbs save', err); }
+  try { const pal = paletteFrom(canv.hero); if (pal.length) { a.palette = pal; await db.put('assets', a); } } catch (err) { logErr('regenThumbs palette', err); }
   registerThumbs(rec); renderThumbStrip(a); if (!quiet) renderLibrary();
 }
 async function removeImported(itemId) {
@@ -2295,28 +2304,31 @@ async function deleteAsset(a) {
 /* ---- rendering ---- */
 const SMART = { recent: 'Recently opened', used: 'Most used', imported: 'Recently imported' };
 function matchToken(x, t) {
-  const m = /^(tag|format|fmt|type|col|collection|note|notes):(.*)$/.exec(t);
+  const m = /^(tag|format|fmt|type|col|collection|note|notes|color|colour):(.*)$/.exec(t);
   if (m) {
     const k = m[1], v = m[2]; if (!v) return true;
     if (k === 'tag') return (x.tags || []).some(g => g.toLowerCase().includes(v));
+    if (k === 'color' || k === 'colour') return paletteNames(x).some(n => n.startsWith(v));
     if (k === 'format' || k === 'fmt' || k === 'type') return x.ext.includes(v.replace(/^\./, ''));
     if (k === 'col' || k === 'collection') return x.collectionIds.some(id => colName(id).toLowerCase().includes(v));
     return (x.notes || '').toLowerCase().includes(v);
   }
   const tt = t.replace(/^\./, '');
-  return x.name.toLowerCase().includes(tt) || x.ext.includes(tt) || x.collectionIds.some(id => colName(id).toLowerCase().includes(tt)) || (x.tags || []).some(g => g.toLowerCase().includes(tt)) || (x.notes || '').toLowerCase().includes(tt);
+  return (COLOR_SW[tt] && paletteNames(x).includes(tt)) || x.name.toLowerCase().includes(tt) || x.ext.includes(tt) || x.collectionIds.some(id => colName(id).toLowerCase().includes(tt)) || (x.tags || []).some(g => g.toLowerCase().includes(tt)) || (x.notes || '').toLowerCase().includes(tt);
 }
 function filtered() {
   const toks = lib.q.toLowerCase().split(/\s+/).filter(Boolean);
-  let a = lib.assets;
+  let a = lib.assets, simOrder = false;
   if (lib.col === 'none') a = a.filter(x => !x.collectionIds.length);
   else if (lib.col === 'fav') a = a.filter(x => x.favorite);
   else if (lib.col === 'recent') a = a.filter(x => x.lastOpenedAt);
   else if (lib.col === 'used') a = a.filter(x => x.openCount);
   else if (lib.col.startsWith('tag:')) a = a.filter(x => (x.tags || []).some(g => g.toLowerCase() === lib.col.slice(4)));
+  else if (lib.col.startsWith('sim:')) { const src = lib.assets.find(x => x.id === lib.col.slice(4)); a = src ? similarTo(src) : []; simOrder = true; }
   else if (lib.col !== 'all' && lib.col !== 'imported') a = a.filter(x => x.collectionIds.includes(lib.col));
   if (toks.length) a = a.filter(x => toks.every(t => matchToken(x, t)));
   const fl = compileFilters(); if (fl) a = a.filter(fl);
+  if (simOrder) return a;
   const smart = { recent: (p, q) => q.lastOpenedAt - p.lastOpenedAt, used: (p, q) => (q.openCount || 0) - (p.openCount || 0) || q.lastOpenedAt - p.lastOpenedAt, imported: (p, q) => q.importedAt - p.importedAt }[lib.col];
   if (smart) return [...a].sort(smart).slice(0, 20);
   const S = {
@@ -2517,7 +2529,7 @@ window.addEventListener('pagehide', saveNotes);
 
 
 /* ---------- V3: favorites, selection, drag & drop, collection covers, filters ---------- */
-const newFilters = () => ({ fmt: new Set(), tags: new Set(), cols: new Set(), fav: false, tris: ['', ''], verts: ['', ''], size: ['', ''], dim: ['', ''] });
+const newFilters = () => ({ fmt: new Set(), tags: new Set(), cols: new Set(), colors: new Set(), fav: false, tris: ['', ''], verts: ['', ''], size: ['', ''], dim: ['', ''] });
 Object.assign(lib, { sel: new Set(), anchor: null, cur: [], limit: 120, sig: '', flt: newFilters(), fltOpen: false });
 const isAssetDrag = e => !!(e.dataTransfer && [...(e.dataTransfer.types || [])].includes('application/x-a3d-assets'));
 const saveMany = list => db.putMany(list.map(a => ['assets', a])).catch(err => { logErr('saveMany', err); toast('Could not save: ' + (err && err.message ? err.message : err)); });
@@ -2525,7 +2537,7 @@ const plural = (n, w) => `${fmtN(n)} ${w}${n === 1 ? '' : 's'}`;
 
 /* --- filters --- */
 const parseCount = s => { const m = /^([\d.]+)\s*([km]?)$/.exec(String(s).trim().toLowerCase()); return m ? parseFloat(m[1]) * ({ k: 1e3, m: 1e6 }[m[2]] || 1) : NaN; };
-const filterCount = () => { const f = lib.flt; return f.fmt.size + f.tags.size + f.cols.size + (f.fav ? 1 : 0) + ['tris', 'verts', 'size', 'dim'].filter(k => f[k][0] !== '' || f[k][1] !== '').length; };
+const filterCount = () => { const f = lib.flt; return f.fmt.size + f.tags.size + f.cols.size + f.colors.size + (f.fav ? 1 : 0) + ['tris', 'verts', 'size', 'dim'].filter(k => f[k][0] !== '' || f[k][1] !== '').length; };
 function compileFilters() {
   const f = lib.flt; if (!filterCount()) return null;
   const rng = (r, mul = 1) => { const lo = parseCount(r[0]), hi = parseCount(r[1]); return [isNaN(lo) ? -Infinity : lo * mul, isNaN(hi) ? Infinity : hi * mul]; };
@@ -2535,6 +2547,7 @@ function compileFilters() {
     if (f.fav && !x.favorite) return false;
     if (f.fmt.size && !f.fmt.has(x.ext)) return false;
     if (f.cols.size && !x.collectionIds.some(id => f.cols.has(id))) return false;
+    if (f.colors.size && !paletteNames(x).some(n => f.colors.has(n))) return false;
     if (f.tags.size && !(x.tags || []).some(t => f.tags.has(t.toLowerCase()))) return false;
     if (!ok(x.tris || 0, T) || !ok(x.verts || 0, V) || !ok(x.size || 0, S)) return false;
     if (D[0] > -Infinity || D[1] < Infinity) { const d = x.dims ? Math.max(x.dims.x, x.dims.y, x.dims.z) * (UNIT_M[x.unit || 'm'] || 1) : 0; if (!ok(d, D)) return false; }
@@ -2556,6 +2569,7 @@ function renderFilters() {
     h('div', { class: 'frow' }, h('label', { text: 'Format' }), ...(exts.length ? exts.map(e => chip(e.toUpperCase(), f.fmt.has(e), tog(f.fmt, e))) : [h('span', { class: 'isub', text: 'No assets yet' })]),
       chip('★ Favorites only', f.fav, () => { f.fav = !f.fav; })),
     range('Triangles', 'tris', 'e.g. 5k – 200k'), range('Vertices', 'verts', 'e.g. 10k'), range('File size (MB)', 'size', 'e.g. 0 – 50'), range('Longest side (cm)', 'dim', 'in centimetres'),
+    h('div', { class: 'frow' }, h('label', { text: 'Colour' }), ...Object.entries(COLOR_SW).map(([n, c]) => h('button', { class: 'fchip' + (f.colors.has(n) ? ' on' : ''), title: n, onclick: () => { tog(f.colors, n)(); renderFilters(); lib.limit = 120; renderGrid(); } }, h('i', { class: 'cdot', style: `background:${c}` }), n))),
     ...(lib.cols.length ? [h('div', { class: 'frow' }, h('label', { text: 'Collections' }), ...lib.cols.map(c => chip(c.name, f.cols.has(c.id), tog(f.cols, c.id))))] : []),
     ...(tg.length ? [h('div', { class: 'frow' }, h('label', { text: 'Tags' }), ...tg.map(t => chip(t.name, f.tags.has(t.key), tog(f.tags, t.key))))] : []),
     h('div', { class: 'frow' }, h('button', { class: 'btn', style: 'min-height:34px;padding:5px 12px', onclick: () => { lib.flt = newFilters(); lib.limit = 120; renderFilters(); renderGrid(); } }, 'Clear filters'),
@@ -2731,7 +2745,7 @@ function renderSidebar() {
   side.append(item('dash', 'Home', '', null, ico('⌂'), null, 'top'));
   // everything else is grouped
   side.append(
-    group('lib', 'Library', [item('all', 'All assets', lib.assets.length), item('fav', '★ Favorites', fav, null, null, { fav: true })]));
+    group('lib', 'Library', [...(String(lib.col).startsWith('sim:') ? [item(lib.col, '≈ Similar to ' + ((lib.assets.find(x => x.id === lib.col.slice(4)) || {}).name || 'asset'), filtered().length)] : []), item('all', 'All assets', lib.assets.length), item('fav', '★ Favorites', fav, null, null, { fav: true })]));
   {
     side.append(group('cols', 'My collections', lib.cols.map(c => {
       const u = coverUrl(c, st);
@@ -2802,7 +2816,7 @@ function renderGrid() {
     const st = collectionStats(); host.className = 'grid'; lib.cols.forEach(c => host.append(collectionTile(c, st))); renderBulk(); renderStatus(); return;
   }
   const list = filtered(); lib.cur = list;
-  const sig = [lib.q, lib.col, lib.sort, lib.view, JSON.stringify([...lib.flt.fmt, ...lib.flt.tags, ...lib.flt.cols, lib.flt.fav, lib.flt.tris, lib.flt.verts, lib.flt.size, lib.flt.dim])].join('|');
+  const sig = [lib.q, lib.col, lib.sort, lib.view, JSON.stringify([...lib.flt.fmt, ...lib.flt.tags, ...lib.flt.cols, ...lib.flt.colors, lib.flt.fav, lib.flt.tris, lib.flt.verts, lib.flt.size, lib.flt.dim])].join('|');
   if (sig !== lib.sig) { lib.sig = sig; lib.limit = 120; $('libScroll').scrollTop = 0; }
   if (!list.length) { host.append(h('div', { class: 'libempty' }, 'No assets match this search, collection or filter.')); renderBulk(); renderStatus(); return; }
   host.className = (lib.view === 'grid' ? 'grid' : 'list') + (lib.sel.size ? ' selmode' : '');
@@ -2841,6 +2855,7 @@ function assetMenu(anchor, a) {
     { label: 'Collections…', fn: () => assignCollections(a) },
     ...(lib.cols.some(c => c.id === lib.col) ? [{ label: 'Use as cover of this collection', fn: () => coverFromAsset(a, colById(lib.col)) }] : []),
     { label: 'Tags…', fn: () => editTags(a) },
+    { label: 'Find similar', fn: () => findSimilar(a) },
     { label: 'Rebuild thumbnails', fn: () => batchThumbs([a], a.name) },
     { label: 'Delete…', danger: true, fn: () => deleteAsset(a) },
   ]);
@@ -3110,7 +3125,7 @@ loadSettings(); applySettings();
 const APP_VERSION = 'v0.6';
 const BK_MAGIC = 'A3DLIB01', BK_SETTING_KEYS = ['lib.view', 'lib.sort', 'dispUnit', 'viewer.settings'];
 const BK_ASSET_FIELDS = ['id', 'name', 'ext', 'mainName', 'size', 'fileCount', 'tris', 'verts', 'meshes', 'materials', 'textures', 'dims', 'unit', 'importedAt',
-  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'notesHtml', 'tags', 'favorite', 'missing', 'pins'];
+  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'notesHtml', 'tags', 'favorite', 'missing', 'pins', 'palette'];
 function packContainer(hdr, payload) {
   const hj = new TextEncoder().encode(JSON.stringify(hdr)), pre = new Uint8Array(16);
   pre.set(new TextEncoder().encode(BK_MAGIC), 0);
@@ -3184,6 +3199,7 @@ function sanitizeAsset(r) {
     textures: cleanNum(r.textures), dims, unit: UNIT_M[r.unit] ? r.unit : 'm', importedAt: cleanNum(r.importedAt) || Date.now(),
     collectionIds: (Array.isArray(r.collectionIds) ? r.collectionIds : []).filter(x => typeof x === 'string'),
     openCount: cleanNum(r.openCount), lastOpenedAt: cleanNum(r.lastOpenedAt) || undefined, notes: cleanStr(r.notes, 100000), notesHtml: typeof r.notesHtml === 'string' ? sanitizeNotes(r.notesHtml).html : '', tags, favorite: !!r.favorite,
+    palette: (Array.isArray(r.palette) ? r.palette : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 5),
     pins: (Array.isArray(r.pins) ? r.pins : []).slice(0, 200).map(p => ({ id: cleanStr(p && p.id, 40) || uid(), p: vec3(p && p.p), n: vec3(p && p.n), t: cleanStr(p && p.t, 500) })).filter(p => p.t),
     missing: (Array.isArray(r.missing) ? r.missing : []).slice(0, 50).map(m => ({ name: cleanStr(m && m.name, 200), kind: ['texture', 'mtl', 'resource'].includes(m && m.kind) ? m.kind : 'resource' })).filter(m => m.name) };
 }
@@ -3356,6 +3372,7 @@ $('diagBtn').onclick = () => {
     lib.cols = cols.sort((p, q) => p.createdAt - q.createdAt);
   } catch (err) { logErr('initLibrary', err); toast('Could not read the saved library: ' + err.message); }
   renderLibrary();
+  setTimeout(() => backfillPalettes(), 2000);
   // first run: put the sample model in so there is something to test with
   let seeded = true; try { seeded = localStorage.getItem('seeded') === '1'; } catch {}
   if (!lib.assets.length && !seeded) { try { localStorage.setItem('seeded', '1'); } catch {} await addSample(); }
@@ -3611,9 +3628,123 @@ renderer.domElement.addEventListener('pointerup', e => {
 function toolsReset() {
   if (!lbls) return;
   closePinEditor(); removePend(); [...meas].forEach(removeMeasure); clearRef(); pinLbls.forEach(dropLabel); pinLbls = [];
+  if (typeof clearCompare === 'function') clearCompare(false);
   if (toolMode) setTool(null);
 }
-function toolsAfterShow() { rebuildPins(); setRef($('refSel').value); }
+function toolsAfterShow() { rebuildPins(); setRef($('refSel').value); fillCmpSel(); }
+
+/* ---------- V4 stage 2: colour search, find similar, compare mode ---------- */
+var COLOR_SW = { red: '#e5484d', orange: '#f5902e', yellow: '#f2d03b', green: '#3fb950', cyan: '#3cc8d8', blue: '#3d7fe8', purple: '#8b5cf6', pink: '#ec6fb0', brown: '#8a5a3c', white: '#f2f2f2', gray: '#8a8f98', black: '#1c1c1c' };
+function colorName(hex) {
+  const [hh, s, v] = hex2hsv(hex);
+  if (v < 0.2) return 'black'; if (s < 0.14) return v > 0.85 ? 'white' : 'gray';
+  if (hh < 15 || hh >= 345) return v < 0.5 ? 'brown' : 'red'; if (hh < 45) return v < 0.62 ? 'brown' : 'orange';
+  if (hh < 70) return 'yellow'; if (hh < 165) return 'green'; if (hh < 200) return 'cyan'; if (hh < 255) return 'blue'; if (hh < 290) return 'purple'; return 'pink';
+}
+const paletteNames = x => (x.palette && x.palette.length ? [...new Set(x.palette.slice(0, 3).map(colorName))] : []);
+/** up to five dominant colours of a thumbnail (4-bit buckets, near-duplicates merged) */
+function paletteFrom(src) {
+  const S = 48, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, S, S);
+  const d = g.getImageData(0, 0, S, S).data, bins = new Map();
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 200) continue;
+    const k = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4), e = bins.get(k) || { n: 0, r: 0, g: 0, b: 0 };
+    e.n++; e.r += d[i]; e.g += d[i + 1]; e.b += d[i + 2]; bins.set(k, e);
+  }
+  const list = [...bins.values()].sort((p, q) => q.n - p.n).map(e => [Math.round(e.r / e.n), Math.round(e.g / e.n), Math.round(e.b / e.n)]), out = [];
+  for (const c of list) { if (out.every(o => Math.hypot(o[0] - c[0], o[1] - c[1], o[2] - c[2]) > 60)) out.push(c); if (out.length >= 5) break; }
+  return out.map(c => '#' + c.map(x => x.toString(16).padStart(2, '0')).join(''));
+}
+var palBusy = false;
+async function backfillPalettes() {
+  if (palBusy) return; palBusy = true; let n = 0;
+  try {
+    for (const a of lib.assets.slice()) {
+      if (Array.isArray(a.palette)) continue;
+      const rec = await db.get('thumbs', a.id);
+      if (rec && rec.hero) { const bmp = await createImageBitmap(toBlob(rec.hero)); a.palette = paletteFrom(bmp); if (bmp.close) bmp.close(); } else a.palette = [];
+      await db.put('assets', a); n++;
+      if (n % 5 === 0) await new Promise(r => setTimeout(r, 30));
+    }
+  } catch (err) { logErr('palette backfill', err); } finally { palBusy = false; }
+  if (n && lib.flt.colors.size) renderGrid();
+}
+
+/* find similar: format, triangle count, shape, palette, tags and collections */
+function simScore(a, b) {
+  let s = 0, w = 0; const add = (v, wt) => { s += v * wt; w += wt; };
+  add(a.ext === b.ext ? 1 : 0, 1);
+  add(1 - Math.min(1, Math.abs(Math.log(((a.tris || 0) + 1) / ((b.tris || 0) + 1))) / 3), 2);
+  if (a.dims && b.dims) {
+    const nd = d => { const m = Math.max(d.x, d.y, d.z) || 1; return [d.x / m, d.y / m, d.z / m]; }, x = nd(a.dims), y = nd(b.dims);
+    add(1 - Math.min(1, (Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2])) / 1.5), 2);
+  }
+  if (a.palette && a.palette.length && b.palette && b.palette.length) {
+    const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), dist = (p, q) => { const u = rgb(p), v = rgb(q); return Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]) / 441; };
+    const pa = a.palette.slice(0, 3), pb = b.palette.slice(0, 3);
+    add(1 - Math.min(1, pa.reduce((t, p) => t + Math.min(...pb.map(q => dist(p, q))), 0) / pa.length * 2.2), 2.5);
+  }
+  const ta = new Set((a.tags || []).map(t => t.toLowerCase())), tb = (b.tags || []).map(t => t.toLowerCase());
+  if (ta.size || tb.length) add(tb.filter(t => ta.has(t)).length / new Set([...ta, ...tb]).size, 1.5);
+  if (a.collectionIds.length || b.collectionIds.length) add(b.collectionIds.some(c => a.collectionIds.includes(c)) ? 1 : 0, 1);
+  return w ? s / w : 0;
+}
+function similarTo(a) { return lib.assets.filter(x => x.id !== a.id).map(x => [x, simScore(a, x)]).filter(p => p[1] > 0.4).sort((p, q) => q[1] - p[1]).slice(0, 30).map(p => p[0]); }
+function findSimilar(a) { lib.col = 'sim:' + a.id; lib.limit = 120; if (currentView !== 'lib') showView('lib'); renderLibrary(); }
+$('simBtn').onclick = () => { if (currentAsset) findSimilar(currentAsset); };
+
+/* compare mode: a second asset next to the open one, at real-world scale */
+var cmp = null, cmpTok = 0;
+function clearCompare(refit) {
+  cmpTok++;
+  if (cmp) { cmp.labels.forEach(dropLabel); scene.remove(cmp.grp); disposeObject(cmp.grp); cmp = null; }
+  const box = $('cmpBox'); if (box) box.textContent = '';
+  if (refit && currentModel) { frame(currentModel); }
+  needsRender = true;
+}
+function fillCmpSel() {
+  const sel = $('cmpSel'); sel.textContent = ''; sel.append(h('option', { value: '' }, 'None'));
+  lib.assets.filter(x => !currentAsset || x.id !== currentAsset.id).sort((p, q) => p.name.localeCompare(q.name, undefined, { numeric: true })).slice(0, 500).forEach(x => sel.append(h('option', { value: x.id }, x.name)));
+  sel.value = '';
+}
+function renderCmpTable(A, B) {
+  const box = $('cmpBox'); box.textContent = ''; if (!A || !B) return;
+  const dimTxt = a => a.dims ? [a.dims.x, a.dims.y, a.dims.z].map(v => fmtLen(v * UNIT_M[a.unit || 'm'] * 100)).join(' × ') + ' cm' : '—';
+  const longest = a => a.dims ? Math.max(a.dims.x, a.dims.y, a.dims.z) * UNIT_M[a.unit || 'm'] : 0;
+  const delta = (p, q) => (p ? `${q >= p ? '+' : '−'}${Math.abs(Math.round((q - p) / p * 100))}%` : '—');
+  const rows = [['Triangles', fmtN(A.tris || 0), fmtN(B.tris || 0), delta(A.tris, B.tris)], ['Vertices', fmtN(A.verts || 0), fmtN(B.verts || 0), delta(A.verts, B.verts)],
+    ['Materials', fmtN(A.materials || 0), fmtN(B.materials || 0), delta(A.materials, B.materials)], ['Textures', fmtN(A.textures || 0), fmtN(B.textures || 0), delta(A.textures, B.textures)],
+    ['File size', fmtBytes(A.size || 0), fmtBytes(B.size || 0), delta(A.size, B.size)], ['Size', dimTxt(A), dimTxt(B), delta(longest(A), longest(B))]];
+  const t = h('div', { class: 'cmp' }, h('b', { text: '' }), h('b', { text: 'A', title: A.name }), h('b', { text: 'B', title: B.name }), h('b', { text: 'B vs A' }));
+  rows.forEach(r => r.forEach((c, i) => t.append(h('span', { class: i === 0 ? 'ck2' : '', text: c }))));
+  box.append(t, h('div', { class: 'isub', style: 'margin-top:4px' }, `A = ${A.name} · B = ${B.name}`));
+}
+async function loadCompare(id) {
+  clearCompare(true); if (!id) return;
+  const A = currentAsset, b = lib.assets.find(x => x.id === id);
+  if (!b || !currentModel || !A || !curStats) { toast('Open a library asset first, then pick one to compare.', 'info', 3500); $('cmpSel').value = ''; return; }
+  const tok = cmpTok; loading(true, `Loading ${b.name}…`);
+  try {
+    const rec = await db.get('blobs', id); if (!rec) throw new Error('stored file missing');
+    const files = rec.files.map(f => new File([f.data || f.blob], f.name, { type: f.type })), main = files.find(f => f.name === b.mainName) || files[0];
+    const { obj } = await parseModel(main, files.filter(f => f !== main));
+    if (tok !== cmpTok || currentAsset !== A) { disposeObject(obj); return; }
+    const grp = new THREE.Group(); grp.add(obj); grp.scale.setScalar(UNIT_M[b.unit || 'm'] / UNIT_M[curUnit()]); grp.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(grp), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()), sa = curStats.size, gap = Math.max(sa.x, sz.x) * 0.15;
+    grp.position.set(sa.x / 2 + gap + sz.x / 2 - c.x, -bb.min.y, -c.z); scene.add(grp);
+    const tA = new THREE.Vector3(0, sa.y + sa.y * 0.08, 0), tB = new THREE.Vector3(sa.x / 2 + gap + sz.x / 2, sz.y * 1.08, 0);
+    cmp = { grp, asset: b, labels: [addLabel('vlab', 'A · ' + A.name.slice(0, 26), v => v.copy(tA)), addLabel('vlab', 'B · ' + b.name.slice(0, 26), v => v.copy(tB))] };
+    // frame both
+    const u = new THREE.Box3().setFromObject(holder).union(new THREE.Box3().setFromObject(grp)), ctr = u.getCenter(new THREE.Vector3()), r = Math.max(u.getSize(new THREE.Vector3()).length() / 2, 1e-6);
+    let dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov) / 2) * 0.95; if (camera.aspect < 1) dist /= Math.max(camera.aspect, 0.45) * 0.9;
+    const pos = ctr.clone().add(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(dist));
+    home = { pos, target: ctr, dist, size: r * 2 }; camera.near = dist / 200; camera.far = dist * 200; camera.updateProjectionMatrix(); controls.minDistance = dist * 0.02; controls.maxDistance = dist * 30;
+    rebuildHelpers(r * 2); flyTo(pos, ctr); renderCmpTable(A, b); applyShading(); reapplyPreset();
+  } catch (err) { logErr('compare', err); toast('Could not load that asset for comparison.', 'err'); $('cmpSel').value = ''; }
+  finally { loading(false); needsRender = true; }
+}
+$('cmpSel').onchange = e => loadCompare(e.target.value);
 
 /* ---------- main loop ---------- */
 function tick() {

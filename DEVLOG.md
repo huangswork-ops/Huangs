@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v3.2 — Light shortcuts, Composition group, Stage 3
+- **Light keyboard controls** (Lighting tab, desktop): Delete/Backspace delete, Ctrl/Cmd+D duplicate, H hide/show, Arrow keys aim (Shift bigger, Alt finer), PageUp/PageDown distance, Tab / Shift+Tab next/previous light, Esc deselect, Ctrl/Cmd+Z undo, Ctrl+Shift+Z / Ctrl+Y redo. Each add/delete/duplicate/preset/toggle is its own undo step; slider drags group into one.
+- **Composition group** below the lights: the Scene options moved into it, followed by **Turntable video** (WebM): model turns or camera orbits, direction, 3–30 s, 30/60 fps, quality, hide helpers. Records the viewport as shown, including the light rig. Works without custom lighting.
+- **Smart collections** (library): save the current search + filters (and the collection/tag you are in) as a live rule; sidebar group with ⚡ entries, rename / update rule / delete. Stored on this device and included in backups.
+- **Contact sheet** (library): PNG grid of every asset in a collection, smart collection or the current view (up to 200).
+
 ## v3.1 — Lights panel, merged Materials/Textures, dependency viewer
 - **Lights panel (left, desktop):** appears with the Lighting tab; holds the light list, add buttons, Directions toggle and the editor for the selected light. Replaces the Tools panel while Lighting is active and restores it afterwards. On phones the same list stays inside the Lighting tab.
 - **Viewport lights:** idle lights are small, faint icons; the selected light is full size with its direction beam, cone and move gizmo. "Directions" button shows/hides arrows, beams and cones (saved per asset). Click a light to select, click anywhere else to deselect. Markers only show while the Lighting tab is open. Directional markers sit nearer the model so they are in view.

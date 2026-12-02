@@ -3389,7 +3389,7 @@ function sanitizeAsset(r) {
     collectionIds: (Array.isArray(r.collectionIds) ? r.collectionIds : []).filter(x => typeof x === 'string'),
     openCount: cleanNum(r.openCount), lastOpenedAt: cleanNum(r.lastOpenedAt) || undefined, notes: cleanStr(r.notes, 100000), notesHtml: typeof r.notesHtml === 'string' ? sanitizeNotes(r.notesHtml).html : '', tags, favorite: !!r.favorite,
     palette: (Array.isArray(r.palette) ? r.palette : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 5),
-    pins: (Array.isArray(r.pins) ? r.pins : []).slice(0, 200).map(p => ({ id: cleanStr(p && p.id, 40) || uid(), p: vec3(p && p.p), n: vec3(p && p.n), t: cleanStr(p && p.t, 500), k: !!(p && p.k) })).filter(p => p.t),
+    pins: (Array.isArray(r.pins) ? r.pins : []).slice(0, 200).map(p => ({ id: cleanStr(p && p.id, 40) || uid(), p: vec3(p && p.p), n: vec3(p && p.n), t: cleanStr(p && p.t, 500), k: !!(p && p.k) })),
     missing: (Array.isArray(r.missing) ? r.missing : []).slice(0, 50).map(m => ({ name: cleanStr(m && m.name, 200), kind: ['texture', 'mtl', 'resource'].includes(m && m.kind) ? m.kind : 'resource' })).filter(m => m.name) };
 }
 async function restoreBackup(bk, mode) {
@@ -3824,8 +3824,8 @@ function removePin(pin) { const l = pinsOf(), i = l.indexOf(pin); if (i >= 0) { 
 function closePinEditor() { if (pinPop) { pinPop._off(); pinPop.remove(); pinPop = null; } }
 function openPinEditor(pin, anchor, isNew) {
   closePinEditor();
-  const ta = h('textarea', { maxlength: '500', rows: '3', placeholder: 'Note for this spot…', 'aria-label': 'Pin note' }); ta.value = pin.t || '';
-  const done = () => { pin.t = ta.value.trim(); closePinEditor(); if (!pin.t && isNew) removePin(pin); else { savePins(); rebuildPins(); } };
+  const ta = h('textarea', { maxlength: '500', rows: '3', placeholder: 'Note for this spot (optional)…', 'aria-label': 'Pin note' }); ta.value = pin.t || '';
+  const done = () => { pin.t = ta.value.trim(); closePinEditor(); savePins(); rebuildPins(); };       // a pin without a note is kept; only Delete removes it
   const pop = h('div', { class: 'pinpop' }, ta, h('div', { class: 'macts', style: 'margin:0' },
     h('button', { class: 'btn', onclick: () => { closePinEditor(); removePin(pin); } }, 'Delete'), h('button', { class: 'btn', title: 'Locked pins cannot be dragged', onclick: () => { pin.k = !pin.k; done(); } }, pin.k ? '🔓 Unlock' : '🔒 Lock'), h('button', { class: 'btn primary', onclick: done }, 'Save')));
   document.body.append(pop); pinPop = pop; updateLabels();          // make sure the marker is positioned before measuring it

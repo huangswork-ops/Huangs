@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-oKj/PYt1HxoYDiItTZakarPe3wEQ4dBb7aZ5oGhHhog=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-/PcnrxJ3APkojeJd3x1m2kEsStOcGLi+0tstzxmYTRE=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -927,7 +927,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
 
 /* ===================== v8.5: editable dependency viewer ===================== */
 .dgpin{cursor:crosshair}.dgpin::after{content:'';position:absolute;inset:-8px;border-radius:50%}
-.dgrow.empty{opacity:.55}.dgrow.empty span{font-style:italic}
+.dgrow.dgempty{opacity:.55}.dgrow.dgempty span{font-style:italic}
 .dgrow.drop{background:rgba(110,168,255,.22);outline:1px solid var(--accent);border-radius:5px}
 .dgdots{position:absolute;right:10px;top:6px;width:26px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;line-height:1}
 .dgdots:hover{background:rgba(255,255,255,.1);color:var(--text)}
@@ -2192,7 +2192,7 @@ function openDependencyViewer(mats) {
     } else if (n.kind === 'mat') {
       const col = n.m.color ? '#' + n.m.color.getHexString() : '#808080';
       el = h('div', { class: 'dgn mat' }, h('div', { class: 'dghead' }, h('span', { class: 'sw3', style: `background:${col}` }), h('div', { class: 'dgtx' }, h('div', { class: 'inm', text: n.name, title: n.name }), h('div', { class: 'isub', text: n.m.type + ` · ${n.en.meshes.size} mesh${n.en.meshes.size === 1 ? '' : 'es'}` })), h('button', { class: 'dgdots', title: 'Material options…' }, '\u22EF'), h('i', { class: 'dgpin out', style: 'top:24px;background:#8b93a3' })),
-        ...n.slots.map(sl => h('div', { class: 'dgrow' + (sl.tex ? '' : ' empty'), 'data-i': n.mi, 'data-slot': sl.label, 'data-key': sl.key, 'data-std': sl.std ? '1' : '0' }, pinDot(SLOT_COL[sl.label] || SLOT_COL.Other).cloneNode(), h('b', { text: sl.label }), h('span', { text: sl.tex ? ((imgInfo.get(sl.tex.image) || {}).name || sl.tex.name || 'texture') : 'empty \u2014 drag a texture here' }))),
+        ...n.slots.map(sl => h('div', { class: 'dgrow' + (sl.tex ? '' : ' dgempty'), 'data-i': n.mi, 'data-slot': sl.label, 'data-key': sl.key, 'data-std': sl.std ? '1' : '0' }, pinDot(SLOT_COL[sl.label] || SLOT_COL.Other).cloneNode(), h('b', { text: sl.label }), h('span', { text: sl.tex ? ((imgInfo.get(sl.tex.image) || {}).name || sl.tex.name || 'texture') : 'empty \u2014 drag a texture here' }))),
         ...n.props.map(pr => h('div', { class: 'dgrow prop' }, h('b', { text: pr.k }), pr.sw ? h('span', {}, h('i', { class: 'dgsw', style: `background:${pr.v}` }), pr.v) : h('span', { text: pr.v }))));
       n.slots.forEach((sl, i) => { const d = el.querySelectorAll('.dgrow:not(.prop) .dgpin')[i]; if (d) d.classList.add('in'); });
     } else {

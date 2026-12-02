@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zcwErvKSHSLYFRAhnJrZ0elRkWXqBC6GJOrK9+K+3hg=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Get Universal 3D Viewer</title>
+<title>Install Universal 3D Viewer</title>
+<meta name="description" content="Install Universal 3D Viewer, a private 3D asset library and viewer, as an app. No account, no tracking; files stay on your device.">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0e121a">
 <meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>
@@ -14,7 +17,7 @@ h1{text-align:center;font-size:24px;margin:0 0 4px}.sub{text-align:center;color:
 .btn.alt{background:#232c3d;color:#dbe4f5}.btn[disabled]{opacity:.5}small{color:#7b879f;display:block;margin-top:8px}
 </style></head><body><main>
 <img class="logo" src="../icon-192.png" alt="">
-<h1>Universal 3D Viewer</h1><p class="sub">Install it as an app on your phone, tablet or computer</p>
+<h1>Universal 3D Viewer</h1><p class="sub">A private 3D asset library and viewer. Install it on your phone, tablet or computer.</p>
 
 <div class="card"><h2>Install the app (recommended)</h2>
 <p>Gets a home-screen icon, opens full screen, and <b>updates itself automatically</b> every time a new version is published.</p>
@@ -25,9 +28,7 @@ h1{text-align:center;font-size:24px;margin:0 0 4px}.sub{text-align:center;color:
 <div class="card"><h2>Just open it in the browser</h2>
 <a class="btn alt" href="../">Open Universal 3D Viewer</a></div>
 
-<div class="card"><h2>Download a copy</h2>
-<p>A single HTML file you can keep or send. It needs internet the first time to load three.js, and it will <b>not</b> update itself (download again for newer versions).</p>
-<a class="btn alt" href="../index.html" download="Universal-3D-Viewer.html">Download Universal-3D-Viewer.html</a></div>
+<div class="card"><h2>Privacy</h2><p>No account, no tracking, no uploads. Your models and notes are stored only in this browser on this device. The app loads the three.js graphics library from the jsDelivr CDN and nothing else.</p></div>
 
 <div class="card"><h2>Share</h2><p>Anyone with this page's link can install it. Your library stays on each person's own device.</p>
 <button class="btn alt" id="share">Copy this link</button></div>

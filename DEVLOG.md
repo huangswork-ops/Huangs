@@ -2,6 +2,13 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v5.1 — Safer-looking app (antivirus / browser safe-browsing friendliness)
+- Dropped the encryption/passphrase idea (not wanted). Goal now: avoid "unsafe" flags.
+- Removed the "download a single HTML file" button (downloaded .html files are a common antivirus trigger). Install page now says Install and has a privacy note.
+- Content-Security-Policy meta on the app and install page: scripts only from the page itself (inline scripts allowed by SHA-256 hash) and the pinned three.js CDN; no plugins, no foreign forms. `node tools/seal.mjs` rewrites the hashes: RUN IT BEFORE EVERY COMMIT. The claude.ai artifact copy is published with the CSP stripped (`node tools/seal.mjs --strip index.html out.html`) because the artifact sandbox adds its own scripts.
+- Added README, robots.txt, .well-known/security.txt, .nojekyll, page descriptions, no-referrer policy, favicon.
+- Diagnostics counter: 1 update since last full run (v5.0).
+
 ## Diagnostics run (after v5.0, major redesign)
 - Static: node --check OK, element-id audit OK, startup-check TOP-LEVEL OK (known stub-only FAIL lines for frame/loadSample).
 - Live (built-in browser, GitHub source): all 5 library assets opened; all 5 tabs, face/edge/vertex chips and the options popover exercised on each: 0 console errors, 0 unhandled rejections.

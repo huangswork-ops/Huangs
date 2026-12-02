@@ -4,6 +4,8 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 ## v8.2 — Fuzzy texture matching + short-form map names
 - Material matching now accepts any similar word: shared, prefix, contained or one-typo-apart (`I_Plastic_AO` -> `plastic`, `ped_Albedo` -> `Pedestal`, `BlueMetal` -> `Blue metal`); stray letters like `I_`/`T_` are ignored; threshold lowered, best match wins.
+- Corrupt images now give a readable error.
+- Diagnostics: syntax check, element-id audit, startup check, live tests (fuzzy matching, apply, reopen persistence, corrupt file, removal) all pass.
 - Much larger short-form vocabulary (AO/Occ/AmbOcc, Nrm/Nor/NM, Rgh, Mtl/Met, BCol/Alb/Dif, Emis/Emss, Opa/Msk, Disp/Hgt, Spc, ...) plus a prefix fallback for odd spellings.
 
 ## v8.1 — Smart texture import + one-click texture removal

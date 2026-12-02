@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-dkipf4wJGwyIG2eJvDfVUo55d5D0VfslyurEkDd+Szw=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-/8HjDJ9WS6358K7XMYo1Pe8ACmRu4ZjKr/2lnrNagJU=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="8.1">
+<meta name="release" content="8.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -5906,7 +5906,7 @@ async function smartImport(fileList, forceIdx) {
     const noUV = []; forEachDrawable(c => { if (c.isMesh && !c.geometry.attributes.uv) noUV.push(c); });
     toast(noUV.length ? 'Applied — note: some meshes have no UV coordinates, so textures will not show on them.' : 'Libi applied ' + items.length + ' map' + (items.length === 1 ? '' : 's') + ' and saved them with this asset.', noUV.length ? 'info' : 'ok', 4200);
     renderMaterials();
-  } catch (err) { logErr('smartImport', err); toast('Import failed: ' + (err && err.message ? err.message : err)); }
+  } catch (err) { logErr('smartImport', err); toast('Import failed: ' + (err && err.message ? err.message : 'one of the files could not be read as an image')); }
   finally { loading(false); }
 }
 

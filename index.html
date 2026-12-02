@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-tguGNjb0zB4N0F2gcpv+OPiMr5Owjr5Zgx1HDJpM8NA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-GGHvAK7n3nOTbL6IeEVBVjl2CZtEhicCUaO6J52lDnA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="6.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -808,9 +808,91 @@ html[data-lay=phone] #panel{left:8px!important;right:8px;width:auto;top:auto;bot
 html[data-lay=phone].rail-off #panel{bottom:max(8px,env(safe-area-inset-bottom))}
 html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
 @media (max-height:380px){.ritem span{display:none}.ritem{padding:9px 0}}
+
+/* ===================== v7.0: Libi launcher ===================== */
+#libi{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;color:#e6eefb;font-family:inherit;
+  background:radial-gradient(120% 90% at 50% 20%,#16233a 0%,#0b0f17 60%,#06080c 100%);transition:opacity .6s ease,visibility .6s,transform .6s}
+#libi.gone{opacity:0;visibility:hidden;transform:scale(1.06);pointer-events:none}
+#libiFx{position:absolute;inset:0;width:100%;height:100%}
+.lb-vig{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 45%,transparent 40%,rgba(0,0,0,.55));pointer-events:none}
+.lb-stage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(92vw,380px);padding:16px;text-align:center}
+.lb-cube{--s:54px;position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:lbspin 14s linear infinite;margin-bottom:26px}
+.lb-cube i{position:absolute;inset:0;border:1.5px solid rgba(110,180,255,.85);background:rgba(88,160,255,.07);box-shadow:0 0 14px rgba(88,160,255,.35),inset 0 0 12px rgba(88,160,255,.18)}
+.lb-cube i:nth-child(1){transform:translateZ(27px)}.lb-cube i:nth-child(2){transform:rotateY(180deg) translateZ(27px)}
+.lb-cube i:nth-child(3){transform:rotateY(90deg) translateZ(27px)}.lb-cube i:nth-child(4){transform:rotateY(-90deg) translateZ(27px)}
+.lb-cube i:nth-child(5){transform:rotateX(90deg) translateZ(27px)}.lb-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(27px)}
+@keyframes lbspin{from{transform:rotateX(-24deg) rotateY(0)}to{transform:rotateX(-24deg) rotateY(360deg)}}
+.lb-logo{margin:0;font-size:clamp(54px,16vw,84px);font-weight:800;letter-spacing:.28em;padding-left:.28em;line-height:1;
+  background:linear-gradient(180deg,#fff 20%,#8fc3ff 70%,#4f8fe8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(88,160,255,.45))}
+.lb-tag{margin:0 0 18px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#8da4c4}
+.lb-start{margin-top:34px;padding:14px 30px;border:1px solid rgba(110,180,255,.5);border-radius:999px;background:rgba(88,160,255,.1);color:#fff;font:600 14px inherit;letter-spacing:.3em;cursor:pointer;animation:lbpulse 2s ease-in-out infinite}
+@keyframes lbpulse{50%{box-shadow:0 0 0 8px rgba(88,160,255,.0),0 0 26px rgba(88,160,255,.45);opacity:.78}}
+.lb-card,.lb-conn{display:none;width:100%;padding:18px;border-radius:18px;background:rgba(14,19,28,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 50px rgba(0,0,0,.55);text-align:left;flex-direction:column;gap:12px}
+#libi.ph-login #lbCard,#libi.ph-back .lb-back,#libi.ph-connect .lb-conn{display:flex;animation:lbrise .45s cubic-bezier(.2,.9,.3,1.1)}
+#libi:not(.ph-title) .lb-start{display:none}
+#libi:not(.ph-title) .lb-cube{--s:34px;margin-bottom:12px}#libi:not(.ph-title) .lb-cube i{transform-origin:center}
+#libi:not(.ph-title) .lb-logo{font-size:clamp(34px,10vw,46px)}#libi:not(.ph-title) .lb-tag{margin-bottom:6px}
+@keyframes lbrise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.lb-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:rgba(255,255,255,.06)}
+.lb-seg button{position:relative;z-index:1;padding:9px 0;border:0;background:none;color:#8da4c4;font:600 13px inherit;cursor:pointer;transition:color .2s}
+.lb-seg button.on{color:#fff}
+.lb-seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:linear-gradient(180deg,#3d7be0,#2c5fb8);transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
+.lb-seg.up i{transform:translateX(100%)}
+.lb-card label{display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8da4c4}
+.lb-card input{padding:12px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:#fff;font:15px inherit;letter-spacing:0;text-transform:none;outline:none}
+.lb-card input:focus{border-color:#58a0ff;box-shadow:0 0 0 3px rgba(88,160,255,.22)}
+.lb-err{min-height:16px;font-size:12.5px;color:#ff8f8f}.lb-err.ok{color:#8fe0a8}
+.lb-go{padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#4b8cf0,#2d63c4);color:#fff;font:700 14px inherit;letter-spacing:.08em;cursor:pointer;box-shadow:0 6px 20px rgba(45,99,196,.45)}
+.lb-go:disabled{opacity:.55;cursor:default}
+.lb-guest{padding:9px;border:0;background:none;color:#9fb4d2;font:13px inherit;cursor:pointer;border-radius:10px}.lb-guest small{color:#6f84a3}
+.lb-guest:hover{background:rgba(255,255,255,.06)}
+.lb-back{align-items:center;text-align:center}.lb-back .lb-go,.lb-back .lb-guest{width:100%}
+.lb-av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 24px inherit;background:linear-gradient(135deg,#4b8cf0,#8a5cf0);color:#fff;box-shadow:0 0 22px rgba(88,160,255,.45)}
+.lb-who{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#8da4c4;letter-spacing:.1em;text-transform:uppercase}.lb-who b{font-size:15px;color:#fff;letter-spacing:0;text-transform:none;font-weight:600;word-break:break-all}
+.lb-conn ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14px}
+.lb-conn li{display:flex;align-items:center;gap:10px;color:#6f84a3;transition:color .3s}
+.lb-conn li::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid #3a4a63;flex:none}
+.lb-conn li.run{color:#fff}.lb-conn li.run::before{border-color:#58a0ff;border-top-color:transparent;animation:lbsp .7s linear infinite}
+.lb-conn li.done{color:#b9d6ff}.lb-conn li.done::before{border-color:#58d68d;background:#58d68d;box-shadow:inset 0 0 0 3px #0e131c}
+.lb-conn li.fail{color:#ffb4b4}.lb-conn li.fail::before{border-color:#ff7676;background:#ff7676;box-shadow:inset 0 0 0 3px #0e131c}
+@keyframes lbsp{to{transform:rotate(360deg)}}
+.lb-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.lb-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#58a0ff,#9d7cff);transition:width .5s ease;box-shadow:0 0 12px rgba(88,160,255,.6)}
+.lb-foot{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 18px;font-size:11px;color:#5d7192;letter-spacing:.08em;z-index:1}
+.lb-net{display:flex;align-items:center;gap:6px}.lb-net i{width:7px;height:7px;border-radius:50%;background:#6f84a3}.lb-net.on i{background:#58d68d;box-shadow:0 0 8px #58d68d}.lb-net.off i{background:#f0a24b}
+@media (max-height:560px){.lb-cube{display:none}.lb-stage{gap:6px}.lb-logo{font-size:40px!important}.lb-tag{margin-bottom:4px}.lb-start{margin-top:10px}.lb-card{padding:12px;gap:8px}}
+@media (prefers-reduced-motion:reduce){.lb-cube,.lb-start{animation:none}}
+.acct{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#c6d4df;font:12px inherit;cursor:pointer}
+.acct b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#4b8cf0,#8a5cf0);color:#fff;font-size:12px}
+.acct em{font-style:normal;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct:hover{background:rgba(255,255,255,.1)}
+@media (max-width:720px){.acct em{display:none}.acct{padding:4px}}
 </style>
 </head>
 <body class="in-lib">
+<div id="libi" class="ph-title" role="dialog" aria-label="Libi launcher">
+  <canvas id="libiFx"></canvas><div class="lb-vig"></div>
+  <div class="lb-stage">
+    <div class="lb-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1 class="lb-logo">LIBI</h1>
+    <p class="lb-tag">Your 3D library. On every device.</p>
+    <button class="lb-start" id="lbStart">TAP TO START</button>
+    <form class="lb-card" id="lbCard" autocomplete="on" novalidate>
+      <div class="lb-seg" id="lbSeg"><button type="button" data-m="in" class="on">Sign in</button><button type="button" data-m="up">Create account</button><i></i></div>
+      <label>Email<input id="lbEmail" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com"></label>
+      <label>Password<input id="lbPass" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+      <div class="lb-err" id="lbErr" role="alert"></div>
+      <button class="lb-go" id="lbGo" type="submit">Sign in</button>
+      <button class="lb-guest" id="lbGuest" type="button">Play as guest <small>(models stay on this device)</small></button>
+    </form>
+    <div class="lb-card lb-back" id="lbBack">
+      <div class="lb-av" id="lbAv">?</div><div class="lb-who">Welcome back<b id="lbWho"></b></div>
+      <button class="lb-go" id="lbEnter" type="button">Enter</button>
+      <button class="lb-guest" id="lbSwitch" type="button">Use a different account</button>
+    </div>
+    <div class="lb-conn" id="lbConn"><ol id="lbSteps"></ol><div class="lb-bar"><i id="lbBar"></i></div></div>
+  </div>
+  <div class="lb-foot"><span id="lbVer"></span><span class="lb-net" id="lbNet"><i></i><em></em></span></div>
+</div>
 <div id="stage"></div>
 <input type="file" id="fileInput" class="vh" multiple tabindex="-1" aria-hidden="true">
 <input type="file" id="coverInput" class="vh" accept="image/*" tabindex="-1" aria-hidden="true">
@@ -824,6 +906,7 @@ html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" type="text" placeholder="Search name, tag, collection or format…  ( / )" autocomplete="off" spellcheck="false">
     </div>
+    <button class="acct" id="acctBtn" title="Account"><b id="acctAv">G</b><em id="acctName">Guest</em></button>
     <select id="sortSel" aria-label="Sort">
       <option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name A–Z</option>
       <option value="size">Largest file</option><option value="tris">Most faces</option>
@@ -1395,7 +1478,7 @@ function groupFiles(files) {
 }
 
 /* ---------- library storage (IndexedDB, with in-memory fallback) ---------- */
-const DB_NAME = 'asset-library-v1', STORES = ['assets', 'blobs', 'thumbs', 'collections', 'extras'];
+let DB_NAME = 'asset-library-v1'; const STORES = ['assets', 'blobs', 'thumbs', 'collections', 'extras'];
 let idb = null, persistent = false;
 const mem = Object.fromEntries(STORES.map(n => [n, new Map()]));
 let storageWarn = 'Browser storage is unavailable — the library will be lost when this page closes.';
@@ -4053,7 +4136,93 @@ $('diagBtn').onclick = () => {
     .then(() => {});
 };
 
-(async function initLibrary() {
+
+/* ---------- v7.0: Libi launcher (title screen, account login, connecting sequence) ---------- */
+// Cloud project (public values — safe to ship; data is protected by per-user access rules on the server).
+const LIBI = { cfg: { url: '', key: '' }, user: null, token: null, online: false };
+const lbSess = { get() { try { return JSON.parse(localStorage.getItem('libi.session') || 'null'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('libi.session', JSON.stringify(v)) : localStorage.removeItem('libi.session'); } catch {} } };
+const cloudOn = () => !!(LIBI.cfg.url && LIBI.cfg.key);
+async function authCall(path, body, token) {
+  const r = await fetch(LIBI.cfg.url + '/auth/v1/' + path, { method: 'POST', headers: { apikey: LIBI.cfg.key, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.msg || j.error_description || j.message || j.error || ('Error ' + r.status)); return j;
+}
+function keepSession(j) { if (!j || !j.access_token) return; const u = j.user || {}; const sess = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000, id: u.id, email: u.email }; lbSess.set(sess); LIBI.token = sess.at; LIBI.user = { id: sess.id, email: sess.email }; return sess; }
+async function freshToken() { const s = lbSess.get(); if (!s) return null; if (Date.now() < s.exp) { LIBI.token = s.at; return s.at; } const j = await authCall('token?grant_type=refresh_token', { refresh_token: s.rt }); j.user = j.user || { id: s.id, email: s.email }; keepSession(j); return LIBI.token; }
+
+(function launcher() {
+  const L = $('libi'), set = ph => { L.className = 'ph-' + ph; };
+  let mode = 'in';
+  $('lbVer').textContent = 'LIBI ' + (((document.querySelector('meta[name=release]') || {}).content) || '');
+  const net = $('lbNet'), netUp = () => { const ok = cloudOn() && navigator.onLine; net.className = 'lb-net ' + (ok ? 'on' : 'off'); net.querySelector('em').textContent = !cloudOn() ? 'GUEST MODE' : navigator.onLine ? 'CLOUD READY' : 'OFFLINE'; };
+  netUp(); addEventListener('online', netUp); addEventListener('offline', netUp);
+
+  // drifting particles + faint perspective grid
+  const cv = $('libiFx'), cx = cv.getContext('2d'); let W = 0, H = 0, P = [], raf = 0;
+  const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d; P = Array.from({ length: Math.round(Math.min(70, innerWidth / 14)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: (Math.random() * 1.6 + .4) * d, v: (Math.random() * .25 + .08) * d, a: Math.random() * .6 + .2 })); };
+  fit(); addEventListener('resize', fit);
+  let t0 = 0; const frame = t => { if (L.classList.contains('gone')) return; raf = requestAnimationFrame(frame); t0 = t * .001; cx.clearRect(0, 0, W, H);
+    cx.strokeStyle = 'rgba(88,160,255,.08)'; cx.lineWidth = 1; const hz = H * .62, n = 14;
+    for (let i = 0; i <= n; i++) { const x = (i / n - .5) * W * 3 + W / 2; cx.beginPath(); cx.moveTo(W / 2, hz); cx.lineTo(x, H); cx.stroke(); }
+    for (let i = 1; i < 9; i++) { const k = ((i + (t0 * .35) % 1) / 9) ** 2.2, y = hz + (H - hz) * k; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+    for (const p of P) { p.y -= p.v; if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; } cx.fillStyle = `rgba(150,200,255,${p.a * (.6 + .4 * Math.sin(t0 * 2 + p.x))})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.3); cx.fill(); } };
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) raf = requestAnimationFrame(frame);
+
+  const showBack = () => { const s = lbSess.get(); if (s && cloudOn()) { $('lbAv').textContent = (s.email || '?')[0].toUpperCase(); $('lbWho').textContent = s.email; set('back'); } else showLogin(); };
+  const showLogin = () => { set('login'); setMode(mode); setTimeout(() => { try { $('lbEmail').focus({ preventScroll: true }); } catch {} }, 300); };
+  const go = () => { $('lbStart').onclick = null; const s = lbSess.get(); (s && cloudOn()) ? showBack() : showLogin(); };
+  $('lbStart').onclick = go;
+  addEventListener('keydown', e => { if (L.classList.contains('ph-title') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });
+
+  function setMode(m) { mode = m; $('lbSeg').classList.toggle('up', m === 'up'); $('lbSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); $('lbGo').textContent = m === 'in' ? 'Sign in' : 'Create account'; $('lbPass').autocomplete = m === 'in' ? 'current-password' : 'new-password'; $('lbErr').textContent = cloudOn() ? '' : 'Cloud accounts are not switched on yet — play as guest for now.'; $('lbErr').className = 'lb-err'; $('lbGo').disabled = !cloudOn(); }
+  $('lbSeg').querySelectorAll('button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+  $('lbSwitch').onclick = () => { lbSess.set(null); LIBI.user = null; showLogin(); };
+
+  $('lbCard').onsubmit = async e => {
+    e.preventDefault(); const em = $('lbEmail').value.trim(), pw = $('lbPass').value, er = $('lbErr'); er.className = 'lb-err';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { er.textContent = 'Enter a valid email address.'; return; }
+    if (pw.length < 8) { er.textContent = 'Password needs at least 8 characters.'; return; }
+    $('lbGo').disabled = true; er.textContent = mode === 'in' ? 'Signing in…' : 'Creating account…'; er.className = 'lb-err ok';
+    try {
+      let j;
+      if (mode === 'up') { j = await authCall('signup', { email: em, password: pw }); if (!j.access_token) { er.className = 'lb-err ok'; er.textContent = 'Check your email for a confirmation link, then sign in.'; setMode('in'); $('lbErr').textContent = 'Check your email for a confirmation link, then sign in.'; $('lbErr').className = 'lb-err ok'; $('lbGo').disabled = false; return; } }
+      else j = await authCall('token?grant_type=password', { email: em, password: pw });
+      keepSession(j); $('lbPass').value = ''; enter(false);
+    } catch (err) { er.className = 'lb-err'; er.textContent = /invalid login/i.test(err.message) ? 'Wrong email or password.' : err.message; $('lbGo').disabled = false; }
+  };
+  $('lbEnter').onclick = () => enter(false);
+  $('lbGuest').onclick = () => enter(true);
+
+  async function enter(guest) {
+    set('connect'); const steps = guest ? ['Starting guest session', 'Opening this device’s library'] : ['Reaching Libi cloud', 'Verifying your account', 'Syncing your library', 'Entering'];
+    const ol = $('lbSteps'); ol.innerHTML = ''; steps.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+    const lis = [...ol.children], bar = $('lbBar'); const prog = k => { bar.style.width = Math.round((k / steps.length) * 100) + '%'; };
+    const run = async (i, fn) => { lis[i].className = 'run'; try { await Promise.all([fn ? fn() : 0, new Promise(r => setTimeout(r, 380))]); lis[i].className = 'done'; } catch (err) { lis[i].className = 'fail'; throw err; } prog(i + 1); };
+    try {
+      if (guest) { LIBI.user = null; DB_NAME = 'asset-library-v1'; await run(0); await run(1, () => startLibrary()); }
+      else {
+        await run(0, async () => { const r = await fetch(LIBI.cfg.url + '/auth/v1/health', { headers: { apikey: LIBI.cfg.key } }); if (!r.ok) throw new Error('Libi cloud is unreachable'); });
+        await run(1, async () => { await freshToken(); const u = lbSess.get(); LIBI.user = { id: u.id, email: u.email }; DB_NAME = 'libi-' + u.id.slice(0, 8); });
+        await run(2, async () => { await startLibrary(); if (window.libiSync) await window.libiSync.pull(); });
+        await run(3);
+      }
+    } catch (err) {
+      const msg = err && err.message || String(err);
+      if (guest) { toast('Could not start: ' + msg); return; }
+      // cloud trouble: keep the person going with this device's copy
+      const li = document.createElement('li'); li.className = 'fail'; li.textContent = msg + ' — continuing offline'; ol.appendChild(li);
+      LIBI.offline = true; if (!lbSess.get()) { DB_NAME = 'asset-library-v1'; } else { const u = lbSess.get(); LIBI.user = { id: u.id, email: u.email }; DB_NAME = 'libi-' + u.id.slice(0, 8); }
+      try { if (!idb) await startLibrary(); } catch {}
+      await new Promise(r => setTimeout(r, 1400));
+    }
+    bar.style.width = '100%';
+    const nm = LIBI.user ? LIBI.user.email : 'Guest'; $('acctAv').textContent = nm[0].toUpperCase(); $('acctName').textContent = LIBI.user ? nm.split('@')[0] : 'Guest';
+    setTimeout(() => { L.classList.add('gone'); cancelAnimationFrame(raf); setTimeout(() => { L.style.display = 'none'; }, 700); }, 350);
+  }
+  $('acctBtn').onclick = () => { if (confirm(LIBI.user ? 'Sign out of ' + LIBI.user.email + '?' : 'Leave guest mode and go to the Libi start screen?')) { if (LIBI.user) lbSess.set(null); location.hash = ''; location.reload(); } };
+  window.libiLauncher = { cfg: LIBI.cfg };
+})();
+
+async function startLibrary() {
   idb = await openDB(); persistent = !!idb;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   try {
@@ -4064,9 +4233,9 @@ $('diagBtn').onclick = () => {
   renderLibrary();
   setTimeout(() => backfillPalettes(), 2000);
   // first run: put the sample model in so there is something to test with
-  let seeded = true; try { seeded = localStorage.getItem('seeded') === '1'; } catch {}
-  if (!lib.assets.length && !seeded) { try { localStorage.setItem('seeded', '1'); } catch {} await addSample(); }
-})();
+  let seeded = true; try { seeded = localStorage.getItem('seeded' + (LIBI.user ? ':' + LIBI.user.id : '')) === '1'; } catch {}
+  if (!lib.assets.length && !seeded) { try { localStorage.setItem('seeded' + (LIBI.user ? ':' + LIBI.user.id : ''), '1'); } catch {} await addSample(); }
+}
 
 /* ---------- panel, fullscreen, keys ---------- */
 const panel = $('panel');

@@ -20,7 +20,7 @@ const doc = mk('document'); // NOTE: stubs hide type errors on browser objects; 
 const ctx = vm.createContext({
   document: doc, window: mk('window'), navigator: mk('navigator'), location: mk('location'), console: {log(){},info(){},warn(){},error:(...a)=>console.log('console.error:',...a)},
   THREE: mk('THREE'), OrbitControls: mk('OrbitControls'), RoomEnvironment: mk('RoomEnvironment'),
-  requestAnimationFrame(){}, setTimeout(){return 0}, clearTimeout(){}, ResizeObserver: mk('RO'), localStorage: {getItem(){return null},setItem(){}},
+  addEventListener(){}, matchMedia(){return {matches:false}}, innerWidth:800, innerHeight:600, devicePixelRatio:1, requestAnimationFrame(){}, setTimeout(){return 0}, clearTimeout(){}, ResizeObserver: mk('RO'), localStorage: {getItem(){return null},setItem(){}},
   indexedDB: { open(){ return { }; } }, crypto: { randomUUID: ()=> 'x' }, performance: { now: ()=>0 }, URL: mk('URL'), Blob: class{}, File: class{},
   Map, Set, WeakMap, Promise, Array, Object, JSON, Math, Date, Number, String, Symbol, Error, RegExp, Uint8Array, Uint8ClampedArray, ImageData: class{}, Proxy,
 });

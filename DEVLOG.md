@@ -2,6 +2,9 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v7.2 — Composition moved to View
+- The View section was sparse; the Composition controls (Grid, Axes, Auto-rotate, rotation speed, and the Turntable video recorder) moved there from Light. Turntable settings are in their own collapsible "Turntable video" group. The Ambient-reflections hint stayed in Light.
+
 ## v7.1 — Edges, snapping, visible menu tab
 - Edge view was nearly empty on smooth models (crease angle defaulted to 20 deg). Default is now "All", so Edges shows the full mesh.
 - Vertex mode now draws the mesh edges softly behind the dots (like Maya). Edge mode keeps the bright orange edges.

@@ -2,6 +2,9 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v4.1 — Download / install page
+- New page `app/` (https://huangswork-ops.github.io/Huangs/app/): Install button (Android/desktop prompt, iOS Add-to-Home-Screen steps), open in browser, download single-file copy, copy share link. Anyone with the link can install; updates are live via the service worker.
+
 ## v4.0 — Responsive layout + installable app
 - Three layouts chosen automatically (`data-lay`): **desk** (side panels), **compact** (tablets / landscape phones: slimmer side panels), **phone** (portrait: Tools and Controls docks sit side by side along the bottom, so both are visible together).
 - Panels no longer close each other; the 3D canvas only fills the space the panels leave free, so the model stays centred and fully visible.

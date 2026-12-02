@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Universal 3D Viewer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0e121a">
+<meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e121a;color:#e6ebf5;font:16px/1.5 system-ui,sans-serif;display:flex;justify-content:center;padding:24px 16px}
+main{max-width:520px;width:100%}img.logo{width:84px;height:84px;border-radius:20px;display:block;margin:8px auto 14px}
+h1{text-align:center;font-size:24px;margin:0 0 4px}.sub{text-align:center;color:#8f9bb3;margin:0 0 22px}
+.card{background:#171d29;border:1px solid #263043;border-radius:14px;padding:16px;margin:14px 0}
+.card h2{margin:0 0 6px;font-size:16px}.card p,.card li{color:#b6c0d4;font-size:14.5px;margin:4px 0}ol{padding-left:20px;margin:6px 0}
+.btn{display:block;width:100%;text-align:center;background:#3b82f6;color:#fff;border:0;border-radius:11px;padding:13px;font:600 16px system-ui;text-decoration:none;margin-top:10px;cursor:pointer}
+.btn.alt{background:#232c3d;color:#dbe4f5}.btn[disabled]{opacity:.5}small{color:#7b879f;display:block;margin-top:8px}
+</style></head><body><main>
+<img class="logo" src="../icon-192.png" alt="">
+<h1>Universal 3D Viewer</h1><p class="sub">Install it as an app on your phone, tablet or computer</p>
+
+<div class="card"><h2>Install the app (recommended)</h2>
+<p>Gets a home-screen icon, opens full screen, and <b>updates itself automatically</b> every time a new version is published.</p>
+<button class="btn" id="inst">Install app</button>
+<small id="instNote"></small>
+<ol id="how" hidden></ol></div>
+
+<div class="card"><h2>Just open it in the browser</h2>
+<a class="btn alt" href="../">Open Universal 3D Viewer</a></div>
+
+<div class="card"><h2>Download a copy</h2>
+<p>A single HTML file you can keep or send. It needs internet the first time to load three.js, and it will <b>not</b> update itself (download again for newer versions).</p>
+<a class="btn alt" href="../index.html" download="Universal-3D-Viewer.html">Download Universal-3D-Viewer.html</a></div>
+
+<div class="card"><h2>Share</h2><p>Anyone with this page's link can install it. Your library stays on each person's own device.</p>
+<button class="btn alt" id="share">Copy this link</button></div>
+<script>
+let dp=null; const $=id=>document.getElementById(id);
+const ua=navigator.userAgent, ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('instNote').textContent='';});
+function steps(a){$('how').hidden=false;$('how').innerHTML=a.map(x=>'<li>'+x+'</li>').join('');}
+if(standalone){$('inst').textContent='Already installed ✓';$('inst').disabled=true;}
+else if(ios){steps(['Open this page in <b>Safari</b>.','Tap the <b>Share</b> button.','Choose <b>Add to Home Screen</b>, then <b>Add</b>.']);$('inst').style.display='none';}
+$('inst').onclick=async()=>{ if(dp){dp.prompt();await dp.userChoice;dp=null;} else steps(/android/i.test(ua)?['Open this page in <b>Chrome</b>.','Tap the <b>⋮</b> menu.','Choose <b>Install app</b> (or <b>Add to Home screen</b>).']:['In Chrome or Edge, click the install icon in the address bar,','or open the browser menu and choose <b>Install Universal 3D Viewer</b>.']); };
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied ✓';}catch{prompt('Copy this link',location.href);}};
+</script></main></body></html>

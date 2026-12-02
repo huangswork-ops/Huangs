@@ -2,6 +2,9 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## Process — full diagnostics
+- From v4.1 on: run `docs/DIAGNOSTICS.md` after every major update or every 5 updates, and log the results here.
+
 ## v4.1 — Download / install page
 - New page `app/` (https://huangswork-ops.github.io/Huangs/app/): Install button (Android/desktop prompt, iOS Add-to-Home-Screen steps), open in browser, download single-file copy, copy share link. Anyone with the link can install; updates are live via the service worker.
 

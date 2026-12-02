@@ -3845,7 +3845,7 @@ function openPinEditor(pin, anchor, isNew) {
   const key = e => { if (e.key === 'Escape') { e.stopPropagation(); done(); } };
   setTimeout(() => document.addEventListener('pointerdown', off, true), 0); window.addEventListener('keydown', key, true);
   pop._off = () => { document.removeEventListener('pointerdown', off, true); window.removeEventListener('keydown', key, true); };
-  ta.focus();
+  if (window.innerWidth > 720) ta.focus();            // on phones don't pop the keyboard over the model; tap the box to write a note
 }
 function flyToPin(p) {
   if (!currentModel) return;
@@ -3866,7 +3866,7 @@ function setTool(m) {
   $('measBtn').classList.toggle('on', toolMode === 'measure'); $('pinBtn').classList.toggle('on', toolMode === 'pin');
   renderer.domElement.style.cursor = toolMode ? 'crosshair' : '';
   $('toolHint').textContent = toolMode === 'measure' ? 'Click two points on the model. Esc to stop.' : toolMode === 'pin' ? 'Click a spot on the model to drop a pin. Esc to stop.' : '';
-  if (toolMode === 'pin') { setLPanel(false); if (!isDesk()) setPanel(false); }       // clear the view so the pin can be placed precisely
+  if (toolMode === 'pin') { setLPanel(false); if (!isDesk()) { setPanel(false); toast('Tap the model to drop a pin', 'info', 2500); } }       // clear the view so the pin can be placed precisely
 }
 $('measBtn').onclick = () => setTool('measure'); $('pinBtn').onclick = () => setTool('pin');
 $('toolClear').onclick = () => { removePend(); [...meas].forEach(removeMeasure); };

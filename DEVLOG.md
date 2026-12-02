@@ -2,6 +2,10 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v2.3.4 — Mobile pass
+- Phones: the 3D view re-centres in the space above an open bottom sheet (model no longer hidden behind Controls/Tools); camera dock sits above the settings gear; pin note box no longer pops the keyboard automatically; "Tap the model to drop a pin" hint when the sheet closes.
+- Verified at 375x812: library grid, Home, open asset, camera dock, Controls and Tools sheets, Add pin + placement.
+
 ## v2.3.3 — Pins without notes are kept
 - A new pin used to be deleted the moment you clicked away from its note popup if no note was typed, so it vanished when you tried to reposition it. Pins now stay (note optional); only Delete removes one. Empty pins also survive backup/restore.
 

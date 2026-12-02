@@ -4932,7 +4932,7 @@ function hudApply(el, key) {
 function hudDrag(el, key, grip, canStart) {
   let drag = null;
   grip.addEventListener('pointerdown', e => {
-    if (e.button > 0 || e.target.closest('button') || !hudFloating(el) || (canStart && !canStart(e))) return;
+    if (e.button > 0 || (e.target.closest('button') && e.target.closest('button') !== grip) || !hudFloating(el) || (canStart && !canStart(e))) return;
     const r = el.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false, sx: e.clientX, sy: e.clientY };
     try { grip.setPointerCapture(e.pointerId); } catch {}
   });

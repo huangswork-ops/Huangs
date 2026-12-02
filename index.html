@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-HJ9AqU0KbzvGcIgd+TdWDdaS0F0iMsQPIW9PGxv5Ukg=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-tguGNjb0zB4N0F2gcpv+OPiMr5Owjr5Zgx1HDJpM8NA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
+<meta name="release" content="6.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -5072,13 +5073,13 @@ railSync();
 if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) {
   navigator.serviceWorker.register('sw.js').then(reg => {
     const bump = () => { reg.update().catch(() => {}); };
-    setInterval(bump, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) bump(); });
+    setInterval(bump, 30 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) bump(); });
   }).catch(() => {});
-  let reloaded = false;
-  // the page itself is always fetched fresh (network-first), so compare the served build with the running one every minute
-  const myBuild = document.documentElement.outerHTML.length;
-  const check = async () => { try { const t = await (await fetch(location.pathname, { cache: 'no-store' })).text(); if (Math.abs(t.length - myBuild) > 200 && !reloaded) { reloaded = true; const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:99;background:#2c6be0;color:#fff;padding:9px 14px;border-radius:10px;font:13px system-ui;box-shadow:0 4px 18px #0008'; b.innerHTML = 'Update available — <u>tap to reload</u>'; b.onclick = () => location.reload(); document.body.appendChild(b); } } catch {} };
-  setInterval(check, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  // Update notice: compares the release number (<meta name="release"> vs version.json). The number only changes when a finished update is published, so the notice is rare.
+  const myRel = (document.querySelector('meta[name=release]') || {}).content;
+  let told = false;
+  const check = async () => { if (told || !myRel) return; try { const j = await (await fetch('version.json', { cache: 'no-store' })).json(); if (j.release && j.release !== myRel) { told = true; const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:99;background:#2c6be0;color:#fff;padding:9px 14px;border-radius:10px;font:13px system-ui;box-shadow:0 4px 18px #0008;cursor:pointer'; b.innerHTML = 'New version ' + j.release + ' ready — <u>tap to update</u>'; b.onclick = () => location.reload(); document.body.appendChild(b); } } catch {} };
+  setTimeout(check, 4000); setInterval(check, 30 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 }
 </script>
 </body>

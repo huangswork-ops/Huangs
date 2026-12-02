@@ -2,6 +2,10 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v6.1 — Quiet updates
+- The "Update available" notice fired constantly (it compared live page size, which always differed). It now compares a release number (`version.json` vs `<meta name=release>`), checked at start, on return to the app, and every 30 min. The number is only bumped when a finished update is published.
+- To release: change the number in both `version.json` and the meta tag, then push.
+
 ## v6.0 — Section rail (Arknights-inspired navigation)
 - Tabs row, Tools/Controls buttons, side handles and the left panel are replaced by one icon **rail** on the edge (bottom bar on portrait phones): View, Scene, Material, Light, Info, Tools. A sliding highlight marks the active section; tap it again to close; chevron hides the rail (remembered).
 - The chosen section opens as a floating window beside the rail, titled by section. Panels start closed so the model fills the screen; Display/Tools/Notes moved into the "Tools" section. Badges show material and mesh counts.

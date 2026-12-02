@@ -508,6 +508,35 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 .shrow .card{flex:none;width:190px;scroll-snap-align:start}
 .steamhome .dash.hud{margin:0;min-height:0;border-radius:8px}
 @media (max-width:720px){.shero .hart{display:none}.shero .hbody{max-width:100%;padding:22px 18px}#library .lib-scroll{padding:12px}}
+
+/* ===================== v2.2: dashboard, scrollable tabs, assistant tools panel ===================== */
+.tabs.fl{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px);mask-image:linear-gradient(90deg,transparent 0,#000 22px)}
+.tabs.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+.tabs.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent)}
+.tabs{cursor:grab}.tabs button{flex:none}
+.lpanel{bottom:auto;max-height:calc(100vh - 76px);width:var(--lw,236px);padding:2px 12px 12px;font-size:13px}
+@media (min-width:721px){.lpanel.hidden{transform:translateX(calc(-1 * (var(--lw,236px) + 40px)))}.lhandle.open{left:calc(var(--lw,236px) + 12px)}.rz.rzl{left:calc(var(--lw,236px) + 6px);bottom:auto;height:var(--lh,300px)}}
+.lpanel .ptitle{margin:8px 0 2px}
+.lpanel .row{margin:5px 0;min-height:26px;gap:8px}
+.lpanel select{max-width:122px;min-height:30px;padding:4px 6px;font-size:12.5px}
+.lpanel .btn{min-height:30px;padding:4px 8px;font-size:12.5px}
+.lpanel .presets{margin:6px 0}
+.lpanel h3{margin:10px 0 6px}
+/* Home: vault strip + cards use the Steam look, not a boxed HUD */
+.steamhome .dash.hud{background:none;margin:0;padding:0;min-height:0;gap:14px;border-radius:0}
+.steamhome .hp{background:rgba(10,15,22,.58);border:1px solid rgba(255,255,255,.07);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);backdrop-filter:blur(6px)}
+.steamhome .hp::before,.steamhome .hp::after{display:none}
+.steamhome .vstrip{display:flex;flex-wrap:wrap;align-items:stretch}
+.steamhome .vstrip .hp.hero{flex:1 1 340px;grid-column:auto;padding:14px 20px;gap:18px;background:linear-gradient(110deg,color-mix(in srgb,var(--hud2) 22%,#0b121a),rgba(10,15,22,.6))}
+.steamhome .vstrip .hringw{width:84px;height:84px}.steamhome .vstrip .hring .rn{font-size:32px}
+.steamhome .vstrip .hrank{font-size:24px;margin:0 0 8px}
+.steamhome .vstrip .hstats{flex:2 1 460px;grid-column:auto;grid-template-columns:repeat(4,1fr);gap:12px}
+.steamhome .vstrip .hp.tile{padding:12px 14px;display:flex;flex-direction:column;justify-content:center}
+.steamhome .vstrip .hv{font-size:24px;text-shadow:none}.steamhome .vstrip .hk{font-size:10px;letter-spacing:1.6px;color:#8f98a0}
+.steamhome .vcols{grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-top:4px}
+.steamhome .hph{color:#c6d4df;text-shadow:none;letter-spacing:1.6px;font-size:11px}.steamhome .hph i{background:#66c0f4;box-shadow:none;border-radius:50%;transform:none;width:6px;height:6px}
+.steamhome .xp,.steamhome .htrack{border-radius:3px}
+@media (max-width:720px){.steamhome .vstrip .hstats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body class="in-lib">
@@ -2167,6 +2196,19 @@ function syncImportFoot() {
   $('impTex').hidden = t !== 'tex'; $('impMat').hidden = t !== 'mat';
 }
 document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', syncImportFoot));
+(() => {
+  const tb = document.querySelector('.tabs'); if (!tb) return;
+  const edge = () => { tb.classList.toggle('fl', tb.scrollLeft > 2); tb.classList.toggle('fr', tb.scrollLeft + tb.clientWidth < tb.scrollWidth - 2); };
+  tb.addEventListener('wheel', e => { if (tb.scrollWidth <= tb.clientWidth + 1) return; e.preventDefault(); tb.scrollLeft += (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX); }, { passive: false });
+  tb.addEventListener('scroll', edge, { passive: true });
+  tb.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' })));
+  let dx = null, moved = false;
+  tb.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { dx = e.clientX; moved = false; } });
+  window.addEventListener('pointermove', e => { if (dx === null) return; const d = e.clientX - dx; if (Math.abs(d) > 4) { moved = true; tb.scrollLeft -= d; dx = e.clientX; } });
+  window.addEventListener('pointerup', () => { dx = null; });
+  tb.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  new ResizeObserver(edge).observe(tb); edge();
+})();
 const importReady = () => {
   if (!currentModel) { toast('Open a model from the library first.', 'info'); return false; }
   if (!currentAsset) { toast('Open an asset from the library first — imported images are saved with the asset.', 'info', 4000); return false; }
@@ -2908,7 +2950,7 @@ function renderGrid() {
       h('div', { style: 'margin-top:16px' }, h('button', { class: 'btn primary', onclick: addSample }, 'Add the sample model'))));
     renderBulk(); renderStatus(); return;
   }
-  if (lib.col === 'dash') { lib.cur = []; host.className = 'steamhome'; steamHome(host); const inner = h('div'); host.append(h('div', { class: 'shh' }, h('h4', { text: 'Vault statistics' })), inner); renderDashboard(inner); renderBulk(); renderStatus(); return; }
+  if (lib.col === 'dash') { lib.cur = []; host.className = 'steamhome'; steamHome(host); renderBulk(); renderStatus(); return; }
   if (lib.col === 'cols') {
     lib.cur = [];
     if (!lib.cols.length) { host.append(h('div', { class: 'libempty' }, h('div', { class: 'big', text: 'No collections yet' }), h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', onclick: newCollection }, 'New collection')))); renderBulk(); renderStatus(); return; }
@@ -2993,16 +3035,18 @@ function shelf(title, arr, col) {
 function steamHome(host) {
   const A = lib.assets; if (!A.length) return;
   const opened = A.filter(x => x.lastOpenedAt).sort((p, q) => q.lastOpenedAt - p.lastOpenedAt), added = [...A].sort((p, q) => q.importedAt - p.importedAt);
-  host.append(heroBanner(opened[0] || added[0]));
-  [shelf('Recently opened', opened.slice(0, 14), 'recent'), shelf('Recently added', added.slice(0, 14), 'imported'), shelf('Favorites', A.filter(x => x.favorite).slice(0, 14), 'fav')].forEach(e => e && host.append(e));
+  const dp = dashParts();
+  host.append(heroBanner(opened[0] || added[0]), dp.strip);
+  [shelf('Recently opened', opened.slice(0, 14), 'recent'), shelf('Favorites', A.filter(x => x.favorite).slice(0, 14), 'fav')].forEach(e => e && host.append(e));
+  host.append(dp.cols);
 }
 (() => {
   const bg = $('libBg'), sc = $('libScroll');
   sc.addEventListener('mouseover', e => { const c = e.target.closest && e.target.closest('.card[data-id],.lrow[data-id]'); if (!c) return; const im = c.querySelector('img'); if (im && im.src) { bg.style.backgroundImage = `url("${im.src}")`; bg.classList.add('on'); } });
   sc.addEventListener('mouseleave', () => bg.classList.remove('on'));
 })();
-function renderDashboard(host) {
-  host.className = 'dash hud';
+function dashParts() {
+  const strip = h('div', { class: 'dash hud vstrip' }), cols = h('div', { class: 'dash hud vcols' });
   const A = lib.assets, total = A.reduce((s, a) => s + (a.size || 0), 0), tris = A.reduce((s, a) => s + (a.tris || 0), 0);
   let idx = 0; const panel = (cls, ...kids) => h('div', { class: 'hp ' + cls, style: `--i:${idx++}` }, ...kids);
   const ph = t => h('h5', { class: 'hph' }, h('i'), t);
@@ -3011,24 +3055,24 @@ function renderDashboard(host) {
   const rank = HUD_RANKS[Math.min(HUD_RANKS.length - 1, Math.floor((lvl - 1) / 2))], R = 44, C = 2 * Math.PI * R;
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 110 110'); svg.setAttribute('class', 'hring');
   svg.innerHTML = `<circle cx="55" cy="55" r="${R}" class="rbg"/><circle cx="55" cy="55" r="${R}" class="rfg" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 55 55)"/><text x="55" y="50" class="rl">LVL</text><text x="55" y="76" class="rn">${lvl}</text>`;
-  host.append(panel('hero',
+  strip.append(panel('hero',
     h('div', { class: 'hringw' }, svg),
     h('div', { class: 'hmain' }, h('div', { class: 'hkick', text: 'ASSET VAULT' }), h('div', { class: 'hrank', text: rank }),
       h('div', { class: 'xp' }, h('i', { style: `width:${Math.max(2, pct)}%` })),
       h('div', { class: 'hsub', text: `${fmtN(n)} / ${fmtN(hi)} assets to level ${lvl + 1}` }))));
   const fm = new Map(); A.forEach(a => { const e = fm.get(a.ext) || { n: 0, b: 0 }; e.n++; e.b += a.size || 0; fm.set(a.ext, e); });
   const tile = (k, to, fmt, sub) => { const v = h('div', { class: 'hv', text: fmt(0) }); countUp(v, to, fmt); return panel('tile', v, h('div', { class: 'hk', text: k }), sub ? h('div', { class: 'hs', text: sub }) : null); };
-  host.append(h('div', { class: 'hstats' },
+  strip.append(h('div', { class: 'hstats' },
     tile('Total assets', n, fmtN), tile('Storage used', total, fmtBytes, 'models + textures'), tile('Total triangles', tris, fmtN), tile('File formats', fm.size, fmtN)));
   const fl = [...fm.entries()].sort((x, y) => y[1].n - x[1].n), mx = Math.max(1, ...fl.map(x => x[1].n));
-  host.append(panel('', ph('Format breakdown'),
+  cols.append(panel('', ph('Format breakdown'),
     ...fl.map(([x, e]) => h('div', { class: 'hbar' }, h('span', { class: 'hl', text: (x || '?').toUpperCase() }), h('span', { class: 'htrack' }, h('i', { style: `width:${Math.max(4, e.n / mx * 100)}%` })),
       h('span', { class: 'hn', text: `${fmtN(e.n)} · ${fmtBytes(e.b)}` })))));
   const top = (title, arr, sub) => panel('', ph(title), ...(arr.length ? arr.map((a, i) => h('div', { class: 'hrow', onclick: () => openAsset(a.id) },
     h('span', { class: 'hrk', text: String(i + 1).padStart(2, '0') }), thumbBox(a, false), h('div', { class: 'dnm' }, h('div', { class: 'nm', text: a.name, title: a.name }), h('div', { class: 'sub', text: sub(a) })))) : [h('div', { class: 'hs', text: 'Nothing yet.' })]));
-  host.append(top('Largest files', [...A].sort((p, q) => q.size - p.size).slice(0, 6), a => `${fmtBytes(a.size)} · ${a.ext.toUpperCase()}`),
-    top('Most complex models', [...A].sort((p, q) => q.tris - p.tris).slice(0, 6), a => `${fmtN(a.tris)} triangles · ${fmtN(a.verts)} vertices`),
-    top('Recently added', [...A].sort((p, q) => q.importedAt - p.importedAt).slice(0, 6), a => fmtDate(a.importedAt)));
+  cols.append(top('Largest files', [...A].sort((p, q) => q.size - p.size).slice(0, 6), a => `${fmtBytes(a.size)} · ${a.ext.toUpperCase()}`),
+    top('Most complex models', [...A].sort((p, q) => q.tris - p.tris).slice(0, 6), a => `${fmtN(a.tris)} triangles · ${fmtN(a.verts)} vertices`));
+  return { strip, cols };
 }
 function progressDialog(title) {
   let cancelled = false;
@@ -3513,16 +3557,17 @@ $('diagBtn').onclick = () => {
 /* ---------- panel, fullscreen, keys ---------- */
 const panel = $('panel');
 const lpanel = $('lpanel'), root = document.documentElement, isDesk = () => window.innerWidth > 720;
-const PW = { r: 310, l: 300 };
-try { const w = JSON.parse(localStorage.getItem('panel.w') || 'null'); if (w) { PW.r = +w.r || 310; PW.l = +w.l || 300; } } catch {}
-const clampW = v => Math.max(240, Math.min(720, Math.min(v, window.innerWidth - 160)));
+const PW = { r: 310, l: 236 };
+try { const w = JSON.parse(localStorage.getItem('panel.w2') || 'null'); if (w) { PW.r = +w.r || 310; PW.l = +w.l || 236; } } catch {}
+const clampW = (v, side) => Math.max(side === 'l' ? 200 : 240, Math.min(side === 'l' ? 460 : 720, Math.min(v, window.innerWidth - 160)));
 function syncPanels() {
-  PW.r = clampW(PW.r); PW.l = clampW(PW.l);
+  PW.r = clampW(PW.r, 'r'); PW.l = clampW(PW.l, 'l');
   root.style.setProperty('--pw', PW.r + 'px'); root.style.setProperty('--lw', PW.l + 'px');
   const ro = isDesk() && !panel.classList.contains('hidden'), lo = isDesk() && !lpanel.classList.contains('hidden');
   root.style.setProperty('--ro', ro ? PW.r + 24 + 'px' : '0px'); root.style.setProperty('--lo', lo ? PW.l + 24 + 'px' : '0px');
-  $('rzR').hidden = !ro; $('rzL').hidden = !lo;
+  $('rzR').hidden = !ro; $('rzL').hidden = !lo; root.style.setProperty('--lh', lpanel.offsetHeight + 'px');
 }
+if (window.ResizeObserver) new ResizeObserver(() => root.style.setProperty('--lh', lpanel.offsetHeight + 'px')).observe(lpanel);
 function setPanel(open) {
   panel.classList.toggle('hidden', !open); $('panelBtn').classList.toggle('on', open); $('phandle').classList.toggle('open', open);
   if (open && !isDesk()) setLPanel(false); syncPanels();
@@ -3536,15 +3581,15 @@ $('lhandle').onclick = () => setLPanel(lpanel.classList.contains('hidden'));
 $('lgrip').onclick = () => setLPanel(false);
 window.addEventListener('resize', syncPanels);
 function makeResizer(el, side) {
-  const save = () => { try { localStorage.setItem('panel.w', JSON.stringify(PW)); } catch {} };
+  const save = () => { try { localStorage.setItem('panel.w2', JSON.stringify(PW)); } catch {} };
   el.addEventListener('pointerdown', e => {
     if (e.button !== 0) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch {}
     const x0 = e.clientX, w0 = PW[side]; document.body.classList.add('rzing'); el.classList.add('drag');
-    const mv = ev => { PW[side] = clampW(w0 + (side === 'r' ? x0 - ev.clientX : ev.clientX - x0)); syncPanels(); };
+    const mv = ev => { PW[side] = clampW(w0 + (side === 'r' ? x0 - ev.clientX : ev.clientX - x0), side); syncPanels(); };
     const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); document.body.classList.remove('rzing'); el.classList.remove('drag'); save(); };
     window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
   });
-  el.addEventListener('dblclick', () => { PW[side] = side === 'r' ? 310 : 300; syncPanels(); save(); });
+  el.addEventListener('dblclick', () => { PW[side] = side === 'r' ? 310 : 236; syncPanels(); save(); });
 }
 makeResizer($('rzR'), 'r'); makeResizer($('rzL'), 'l');
 syncPanels();

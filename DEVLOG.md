@@ -2,6 +2,11 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v2.2 — Dashboard rework, scrollable tabs, assistant-style Tools panel
+- Home: vault stats are now a slim strip under the hero (level + four stat tiles) in the Steam look instead of a boxed HUD; "Recently added" shelf and list removed; Format / Largest / Most complex cards sit at the bottom.
+- Panel tabs scroll sideways with the mouse wheel (also drag, with edge fades and auto-scroll to the active tab) so narrow panels can reach every tab.
+- Tools panel is now a compact assistant panel: default 236 px wide (200-460), sized to its content, smaller controls.
+
 ## v2.1 — Layout revamp + Steam-style library
 - Viewer: camera angles + Fit moved to a floating dock at the bottom middle; new top-middle panel shows exact Faces / Triangles / Vertices (OBJ keeps authored polygon count; other formats = triangles). Both centre themselves in the free space between open panels.
 - Tools (scale reference, compare, measure, pins) moved out of the right panel into their own left panel (Tools button / left edge tab).

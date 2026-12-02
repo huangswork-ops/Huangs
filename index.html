@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-DkCO9Ya30DAwL1+vg8OA1BhqfbOHeSK2mRYsPv/Iy9A=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-HK3f6kpcLFzVQ7KmkfWotY0qYjTLUVDZeZeF2iZkLcc=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="7.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5343,7 +5343,8 @@ function aiAnalyze(keepUser) {
     const visit = n => {
       if (isOv(n)) return;
       const userT = AI.data.types[aiNodeKey(n)];
-      const def = userT ? aiPartDef(userT) : aiMatchName(n.name, cat);
+      let def = userT ? aiPartDef(userT) : aiMatchName(n.name, cat);
+      if (def && !userT && def.t === 'propeller' && (cat === 'helicopter' || cat === 'drone')) def = aiPartDef(/back|rear|tail/.test(aiNormKeep(n.name)) ? 'rotor_tail' : 'rotor');
       if (def && aiHasMesh(n)) {
         const kids = n.children.filter(c => !isOv(c) && aiHasMesh(c));
         if (!def.merge && !n.isMesh && kids.length > 1) { kids.forEach(k => { found.push({ node: k, def, src: userT ? 'user' : 'name', raw: n.name + ' ' + k.name }); }); return; }
@@ -5360,7 +5361,7 @@ function aiAnalyze(keepUser) {
   // merge blade-like siblings of the same type (one rotor made of several blades)
   const groups = new Map(); const single = [];
   for (const f of found) {
-    if (f.def.merge && f.node.parent) { const k = f.def.t + '|' + f.node.parent.uuid; (groups.get(k) || groups.set(k, []).get(k)).push(f); } else single.push([f]);
+    if (f.def.merge && f.node.parent) { const k = f.def.t + '|' + f.node.parent.uuid + '|' + aiNorm(f.node.name); (groups.get(k) || groups.set(k, []).get(k)).push(f); } else single.push([f]);
   }
   const all = [...groups.values(), ...single];
   const taken = new Set();
@@ -5374,7 +5375,7 @@ function aiAnalyze(keepUser) {
   // label duplicates ("Wheel 1", "Wheel 2" or by side)
   const cnt = {}; AI.parts.forEach(p => { cnt[p.def.t] = (cnt[p.def.t] || 0) + 1; });
   const idx = {};
-  AI.parts.forEach(p => { idx[p.def.t] = (idx[p.def.t] || 0) + 1; p.label = p.def.label + (p.side ? ' (' + p.side + ')' : (cnt[p.def.t] > 1 ? ' ' + idx[p.def.t] : '')); });
+  AI.parts.forEach(p => { idx[p.def.t] = (idx[p.def.t] || 0) + 1; p.label = (p.def.t === 'rotor' && AI.cat === 'helicopter' ? 'Main rotor' : p.def.label) + (p.side ? ' (' + p.side + ')' : (cnt[p.def.t] > 1 ? ' ' + idx[p.def.t] : '')); });
   AI.parts.forEach((p, i) => { p.key = aiNodeKey(p.nodes[0]) + '#' + p.def.t; p.box = aiBox(p.nodes); aiBuildRest(p); const saved = AI.data.params[p.key]; p.P = saved ? Object.assign(aiDefaults(p), saved) : aiDefaults(p); p.t = 0; p.on = true; aiRig(p); });
   // meshes that nothing recognised (largest first)
   const covered = new Set(); AI.parts.forEach(p => p.nodes.forEach(n => n.traverse(c => covered.add(c))));
@@ -5408,6 +5409,7 @@ function aiDefaults(p) {
   const P = { kind: T.kind, dir: 1, mode: T.mode || 'loop', pivotMode: 'center', on: true };
   if (T.kind === 'spin') {
     P.axis = (T.disc || dims[idx[0]] < 0.55 * dims[idx[1]]) ? AXN[idx[0]] : (T.axis || 'y');
+    if (T.disc && dims[idx[2]] > 1.8 * dims[idx[1]]) P.axis = AXN[idx[2]];   // several wheels in one mesh: they turn around the shared axle
     if (T.t === 'rotor' && AI.cat === 'windmill') P.rpm = 20; else P.rpm = T.rpm;
     P.pivot = c.toArray();
   } else if (T.kind === 'hinge') {

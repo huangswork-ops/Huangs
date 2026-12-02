@@ -2,6 +2,10 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v2.3.1 — Fixes
+- Mobile library: the list area never shrank to the screen, so it could not scroll; fixed (and the header is more compact on phones).
+- Pins: releasing a dragged pin over the model no longer counts as a click on the model (no stray "click on the model" / new-pin prompts).
+
 ## v2.3 — Notes in Tools, draggable/lockable pins, mobile fixes
 - Notes tab removed; the rich-text notes editor now lives at the bottom of the Tools panel.
 - Pins: hold the left button on a pin and drag it across the model surface; lock/unlock from the pin popup or the pin list (locked pins show a lock badge and can't be moved). Lock state is saved with the asset and in backups.

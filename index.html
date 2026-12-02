@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-AtBBkPSmp8z14GnXvm3HCPYgiA/Klsww6RrtuRJrc40=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-DkCO9Ya30DAwL1+vg8OA1BhqfbOHeSK2mRYsPv/Iy9A=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="7.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -871,6 +871,43 @@ html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
 @keyframes rsPulse{50%{box-shadow:-4px 0 30px rgba(88,160,255,.95);transform:translateX(-3px)}}
 html[data-lay=phone] .railshow{top:auto!important;right:calc(50% - 38px)!important;bottom:max(0px,env(safe-area-inset-bottom))!important;width:76px!important;height:28px!important;border-radius:16px 16px 0 0!important;background:linear-gradient(0deg,rgba(35,82,170,.95),rgba(20,28,44,.92))!important;animation:none}
 html.rail-off[data-lay=desk] #panel,html.rail-off[data-lay=compact] #panel{right:44px}
+
+/* ===================== v8.0: Libi AI ===================== */
+#aiModal{position:fixed;inset:0;z-index:150;display:none;place-items:center;background:rgba(5,8,14,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#aiModal.on{display:grid;animation:lbrise .3s ease}
+.aim-card{width:min(92vw,400px);max-height:92vh;overflow:auto;padding:22px 20px 18px;border-radius:20px;background:linear-gradient(180deg,#182233,#0f1520);border:1px solid rgba(110,170,255,.25);box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 40px rgba(88,160,255,.12);text-align:center}
+.aim-ic{font-size:34px;margin-bottom:4px}.aim-card h2{margin:0 0 8px;font-size:18px;color:#fff}.aim-card p{margin:0 0 14px;font-size:13.5px;line-height:1.5;color:#a9bad3}
+.aim-in{width:100%;box-sizing:border-box;padding:12px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:#fff;font:15px system-ui,sans-serif;outline:none;margin-bottom:10px}.aim-in:focus{border-color:#58a0ff;box-shadow:0 0 0 3px rgba(88,160,255,.22)}
+.aim-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}.aim-chips button{padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfe0fa;font:12.5px system-ui,sans-serif;cursor:pointer}.aim-chips button:hover{background:rgba(88,160,255,.2);border-color:#58a0ff}
+.aim-btns{display:flex;flex-direction:column;gap:8px}.aim-btns button{padding:12px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e6eefb;cursor:pointer;text-align:center;font:14px system-ui,sans-serif;display:flex;flex-direction:column;gap:3px}
+.aim-btns button small{font-size:11.5px;color:#8da4c4;line-height:1.35}.aim-btns button.pri{background:linear-gradient(180deg,#4b8cf0,#2d63c4);border-color:transparent;color:#fff}.aim-btns button.pri small{color:#d4e4ff}
+.aic{padding:12px;border-radius:14px;background:linear-gradient(180deg,rgba(88,160,255,.12),rgba(88,160,255,.04));border:1px solid rgba(88,160,255,.25);margin-bottom:10px}
+.aic-h{display:flex;flex-direction:column;gap:2px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8da4c4}.aic-h b{font-size:17px;color:#fff;letter-spacing:0;text-transform:none}.aic-h em{font-style:normal;font-size:11px;letter-spacing:0;color:#7fd6a2;text-transform:none}
+.aic p{margin:6px 0 8px;font-size:12.5px;line-height:1.45;color:#b4c4dc}.aic-btns{display:flex;gap:6px;flex-wrap:wrap}.aic-btns .btn{min-height:32px;padding:5px 11px;font-size:12px}
+.aic-ic{font-size:26px}.aic b{color:#fff}
+.aip-bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.aip-bar .btn{min-height:34px;padding:5px 12px;font-size:12.5px}
+.aip{margin:6px 0;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.aip>summary{list-style:none;display:flex;align-items:center;gap:9px;padding:8px 10px;cursor:pointer}.aip>summary::-webkit-details-marker{display:none}
+.aip-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(88,160,255,.18);color:#8fc3ff;font-size:16px;flex:none}
+.aip-t{display:flex;flex-direction:column;min-width:0;flex:1}.aip-t b{font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aip-t small{font-size:10.5px;color:#8da4c4}
+.aip-src{font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:#9fb4d2}.aip-src.guess{background:rgba(240,162,75,.2);color:#f0b46b}.aip-src.user{background:rgba(88,214,141,.18);color:#7fd6a2}
+.aip-pl{width:30px;height:30px;border-radius:50%;border:0;background:rgba(88,160,255,.25);color:#fff;cursor:pointer;font-size:12px}
+.aip-b{padding:2px 10px 10px}.aip-row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}.aip-row button,.aip-row select{padding:6px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#cfe0fa;font:12px system-ui,sans-serif;cursor:pointer}
+.aip-what{font-size:11.5px;line-height:1.45;color:#a9bad3;margin:8px 0}.aip-what b{color:#dbe8ff}
+.aip-fb{display:flex;gap:6px;margin:8px 0}.aip-fb input{flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#fff;font:12.5px system-ui,sans-serif;outline:none}.aip-fb input:focus{border-color:#58a0ff}
+.aip-fb button{padding:6px 12px;border-radius:9px;border:0;background:linear-gradient(180deg,#4b8cf0,#2d63c4);color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}
+.aiu{display:flex;gap:6px;align-items:center;margin:5px 0}.aiu span{flex:0 0 38%;font-size:11.5px;color:#cfe0fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.aiu input{flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#fff;font:12px system-ui,sans-serif}.aiu button{padding:5px 9px;border-radius:8px;border:0;background:rgba(88,160,255,.35);color:#fff;font:12px system-ui,sans-serif;cursor:pointer}
+#aiPop{position:fixed;z-index:120;width:min(86vw,290px);padding:12px 13px 11px;border-radius:15px;background:linear-gradient(180deg,rgba(24,34,51,.97),rgba(14,20,31,.97));border:1px solid rgba(110,170,255,.4);box-shadow:0 16px 46px rgba(0,0,0,.6),0 0 24px rgba(88,160,255,.18);color:#dbe6f7;display:none;transform-origin:50% 100%}
+#aiPop.on{display:block;animation:aipop .22s cubic-bezier(.2,1.3,.4,1)}@keyframes aipop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.aipp-h{display:flex;align-items:center;gap:8px}.aipp-h b{flex:1;font-size:15px;color:#fff}.aipp-x{border:0;background:none;color:#8da4c4;font-size:15px;cursor:pointer;padding:2px 6px}
+.aipp-s{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7fb3ff;margin:3px 0 7px}#aiPop p{margin:5px 0;font-size:12.5px;line-height:1.45;color:#b4c4dc}#aiPop p b{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7f94b4;margin-bottom:1px}
+#aiPop .aipp-a{font-size:11.5px;color:#8fc3ff}.aipp-b{display:flex;gap:6px;margin-top:8px}.aipp-b button,#aiPop .aiq button{flex:1;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(88,160,255,.2);color:#fff;font:600 12.5px system-ui,sans-serif;cursor:pointer}
+#aiPop .aiq{display:flex;gap:6px;margin-top:6px}#aiPop .aiq input{flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#fff;font:13px system-ui,sans-serif}#aiPop .aiq button{flex:0 0 auto}
+#aiTourBar{position:fixed;z-index:30;left:50%;bottom:calc(var(--bh,0px) + 74px);transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;width:min(94vw,520px);padding:9px 10px 9px 12px;border-radius:16px;background:rgba(14,19,28,.9);backdrop-filter:blur(14px);border:1px solid rgba(110,170,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.55);transition:.25s}
+#aiTourBar.on{opacity:1;transform:translateX(-50%);pointer-events:auto}.aitb-n{font:700 12px system-ui,sans-serif;color:#7fb3ff;min-width:34px}.aitb-t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.aitb-t b{color:#fff;font-size:14px}.aitb-t span{font-size:12px;color:#a9bad3;line-height:1.35}
+.aitb-t .aiq{display:flex;gap:6px;margin-top:4px}.aitb-t .aiq input{flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#fff;font:12.5px system-ui,sans-serif}.aitb-t .aiq button{padding:5px 10px;border-radius:8px;border:0;background:rgba(88,160,255,.4);color:#fff;cursor:pointer}
+.aitb-b{display:flex;gap:5px}.aitb-b button{width:36px;height:36px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer}
+html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
 </style>
 </head>
 <body class="in-lib">
@@ -979,6 +1016,7 @@ html.rail-off[data-lay=desk] #panel,html.rail-off[data-lay=compact] #panel{right
     <button class="ritem" data-sec="mat" title="Material" aria-label="Material"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Material</span><em class="rbadge" hidden></em></button>
     <button class="ritem" data-sec="light" title="Light" aria-label="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Light</span><em class="rbadge" hidden></em></button>
     <button class="ritem" data-sec="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span><em class="rbadge" hidden></em></button>
+    <button class="ritem" data-sec="sim" title="Simulation (Libi AI)" aria-label="Simulation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Sim</span><em class="rbadge" hidden></em></button>
     <button class="ritem" data-sec="work" title="Tools" aria-label="Tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Tools</span><em class="rbadge" hidden></em></button>
   </div>
   <button class="rhide" id="railHide" title="Hide menu" aria-label="Hide menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -993,7 +1031,7 @@ html.rail-off[data-lay=desk] #panel,html.rail-off[data-lay=compact] #panel{right
 <aside class="panel lpanel hidden" id="lgPanel"><div class="grip"></div><h3 class="ptitle">Lights</h3><div id="lgDockHost"></div></aside>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view" title="View" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span></button><button data-tab="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span></button><button data-tab="mat" title="Materials" aria-label="Materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Materials</span></button><button data-tab="light" title="Lighting" aria-label="Lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Lighting</span></button><button data-tab="work" title="Workspace" aria-label="Workspace"><span>Workspace</span></button><button data-tab="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span></button></div>
+  <div class="tabs"><button class="on" data-tab="view" title="View" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span></button><button data-tab="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span></button><button data-tab="mat" title="Materials" aria-label="Materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Materials</span></button><button data-tab="light" title="Lighting" aria-label="Lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Lighting</span></button><button data-tab="sim" title="Simulation" aria-label="Simulation"><span>Simulation</span></button><button data-tab="work" title="Workspace" aria-label="Workspace"><span>Workspace</span></button><button data-tab="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span></button></div>
   <div class="tab on" id="tab-view">
   <h3>Model</h3>
   <div class="stgrid" id="stats"><p class="hint" style="grid-column:1/-1">Nothing loaded</p></div>
@@ -1090,6 +1128,10 @@ html.rail-off[data-lay=desk] #panel,html.rail-off[data-lay=compact] #panel{right
         <p class="hint">Metals look dark without reflections: raise Ambient reflections.</p>
       </div>
     </div>
+  </div>
+  <div class="tab" id="tab-sim">
+  <h3>Libi AI</h3>
+  <div id="aiBody"><p class="hint">Open a model first.</p></div>
   </div>
   <div class="tab" id="tab-work">
   <details class="grp" data-g="display" open><summary>Display</summary>
@@ -1675,6 +1717,7 @@ function show(obj, anims, name, bytes, asset = null) {
   currentTris = st.tris;
   resetOverlays(); buildInspectors(obj); buildScene(obj); applyTopology();
   curMat = inspect.mats.map(x => x.mat); extrasItems = []; texCache.clear();
+  if (typeof aiAfterShow === 'function') { try { aiAfterShow(); } catch (e) { logErr('aiAfterShow', e); } }
   // animations
   $('animBox').hidden = !clips.length;
   if (clips.length) {
@@ -5081,6 +5124,7 @@ function tick() {
   }
   let animating = false;
   if (mixer && playing) { mixer.update(dt); animating = true; }
+  if (AI.sim.playing && AI.parts.length) { aiUpdate(dt); animating = true; }
   const moved = controls.update();
   if (needsRender || moved || animating || controls.autoRotate) { drawScene(); needsRender = false; }
 }
@@ -5168,7 +5212,7 @@ window.addEventListener('resize', () => setTimeout(hudAll, 80)); window.addEvent
 
 
 /* ---------- v6.0: section rail (icon menu on the edge; the chosen section opens beside it) ---------- */
-const SEC_LABEL = { view: 'View', scene: 'Scene', mat: 'Materials', light: 'Lighting', info: 'Info', work: 'Tools' };
+const SEC_LABEL = { sim: 'Simulation', view: 'View', scene: 'Scene', mat: 'Materials', light: 'Lighting', info: 'Info', work: 'Tools' };
 const tabBtn = sec => document.querySelector('.tabs [data-tab="' + sec + '"]');
 const curSec = () => ((document.querySelector('.tabs .on') || {}).dataset || {}).tab;
 function railSelect(sec) {
@@ -5193,6 +5237,452 @@ document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('c
 $('toolsBtn').onclick = () => railSelect('work'); $('panelBtn').onclick = () => railSelect(curSec() || 'view');
 window.addEventListener('resize', () => setTimeout(railSync, 120));
 railSync();
+
+
+/* ---------- v8.0: Libi AI — Stage 1 (offline recognition + simple simulations) ---------- */
+/* No server and no network: Libi reads mesh names, the hierarchy and shapes, compares them with a built-in knowledge base of real-world objects,
+   and asks the person whenever it is not sure. Everything it learns about a model (category, labels, animation settings) is saved on this device. */
+const AXN = ['x', 'y', 'z'];
+const AI = { purpose: {}, data: null, cat: null, conf: 0, catSrc: '', parts: [], unknown: [], sim: { playing: false, mul: 1 }, tour: null, deep: false, ctx: null };
+const aiEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const aiV = a => new THREE.Vector3().fromArray(a);
+const aiAxisVec = a => new THREE.Vector3(a === 'x' ? 1 : 0, a === 'y' ? 1 : 0, a === 'z' ? 1 : 0);
+const aiNorm = s => String(s || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\-.\d]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+const aiNormKeep = s => String(s || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_.]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+const aiPurposeGet = () => { try { return JSON.parse(localStorage.getItem('ai.purpose') || '{}') || {}; } catch { return {}; } };
+const aiPurposeSet = (id, v) => { const p = aiPurposeGet(); p[id] = v; try { localStorage.setItem('ai.purpose', JSON.stringify(p)); } catch {} };
+const aiId = () => (currentAsset && currentAsset.id) || 'session';
+const aiLoadData = () => { try { return JSON.parse(localStorage.getItem('ai.data.' + aiId()) || 'null') || { cat: null, types: {}, params: {} }; } catch { return { cat: null, types: {}, params: {} }; } };
+const aiSaveData = () => { try { if (AI.data) localStorage.setItem('ai.data.' + aiId(), JSON.stringify(AI.data)); } catch {} };
+
+/* ---- knowledge base: what kinds of things there are ---- */
+const AI_CATS = {
+  helicopter: { label: 'Helicopter', re: /helicopter|\bheli\b|chopper|apache|\bah ?-?64\b|\buh ?-?60\b|black ?hawk|huey|gunship|\bcobra\b|\bmi ?-?\d+\b|rotorcraft/, info: 'A rotorcraft that gets lift and thrust from spinning rotor blades, so it can hover and take off vertically.' },
+  airplane: { label: 'Airplane', re: /air ?plane|aircraft|\bjet\b|fighter|boeing|airbus|cessna|fuselage|glider|bomber|\bf ?-?\d{2}\b/, info: 'A fixed-wing aircraft. Wings create lift as air flows over them; engines or propellers provide thrust.' },
+  drone: { label: 'Drone', re: /drone|quad ?copter|multi ?rotor|\buav\b|hexacopter/, info: 'A small unmanned aircraft lifted by several rotors that are controlled independently to steer and hover.' },
+  car: { label: 'Car', re: /\bcars?\b|sedan|coupe|hatchback|\bsuv\b|automobile|sports ?car|\bvan\b|taxi|\bjeep\b|pickup|chassis|bumper|\bsupra\b|mustang|porsche|ferrari|bmw|audi/, info: 'A road vehicle with four wheels, an enclosed body, doors for entry and an engine or motor for drive.' },
+  truck: { label: 'Truck / heavy vehicle', re: /truck|lorry|\bbus\b|trailer|tractor|excavator|bulldozer|crane|forklift|digger/, info: 'A heavy vehicle for carrying loads or doing work. Many have hinged cabs, doors or hydraulic arms.' },
+  motorcycle: { label: 'Motorcycle', re: /motor ?cycle|motor ?bike|scooter|moped|\bchopper bike\b/, info: 'A two-wheeled motor vehicle steered with handlebars.' },
+  bicycle: { label: 'Bicycle', re: /bicycle|\bbike\b|\bbmx\b|cycle\b/, info: 'A two-wheeled vehicle powered by pedals that turn a crank and drive the rear wheel by a chain.' },
+  boat: { label: 'Boat / ship', re: /\bboat\b|\bship\b|yacht|vessel|\bhull\b|submarine|ferry|sailboat/, info: 'A watercraft. The hull displaces water to float; propellers or sails move it.' },
+  train: { label: 'Train', re: /train|locomotive|tram|railway|wagon|carriage/, info: 'A rail vehicle that runs on tracks and pulls or carries wagons and carriages.' },
+  windmill: { label: 'Windmill / wind turbine', re: /wind ?mill|wind ?turbine|\bturbine\b/, info: 'Large blades turn in the wind; the rotation drives a mill or a generator that makes electricity.' },
+  fan: { label: 'Fan', re: /\bfan\b|ventilator|propeller fan|blower/, info: 'A set of blades on a motor that spins to move air.' },
+  clock: { label: 'Clock', re: /clock|\bwatch\b|timepiece/, info: 'A time-keeping device; hands turn at fixed ratios (second : minute : hour = 1 : 60 : 720).' },
+  robot: { label: 'Robot / machine', re: /robot|\bmech\b|android|droid|machine|robotic|manipulator/, info: 'A machine with jointed arms or limbs that move to do work. Each joint turns around an axis.' },
+  furniture: { label: 'Furniture', re: /cabinet|wardrobe|dresser|\bdesk\b|\btable\b|\bchair\b|drawer|furniture|shelf|nightstand|sideboard|cupboard/, info: 'Household furniture. Doors swing on hinges and drawers slide on runners.' },
+  building: { label: 'Building / door', re: /\bhouse\b|building|\bgate\b|garage|\broom\b|cabin|\bshed\b|castle/, info: 'A structure with doors, gates or windows that open on hinges.' },
+  laptop: { label: 'Laptop', re: /laptop|notebook|macbook|computer/, info: 'A portable computer. The screen lid folds shut on a hinge along the back of the keyboard base.' },
+  chest: { label: 'Box / chest', re: /chest|\bbox\b|crate|\btrunk\b|suitcase|treasure|briefcase/, info: 'A container with a lid hinged along its back edge.' },
+};
+/* part types — in matching order (first match wins) */
+const AI_PARTS = [
+  { t: 'rotor_tail', label: 'Tail rotor', re: /tail.{0,8}(rotor|blade|prop)|(rotor|blade|prop).{0,8}tail|anti ?torque|fenestron/, kind: 'spin', disc: true, rpm: 220, merge: true, cats: ['helicopter'], info: 'A small rotor on the tail. It pushes sideways to cancel the torque from the main rotor so the body does not spin the other way.', fn: 'Stops the helicopter from rotating and lets the pilot turn left or right.' },
+  { t: 'propeller', label: 'Propeller', re: /propell?er|\bprops?\b|airscrew|screw/, kind: 'spin', disc: true, rpm: 200, merge: true, cats: ['airplane', 'boat', 'drone'], info: 'A set of twisted blades that bite into air or water as they turn.', fn: 'Creates thrust that pulls or pushes the vehicle forward.' },
+  { t: 'rotor', label: 'Rotor', re: /rotor|\bblades?\b|\bhelix\b|\bsails?\b/, kind: 'spin', disc: false, axis: 'y', rpm: 150, merge: true, cats: ['helicopter', 'drone', 'windmill'], info: 'Long thin blades on a central hub, shaped like rotating wings.', fn: 'In a helicopter or drone the rotor creates lift; in a wind turbine the wind turns it to make power.' },
+  { t: 'fan', label: 'Fan blades', re: /\bfan\b|ventilat|impeller|blower/, kind: 'spin', disc: true, rpm: 240, merge: true, info: 'Angled blades that push air when they turn.', fn: 'Moves air for cooling or ventilation.' },
+  { t: 'wheel', label: 'Wheel', re: /wheel|tyre|tire|\brims?\b|hub ?cap|\bhubs?\b/, ex: /steering|handle/, kind: 'spin', disc: true, rpm: 80, info: 'A round wheel with a tyre fitted on a rim, turning on an axle.', fn: 'Lets the vehicle roll with little friction and carries its weight.' },
+  { t: 'gear', label: 'Gear', re: /\bgears?\b|\bcogs?\b|sprocket|flywheel/, kind: 'spin', disc: true, rpm: 30, info: 'A toothed wheel that meshes with another to pass on rotation.', fn: 'Changes speed and torque between shafts.' },
+  { t: 'crank', label: 'Crank / pedal', re: /crank|pedal/, kind: 'spin', disc: true, rpm: 40, info: 'An arm that turns around a shaft.', fn: 'Converts pushing into rotation (or the reverse).' },
+  { t: 'hand', label: 'Clock hand', re: /\bhands?\b|pointer|needle/, only: ['clock'], kind: 'spin', disc: true, rpm: 6, info: 'A pointer that sweeps around the dial.', fn: 'Shows the time. Here it is sped up for the demo.' },
+  { t: 'wiper', label: 'Wiper', re: /wiper|windscreen blade/, kind: 'hinge', hinge: 'long', angle: 55, dur: 1.6, mode: 'pingpong', info: 'An arm with a rubber blade that sweeps across the windscreen.', fn: 'Clears rain and dirt so the driver can see.' },
+  { t: 'door', label: 'Door', re: /\bdoors?\b|\bgates?\b|portal/, ex: /knob|handle|window|glass|lock|mirror|frame/, kind: 'hinge', hinge: 'door', angle: 65, dur: 3.2, mode: 'loop', info: 'A panel hung on hinges along one edge.', fn: 'Opens and closes the entrance; the hinge side stays fixed while the free edge swings.' },
+  { t: 'hood', label: 'Hood / bonnet', re: /hood|bonnet/, kind: 'hinge', hinge: 'panel', angle: 55, dur: 3, mode: 'loop', info: 'The front cover over the engine bay.', fn: 'Lifts up on hinges at its rear edge so the engine can be reached.' },
+  { t: 'trunk', label: 'Trunk / tailgate', re: /trunk ?lid|boot ?lid|tailgate|lift ?gate|hatch|\btrunk\b/, kind: 'hinge', hinge: 'panel', angle: 65, dur: 3, mode: 'loop', info: 'The rear cover of the luggage space.', fn: 'Swings up so luggage can be loaded.' },
+  { t: 'canopy', label: 'Canopy / hatch', re: /canopy|cockpit ?(glass|cover|door)/, kind: 'hinge', hinge: 'panel', angle: 70, dur: 3, mode: 'loop', info: 'The transparent cover over the cockpit.', fn: 'Opens so the crew can get in and out.' },
+  { t: 'screen', label: 'Laptop screen', re: /screen|display|monitor|\blcd\b|\blid\b/, only: ['laptop'], kind: 'hinge', hinge: 'long', angle: 105, dur: 3, mode: 'loop', info: 'The display half of a laptop.', fn: 'Tilts open on the hinge along the back of the base.' },
+  { t: 'lid', label: 'Lid', re: /\blid\b|\bcover\b|\bcap\b|\btop\b/, only: ['chest', 'furniture'], kind: 'hinge', hinge: 'long', angle: 100, dur: 3, mode: 'loop', info: 'A cover hinged along one edge of a container.', fn: 'Opens to give access to the inside and closes to protect it.' },
+  { t: 'flap', label: 'Control surface', re: /aileron|\bflaps?\b|rudder|elevator|spoiler|stabili[sz]er/, kind: 'hinge', hinge: 'long', angle: 22, dur: 2.4, mode: 'pingpong', cats: ['airplane', 'helicopter'], info: 'A small hinged panel on a wing or tail.', fn: 'Tilting it changes the airflow, which steers the aircraft up, down, or sideways.' },
+  { t: 'drawer', label: 'Drawer', re: /drawer/, kind: 'slide', dist: 0.65, dur: 3, mode: 'loop', info: 'A box that slides in and out of a cabinet on runners.', fn: 'Stores things and pulls straight out to give access.' },
+  { t: 'piston', label: 'Piston / ram', re: /piston|plunger|\bram\b|hydraulic|cylinder rod|actuator/, kind: 'slide', along: 'long', dist: 0.5, dur: 2, mode: 'pingpong', info: 'A rod that moves back and forth inside a cylinder.', fn: 'Turns fluid or gas pressure into straight-line motion.' },
+  { t: 'arm', label: 'Arm / boom', re: /\barms?\b|boom|forearm|upper ?arm|\bjoint\b|\blinks?\b|\bstick\b/, only: ['robot', 'truck'], kind: 'hinge', hinge: 'long', angle: 40, dur: 3, mode: 'pingpong', info: 'A jointed segment that swings around a pivot.', fn: 'Reaches and positions the tool or bucket at the end.' },
+];
+const AI_GENERIC = /^(mesh|object|node|cube|cylinder|sphere|plane|geometry|group|polysurface|pcube|pcylinder|shape|default|untitled|root|scene|model|temp)( ?[0-9]*)?$/;
+const AI_SIDE = [[/front ?left|\bfl\b|\blf\b/, 'front left'], [/front ?right|\bfr\b|\brf\b/, 'front right'], [/(rear|back) ?left|\brl\b|\blr\b|\bbl\b/, 'rear left'], [/(rear|back) ?right|\brr\b|\bbr\b/, 'rear right'], [/\bleft\b|\bl\b/, 'left'], [/\bright\b|\br\b/, 'right'], [/\bfront\b/, 'front'], [/\b(rear|back)\b/, 'rear'], [/\bmain\b/, 'main'], [/\btop\b/, 'top']];
+
+const aiPartDef = id => AI_PARTS.find(p => p.t === id);
+function aiMatchName(raw, cat) {
+  const n = aiNorm(raw); if (!n || AI_GENERIC.test(n)) return null;
+  for (const p of AI_PARTS) {
+    if (p.only && cat && !p.only.includes(cat)) continue;
+    if (p.only && !cat) continue;
+    if (p.re.test(n) && !(p.ex && p.ex.test(n))) return p;
+  }
+  return null;
+}
+function aiNodeKey(n) { const path = []; for (let c = n; c && c !== currentModel; c = c.parent) path.push(c.parent ? c.parent.children.indexOf(c) : 0); return path.reverse().join('/') + ':' + (n.name || ''); }
+const aiHasMesh = n => { let f = false; n.traverse(c => { if (c.isMesh && !isOv(c)) f = true; }); return f; };
+const aiBox = nodes => { const b = new THREE.Box3(); nodes.forEach(n => { n.updateWorldMatrix(true, true); b.union(new THREE.Box3().setFromObject(n)); }); return b; };
+const aiSgn = x => (x >= 0 ? 1 : -1);
+const aiSideWord = raw => { const n = aiNormKeep(raw); for (const [re, w] of AI_SIDE) if (re.test(n)) return w; return ''; };
+
+/* ---- decide what the whole model is ---- */
+function aiGuessCategory(found) {
+  const score = {}; const add = (k, v) => { score[k] = (score[k] || 0) + v; };
+  const nm = aiNormKeep((currentAsset && currentAsset.name) || (curStats && curStats.name) || '');
+  for (const [k, c] of Object.entries(AI_CATS)) if (c.re.test(nm)) add(k, 4);
+  const seenT = new Set(); let nodeHits = {};
+  currentModel.traverse(n => { if (isOv(n) || !n.name) return; const t = aiNormKeep(n.name); for (const [k, c] of Object.entries(AI_CATS)) if (c.re.test(t)) { nodeHits[k] = (nodeHits[k] || 0) + 1; } });
+  for (const [k, v] of Object.entries(nodeHits)) add(k, Math.min(3, 0.7 * v));
+  for (const f of found) { if (!f.def.cats || seenT.has(f.def.t)) continue; seenT.add(f.def.t); f.def.cats.forEach(k => add(k, 1.4)); }
+  const rank = Object.entries(score).sort((a, b) => b[1] - a[1]);
+  if (!rank.length || rank[0][1] < 2.4) return { cat: null, conf: 0 };
+  const top = rank[0][1], second = rank[1] ? rank[1][1] : 0;
+  return { cat: rank[0][0], conf: Math.min(0.97, top / (top + second + 1.6)) };
+}
+
+/* ---- find parts ---- */
+function aiAnalyze(keepUser) {
+  AI.parts = []; AI.unknown = [];
+  if (!currentModel) return;
+  currentModel.updateWorldMatrix(true, true);
+  const mb = new THREE.Box3().setFromObject(currentModel); const ctx = { box: mb, center: mb.getCenter(new THREE.Vector3()), size: mb.getSize(new THREE.Vector3()) };
+  AI.ctx = ctx; AI.data = AI.data || aiLoadData();
+  const detect = cat => {
+    const found = [];
+    const visit = n => {
+      if (isOv(n)) return;
+      const userT = AI.data.types[aiNodeKey(n)];
+      const def = userT ? aiPartDef(userT) : aiMatchName(n.name, cat);
+      if (def && aiHasMesh(n)) {
+        const kids = n.children.filter(c => !isOv(c) && aiHasMesh(c));
+        if (!def.merge && !n.isMesh && kids.length > 1) { kids.forEach(k => { found.push({ node: k, def, src: userT ? 'user' : 'name', raw: n.name + ' ' + k.name }); }); return; }
+        found.push({ node: n, def, src: userT ? 'user' : 'name', raw: n.name }); return;
+      }
+      n.children.forEach(visit);
+    };
+    visit(currentModel);
+    return found;
+  };
+  let found = detect(AI.data.cat || null);
+  if (AI.data.cat) { AI.cat = AI.data.cat; AI.conf = 1; AI.catSrc = 'you'; }
+  else { const g = aiGuessCategory(found); AI.cat = g.cat; AI.conf = g.conf; AI.catSrc = 'auto'; if (g.cat) found = detect(g.cat); }
+  // merge blade-like siblings of the same type (one rotor made of several blades)
+  const groups = new Map(); const single = [];
+  for (const f of found) {
+    if (f.def.merge && f.node.parent) { const k = f.def.t + '|' + f.node.parent.uuid; (groups.get(k) || groups.set(k, []).get(k)).push(f); } else single.push([f]);
+  }
+  const all = [...groups.values(), ...single];
+  const taken = new Set();
+  all.forEach(fs => {
+    const nodes = fs.map(f => f.node); nodes.forEach(n => taken.add(n));
+    const def = fs[0].def, side = aiSideWord(fs[0].raw);
+    AI.parts.push({ def, nodes, src: fs[0].src, side, label: def.label, conf: fs[0].src === 'user' ? 1 : 0.85 });
+  });
+  // geometry fallback when a recognised category is missing its key part
+  aiGeometryGuess(AI.cat, taken, ctx);
+  // label duplicates ("Wheel 1", "Wheel 2" or by side)
+  const cnt = {}; AI.parts.forEach(p => { cnt[p.def.t] = (cnt[p.def.t] || 0) + 1; });
+  const idx = {};
+  AI.parts.forEach(p => { idx[p.def.t] = (idx[p.def.t] || 0) + 1; p.label = p.def.label + (p.side ? ' (' + p.side + ')' : (cnt[p.def.t] > 1 ? ' ' + idx[p.def.t] : '')); });
+  AI.parts.forEach((p, i) => { p.key = aiNodeKey(p.nodes[0]) + '#' + p.def.t; p.box = aiBox(p.nodes); aiBuildRest(p); const saved = AI.data.params[p.key]; p.P = saved ? Object.assign(aiDefaults(p), saved) : aiDefaults(p); p.t = 0; p.on = true; aiRig(p); });
+  // meshes that nothing recognised (largest first)
+  const covered = new Set(); AI.parts.forEach(p => p.nodes.forEach(n => n.traverse(c => covered.add(c))));
+  const unk = [];
+  currentModel.traverse(n => { if (isOv(n) || !n.isMesh || covered.has(n)) return; const b = new THREE.Box3().setFromObject(n); const s = b.getSize(new THREE.Vector3()); unk.push({ node: n, vol: s.x * s.y * s.z + 1e-12 }); });
+  unk.sort((a, b) => b.vol - a.vol); AI.unknown = unk.slice(0, 40).map(u => u.node);
+}
+function aiGeometryGuess(cat, taken, ctx) {
+  if (!cat) return;
+  const want = (cat === 'helicopter' || cat === 'drone') ? 'rotor' : (cat === 'car' || cat === 'truck' || cat === 'motorcycle' || cat === 'bicycle') ? 'wheel' : null;
+  if (!want || AI.parts.some(p => p.def.t === want)) return;
+  const cands = [];
+  currentModel.traverse(n => {
+    if (isOv(n) || !n.isMesh) return; for (let c = n; c; c = c.parent) if (taken.has(c)) return;
+    const b = new THREE.Box3().setFromObject(n), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    const d = [s.x, s.y, s.z].sort((p, q) => p - q);
+    if (want === 'rotor') { const horiz = Math.max(s.x, s.z), m = Math.max(ctx.size.x, ctx.size.z); if (horiz > 0.5 * m && s.y < 0.12 * horiz && c.y > ctx.box.min.y + 0.55 * ctx.size.y) cands.push(n); }
+    else if (d[2] > 0 && d[1] / d[2] > 0.78 && d[0] / d[2] < 0.75 && d[2] > 0.1 * Math.max(ctx.size.x, ctx.size.y, ctx.size.z) && d[2] < 0.5 * Math.max(ctx.size.x, ctx.size.y, ctx.size.z) && c.y < ctx.box.min.y + 0.4 * ctx.size.y) cands.push(n);
+  });
+  if (want === 'wheel' && (cands.length < 2 || cands.length > 8)) return;
+  if (want === 'rotor' && cands.length > 6) return;
+  const def = aiPartDef(want);
+  if (want === 'rotor') { if (cands.length) AI.parts.push({ def, nodes: cands, src: 'guess', side: '', label: def.label, conf: 0.5 }); }
+  else cands.forEach(n => AI.parts.push({ def, nodes: [n], src: 'guess', side: '', label: def.label, conf: 0.5 }));
+}
+
+/* ---- animation settings: sensible first guess ---- */
+function aiDefaults(p) {
+  const T = p.def, b = p.box, ctx = AI.ctx, c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+  const dims = [s.x, s.y, s.z], idx = [0, 1, 2].sort((a, q) => dims[a] - dims[q]);
+  const P = { kind: T.kind, dir: 1, mode: T.mode || 'loop', pivotMode: 'center', on: true };
+  if (T.kind === 'spin') {
+    P.axis = (T.disc || dims[idx[0]] < 0.55 * dims[idx[1]]) ? AXN[idx[0]] : (T.axis || 'y');
+    if (T.t === 'rotor' && AI.cat === 'windmill') P.rpm = 20; else P.rpm = T.rpm;
+    P.pivot = c.toArray();
+  } else if (T.kind === 'hinge') {
+    P.angle = T.angle; P.dur = T.dur;
+    const thin = AXN[idx[0]];
+    if (T.hinge === 'door' && thin !== 'y') { P.axis = 'y'; P.pa = AXN.find(a => a !== thin && a !== 'y'); P.side = aiSgn(c[P.pa] - ctx.center[P.pa]); }
+    else if (T.hinge === 'long') { P.axis = AXN[idx[2]]; P.pa = AXN[idx[1]]; P.side = c[P.pa] >= ctx.center[P.pa] ? -1 : 1; }
+    else { P.axis = AXN[idx[1]]; P.pa = AXN[idx[2]]; P.side = Math.abs(c[P.pa] - ctx.center[P.pa]) < 1e-9 ? -1 : (c[P.pa] > ctx.center[P.pa] ? -1 : 1); }
+    P.thin = thin; P.out = thin === 'y' ? 1 : aiSgn(c[thin] - ctx.center[thin]);
+    aiHingeSetup(p, P);
+  } else {
+    const hor = ['x', 'z'].sort((a, q) => Math.abs(c[q] - ctx.center[q]) - Math.abs(c[a] - ctx.center[a]));
+    if (T.along === 'long') { P.axis = AXN[idx[2]]; P.dir = 1; } else { P.axis = hor[0]; P.dir = aiSgn(c[hor[0]] - ctx.center[hor[0]]); }
+    P.dist = T.dist; P.dur = T.dur; P.pivot = c.toArray();
+  }
+  return P;
+}
+/* hinge: pivot sits on an edge of the part; the swing direction is chosen so the free edge moves outward */
+function aiHingeSetup(p, P) {
+  const b = p.box, c = b.getCenter(new THREE.Vector3()); const pv = c.clone(); const fr = c.clone();
+  const side = P.side || 1; pv[P.pa] = side > 0 ? b.max[P.pa] : b.min[P.pa]; fr[P.pa] = side > 0 ? b.min[P.pa] : b.max[P.pa];
+  P.pivot = pv.toArray();
+  const a = aiAxisVec(P.axis), v = fr.clone().sub(pv), mv = new THREE.Vector3().crossVectors(a, v), o = aiAxisVec(P.thin || 'y').multiplyScalar(P.out || 1);
+  P.sign = mv.dot(o) >= 0 ? 1 : -1;
+}
+function aiBuildRest(p) { p.rest = p.nodes.map(n => ({ n, pos: n.position.clone(), quat: n.quaternion.clone() })); }
+function aiRig(p) {
+  const P = p.P, a = aiAxisVec(P.axis);
+  p.rig = p.rest.map(r => {
+    const par = r.n.parent; par.updateWorldMatrix(true, false);
+    const inv = new THREE.Matrix4().copy(par.matrixWorld).invert(), pivL = aiV(P.pivot).applyMatrix4(inv), q = new THREE.Quaternion(); par.getWorldQuaternion(q);
+    return { n: r.n, p0: r.pos, q0: r.quat, pivL, axL: a.clone().applyQuaternion(q.invert()).normalize(), sc: par.getWorldScale(new THREE.Vector3()).x || 1 };
+  });
+}
+const aiSmooth = x => x * x * (3 - 2 * x);
+function aiValue(p) {
+  const P = p.P;
+  if (P.kind === 'spin') return P.dir * Math.PI * 2 * (P.rpm / 60) * p.t;
+  const dur = Math.max(0.3, P.dur || 3); let f;
+  if (P.mode === 'once') f = aiSmooth(Math.min(1, p.t / (dur * 0.4)));
+  else { const u = (p.t / dur) % 1; f = u < 0.35 ? aiSmooth(u / 0.35) : u < 0.5 ? 1 : u < 0.85 ? 1 - aiSmooth((u - 0.5) / 0.35) : 0; }
+  if (P.kind === 'hinge') return THREE.MathUtils.degToRad(P.angle) * (P.dir || 1) * (P.sign || 1) * f;
+  return f;
+}
+function aiApply(p) {
+  const P = p.P, v = aiValue(p); const q = new THREE.Quaternion();
+  const ext = (() => { const s = p.box.getSize(new THREE.Vector3()); return P.kind === 'slide' ? [s.x, s.y, s.z][AXN.indexOf(P.axis)] * P.dist * (P.dir || 1) : 0; })();
+  p.rig.forEach(r => {
+    if (P.kind === 'slide') { r.n.position.copy(r.p0).addScaledVector(r.axL, ext * v / r.sc); return; }
+    q.setFromAxisAngle(r.axL, v); r.n.quaternion.copy(q).multiply(r.q0); r.n.position.copy(r.p0).sub(r.pivL).applyQuaternion(q).add(r.pivL);
+  });
+}
+function aiResetPose() { AI.parts.forEach(p => { p.t = 0; p.rest.forEach(r => { r.n.position.copy(r.pos); r.n.quaternion.copy(r.quat); }); }); needsRender = true; }
+function aiUpdate(dt) { AI.parts.forEach(p => { if (!p.on) return; p.t += dt * AI.sim.mul; aiApply(p); }); }
+function aiSetPlaying(v) { AI.sim.playing = v; if (!v) { /* keep the pose */ } aiSyncPlay(); needsRender = true; }
+function aiSyncPlay() { const b = $('aiPlayAll'); if (b) { b.textContent = AI.sim.playing ? 'Pause all' : 'Play all'; b.classList.toggle('on', AI.sim.playing); } document.querySelectorAll('.aip .aip-pl').forEach(x => { const p = AI.parts[+x.closest('.aip').dataset.i]; x.textContent = p && p.on ? '⏸' : '▶'; }); }
+
+/* ---- "not quite right?": plain-language feedback fixes the animation ---- */
+function aiFeedback(p, text) {
+  const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9\s.]/g, ' ') + ' ', P = p.P, ch = [];
+  const has = re => re.test(t), much = has(/\b(way|much|far|really|very|a lot)\b/);
+  if (has(/wrong (way|direction)|opposite|reverse|backwards?|other way|counter.?clockwise|anti.?clockwise|clockwise|inverted|inwards?|into the|should (close|open) instead|flipped/)) { P.dir = -(P.dir || 1); ch.push('reversed the direction'); }
+  if (has(/too fast|slow(er)? down|too quick|dizzy|blur|calm|slower/)) { if (P.kind === 'spin') P.rpm = Math.max(3, P.rpm * (much ? 0.3 : 0.55)); else P.dur = Math.min(12, (P.dur || 3) * (much ? 2.6 : 1.7)); ch.push('slowed it down'); }
+  else if (has(/too slow|faster|speed up|sluggish|quicker|hurry/)) { if (P.kind === 'spin') P.rpm = Math.min(900, P.rpm * (much ? 3 : 1.8)); else P.dur = Math.max(0.6, (P.dur || 3) / (much ? 2.6 : 1.7)); ch.push('sped it up'); }
+  if (has(/too (much|wide|far|big|large|long)|opens too|over.?rotat|goes too far|swings too/)) { if (P.kind === 'hinge') P.angle = Math.max(5, P.angle * 0.6); else if (P.kind === 'slide') P.dist = Math.max(0.05, P.dist * 0.6); ch.push('reduced the movement'); }
+  else if (has(/not enough|barely|too (little|small|narrow|short)|wider|open more|opens more|further|more open|opens a little|only slightly|doesn.?t open/)) { if (P.kind === 'hinge') P.angle = Math.min(175, P.angle * 1.5); else if (P.kind === 'slide') P.dist = Math.min(1.5, P.dist * 1.5); ch.push('increased the movement'); }
+  const ax = t.match(/\b([xyz]) ?(axis|direction)|around (the )?([xyz])\b/); let setAx = null;
+  if (ax) setAx = ax[1] || ax[4]; else if (has(/vertical|up and down|upright/)) setAx = 'y'; else if (has(/horizontal|sideways|side to side/)) setAx = 'x'; else if (has(/front to back|roll/)) setAx = 'z';
+  if (setAx && AXN.includes(setAx) && P.kind !== 'slide') { P.axis = setAx; if (P.kind === 'hinge') { if (P.pa === setAx) P.pa = AXN.find(a => a !== setAx && a !== P.thin) || P.pa; } ch.push('now turns around ' + setAx.toUpperCase()); }
+  else if (setAx && P.kind === 'slide') { P.axis = setAx; ch.push('now slides along ' + setAx.toUpperCase()); }
+  else if (has(/wrong axis|wrong pivot|wrong rotation|rotates wrong|spins wrong|turns wrong|sideways wobble/)) { aiNextVariant(p); ch.push('tried another axis'); }
+  if (P.kind === 'hinge') {
+    const hs = t.match(/hinge (on|at|along) (the )?(left|right|top|bottom|front|back|rear)|(left|right|top|bottom|front|back|rear) (edge|side) (is )?(the )?hinge/);
+    const w = hs && (hs[3] || hs[4]); const map = { left: ['x', -1], right: ['x', 1], top: ['y', 1], bottom: ['y', -1], front: ['z', 1], back: ['z', -1], rear: ['z', -1] };
+    if (w && map[w]) { const [a, s2] = map[w]; if (a !== P.axis) { P.pa = a; P.side = s2; aiHingeSetup(p, P); ch.push('moved the hinge to the ' + w + ' (using the model’s own axes)'); } else { P.side = s2; ch.push('hinge side set'); aiHingeSetup(p, P); } }
+    else if (has(/other side|opposite (side|edge)|hinge.*(wrong|other|opposite)|wrong (side|hinge)|swap hinge|hinged on the wrong/)) { P.side = -(P.side || 1); aiHingeSetup(p, P); ch.push('moved the hinge to the opposite edge'); }
+    else if (ch.length && P.sign === undefined) aiHingeSetup(p, P);
+  }
+  if (P.kind === 'spin' && has(/wobbl|off.?cent|not centered|corner|orbit|around a corner|swings/)) { const c = p.box.getCenter(new THREE.Vector3()); P.pivot = c.toArray(); ch.push('re-centred the pivot'); }
+  if (has(/should (be )?(slid|slide|sliding)|slides?\b.*instead/)) { if (P.kind !== 'slide') { P.kind = 'slide'; P.dist = 0.5; P.dur = 2.5; P.mode = 'pingpong'; P.axis = P.axis || 'x'; ch.push('changed it to a sliding motion'); } }
+  else if (has(/should (be )?(spin|spinn|rotat|turn)/)) { if (P.kind !== 'spin') { P.kind = 'spin'; P.rpm = 60; P.axis = P.axis || 'y'; P.pivot = p.box.getCenter(new THREE.Vector3()).toArray(); ch.push('changed it to a spinning motion'); } }
+  else if (has(/should (be )?(open|swing|hinge)/)) { if (P.kind !== 'hinge') { P.kind = 'hinge'; const d = aiDefaults(Object.assign({}, p, { def: Object.assign({}, p.def, { kind: 'hinge', hinge: 'panel', angle: 60, dur: 3, mode: 'loop' }) })); Object.assign(P, d); ch.push('changed it to a hinged swing'); } }
+  if (has(/back and forth|ping ?pong|there and back/)) { P.mode = 'pingpong'; ch.push('back-and-forth mode'); }
+  else if (has(/only once|just once|once only/)) { P.mode = 'once'; ch.push('plays once'); }
+  else if (has(/loop|repeat|keep going/)) { P.mode = 'loop'; ch.push('looping'); }
+  return ch;
+}
+function aiNextVariant(p) {
+  const P = p.P;
+  if (P.kind === 'spin') { P.axis = AXN[(AXN.indexOf(P.axis) + 1) % 3]; P.pivot = p.box.getCenter(new THREE.Vector3()).toArray(); }
+  else if (P.kind === 'slide') { const i = AXN.indexOf(P.axis); if (P.dir === 1) P.dir = -1; else { P.dir = 1; P.axis = AXN[(i + 1) % 3]; } }
+  else {
+    const combos = []; AXN.forEach(a => AXN.forEach(b => { if (a !== b) [1, -1].forEach(s => combos.push([a, b, s])); }));
+    let i = combos.findIndex(c => c[0] === P.axis && c[1] === P.pa && c[2] === P.side); i = (i + 1) % combos.length;
+    [P.axis, P.pa, P.side] = combos[i]; P.thin = AXN.find(a => a !== P.axis && a !== P.pa); P.out = P.thin === 'y' ? 1 : aiSgn(p.box.getCenter(new THREE.Vector3())[P.thin] - AI.ctx.center[P.thin]);
+    aiHingeSetup(p, P);
+  }
+}
+function aiCommit(p, msg) {
+  AI.data.params[p.key] = JSON.parse(JSON.stringify(p.P)); aiSaveData(); aiRig(p);
+  p.t = 0; p.on = true; AI.sim.playing = true; aiSyncPlay(); aiRefreshCard(p); needsRender = true;
+  if (msg) toast(msg, 'info', 4200);
+}
+function aiRegen(p, text) {
+  const ch = aiFeedback(p, text);
+  if (ch.length) { aiCommit(p, 'Updated ' + p.label + ': ' + ch.join(', ') + '.'); return true; }
+  aiNextVariant(p); aiCommit(p, 'I could not tell exactly what to change, so I tried another variation of ' + p.label + '. You can also say things like “spins the wrong way”, “too fast”, “hinge on the other side” or “opens too far”.');
+  return false;
+}
+
+/* ---- window to ask the person a question ---- */
+function aiModal(o) {
+  let m = $('aiModal'); if (!m) { m = document.createElement('div'); m.id = 'aiModal'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="aim-card"><div class="aim-ic">${o.icon || '✨'}</div><h2>${aiEsc(o.title)}</h2>${o.text ? `<p>${o.text}</p>` : ''}
+    ${o.input ? `<input class="aim-in" placeholder="${aiEsc(o.input)}" maxlength="60" autocomplete="off" spellcheck="false">` : ''}
+    ${o.chips ? `<div class="aim-chips">${o.chips.map((c, i) => `<button data-c="${i}">${aiEsc(c.label)}</button>`).join('')}</div>` : ''}
+    <div class="aim-btns">${(o.buttons || []).map((b, i) => `<button class="${b.cls || ''}" data-b="${i}"><b>${aiEsc(b.label)}</b>${b.sub ? `<small>${aiEsc(b.sub)}</small>` : ''}</button>`).join('')}</div></div>`;
+  m.classList.add('on');
+  const close = () => m.classList.remove('on');
+  const inp = m.querySelector('.aim-in');
+  m.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const v = inp ? inp.value.trim() : ''; const def = o.buttons[+b.dataset.b]; if (def.needInput && !v) { inp.focus(); return; } close(); def.fn && def.fn(v); });
+  m.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { close(); o.chips[+b.dataset.c].fn(); });
+  if (inp) { inp.onkeydown = e => { if (e.key === 'Enter') { const d = o.buttons.find(b => b.needInput); if (d && inp.value.trim()) { close(); d.fn(inp.value.trim()); } } }; setTimeout(() => inp.focus(), 150); }
+  return close;
+}
+function aiAskPurpose() {
+  aiModal({ icon: '📦', title: 'What will you use this model for?', text: `<b>${aiEsc((currentAsset && currentAsset.name) || 'This model')}</b> is open. Pick one — you can change it later in the Simulation section.`,
+    buttons: [
+      { label: 'Storage', sub: 'Just keep it in my library. Libi AI stays off.', fn: () => { aiPurposeSet(aiId(), 'store'); AI.deep = false; aiRender(); } },
+      { label: 'Dive deeper', sub: 'Let Libi AI understand it, explore its parts and make simple animations.', cls: 'pri', fn: () => { aiPurposeSet(aiId(), 'deep'); aiStartDeep(); } },
+    ] });
+}
+function aiAskCategory(retry) {
+  aiModal({ icon: '🤔', title: retry ? 'I still don’t know that one' : 'What is this model?', text: retry ? 'Pick the closest kind from the list or describe it in a word or two. I’ll still look for common moving parts like wheels, doors and rotors.' : 'I couldn’t work out what this is from its shape and part names. Tell me and I’ll look for the right parts.',
+    input: 'e.g. helicopter, car, desk, windmill…',
+    chips: Object.entries(AI_CATS).slice(0, 12).map(([k, c]) => ({ label: c.label, fn: () => aiSetCategory(k) })),
+    buttons: [{ label: 'Tell Libi', cls: 'pri', needInput: true, fn: v => { const t = aiNormKeep(v); const k = Object.keys(AI_CATS).find(c => AI_CATS[c].re.test(t) || t.includes(c) || aiNormKeep(AI_CATS[c].label).includes(t)); if (k) aiSetCategory(k); else { AI.data.cat = null; AI.data.free = v; aiSaveData(); aiRender(); aiAskCategory(true); } } }, { label: 'Skip', sub: 'Look for parts anyway', fn: () => { AI.data.skipped = true; aiSaveData(); aiRender(); } }] });
+}
+function aiSetCategory(k) { aiResetPose(); AI.data.cat = k; AI.data.params = {}; aiSaveData(); aiStartDeep(true); }
+
+/* ---- start / render ---- */
+function aiStartDeep(afterCat) {
+  AI.deep = true; aiResetPose(); AI.sim.playing = false; AI.data = AI.data || aiLoadData();
+  try { aiAnalyze(); } catch (e) { logErr('aiAnalyze', e); toast('Libi AI could not analyse this model: ' + e.message); }
+  aiRender();
+  if (!AI.cat && !AI.data.skipped && !afterCat) setTimeout(() => aiAskCategory(false), 350);
+  else if (!AI.cat && !afterCat) { /* skipped: stay quiet */ }
+}
+function aiAfterShow() {
+  aiResetPose(); AI.parts = []; AI.unknown = []; AI.cat = null; AI.data = null; AI.sim.playing = false; AI.tour = null; aiHidePop(); aiTourUI();
+  const pur = aiPurposeGet()[aiId()];
+  AI.deep = pur === 'deep';
+  AI.data = aiLoadData();
+  if (AI.deep) aiStartDeep(); else aiRender();
+  if (!pur) setTimeout(() => { if (currentView === 'viewer' && currentModel && !aiPurposeGet()[aiId()]) aiAskPurpose(); }, 900);
+}
+const AI_ICON = { spin: '⟳', hinge: '↪', slide: '↔' };
+function aiKindText(P) { return P.kind === 'spin' ? `Spin · ${Math.round(P.rpm)} rpm · around ${P.axis.toUpperCase()}` : P.kind === 'hinge' ? `Swing · ${Math.round(P.angle)}° · hinge axis ${P.axis.toUpperCase()}` : `Slide · ${Math.round(P.dist * 100)}% · along ${P.axis.toUpperCase()}`; }
+function aiCardHTML(p, i) {
+  const P = p.P;
+  const ctl = P.kind === 'spin' ? `<div class="row lgrow"><label>Speed</label><input type="range" data-f="rpm" min="3" max="600" step="1" value="${Math.round(P.rpm)}"><span class="lgv">${Math.round(P.rpm)}</span></div>`
+    : P.kind === 'hinge' ? `<div class="row lgrow"><label>Angle</label><input type="range" data-f="angle" min="5" max="175" step="1" value="${Math.round(P.angle)}"><span class="lgv">${Math.round(P.angle)}°</span></div><div class="row lgrow"><label>Cycle</label><input type="range" data-f="dur" min="0.8" max="10" step="0.1" value="${P.dur}"><span class="lgv">${(+P.dur).toFixed(1)} s</span></div>`
+    : `<div class="row lgrow"><label>Distance</label><input type="range" data-f="dist" min="0.05" max="1.5" step="0.05" value="${P.dist}"><span class="lgv">${Math.round(P.dist * 100)}%</span></div><div class="row lgrow"><label>Cycle</label><input type="range" data-f="dur" min="0.8" max="10" step="0.1" value="${P.dur}"><span class="lgv">${(+P.dur).toFixed(1)} s</span></div>`;
+  return `<details class="aip" data-i="${i}"><summary><span class="aip-ic">${AI_ICON[P.kind]}</span><span class="aip-t"><b>${aiEsc(p.label)}</b><small>${aiKindText(P)}</small></span><span class="aip-src ${p.src}">${p.src === 'guess' ? 'guess' : p.src === 'user' ? 'you' : 'name'}</span><button class="aip-pl" title="Play / pause this part">${p.on ? '⏸' : '▶'}</button></summary>
+    <div class="aip-b">${ctl}
+      <div class="aip-row"><button data-a="rev">⇄ Reverse</button><select data-f="axis" title="Axis">${AXN.map(a => `<option value="${a}"${P.axis === a ? ' selected' : ''}>${a.toUpperCase()} axis</option>`).join('')}</select><button data-a="focus">Show</button></div>
+      <div class="aip-what"><b>What it is:</b> ${aiEsc(p.def.info)}<br><b>What it does:</b> ${aiEsc(p.def.fn)}</div>
+      <div class="aip-fb"><input placeholder="Not right? Tell Libi what’s wrong…" maxlength="140"><button data-a="fix">Fix</button></div>
+      <div class="aip-row"><button data-a="variant">Try another variation</button><button data-a="reset">Reset</button></div></div></details>`;
+}
+function aiRender() {
+  const box = $('aiBody'); if (!box) return;
+  if (!currentModel) { box.innerHTML = '<p class="hint">Open a model first.</p>'; return; }
+  const pur = aiPurposeGet()[aiId()];
+  if (!AI.deep) {
+    box.innerHTML = `<div class="aic"><div class="aic-ic">${pur === 'store' ? '📦' : '✨'}</div><b>${pur === 'store' ? 'Storage mode' : 'Libi AI'}</b><p>${pur === 'store' ? 'This model is just being stored, so Libi AI is off.' : 'Libi AI can recognise this model, explore its parts and make simple animations.'}</p><button class="btn primary" id="aiGo">Dive deeper</button></div>`;
+    $('aiGo').onclick = () => { aiPurposeSet(aiId(), 'deep'); aiStartDeep(); }; return;
+  }
+  const catTxt = AI.cat ? `<b>${aiEsc(AI_CATS[AI.cat].label)}</b> <em>${AI.catSrc === 'you' ? 'told by you' : Math.round(AI.conf * 100) + '% sure'}</em>` : '<b>Not sure yet</b>';
+  const catInfo = AI.cat ? `<p>${aiEsc(AI_CATS[AI.cat].info)}</p>` : '<p>Tell Libi what this is and it will look for the right parts.</p>';
+  box.innerHTML = `<div class="aic"><div class="aic-h"><span>Libi sees</span>${catTxt}</div>${catInfo}<div class="aic-btns"><button class="btn" id="aiWrong">${AI.cat ? 'Not right?' : 'Tell Libi'}</button><button class="btn" id="aiStore">Switch to storage</button></div></div>
+    <h3>Simulation</h3>
+    ${AI.parts.length ? `<div class="aip-bar"><button class="btn primary" id="aiPlayAll">${AI.sim.playing ? 'Pause all' : 'Play all'}</button><button class="btn" id="aiRst">Reset</button><button class="btn" id="aiTour">Explore parts</button></div>
+    <div class="row lgrow"><label>Speed</label><input type="range" id="aiMul" min="0.25" max="3" step="0.05" value="${AI.sim.mul}"><span class="lgv" id="aiMulV">${AI.sim.mul}×</span></div>
+    <div id="aiCards">${AI.parts.map((p, i) => aiCardHTML(p, i)).join('')}</div>
+    <p class="hint">Tip: click and hold on a moving part in the 3D view to see what it is.</p>`
+    : `<p class="hint">I could not find parts that can be animated${AI.cat ? '' : ' yet'}. Label a mesh below and I’ll animate it.</p><div class="aip-bar"><button class="btn" id="aiTour">Explore meshes</button></div>`}
+    ${AI.unknown.length ? `<details class="grp" data-g="aiunk"><summary>Unrecognised meshes (${AI.unknown.length})</summary><p class="hint">What is each one? Type a part name (wheel, door, propeller, drawer, lid…).</p><div id="aiUnk">${AI.unknown.slice(0, 20).map((n, i) => `<div class="aiu" data-i="${i}"><span title="${aiEsc(n.name)}">${aiEsc(n.name || '(unnamed mesh)')}</span><input placeholder="What is it?" maxlength="40"><button>Set</button></div>`).join('')}</div></details>` : ''}`;
+  $('aiWrong').onclick = () => aiAskCategory(false);
+  $('aiStore').onclick = () => { aiResetPose(); aiPurposeSet(aiId(), 'store'); AI.deep = false; AI.parts = []; aiRender(); };
+  const pa = $('aiPlayAll'); if (pa) pa.onclick = () => aiSetPlaying(!AI.sim.playing);
+  if ($('aiRst')) $('aiRst').onclick = () => { AI.sim.playing = false; aiResetPose(); aiSyncPlay(); };
+  if ($('aiTour')) $('aiTour').onclick = aiTourStart;
+  if ($('aiMul')) $('aiMul').oninput = e => { AI.sim.mul = +e.target.value; $('aiMulV').textContent = AI.sim.mul + '×'; };
+  box.querySelectorAll('.aip').forEach(d => aiBindCard(d));
+  box.querySelectorAll('.aiu').forEach(d => { const n = AI.unknown[+d.dataset.i]; const go = () => { const v = d.querySelector('input').value; if (v.trim()) aiLabelNode(n, v); }; d.querySelector('button').onclick = go; d.querySelector('input').onkeydown = e => { if (e.key === 'Enter') go(); }; d.querySelector('span').onclick = () => { scn.sel = n; rebuildHighlight(); focusNode(n); }; });
+}
+function aiLabelNode(n, text) {
+  const t = aiNorm(text); const def = AI_PARTS.find(p => p.re.test(t)) || AI_PARTS.find(p => t.includes(p.t) || aiNorm(p.label).includes(t));
+  if (!def) { toast('I do not know a moving part called “' + text + '” yet. Try: wheel, door, rotor, propeller, lid, drawer, gear, fan, hood, piston.', 'info', 5000); return; }
+  AI.data.types[aiNodeKey(n)] = def.t; aiSaveData(); const was = AI.sim.playing; aiResetPose(); aiAnalyze(); aiRender(); toast('Got it — ' + n.name + ' is a ' + def.label.toLowerCase() + '.', 'ok', 2800); if (was) aiSetPlaying(true);
+}
+function aiRefreshCard(p) {
+  const i = AI.parts.indexOf(p), d = document.querySelector(`.aip[data-i="${i}"]`); if (!d) return; const open = d.open;
+  const tmp = document.createElement('div'); tmp.innerHTML = aiCardHTML(p, i); const nd = tmp.firstElementChild; nd.open = open; d.replaceWith(nd); aiBindCard(nd); aiSyncPlay();
+}
+function aiBindCard(d) {
+  const p = AI.parts[+d.dataset.i];
+  d.addEventListener('toggle', () => { if (d.open) { scn.sel = p.nodes[0]; rebuildHighlight(); needsRender = true; } });
+  d.querySelector('.aip-pl').onclick = e => { e.preventDefault(); e.stopPropagation(); p.on = !p.on; if (p.on) AI.sim.playing = true; aiSyncPlay(); };
+  d.querySelectorAll('input[type=range][data-f]').forEach(r => r.oninput = () => { const f = r.dataset.f; p.P[f] = +r.value; r.nextElementSibling.textContent = f === 'angle' ? Math.round(r.value) + '°' : f === 'rpm' ? Math.round(r.value) : f === 'dist' ? Math.round(r.value * 100) + '%' : (+r.value).toFixed(1) + ' s'; if (f === 'angle' && p.P.kind === 'hinge') aiHingeSetup(p, p.P); AI.data.params[p.key] = JSON.parse(JSON.stringify(p.P)); aiSaveData(); const s = d.querySelector('summary small'); if (s) s.textContent = aiKindText(p.P); });
+  d.querySelector('select[data-f=axis]').onchange = e => { const P = p.P; P.axis = e.target.value; if (P.kind === 'hinge') { if (P.pa === P.axis) P.pa = AXN.find(a => a !== P.axis && a !== P.thin) || P.pa; P.thin = AXN.find(a => a !== P.axis && a !== P.pa); aiHingeSetup(p, P); } aiCommit(p); };
+  d.querySelector('[data-a=rev]').onclick = () => { p.P.dir = -(p.P.dir || 1); aiCommit(p); };
+  d.querySelector('[data-a=focus]').onclick = () => { scn.sel = p.nodes[0]; rebuildHighlight(); focusNode(p.nodes[0]); };
+  d.querySelector('[data-a=variant]').onclick = () => { aiNextVariant(p); aiCommit(p, 'Tried another variation of ' + p.label + '.'); };
+  d.querySelector('[data-a=reset]').onclick = () => { delete AI.data.params[p.key]; p.P = aiDefaults(p); aiSaveData(); aiCommit(p, 'Reset ' + p.label + '.'); };
+  const fb = d.querySelector('.aip-fb input'), fx = () => { if (fb.value.trim()) { aiRegen(p, fb.value); fb.value = ''; } };
+  d.querySelector('[data-a=fix]').onclick = fx; fb.onkeydown = e => { if (e.key === 'Enter') fx(); };
+}
+
+/* ---- tour through the parts ---- */
+function aiTourList() { const l = AI.parts.map(p => ({ node: p.nodes[0], part: p })); AI.unknown.slice(0, 12).forEach(n => l.push({ node: n })); return l; }
+function aiTourStart() { const l = aiTourList(); if (!l.length) { toast('No meshes to explore.', 'info'); return; } AI.tour = { list: l, i: 0 }; aiTourGo(0); }
+function aiTourGo(d) {
+  const T = AI.tour; if (!T) return; T.i = (T.i + d + T.list.length) % T.list.length; const it = T.list[T.i];
+  scn.sel = it.node; rebuildHighlight(); focusNode(it.node); aiTourUI();
+}
+function aiTourUI() {
+  let c = $('aiTourBar'); if (!c) { c = document.createElement('div'); c.id = 'aiTourBar'; document.body.appendChild(c); }
+  const T = AI.tour; if (!T) { c.classList.remove('on'); return; }
+  const it = T.list[T.i];
+  const body = it.part ? `<b>${aiEsc(it.part.label)}</b><span>${aiEsc(it.part.def.info)}</span>` : `<b>${aiEsc(it.node.name || 'Unnamed mesh')}</b><span>I’m not sure what this is.</span><span class="aiq"><input placeholder="What is it? (wheel, door…)" maxlength="40"><button>Set</button></span>`;
+  c.innerHTML = `<div class="aitb-n">${T.i + 1}/${T.list.length}</div><div class="aitb-t">${body}</div><div class="aitb-b"><button data-d="-1">‹</button><button data-d="1">›</button><button data-d="0">✕</button></div>`;
+  c.classList.add('on');
+  c.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; if (!d) { AI.tour = null; scn.sel = null; rebuildHighlight(); aiTourUI(); needsRender = true; } else aiTourGo(d); });
+  const q = c.querySelector('.aiq'); if (q) { const go = () => { const v = q.querySelector('input').value; if (v.trim()) { const n = it.node; aiLabelNode(n, v); const nl = aiTourList(); AI.tour = { list: nl, i: Math.max(0, nl.findIndex(x => x.node === n)) }; aiTourUI(); } }; q.querySelector('button').onclick = go; q.querySelector('input').onkeydown = e => { if (e.key === 'Enter') go(); }; }
+}
+
+/* ---- click and hold on a part: what is it? ---- */
+const aiRay = new THREE.Raycaster();
+function aiHidePop() { const p = $('aiPop'); if (p) p.classList.remove('on'); }
+function aiHold(x, y) {
+  if (!AI.deep || !currentModel || currentView !== 'viewer') return;
+  const r = renderer.domElement.getBoundingClientRect(); aiRay.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
+  const hits = aiRay.intersectObject(currentModel, true).filter(h => h.object.isMesh && !isOv(h.object) && h.object.visible);
+  if (!hits.length) return;
+  const obj = hits[0].object; let part = null; for (const p of AI.parts) if (p.nodes.some(n => { for (let c = obj; c; c = c.parent) if (c === n) return true; return false; })) { part = p; break; }
+  let pop = $('aiPop'); if (!pop) { pop = document.createElement('div'); pop.id = 'aiPop'; document.body.appendChild(pop); }
+  try { navigator.vibrate && navigator.vibrate(18); } catch {}
+  if (part) {
+    pop.innerHTML = `<div class="aipp-h"><span class="aip-ic">${AI_ICON[part.P.kind]}</span><b>${aiEsc(part.label)}</b><button class="aipp-x">✕</button></div>
+      <div class="aipp-s">${AI.cat ? aiEsc(AI_CATS[AI.cat].label) + ' · ' : ''}${part.src === 'guess' ? 'my best guess' : part.src === 'user' ? 'labelled by you' : 'recognised from its name'}</div>
+      <p><b>What it is</b>${aiEsc(part.def.info)}</p><p><b>What it does</b>${aiEsc(part.def.fn)}</p><p class="aipp-a">${aiKindText(part.P)}</p>
+      <div class="aipp-b"><button data-a="play">${part.on && AI.sim.playing ? 'Pause' : 'Play'}</button><button data-a="fix">Not quite right?</button></div>`;
+    pop.querySelector('[data-a=play]').onclick = () => { part.on = true; aiSetPlaying(!(part.on && AI.sim.playing)); aiHidePop(); };
+    pop.querySelector('[data-a=fix]').onclick = () => { aiHidePop(); const close = aiModal({ icon: '🛠', title: 'What is wrong with the ' + part.label.toLowerCase() + '?', text: 'Describe it in plain words, e.g. “it spins the wrong way”, “too fast”, “the hinge is on the other side”, “opens too far”.', input: 'Describe the problem…', buttons: [{ label: 'Fix it', cls: 'pri', needInput: true, fn: v => aiRegen(part, v) }, { label: 'Cancel' }] }); };
+  } else {
+    pop.innerHTML = `<div class="aipp-h"><b>${aiEsc(obj.name || 'Unnamed mesh')}</b><button class="aipp-x">✕</button></div><div class="aipp-s">Not recognised</div><p>I am not sure what this part is. Tell me and I’ll learn it for this model.</p><div class="aiq"><input placeholder="e.g. wheel, door, propeller" maxlength="40"><button>Set</button></div>`;
+    const go = () => { const v = pop.querySelector('.aiq input').value; if (v.trim()) { aiHidePop(); aiLabelNode(obj, v); } };
+    pop.querySelector('.aiq button').onclick = go; pop.querySelector('.aiq input').onkeydown = e => { if (e.key === 'Enter') go(); };
+  }
+  pop.querySelector('.aipp-x').onclick = aiHidePop;
+  pop.classList.add('on'); const w = pop.offsetWidth, h = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px'; pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, y - h - 18 < 8 ? y + 22 : y - h - 18)) + 'px';
+}
+(function aiHoldSetup() {
+  const el = renderer.domElement; let lp = null;
+  const cancel = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
+  el.addEventListener('pointerdown', e => { if (e.button > 0 || !AI.deep) return; cancel(); const x = e.clientX, y = e.clientY; lp = { x, y, t: setTimeout(() => { lp = null; aiHold(x, y); }, 520) }; });
+  el.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) cancel(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, cancel));
+  el.addEventListener('contextmenu', e => { if (AI.deep) e.preventDefault(); });
+  document.addEventListener('pointerdown', e => { const p = $('aiPop'); if (p && p.classList.contains('on') && !e.target.closest('#aiPop')) aiHidePop(); }, true);
+})();
+window.__ai = AI;
 
 /* ---------- installable app: service worker (only on a real https site such as GitHub Pages) ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) {

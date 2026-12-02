@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-AYV3Yj5IWGhymDQqeEaYFQi2xdsrF9FhXoucO0Tj9c8=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-Xw1acpE9RqgdfHCMtXjlosj0sF8Lg/eQVoDL5r0fFE8=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="7.3">
+<meta name="release" content="8.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -5476,7 +5476,7 @@ function aiFeedback(p, text) {
   if (has(/too fast|slow(er)? down|too quick|dizzy|blur|calm|slower/)) { if (P.kind === 'spin') P.rpm = Math.max(3, P.rpm * (much ? 0.3 : 0.55)); else P.dur = Math.min(12, (P.dur || 3) * (much ? 2.6 : 1.7)); ch.push('slowed it down'); }
   else if (has(/too slow|faster|speed up|sluggish|quicker|hurry/)) { if (P.kind === 'spin') P.rpm = Math.min(900, P.rpm * (much ? 3 : 1.8)); else P.dur = Math.max(0.6, (P.dur || 3) / (much ? 2.6 : 1.7)); ch.push('sped it up'); }
   if (has(/too (much|wide|far|big|large|long)|opens too|over.?rotat|goes too far|swings too/)) { if (P.kind === 'hinge') P.angle = Math.max(5, P.angle * 0.6); else if (P.kind === 'slide') P.dist = Math.max(0.05, P.dist * 0.6); ch.push('reduced the movement'); }
-  else if (has(/not enough|barely|too (little|small|narrow|short)|wider|open more|opens more|further|more open|opens a little|only slightly|doesn.?t open/)) { if (P.kind === 'hinge') P.angle = Math.min(175, P.angle * 1.5); else if (P.kind === 'slide') P.dist = Math.min(1.5, P.dist * 1.5); ch.push('increased the movement'); }
+  else if (has(/not enough|not (wide|big|far|open|long) enough|barely|too (little|small|narrow|short)|wider|open more|opens more|further|more open|opens a little|only slightly|doesn.?t open/)) { if (P.kind === 'hinge') P.angle = Math.min(175, P.angle * 1.5); else if (P.kind === 'slide') P.dist = Math.min(1.5, P.dist * 1.5); ch.push('increased the movement'); }
   const ax = t.match(/\b([xyz]) ?(axis|direction)|around (the )?([xyz])\b/); let setAx = null;
   if (ax) setAx = ax[1] || ax[4]; else if (has(/vertical|up and down|upright/)) setAx = 'y'; else if (has(/horizontal|sideways|side to side/)) setAx = 'x'; else if (has(/front to back|roll/)) setAx = 'z';
   if (setAx && AXN.includes(setAx) && P.kind !== 'slide') { P.axis = setAx; if (P.kind === 'hinge') { if (P.pa === setAx) P.pa = AXN.find(a => a !== setAx && a !== P.thin) || P.pa; } ch.push('now turns around ' + setAx.toUpperCase()); }

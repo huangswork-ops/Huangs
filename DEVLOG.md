@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v8.0 — Libi AI, Stage 1 (roadmap "V4")
+- New: purpose prompt (Storage / Dive deeper) per model; offline recognition of the model and its parts with a confidence figure and an ask-the-user fallback; Simulation section (spin, swing, slide) with per-part controls; click-and-hold info pop-up; mesh tour; plain-language "Not quite right?" regeneration; settings saved per model. See docs/PLAN-AI.md.
+- Rail: new "Sim" section (7 sections now).
+- Tested: helicopter FBX (recognised Helicopter 61%, main rotor, tail rotor, wheels, rotor spins), synthetic car (car 75%, hood and both doors swing outward from sensible hinges, wheels spin), pop-up on a part, feedback text changes direction and speed. Not tested: real touch long-press, models with no useful names beyond the ask-user prompt, heavy models.
+- Full diagnostics run for this major update: syntax, element-id audit, startup smoke test, desktop screenshots.
+
 ## v7.3 — Smart collections removed
 - Removed the "Smart collections" sidebar group, the "Smart collection from current search" menu item and the "Save as smart collection" filter button (judged confusing/pointless). Normal collections, tags and filters are unchanged. The unused code remains internally; old backups that contain smart collections still import without error.
 

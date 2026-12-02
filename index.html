@@ -719,7 +719,7 @@ html[data-lay=phone] .panel{max-height:min(42vh,380px)}
 .phead button:hover,.hudbar .bgrab:hover,.hudbar .bmin:hover{background:rgba(255,255,255,.1);color:#fff}
 .phead button svg,.hudbar .bgrab svg,.hudbar .bmin svg{width:14px;height:14px}
 .panel>.tabs{top:28px}
-.panel>h3.ptitle{display:none}
+.panel>h3.ptitle:not(.nhead){display:none}
 .panel .tabs{background:rgba(14,17,23,.9)}
 .panel.min{overflow:hidden;max-height:none!important;height:auto}
 .panel.min>*:not(.phead):not(.grip){display:none!important}
@@ -758,6 +758,8 @@ html[data-lay=phone] .ptt{text-align:center;padding-left:24px}
 html.orbiting .panel:not(.hidden),html.orbiting .statbar,html.orbiting .camdock{opacity:.32}
 html.orbiting .panel,html.orbiting .statbar,html.orbiting .camdock{pointer-events:none}
 .sbchip.sbopt{margin-left:2px}
+.panel{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.panel::-webkit-scrollbar{width:6px}.panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:3px}.panel::-webkit-scrollbar-track{background:transparent}
 </style>
 </head>
 <body class="in-lib">

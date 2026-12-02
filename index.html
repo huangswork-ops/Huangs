@@ -700,6 +700,9 @@ html[data-lay=compact] .sbchip span,html[data-lay=phone] .sbchip span{font-size:
 .lpanel .grp>summary{font-weight:600}
 html[data-lay=phone] .panel{max-height:min(42vh,380px)}
 @media (max-width:900px){html[data-lay=compact] .topbar .btn .lbl{display:none}}
+.tabs button:not(.on){padding-left:9px;padding-right:9px}
+.tabs{gap:2px}
+.pfoot .btn{flex:1;justify-content:center;white-space:nowrap}
 </style>
 </head>
 <body class="in-lib">
@@ -863,7 +866,7 @@ html[data-lay=phone] .panel{max-height:min(42vh,380px)}
   </div>
   <div class="tab" id="tab-mat">
     <h3 id="matHead">Materials</h3>
-    <div class="presets"><button class="btn" id="matMulti">Multi-select</button><button class="btn" id="matAll">Select all</button><button class="btn" id="matNone" disabled>Clear</button><button class="btn" id="matGraph" disabled title="Open the dependency viewer for the selected materials (or double-click a material)">Graph</button></div>
+    <div class="presets"><button class="btn" id="matMulti" title="Multi-select">Multi</button><button class="btn" id="matAll">All</button><button class="btn" id="matNone" disabled>Clear</button><button class="btn" id="matGraph" disabled title="Open the dependency viewer for the selected materials (or double-click a material)">Graph</button></div>
     <div class="isub" id="matSelInfo" style="margin:6px 0 8px"></div>
     <div class="ilist" id="matList"></div>
     <p class="hint">Tap to select · Ctrl/Shift multi-select · double-tap for dependencies.</p>
@@ -944,8 +947,8 @@ html[data-lay=phone] .panel{max-height:min(42vh,380px)}
     </div>
   </div>
   <div class="pfoot" id="pfoot" hidden>
-    <button class="btn primary" id="impTex" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Import textures</button>
-    <button class="btn primary" id="impMat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Import material</button>
+    <button class="btn primary" id="impTex" hidden title="Import textures"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Textures</button>
+    <button class="btn primary" id="impMat" hidden title="Import material"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Material</button>
   </div>
 </aside>
 
@@ -1692,9 +1695,9 @@ function renderMaterials() {
   const host = $('matList'); host.textContent = '';
   const n = inspect.mats.length, k = inspect.multi.size;
   const dup = dupMap();
-  $('matHead').textContent = `Materials · ${n} material${n === 1 ? '' : 's'} · ${inspect.meshCount} mesh${inspect.meshCount === 1 ? '' : 'es'}` + (dup.size ? ` · ${dup.size} duplicate${dup.size === 1 ? '' : 's'}` : '');
-  $('matSelInfo').textContent = k ? `${k} of ${n} selected` : (n > 1 ? 'Click to select · Ctrl/Cmd-click adds · Shift-click selects a range' : '');
-  $('matMulti').classList.toggle('on', inspect.multiMode); $('matMulti').textContent = inspect.multiMode ? 'Multi-select: on' : 'Multi-select';
+  $('matHead').textContent = `Materials · ${n}` + (dup.size ? ` · ${dup.size} dup` : '');
+  $('matSelInfo').textContent = k ? `${k} of ${n} selected` : '';
+  $('matMulti').classList.toggle('on', inspect.multiMode); $('matMulti').textContent = inspect.multiMode ? 'Multi ✓' : 'Multi';
   $('matAll').disabled = !n || k === n; $('matNone').disabled = !k; $('matGraph').disabled = !k;
   if (!n) { host.append(h('p', { class: 'hint', text: 'No model loaded.' })); return; }
   inspect.mats.forEach((it, i) => {

@@ -596,6 +596,7 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 #lgComp{margin-top:6px}
 @media (max-width:720px){#lgKeys{display:none}}
 #lgKeys{line-height:1.7}#lgKeys b{color:var(--text);font-weight:600}
+#lgRotBtn.on{border-color:var(--accent);background:rgba(110,168,255,.14)}
 </style>
 </head>
 <body class="in-lib">
@@ -789,8 +790,13 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
         <div class="lglist" id="lgList"></div>
         <div class="presets" id="lgAdd"></div>
         <div class="presets"><button class="btn" id="lgDirsBtn" title="Show or hide the direction arrows, beams and cones of the lights">Directions: on</button></div>
+        <div class="lgsub">Rotate whole rig</div>
+        <div class="row lgrow"><label for="lgRotY">Yaw</label><input type="range" id="lgRotY" min="-180" max="180" step="1" value="0"><span class="lgv" id="lgRotYV">0°</span></div>
+        <div class="row lgrow"><label for="lgRotX">Pitch</label><input type="range" id="lgRotX" min="-90" max="90" step="1" value="0"><span class="lgv" id="lgRotXV">0°</span></div>
+        <div class="row lgrow"><label for="lgRotZ">Roll</label><input type="range" id="lgRotZ" min="-180" max="180" step="1" value="0"><span class="lgv" id="lgRotZV">0°</span></div>
+        <div class="presets"><button class="btn" id="lgRotBtn" title="Show rotation rings in the viewport and drag them (E)">Rotate in view (E)</button><button class="btn" id="lgRotReset">Reset rotation</button></div>
         <div id="lgEdit"></div>
-        <p class="hint" id="lgKeys"><b>Del</b> delete · <b>Ctrl/Cmd+D</b> duplicate · <b>H</b> hide / show · <b>Arrows</b> aim (Shift bigger, Alt finer) · <b>PgUp/PgDn</b> distance · <b>Tab</b> next light · <b>Esc</b> deselect · <b>Ctrl/Cmd+Z</b> undo</p>
+        <p class="hint" id="lgKeys"><b>Del</b> delete · <b>Ctrl/Cmd+D</b> duplicate · <b>H</b> hide / show · <b>Arrows</b> aim (Shift bigger, Alt finer) · <b>PgUp/PgDn</b> distance · <b>E</b> rotate whole rig · <b>Tab</b> next light · <b>Esc</b> deselect · <b>Ctrl/Cmd+Z</b> undo</p>
       </div></div>
     </div>
     <div id="lgComp" hidden>
@@ -4353,7 +4359,7 @@ function cleanRig(r) {
       intensity: num(l.intensity, 0, 20, 1), az: num(l.az, -180, 180, 0), el: num(l.el, -90, 90, 45), dist: num(l.dist, 0.3, 8, 2), angle: num(l.angle, 3, 85, 35), pen: num(l.pen, 0, 1, 0.35),
       w: num(l.w, 0.05, 6, 1), hgt: num(l.hgt, 0.05, 6, 0.6), shadow: !!l.shadow };
   });
-  return { on: !!(r && r.on), ground: !(r && r.ground === false), markers: !(r && r.markers === false), move: !(r && r.move === false), amb: num(r && r.amb, 0, 1, 0), dirs: !(r && r.dirs === false), preset: r && typeof r.preset === 'string' && LPRESETS[r.preset] ? r.preset : '', lights };
+  return { on: !!(r && r.on), ground: !(r && r.ground === false), markers: !(r && r.markers === false), move: !(r && r.move === false), amb: num(r && r.amb, 0, 1, 0), dirs: !(r && r.dirs === false), rot: { x: num(r && r.rot && r.rot.x, -90, 90, 0), y: num(r && r.rot && r.rot.y, -180, 180, 0), z: num(r && r.rot && r.rot.z, -180, 180, 0) }, preset: r && typeof r.preset === 'string' && LPRESETS[r.preset] ? r.preset : '', lights };
 }
 var rig = cleanRig(null), rigSel = null, rigSaveT = 0;
 const rigGroup = new THREE.Group(); rigGroup.name = 'rig'; scene.add(rigGroup);
@@ -4367,7 +4373,8 @@ function rigGeo() {
   const s = curStats && curStats.size; if (!s) return { S: 1, c: new THREE.Vector3(0, 0.5, 0), r: 1 };
   return { S: Math.max(s.x, s.y, s.z) || 1, c: new THREE.Vector3(0, s.y / 2, 0), r: (s.length() / 2) || 1 };
 }
-const dirOf = l => { const az = THREE.MathUtils.degToRad(l.az), el = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(l.el, -89, 89)); return new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)); };
+const rigQ = () => new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(rig.rot.x), THREE.MathUtils.degToRad(rig.rot.y), THREE.MathUtils.degToRad(rig.rot.z), 'YXZ'));
+const dirOf = l => { const az = THREE.MathUtils.degToRad(l.az), el = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(l.el, -89, 89)); return new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).applyQuaternion(rigQ()); };
 const lightDist = (l, g) => (l.type === 'directional' ? 1.7 : l.dist) * g.S;
 const lightPos = (l, g) => g.c.clone().addScaledVector(dirOf(l), lightDist(l, g));
 function makeLightObj(l) {
@@ -4473,15 +4480,19 @@ function rebuildMarkers() {
   needsRender = true;
 }
 /* ---- move lights with a gizmo ---- */
-var tc = null, tcLoading = null; const tcProxy = new THREE.Object3D(); scene.add(tcProxy);
+var tc = null, tcLoading = null, rotGizmo = false; const tcProxy = new THREE.Object3D(), rotProxy = new THREE.Object3D(); scene.add(tcProxy); scene.add(rotProxy);
 async function ensureTC() {
   if (tc) return tc;
   if (!tcLoading) tcLoading = import('three/addons/controls/TransformControls.js').then(({ TransformControls }) => {
     tc = new TransformControls(camera, renderer.domElement); tc.setSize(0.75); tc.setMode('translate'); tc.getRaycaster().layers.enable(1);
     tc.traverse(o => o.layers.set(1)); markOv(tc, true); tc.raycast = () => {}; scene.add(tc);
-    tc.addEventListener('dragging-changed', e => { controls.enabled = !e.value; needsRender = true; if (!e.value) saveRigSoon(); });
+    tc.addEventListener('dragging-changed', e => { controls.enabled = !e.value; needsRender = true; if (!e.value) saveRigSoon(tc.object === rotProxy); });
     tc.addEventListener('objectChange', () => {
-      const l = rig.lights.find(x => x.id === rigSel); if (!l) return; const g = rigGeo(), v = tcProxy.position.clone().sub(g.c), d = v.length() || 1e-6;
+      if (tc.object === rotProxy) {
+        const e = new THREE.Euler().setFromQuaternion(rotProxy.quaternion, 'YXZ'), dg = THREE.MathUtils.radToDeg, r1 = v => Math.round(v * 10) / 10;
+        rig.rot = { x: Math.max(-90, Math.min(90, r1(dg(e.x)))), y: r1(dg(e.y)), z: r1(dg(e.z)) }; rig.lights.forEach(applyLight); rebuildMarkers(); syncRotUI(); needsRender = true; return;
+      }
+      const l = rig.lights.find(x => x.id === rigSel); if (!l) return; const g = rigGeo(), v = tcProxy.position.clone().sub(g.c).applyQuaternion(rigQ().invert()), d = v.length() || 1e-6;
       l.el = Math.round(THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(v.y / d, -1, 1))) * 10) / 10; l.az = Math.round(THREE.MathUtils.radToDeg(Math.atan2(v.x, v.z)) * 10) / 10;
       if (l.type !== 'directional') l.dist = Math.round(THREE.MathUtils.clamp(d / g.S, 0.3, 8) * 100) / 100;
       applyLight(l); rebuildMarkers(); syncEditorValues(); needsRender = true;
@@ -4492,12 +4503,22 @@ async function ensureTC() {
 }
 const lightTabActive = () => { const b = document.querySelector('.tabs .on'); return !!b && b.dataset.tab === 'light'; };
 async function syncTC() {
-  const l = rig.lights.find(x => x.id === rigSel), want = rig.on && rig.move && !!currentModel && lightTabActive() && l && l.type !== 'sky' && l.type !== 'ambient';
+  const l = rig.lights.find(x => x.id === rigSel), base = rig.on && !!currentModel && lightTabActive();
+  const wantRot = base && rotGizmo, want = wantRot || (base && rig.move && l && l.type !== 'sky' && l.type !== 'ambient');
   if (!want) { if (tc) { tc.detach(); const i = ov.meas.indexOf(tc); if (i >= 0) ov.meas.splice(i, 1); } needsRender = true; return; }
   await ensureTC(); if (!tc) return;
-  const g = rigGeo(); tcProxy.position.copy(lightPos(l, g)); tcProxy.updateMatrixWorld(true); tc.attach(tcProxy);
+  const g = rigGeo();
+  if (wantRot) { tc.setMode('rotate'); tc.setSize(1.05); rotProxy.position.copy(g.c); rotProxy.quaternion.copy(rigQ()); rotProxy.updateMatrixWorld(true); tc.attach(rotProxy); }
+  else { tc.setMode('translate'); tc.setSize(0.75); tcProxy.position.copy(lightPos(l, g)); tcProxy.updateMatrixWorld(true); tc.attach(tcProxy); }
   if (ov.meas.indexOf(tc) < 0) ov.meas.push(tc); needsRender = true;
 }
+/* ---- rotate the whole rig around the model (like a rotate tool) ---- */
+function syncRotUI() {
+  [['X', 'x'], ['Y', 'y'], ['Z', 'z']].forEach(([n, k]) => { const i = $('lgRot' + n); if (document.activeElement !== i) i.value = rig.rot[k]; $('lgRot' + n + 'V').textContent = Math.round(rig.rot[k]) + '°'; });
+  $('lgRotBtn').classList.toggle('on', rotGizmo);
+}
+function setRotGizmo(on) { rotGizmo = !!on && rig.on; syncRotUI(); syncTC(); rebuildMarkers(); }
+function rotateRig(k, v) { rig.rot[k] = v; rig.lights.forEach(applyLight); rebuildMarkers(); syncTC(); syncRotUI(); saveRigSoon(true); needsRender = true; }
 /* click a light marker to select it; click anywhere else in the viewport to deselect */
 renderer.domElement.addEventListener('pointerup', e => {
   if (!rig.on || !rig.markers || e.button !== 0 || !lightTabActive() || (tc && (tc.dragging || tc.axis)) || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
@@ -4508,8 +4529,8 @@ renderer.domElement.addEventListener('pointerup', e => {
 /* ---- persistence ---- */
 const DEFAULT_RIG_KEY = 'light.default';
 var presetLoading = false, undoSt = [], redoSt = [], rigCommitted = '', undoPending = false;
-function saveRigSoon() {
-  if (rig.preset && !presetLoading) { rig.preset = ''; const sp = $('lgPreset'); if (sp) sp.value = ''; }
+function saveRigSoon(keepPreset) {
+  if (rig.preset && !presetLoading && !keepPreset) { rig.preset = ''; const sp = $('lgPreset'); if (sp) sp.value = ''; }
   if (!undoPending) { undoSt.push(rigCommitted); if (undoSt.length > 60) undoSt.shift(); redoSt.length = 0; undoPending = true; }   // one undo step per burst of edits
   clearTimeout(rigSaveT); rigSaveT = setTimeout(() => { rigCommitted = JSON.stringify(rig); undoPending = false; if (!currentAsset) return; currentAsset.lighting = JSON.parse(rigCommitted); saveAsset(currentAsset); }, 500);
 }
@@ -4544,7 +4565,7 @@ const kelvinHex = K => {
 };
 var edInputs = {};
 function syncEditorValues() { const l = rig.lights.find(x => x.id === rigSel); if (!l) return; for (const [k, inp] of Object.entries(edInputs)) { if (inp.type === 'range' && document.activeElement !== inp) { inp.value = l[k]; if (inp._val) inp._val.textContent = inp._fmt(l[k]); } } }
-function selectLight(id) { rigSel = id; renderLighting(); rebuildMarkers(); syncTC(); }
+function selectLight(id) { if (id) rotGizmo = false; rigSel = id; renderLighting(); rebuildMarkers(); syncTC(); }
 function touchLight(l) { applyLight(l); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); saveRigSoon(); renderLightList(); needsRender = true; }
 function lgSlider(l, key, label, min, max, step, fmt) {
   const val = h('span', { class: 'lgv', text: fmt(l[key]) }), inp = h('input', { type: 'range', min, max, step, value: l[key], 'aria-label': label });
@@ -4567,7 +4588,7 @@ function renderLighting() {
   $('lgNote').textContent = ['unlit', 'matcap', 'normals'].includes(mode) ? 'The current render mode (' + mode + ') ignores lights. Switch to Studio, Clay or Textured in the View tab.' : (weak && mode !== 'clay' && mode !== 'ao') ? 'Rect lights only affect standard (PBR) materials. This model has other material types: switch the View tab to Clay, or use Point/Spot/Directional lights.' : '';
   $('lgNote').hidden = !$('lgNote').textContent;
   renderLightList(); const ed = $('lgEdit'); ed.textContent = ''; $('lgAmb').value = rig.amb; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%';
-  $('lgDirsBtn').classList.toggle('on', rig.dirs); $('lgDirsBtn').textContent = rig.dirs ? 'Directions: on' : 'Directions: off'; $('lgGround').checked = rig.ground; $('lgMarkers').checked = rig.markers; $('lgMove').checked = rig.move;
+  syncRotUI(); $('lgDirsBtn').classList.toggle('on', rig.dirs); $('lgDirsBtn').textContent = rig.dirs ? 'Directions: on' : 'Directions: off'; $('lgGround').checked = rig.ground; $('lgMarkers').checked = rig.markers; $('lgMove').checked = rig.move;
   const l = rig.lights.find(x => x.id === rigSel); if (!rig.on) return;
   if (!l) { ed.append(h('p', { class: 'hint', text: 'Click a light in the list or in the viewport to edit and move it. Click empty space to deselect.' })); return; }
   const name = h('input', { type: 'text', value: l.name, maxlength: '40', 'aria-label': 'Light name' }); name.oninput = () => { l.name = name.value.slice(0, 40) || LTYPES[l.type].label; renderLightList(); saveRigSoon(); };
@@ -4590,7 +4611,7 @@ function renderLighting() {
       h('button', { class: 'btn', title: 'Delete key', onclick: () => deleteLight(l.id) }, 'Delete'))));
 }
 function setRigOn(on) {
-  commitRig(); rig.on = on; if (on && !rig.lights.length) { rig.lights = LPRESETS.threepoint.lights(); rig.amb = LPRESETS.threepoint.amb; rig.preset = 'threepoint'; }
+  commitRig(); rig.on = on; if (!on) rotGizmo = false; if (on && !rig.lights.length) { rig.lights = LPRESETS.threepoint.lights(); rig.amb = LPRESETS.threepoint.amb; rig.preset = 'threepoint'; }
   if (!on) rigSel = null;
   applyRigAll(); renderLighting(); saveRigSoon(); commitRig();
 }
@@ -4605,7 +4626,8 @@ window.addEventListener('keydown', e => {
   else if (mod && k === 'y') { eat(); stepUndo(1); }
   else if (mod && k === 'd') { eat(); if (l) duplicateLight(l.id); }
   else if (!mod && (k === 'delete' || k === 'backspace')) { if (l) { eat(); deleteLight(l.id); } }
-  else if (k === 'escape') { if (rigSel) { e.stopPropagation(); selectLight(null); } }
+  else if (k === 'escape') { if (rotGizmo) { e.stopPropagation(); setRotGizmo(false); } else if (rigSel) { e.stopPropagation(); selectLight(null); } }
+  else if (!mod && k === 'e') { eat(); setRotGizmo(!rotGizmo); }
   else if (!mod && k === 'h') { if (l) { eat(); commitRig(); l.on = !l.on; touchLight(l); commitRig(); } }
   else if (!mod && k === 'tab') { if (rig.lights.length) { eat(); const i = rig.lights.findIndex(x => x.id === rigSel), n = rig.lights.length; selectLight(rig.lights[(i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + (e.shiftKey ? n - 1 : 1)) % n)].id); } }
   else if (l && !mod && ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'pageup', 'pagedown'].includes(k) && l.type !== 'sky' && l.type !== 'ambient') {
@@ -4667,6 +4689,9 @@ function initLightingUI() {
   $('lgOn').onchange = e => setRigOn(e.target.checked);
   const add = $('lgAdd'); Object.entries(LTYPES).forEach(([k, v]) => add.append(h('button', { class: 'btn', title: v.hint, onclick: () => { if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; } const l = newLight(k); if (rig.lights.some(x => x.name === l.name)) l.name = l.name + ' ' + (rig.lights.filter(x => x.type === k).length + 1); commitRig(); rig.lights.push(l); rigSel = l.id; applyRigAll(); renderLighting(); saveRigSoon(); commitRig(); } }, v.glyph + ' ' + v.label)));
   $('lgAmb').oninput = e => { rig.amb = +e.target.value; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%'; applyRigEnv(); saveRigSoon(); };
+  [['X', 'x'], ['Y', 'y'], ['Z', 'z']].forEach(([n, k]) => { $('lgRot' + n).oninput = e => rotateRig(k, +e.target.value); });
+  $('lgRotBtn').onclick = () => setRotGizmo(!rotGizmo);
+  $('lgRotReset').onclick = () => { commitRig(); rig.rot = { x: 0, y: 0, z: 0 }; rig.lights.forEach(applyLight); rebuildMarkers(); syncTC(); syncRotUI(); saveRigSoon(true); commitRig(); needsRender = true; };
   $('lgDirsBtn').onclick = () => { rig.dirs = !rig.dirs; renderLighting(); rebuildMarkers(); saveRigSoon(); };
   $('lgGround').onchange = e => { rig.ground = e.target.checked; updateCatcher(); saveRigSoon(); };
   $('lgMarkers').onchange = e => { rig.markers = e.target.checked; rebuildMarkers(); saveRigSoon(); };

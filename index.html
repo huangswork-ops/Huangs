@@ -3651,7 +3651,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   else { lastTap = now; tapXY = [e.clientX, e.clientY]; }
   // a click on empty viewport clears the selection; on phones a tap with nothing selected also closes the sheet
   const cleared = e.button === 0 && clearSelections();
-  if (!cleared && window.innerWidth <= 720 && !panel.classList.contains('hidden')) $('grip').click();
+  if (!cleared && window.innerWidth <= 720) { if (!panel.classList.contains('hidden')) $('grip').click(); if (!$('lpanel').classList.contains('hidden')) $('lgrip').click(); }
 });
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 controls.addEventListener('change', () => { needsRender = true; });

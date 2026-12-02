@@ -2,6 +2,11 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v2.3 — Notes in Tools, draggable/lockable pins, mobile fixes
+- Notes tab removed; the rich-text notes editor now lives at the bottom of the Tools panel.
+- Pins: hold the left button on a pin and drag it across the model surface; lock/unlock from the pin popup or the pin list (locked pins show a lock badge and can't be moved). Lock state is saved with the asset and in backups.
+- Mobile: fixed the Controls / Tools bottom sheets (desktop width and slide-away rules were leaking onto phones); tapping empty viewport closes either sheet; Tools sheet verified at 375x812.
+
 ## v2.2 — Dashboard rework, scrollable tabs, assistant-style Tools panel
 - Home: vault stats are now a slim strip under the hero (level + four stat tiles) in the Steam look instead of a boxed HUD; "Recently added" shelf and list removed; Format / Largest / Most complex cards sit at the bottom.
 - Panel tabs scroll sideways with the mouse wheel (also drag, with edge fades and auto-scroll to the active tab) so narrow panels can reach every tab.

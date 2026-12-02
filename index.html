@@ -658,6 +658,11 @@ html[data-lay=phone] .lpanel .row,html[data-lay=phone] #lgPanel .row{flex-wrap:w
 html[data-lay=phone] #stage{bottom:var(--bh,0px)}
 html[data-lay=compact] #stage{left:var(--lo,0px);right:var(--ro,0px)}
 html[data-lay=phone] .camdock{bottom:calc(var(--bh,0px) + max(8px,env(safe-area-inset-bottom)))}
+html[data-lay=compact] .panel,html[data-lay=phone] .panel{overflow-x:hidden}
+html[data-lay=compact] .panel .row{flex-wrap:wrap;row-gap:2px}
+html[data-lay=compact] .panel select{max-width:100%;min-width:0}
+html[data-lay=compact] .panel input[type=range]{flex:1 1 70px;width:auto;min-width:60px}
+html[data-lay=compact] .panel *{min-width:0}
 </style>
 </head>
 <body class="in-lib">

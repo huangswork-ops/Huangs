@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v8.1 — Smart texture import + one-click texture removal
+- Materials > Textures (and drag-and-drop onto the Materials panel) now reads file names (albedo/diffuse/basecolor, nrm, rough, gloss, metal, ao, emissive, opacity, height, packed ORM/ARM/MR, resolution and UDIM suffixes) and checks the pixels when a name is unclear.
+- Groups maps by material name, shows a review card per group, bakes DirectX normal flips and gloss-to-roughness inversion, keeps the best duplicate.
+- New slots: Opacity, Height, packed ORM / MR. Drop on a specific material row to force the target.
+- Remove textures: footer button (selected or all materials), per-slot x and "Remove all textures" in material details. Stored as a `clear` item so it persists with the asset; original file untouched.
+
 ## v8.0 — Libi AI, Stage 1 (roadmap "V4")
 - New: purpose prompt (Storage / Dive deeper) per model; offline recognition of the model and its parts with a confidence figure and an ask-the-user fallback; Simulation section (spin, swing, slide) with per-part controls; click-and-hold info pop-up; mesh tour; plain-language "Not quite right?" regeneration; settings saved per model. See docs/PLAN-AI.md.
 - Rail: new "Sim" section (7 sections now).

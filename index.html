@@ -654,6 +654,10 @@ html[data-lay=phone] .camdock{bottom:calc(var(--bh,0px) + max(8px,env(safe-area-
 html[data-lay=phone] .phandle{top:26%;width:18px;height:46px}
 html[data-lay=phone] .empty{bottom:calc(var(--bh,0px) + 20px)}
 html[data-lay=phone] .lpanel .row,html[data-lay=phone] #lgPanel .row{flex-wrap:wrap}
+/* the 3D canvas only occupies the free area, so the model is always fully visible and centred */
+html[data-lay=phone] #stage{bottom:var(--bh,0px)}
+html[data-lay=compact] #stage{left:var(--lo,0px);right:var(--ro,0px)}
+html[data-lay=phone] .camdock{bottom:calc(var(--bh,0px) + max(8px,env(safe-area-inset-bottom)))}
 </style>
 </head>
 <body class="in-lib">
@@ -3919,7 +3923,7 @@ function syncPanels() {
 }
 /** phones: shift the 3D view up so the model stays centred in the part of the screen the bottom sheet leaves free */
 function applyViewShift() {
-  const sh = isDesk() ? 0 : [panel, lpanel, $('lgPanel')].filter(p => p && !p.classList.contains('hidden')).reduce((m, p) => Math.max(m, p.offsetHeight), 0);
+  const sh = 0;   // the canvas itself now ends where the panels begin (see #stage rules), so no view offset is needed
   const w = renderer.domElement.clientWidth || window.innerWidth, hh = renderer.domElement.clientHeight || window.innerHeight;
   if (sh > 0 && hh > 0) camera.setViewOffset(w, hh, 0, Math.round(Math.min(sh, hh * 0.7) / 2), w, hh); else camera.clearViewOffset();
   camera.updateProjectionMatrix(); needsRender = true;

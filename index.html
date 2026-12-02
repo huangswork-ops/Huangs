@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-HK3f6kpcLFzVQ7KmkfWotY0qYjTLUVDZeZeF2iZkLcc=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-JACtZ4GfmLyEXcLBFh7wbd+k4ytVnyZ+wRFCr6gkX/M=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="7.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -889,7 +889,7 @@ html.rail-off[data-lay=desk] #panel,html.rail-off[data-lay=compact] #panel{right
 .aip{margin:6px 0;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
 .aip>summary{list-style:none;display:flex;align-items:center;gap:9px;padding:8px 10px;cursor:pointer}.aip>summary::-webkit-details-marker{display:none}
 .aip-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(88,160,255,.18);color:#8fc3ff;font-size:16px;flex:none}
-.aip-t{display:flex;flex-direction:column;min-width:0;flex:1}.aip-t b{font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aip-t small{font-size:10.5px;color:#8da4c4}
+.aip-t{display:flex;flex-direction:column;min-width:0;flex:1}.aip-t b{font-size:13px;color:#fff;line-height:1.2}.aip-t small{font-size:10.5px;color:#8da4c4}
 .aip-src{font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:#9fb4d2}.aip-src.guess{background:rgba(240,162,75,.2);color:#f0b46b}.aip-src.user{background:rgba(88,214,141,.18);color:#7fd6a2}
 .aip-pl{width:30px;height:30px;border-radius:50%;border:0;background:rgba(88,160,255,.25);color:#fff;cursor:pointer;font-size:12px}
 .aip-b{padding:2px 10px 10px}.aip-row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}.aip-row button,.aip-row select{padding:6px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#cfe0fa;font:12px system-ui,sans-serif;cursor:pointer}
@@ -5465,7 +5465,7 @@ function aiApply(p) {
 function aiResetPose() { AI.parts.forEach(p => { p.t = 0; p.rest.forEach(r => { r.n.position.copy(r.pos); r.n.quaternion.copy(r.quat); }); }); needsRender = true; }
 function aiUpdate(dt) { AI.parts.forEach(p => { if (!p.on) return; p.t += dt * AI.sim.mul; aiApply(p); }); }
 function aiSetPlaying(v) { AI.sim.playing = v; if (!v) { /* keep the pose */ } aiSyncPlay(); needsRender = true; }
-function aiSyncPlay() { const b = $('aiPlayAll'); if (b) { b.textContent = AI.sim.playing ? 'Pause all' : 'Play all'; b.classList.toggle('on', AI.sim.playing); } document.querySelectorAll('.aip .aip-pl').forEach(x => { const p = AI.parts[+x.closest('.aip').dataset.i]; x.textContent = p && p.on ? '⏸' : '▶'; }); }
+function aiSyncPlay() { const b = $('aiPlayAll'); if (b) { b.textContent = AI.sim.playing ? 'Pause all' : 'Play all'; } document.querySelectorAll('.aip .aip-pl').forEach(x => { const p = AI.parts[+x.closest('.aip').dataset.i]; x.textContent = p && p.on ? '⏸' : '▶'; }); }
 
 /* ---- "not quite right?": plain-language feedback fixes the animation ---- */
 function aiFeedback(p, text) {
@@ -5684,6 +5684,12 @@ function aiHold(x, y) {
   el.addEventListener('contextmenu', e => { if (AI.deep) e.preventDefault(); });
   document.addEventListener('pointerdown', e => { const p = $('aiPop'); if (p && p.classList.contains('on') && !e.target.closest('#aiPop')) aiHidePop(); }, true);
 })();
+AI.hold = aiHold;
+AI.probe = i => {   // screen point that lands on part i (used for testing)
+  const p = AI.parts[i]; if (!p) return null; const r = renderer.domElement.getBoundingClientRect();
+  for (let y = 0; y < r.height; y += 5) for (let x = 0; x < r.width; x += 5) { aiRay.setFromCamera(new THREE.Vector2(x / r.width * 2 - 1, -(y / r.height) * 2 + 1), camera); if (aiRay.intersectObject(p.nodes[0], true).length) return [Math.round(r.left + x), Math.round(r.top + y)]; }
+  return null;
+};
 window.__ai = AI;
 
 /* ---------- installable app: service worker (only on a real https site such as GitHub Pages) ---------- */

@@ -4522,10 +4522,12 @@ function stepUndo(dir) {
   const from = dir < 0 ? undoSt : redoSt, to = dir < 0 ? redoSt : undoSt; if (!from.length) return;
   clearTimeout(rigSaveT); undoPending = false; to.push(JSON.stringify(rig)); applyRigState(from.pop());
 }
-function deleteLight(id) { const l = rig.lights.find(x => x.id === id); if (!l) return; rig.lights = rig.lights.filter(x => x !== l); rigSel = null; applyRigAll(); renderLighting(); saveRigSoon(); }
+/** closes the current burst of edits so the next change becomes its own undo step */
+function commitRig() { clearTimeout(rigSaveT); rigCommitted = JSON.stringify(rig); undoPending = false; if (currentAsset) { currentAsset.lighting = JSON.parse(rigCommitted); saveAsset(currentAsset); } }
+function deleteLight(id) { const l = rig.lights.find(x => x.id === id); if (!l) return; commitRig(); rig.lights = rig.lights.filter(x => x !== l); rigSel = null; applyRigAll(); renderLighting(); saveRigSoon(); commitRig(); }
 function duplicateLight(id) {
   const l = rig.lights.find(x => x.id === id); if (!l) return; if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; }
-  const c = { ...l, id: uid(), name: (l.name + ' copy').slice(0, 40), az: Math.max(-180, Math.min(180, l.az + 25)) }; rig.lights.push(c); rigSel = c.id; applyRigAll(); renderLighting(); saveRigSoon();
+  commitRig(); const c = { ...l, id: uid(), name: (l.name + ' copy').slice(0, 40), az: Math.max(-180, Math.min(180, l.az + 25)) }; rig.lights.push(c); rigSel = c.id; applyRigAll(); renderLighting(); saveRigSoon(); commitRig();
 }
 function lightsReset() {
   clearTimeout(rigSaveT); rig = cleanRig(null); rigSel = null; undoSt = []; redoSt = []; undoPending = false; rigCommitted = JSON.stringify(rig); applyRigAll(); renderLighting();
@@ -4556,7 +4558,7 @@ function renderLightList() {
   const host = $('lgList'); if (!host) return; host.textContent = '';
   rig.lights.forEach(l => host.append(h('div', { class: 'lgi' + (l.id === rigSel ? ' sel' : '') + (l.on ? '' : ' off'), onclick: () => { if (rigSel !== l.id) selectLight(l.id); } },
     h('span', { class: 'lgg', text: LTYPES[l.type].glyph, style: `color:${l.type === 'sky' ? l.color : l.color}` }), h('span', { class: 'lgn', text: l.name, title: LTYPES[l.type].label }),
-    h('button', { class: 'x', title: l.on ? 'Turn this light off' : 'Turn this light on', 'aria-label': 'Toggle light', onclick: e => { e.stopPropagation(); l.on = !l.on; touchLight(l); } }, l.on ? '👁' : '⊘'))));
+    h('button', { class: 'x', title: l.on ? 'Turn this light off' : 'Turn this light on', 'aria-label': 'Toggle light', onclick: e => { e.stopPropagation(); commitRig(); l.on = !l.on; touchLight(l); commitRig(); } }, l.on ? '👁' : '⊘'))));
   if (!rig.lights.length) host.append(h('p', { class: 'hint', text: 'No lights yet. Add one below or pick a preset.' }));
 }
 function renderLighting() {
@@ -4589,11 +4591,11 @@ function renderLighting() {
       h('button', { class: 'btn', title: 'Delete key', onclick: () => deleteLight(l.id) }, 'Delete'))));
 }
 function setRigOn(on) {
-  rig.on = on; if (on && !rig.lights.length) { rig.lights = LPRESETS.threepoint.lights(); rig.amb = LPRESETS.threepoint.amb; rig.preset = 'threepoint'; }
+  commitRig(); rig.on = on; if (on && !rig.lights.length) { rig.lights = LPRESETS.threepoint.lights(); rig.amb = LPRESETS.threepoint.amb; rig.preset = 'threepoint'; }
   if (!on) rigSel = null;
-  applyRigAll(); renderLighting(); saveRigSoon();
+  applyRigAll(); renderLighting(); saveRigSoon(); commitRig();
 }
-function loadLightPreset(key) { const p = LPRESETS[key]; if (!p) return; presetLoading = true; rig.preset = key; rig.lights = p.lights(); rig.amb = p.amb == null ? 0 : p.amb; rigSel = null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); presetLoading = false; }
+function loadLightPreset(key) { const p = LPRESETS[key]; if (!p) return; commitRig(); presetLoading = true; rig.preset = key; rig.lights = p.lights(); rig.amb = p.amb == null ? 0 : p.amb; rigSel = null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); presetLoading = false; commitRig(); }
 /* ---- keyboard: the usual 3D-software shortcuts for the selected light ---- */
 var recording = false;
 window.addEventListener('keydown', e => {
@@ -4605,7 +4607,7 @@ window.addEventListener('keydown', e => {
   else if (mod && k === 'd') { eat(); if (l) duplicateLight(l.id); }
   else if (!mod && (k === 'delete' || k === 'backspace')) { if (l) { eat(); deleteLight(l.id); } }
   else if (k === 'escape') { if (rigSel) { e.stopPropagation(); selectLight(null); } }
-  else if (!mod && k === 'h') { if (l) { eat(); l.on = !l.on; touchLight(l); } }
+  else if (!mod && k === 'h') { if (l) { eat(); commitRig(); l.on = !l.on; touchLight(l); commitRig(); } }
   else if (!mod && k === 'tab') { if (rig.lights.length) { eat(); const i = rig.lights.findIndex(x => x.id === rigSel), n = rig.lights.length; selectLight(rig.lights[(i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + (e.shiftKey ? n - 1 : 1)) % n)].id); } }
   else if (l && !mod && ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'pageup', 'pagedown'].includes(k) && l.type !== 'sky' && l.type !== 'ambient') {
     eat(); const st = e.shiftKey ? 15 : e.altKey ? 1 : 5, ds = e.shiftKey ? 0.5 : e.altKey ? 0.02 : 0.1;
@@ -4664,7 +4666,7 @@ function initLightingUI() {
   const sel = $('lgPreset'); sel.append(h('option', { value: '', text: 'Custom' }), ...Object.entries(LGROUPS).map(([g, gl]) => h('optgroup', { label: gl }, ...Object.entries(LPRESETS).filter(([, v]) => v.g === g).map(([k, v]) => h('option', { value: k, text: v.label })))));
   sel.onchange = () => { if (sel.value) loadLightPreset(sel.value); };
   $('lgOn').onchange = e => setRigOn(e.target.checked);
-  const add = $('lgAdd'); Object.entries(LTYPES).forEach(([k, v]) => add.append(h('button', { class: 'btn', title: v.hint, onclick: () => { if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; } const l = newLight(k); if (rig.lights.some(x => x.name === l.name)) l.name = l.name + ' ' + (rig.lights.filter(x => x.type === k).length + 1); rig.lights.push(l); rigSel = l.id; applyRigAll(); renderLighting(); saveRigSoon(); } }, v.glyph + ' ' + v.label)));
+  const add = $('lgAdd'); Object.entries(LTYPES).forEach(([k, v]) => add.append(h('button', { class: 'btn', title: v.hint, onclick: () => { if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; } const l = newLight(k); if (rig.lights.some(x => x.name === l.name)) l.name = l.name + ' ' + (rig.lights.filter(x => x.type === k).length + 1); commitRig(); rig.lights.push(l); rigSel = l.id; applyRigAll(); renderLighting(); saveRigSoon(); commitRig(); } }, v.glyph + ' ' + v.label)));
   $('lgAmb').oninput = e => { rig.amb = +e.target.value; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%'; applyRigEnv(); saveRigSoon(); };
   $('lgDirsBtn').onclick = () => { rig.dirs = !rig.dirs; renderLighting(); rebuildMarkers(); saveRigSoon(); };
   $('lgGround').onchange = e => { rig.ground = e.target.checked; updateCatcher(); saveRigSoon(); };

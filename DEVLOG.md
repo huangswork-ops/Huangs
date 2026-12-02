@@ -2,6 +2,15 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v3.0 — Lighting tab (Unreal-style light rig)
+- New **Lighting** tab next to Textures. Master switch replaces the default headlight with your own rig; saved per asset (`asset.lighting`, included in backups) and used by screenshots.
+- Light types: Directional, Point, Spot (cone + softness), Rect (softbox), Sky (sky/ground colours), Ambient. Each has colour picker, temperature (K), intensity, azimuth/elevation/distance, shadows (directional/point/spot), duplicate/delete, on/off.
+- 8 presets (three-point, softbox, hero, dramatic, sunset, moonlight, neon, flat). Optional "use for new models" default rig.
+- Viewport markers + click to select + drag gizmo (TransformControls, lazy). Markers hidden in snapshots when helpers off.
+- Ground shadow catcher; ambient-reflection slider (environment/HDRI deliberately on hold).
+- Limits: ground shadow not shown in clay/AO/wire/normal/matcap; matcap/unlit/normals ignore lights; rect lights cast no shadows.
+- Next: Stage 3 (smart collections, turntable WebM using this rig, contact sheet).
+
 ## v2.3.4 — Mobile pass
 - Phones: the 3D view re-centres in the space above an open bottom sheet (model no longer hidden behind Controls/Tools); camera dock sits above the settings gear; pin note box no longer pops the keyboard automatically; "Tap the model to drop a pin" hint when the sheet closes.
 - Verified at 375x812: library grid, Home, open asset, camera dock, Controls and Tools sheets, Add pin + placement.

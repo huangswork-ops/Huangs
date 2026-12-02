@@ -4066,28 +4066,72 @@ const LTYPE_DEF = {
   sky: { intensity: 0.5, color: '#cfe3ff', color2: '#3a3226' }, ambient: { intensity: 0.2 },
 };
 const newLight = (type, over = {}) => ({ id: uid(), type, name: LTYPES[type].label, on: true, ...LDEF, ...LTYPE_DEF[type], ...over });
+const LGROUPS = { hero: 'Hero objects', map: 'Large scenes & maps', style: 'Stylised' };
 const LPRESETS = {
-  threepoint: { label: 'Three-point (key / fill / rim)', lights: () => [
+  threepoint: { g: 'hero', label: 'Three-point (key / fill / rim)', amb: 0.1, lights: () => [
     newLight('directional', { name: 'Key', az: 40, el: 40, intensity: 2.4, color: '#fff4e6', shadow: true }), newLight('directional', { name: 'Fill', az: -55, el: 20, intensity: 0.8, color: '#dbe7ff', shadow: false }),
     newLight('directional', { name: 'Rim', az: 170, el: 35, intensity: 1.8, color: '#ffffff', shadow: false }), newLight('sky', { intensity: 0.35 })] },
-  softbox: { label: 'Product softbox', lights: () => [
+  softbox: { g: 'hero', label: 'Product softbox', amb: 0.15, lights: () => [
     newLight('rect', { name: 'Top softbox', az: 0, el: 80, dist: 1.6, w: 1.6, hgt: 1.2, intensity: 2.2 }), newLight('rect', { name: 'Left softbox', az: -70, el: 15, dist: 1.8, w: 0.8, hgt: 1.2, intensity: 1.4 }),
     newLight('rect', { name: 'Right softbox', az: 70, el: 15, dist: 1.8, w: 0.8, hgt: 1.2, intensity: 1.4 }), newLight('ambient', { intensity: 0.18 })] },
-  hero: { label: 'Hero spotlight', lights: () => [
+  whitestudio: { g: 'hero', label: 'Clean white studio (even)', amb: 0.3, lights: () => [
+    newLight('sky', { name: 'Dome', intensity: 1, color: '#ffffff', color2: '#cfcfcf' }), newLight('directional', { name: 'Soft key', az: 30, el: 55, intensity: 1.4, shadow: true }),
+    newLight('rect', { name: 'Front card', az: 0, el: 10, dist: 2, w: 1.6, hgt: 1, intensity: 0.8 })] },
+  clamshell: { g: 'hero', label: 'Beauty clamshell', amb: 0.1, lights: () => [
+    newLight('rect', { name: 'Top', az: 0, el: 55, dist: 1.7, w: 1.5, hgt: 1, intensity: 2.2 }), newLight('rect', { name: 'Bottom fill', az: 0, el: -8, dist: 1.7, w: 1.5, hgt: 0.5, intensity: 0.9, color: '#fff0e8' }),
+    newLight('directional', { name: 'Hair rim', az: 180, el: 40, intensity: 1.4 })] },
+  hero: { g: 'hero', label: 'Hero spotlight', amb: 0.08, lights: () => [
     newLight('spot', { name: 'Hero', az: 25, el: 55, dist: 2.6, angle: 30, pen: 0.5, intensity: 3.2, color: '#fff2dd', shadow: true }), newLight('directional', { name: 'Back rim', az: 180, el: 25, intensity: 1.4, color: '#9ec3ff' }),
     newLight('ambient', { intensity: 0.1 })] },
-  dramatic: { label: 'Dramatic (low key)', lights: () => [
+  rim: { g: 'hero', label: 'Rim / edge light', amb: 0, lights: () => [
+    newLight('directional', { name: 'Rim L', az: -145, el: 25, intensity: 3.4, color: '#ffffff' }), newLight('directional', { name: 'Rim R', az: 145, el: 25, intensity: 3.4, color: '#bcd4ff' }),
+    newLight('directional', { name: 'Soft front', az: 0, el: 20, intensity: 0.35 }), newLight('ambient', { intensity: 0.05 })] },
+  showroom: { g: 'hero', label: 'Showroom (glossy / vehicles)', amb: 0.55, lights: () => [
+    newLight('rect', { name: 'Roof strip', az: 0, el: 78, dist: 1.5, w: 2.4, hgt: 0.6, intensity: 2.6 }), newLight('rect', { name: 'Left strip', az: -85, el: 12, dist: 1.7, w: 0.5, hgt: 1.5, intensity: 1.8 }),
+    newLight('rect', { name: 'Right strip', az: 85, el: 12, dist: 1.7, w: 0.5, hgt: 1.5, intensity: 1.8 }), newLight('sky', { intensity: 0.3 })] },
+  glow: { g: 'hero', label: 'Backlit glow', amb: 0.05, lights: () => [
+    newLight('point', { name: 'Back light', az: 180, el: 12, dist: 1.2, intensity: 3, color: '#ffc27a' }), newLight('sky', { intensity: 0.25, color: '#9fb6ff', color2: '#1a1a22' }),
+    newLight('directional', { name: 'Soft front', az: -20, el: 25, intensity: 0.5, color: '#b9c8ff' })] },
+  dramatic: { g: 'style', label: 'Dramatic (low key)', amb: 0, lights: () => [
     newLight('directional', { name: 'Side key', az: 80, el: 18, intensity: 3, color: '#ffe2c4', shadow: true }), newLight('directional', { name: 'Rim', az: -150, el: 30, intensity: 1.2, color: '#7fa8ff' }),
     newLight('ambient', { intensity: 0.04 })] },
-  sunset: { label: 'Warm sunset', lights: () => [
-    newLight('directional', { name: 'Sun', az: 65, el: 14, intensity: 3.2, color: '#ff9a4d', shadow: true }), newLight('sky', { intensity: 0.55, color: '#ffb48a', color2: '#3b2a3f' }),
-    newLight('directional', { name: 'Back fill', az: -120, el: 25, intensity: 0.6, color: '#7e8cff' })] },
-  moon: { label: 'Cool moonlight', lights: () => [
-    newLight('directional', { name: 'Moon', az: -50, el: 50, intensity: 1.6, color: '#a9c4ff', shadow: true }), newLight('sky', { intensity: 0.3, color: '#4a63a8', color2: '#10131c' })] },
-  neon: { label: 'Neon (magenta / cyan)', lights: () => [
+  cinematic: { g: 'style', label: 'Cinematic teal & orange', amb: 0.08, lights: () => [
+    newLight('directional', { name: 'Warm key', az: 50, el: 30, intensity: 2.8, color: '#ff9a4d', shadow: true }), newLight('directional', { name: 'Teal rim', az: -140, el: 25, intensity: 2.2, color: '#2bd0d0' }),
+    newLight('sky', { intensity: 0.25, color: '#2a8a96', color2: '#14100c' })] },
+  scifi: { g: 'style', label: 'Sci-fi blue', amb: 0.05, lights: () => [
+    newLight('point', { name: 'Cyan', az: -50, el: 20, dist: 1.4, intensity: 2.8, color: '#27c8ff' }), newLight('spot', { name: 'Top blue', az: 10, el: 75, dist: 2.2, angle: 38, pen: 0.7, intensity: 2.4, color: '#5a7bff', shadow: true }),
+    newLight('point', { name: 'Magenta edge', az: 150, el: 15, dist: 1.4, intensity: 1.8, color: '#ff2fb0' })] },
+  neon: { g: 'style', label: 'Neon (magenta / cyan)', amb: 0.05, lights: () => [
     newLight('point', { name: 'Magenta', az: -60, el: 25, dist: 1.5, intensity: 2.6, color: '#ff2fd0' }), newLight('point', { name: 'Cyan', az: 70, el: 20, dist: 1.5, intensity: 2.6, color: '#27e1ff' }),
     newLight('ambient', { intensity: 0.06, color: '#6a5cff' })] },
-  flat: { label: 'Flat / even', lights: () => [newLight('sky', { intensity: 0.9, color: '#ffffff', color2: '#b9b9b9' }), newLight('directional', { name: 'Soft key', az: 30, el: 55, intensity: 1.2 })] },
+  horror: { g: 'style', label: 'Spooky under-light', amb: 0, lights: () => [
+    newLight('spot', { name: 'Under', az: 15, el: -35, dist: 2.2, angle: 38, pen: 0.6, intensity: 3, color: '#9fe870', shadow: true }), newLight('ambient', { intensity: 0.03, color: '#304060' })] },
+  moon: { g: 'style', label: 'Cool moonlight', amb: 0.05, lights: () => [
+    newLight('directional', { name: 'Moon', az: -50, el: 50, intensity: 1.6, color: '#a9c4ff', shadow: true }), newLight('sky', { intensity: 0.3, color: '#4a63a8', color2: '#10131c' })] },
+  sunset: { g: 'style', label: 'Warm sunset', amb: 0.1, lights: () => [
+    newLight('directional', { name: 'Sun', az: 65, el: 14, intensity: 3.2, color: '#ff9a4d', shadow: true }), newLight('sky', { intensity: 0.55, color: '#ffb48a', color2: '#3b2a3f' }),
+    newLight('directional', { name: 'Back fill', az: -120, el: 25, intensity: 0.6, color: '#7e8cff' })] },
+  flat: { g: 'style', label: 'Flat / even', amb: 0.2, lights: () => [newLight('sky', { intensity: 0.9, color: '#ffffff', color2: '#b9b9b9' }), newLight('directional', { name: 'Soft key', az: 30, el: 55, intensity: 1.2 })] },
+  mapnoon: { g: 'map', label: 'Map: midday sun', amb: 0.1, lights: () => [
+    newLight('directional', { name: 'Sun', az: 30, el: 62, intensity: 3, color: '#fff6e8', shadow: true }), newLight('sky', { intensity: 0.7, color: '#bfd9ff', color2: '#7a6a55' })] },
+  mapgolden: { g: 'map', label: 'Map: golden hour (long shadows)', amb: 0.1, lights: () => [
+    newLight('directional', { name: 'Low sun', az: 80, el: 10, intensity: 3.4, color: '#ffa552', shadow: true }), newLight('sky', { intensity: 0.5, color: '#ffc9a0', color2: '#3b2a2a' }),
+    newLight('directional', { name: 'Cool fill', az: -100, el: 30, intensity: 0.35, color: '#8aa0ff' })] },
+  mapovercast: { g: 'map', label: 'Map: overcast (soft)', amb: 0.2, lights: () => [
+    newLight('sky', { intensity: 1.1, color: '#e6ecf5', color2: '#8d8d8d' }), newLight('directional', { name: 'Diffuse sun', az: 20, el: 70, intensity: 0.9 })] },
+  mapdawn: { g: 'map', label: 'Map: sunrise haze', amb: 0.1, lights: () => [
+    newLight('directional', { name: 'Sunrise', az: -70, el: 8, intensity: 2.6, color: '#ffc89a', shadow: true }), newLight('sky', { intensity: 0.6, color: '#ffd8c0', color2: '#4a3a4a' })] },
+  mapnight: { g: 'map', label: 'Map: night city', amb: 0.05, lights: () => [
+    newLight('directional', { name: 'Moon', az: -30, el: 45, intensity: 0.9, color: '#8fb0ff', shadow: true }), newLight('sky', { intensity: 0.35, color: '#33427a', color2: '#0a0c14' }),
+    newLight('point', { name: 'Warm A', az: 0, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' }), newLight('point', { name: 'Warm B', az: 120, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' }),
+    newLight('point', { name: 'Warm C', az: -120, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' })] },
+  mapsurvey: { g: 'map', label: 'Map: top-down survey (no shadows)', amb: 0.2, lights: () => [
+    newLight('directional', { name: 'Overhead', az: 0, el: 88, intensity: 2.4 }), newLight('sky', { intensity: 0.8, color: '#ffffff', color2: '#cccccc' })] },
+  mapstorm: { g: 'map', label: 'Map: storm break (spot of light)', amb: 0.05, lights: () => [
+    newLight('spot', { name: 'Sun break', az: 20, el: 60, dist: 3, angle: 22, pen: 0.8, intensity: 4, color: '#fff0d0', shadow: true }), newLight('sky', { intensity: 0.3, color: '#7d8ba3', color2: '#2a2d33' })] },
+  interior: { g: 'map', label: 'Interior / building', amb: 0.1, lights: () => [
+    newLight('point', { name: 'Ceiling lamp', az: 0, el: 80, dist: 0.3, intensity: 2.2, color: '#ffd9a0', shadow: true }), newLight('rect', { name: 'Window', az: 90, el: 30, dist: 1.2, w: 1.2, hgt: 1, intensity: 2, color: '#d7e6ff' }),
+    newLight('sky', { intensity: 0.4 })] },
 };
 function cleanRig(r) {
   const num = (v, a, b, d) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(b, Math.max(a, +v)) : d), col = (v, d) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d);
@@ -4111,7 +4155,7 @@ function rigGeo() {
   const s = curStats && curStats.size; if (!s) return { S: 1, c: new THREE.Vector3(0, 0.5, 0), r: 1 };
   return { S: Math.max(s.x, s.y, s.z) || 1, c: new THREE.Vector3(0, s.y / 2, 0), r: (s.length() / 2) || 1 };
 }
-const dirOf = l => { const az = THREE.MathUtils.degToRad(l.az), el = THREE.MathUtils.degToRad(l.el); return new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)); };
+const dirOf = l => { const az = THREE.MathUtils.degToRad(l.az), el = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(l.el, -89, 89)); return new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)); };
 const lightDist = (l, g) => (l.type === 'directional' ? 3 : l.dist) * g.S;
 const lightPos = (l, g) => g.c.clone().addScaledVector(dirOf(l), lightDist(l, g));
 function makeLightObj(l) {
@@ -4150,7 +4194,7 @@ function applyLight(l) {
   if (o.shadow) {
     const sh = o.shadow, want = !!l.shadow; o.castShadow = want && rig.on && l.on;
     if (want) {
-      sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? 1024 : 2048; if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
+      sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? 1024 : l.type === 'directional' ? 4096 : 2048; if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
       const cam = sh.camera;
       if (l.type === 'directional') { const r = g.r * 1.2; cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = Math.max(g.S * 0.01, D - r * 1.3); cam.far = D + r * 1.3; }
       else { cam.near = Math.max(g.S * 0.02, D - g.r * 1.3); cam.far = D + g.r * 2; }
@@ -4200,7 +4244,7 @@ function rebuildMarkers() {
     } else if (l.type === 'point') {
       add(new THREE.Mesh(new THREE.SphereGeometry(u, 16, 12), mat)); if (sel) add(new THREE.Mesh(new THREE.SphereGeometry(u * 2, 16, 10), new THREE.MeshBasicMaterial({ color: tint, wireframe: true, toneMapped: false, transparent: true, opacity: 0.35 })));
     } else if (l.type === 'spot') {
-      const len = sel ? pos.distanceTo(g.c) : u * 3.5, rad = len * Math.tan(THREE.MathUtils.degToRad(l.angle)), cone = new THREE.ConeGeometry(rad, len, 24, 1, true); cone.translate(0, -len / 2, 0); cone.rotateX(-Math.PI / 2);
+      const len = sel ? Math.min(pos.distanceTo(g.c), g.S * 0.9) : u * 3.5, rad = len * Math.tan(THREE.MathUtils.degToRad(l.angle)), cone = new THREE.ConeGeometry(rad, len, 24, 1, true); cone.translate(0, -len / 2, 0); cone.rotateX(-Math.PI / 2);
       add(new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: sel ? 0xffffff : tint, wireframe: true, toneMapped: false, transparent: true, opacity: alpha * (sel ? 0.45 : 0.9) }))); add(new THREE.Mesh(new THREE.SphereGeometry(u * 0.55, 12, 8), mat));
     } else if (l.type === 'rect') {
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(l.w * g.S, l.hgt * g.S), new THREE.MeshBasicMaterial({ color: sel ? 0xffffff : tint, side: THREE.DoubleSide, toneMapped: false, transparent: true, opacity: alpha * 0.28 })); add(pl);
@@ -4284,7 +4328,8 @@ function renderLightList() {
 function renderLighting() {
   if (!$('lgBody')) return; $('lgOn').checked = rig.on; $('lgBody').hidden = !rig.on; edInputs = {};
   const hasModel = !!currentModel; $('lgNone').hidden = hasModel; $('lgMaster').hidden = !hasModel;
-  const mode = $('preset') ? $('preset').value : 'studio'; $('lgNote').textContent = ['unlit', 'matcap', 'normals'].includes(mode) ? 'The current render mode (' + mode + ') ignores lights. Switch to Studio, Clay or Textured in the View tab.' : '';
+  const mode = $('preset') ? $('preset').value : 'studio'; const hasRect = rig.on && rig.lights.some(x => x.type === 'rect' && x.on); let weak = false; if (hasRect && currentModel) currentModel.traverse(c => { if (c.isMesh && !isOv(c)) [].concat(c.material).forEach(m => { if (m && !(m.isMeshStandardMaterial)) weak = true; }); });
+  $('lgNote').textContent = ['unlit', 'matcap', 'normals'].includes(mode) ? 'The current render mode (' + mode + ') ignores lights. Switch to Studio, Clay or Textured in the View tab.' : (weak && mode !== 'clay' && mode !== 'ao') ? 'Rect lights only affect standard (PBR) materials. This model has other material types: switch the View tab to Clay, or use Point/Spot/Directional lights.' : '';
   $('lgNote').hidden = !$('lgNote').textContent;
   renderLightList(); const ed = $('lgEdit'); ed.textContent = ''; $('lgAmb').value = rig.amb; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%';
   $('lgGround').checked = rig.ground; $('lgMarkers').checked = rig.markers; $('lgMove').checked = rig.move;
@@ -4313,9 +4358,9 @@ function setRigOn(on) {
   if (on && !rigSel && rig.lights.length) rigSel = rig.lights[0].id;
   applyRigAll(); renderLighting(); saveRigSoon();
 }
-function loadLightPreset(key) { const p = LPRESETS[key]; if (!p) return; rig.lights = p.lights(); rigSel = rig.lights[0] ? rig.lights[0].id : null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); }
+function loadLightPreset(key) { const p = LPRESETS[key]; if (!p) return; rig.lights = p.lights(); rig.amb = p.amb == null ? 0 : p.amb; rigSel = rig.lights[0] ? rig.lights[0].id : null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); }
 function initLightingUI() {
-  const sel = $('lgPreset'); sel.append(h('option', { value: '', text: 'Choose a preset…' }), ...Object.entries(LPRESETS).map(([k, v]) => h('option', { value: k, text: v.label })));
+  const sel = $('lgPreset'); sel.append(h('option', { value: '', text: 'Choose a preset…' }), ...Object.entries(LGROUPS).map(([g, gl]) => h('optgroup', { label: gl }, ...Object.entries(LPRESETS).filter(([, v]) => v.g === g).map(([k, v]) => h('option', { value: k, text: v.label })))));
   sel.onchange = () => { if (sel.value) loadLightPreset(sel.value); sel.value = ''; };
   $('lgOn').onchange = e => setRigOn(e.target.checked);
   const add = $('lgAdd'); Object.entries(LTYPES).forEach(([k, v]) => add.append(h('button', { class: 'btn', title: v.hint, onclick: () => { if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; } const l = newLight(k); if (rig.lights.some(x => x.name === l.name)) l.name = l.name + ' ' + (rig.lights.filter(x => x.type === k).length + 1); rig.lights.push(l); rigSel = l.id; applyRigAll(); renderLighting(); saveRigSoon(); } }, v.glyph + ' ' + v.label)));

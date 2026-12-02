@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## Diagnostics run (after v5.0, major redesign)
+- Static: node --check OK, element-id audit OK, startup-check TOP-LEVEL OK (known stub-only FAIL lines for frame/loadSample).
+- Live (built-in browser, GitHub source): all 5 library assets opened; all 5 tabs, face/edge/vertex chips and the options popover exercised on each: 0 console errors, 0 unhandled rejections.
+- Layouts checked: 375x812, 812x375 (earlier), 768x1024 (earlier), 809 wide, 1280x800.
+- Found/fixed during the run: edge chip drag start on button grip; stuck pointer capture; Notes heading hidden; phone half-width stats truncation.
+- Not testable here: real touch gestures, real-device install/update of the PWA, tool mouse-drag was unreliable (drag logic verified with synthetic pointer events).
+- Diagnostics counter reset to 0.
+
 ## v5.0 — HUD redesign (floating windows)
 - Research note: gameuidatabase.com blocks automated access (robots), so I used general game-HUD / 3D-viewer patterns instead: non-diegetic overlays that stay small, glass panels over the scene, icon-first controls, UI that gets out of the way.
 - Side panels are now slim glass windows floating over a full-size model: drag by the header, minimise (–), close (x), double-click header to reset. Position and minimised state are remembered (localStorage hud.pos / hud.min).

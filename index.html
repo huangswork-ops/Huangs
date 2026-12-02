@@ -4521,11 +4521,19 @@ function setRotGizmo(on) { rotGizmo = !!on && rig.on; syncRotUI(); syncTC(); reb
 function rotateRig(k, v) { rig.rot[k] = v; rig.lights.forEach(applyLight); rebuildMarkers(); syncTC(); syncRotUI(); saveRigSoon(true); needsRender = true; }
 /* click a light marker to select it; click anywhere else in the viewport to deselect */
 renderer.domElement.addEventListener('pointerup', e => {
-  if (!rig.on || !rig.markers || e.button !== 0 || !lightTabActive() || (tc && (tc.dragging || tc.axis)) || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
+  if (!rig.on || e.button !== 0 || !lightTabActive() || (tc && (tc.dragging || tc.axis)) || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
   const r = renderer.domElement.getBoundingClientRect(), g = rigGeo(); let best = null, bd = 26; const v = new THREE.Vector3();
-  rig.lights.forEach(l => { if (l.type === 'sky' || l.type === 'ambient') return; v.copy(lightPos(l, g)).project(camera); if (v.z > 1) return; const d = Math.hypot((v.x * 0.5 + 0.5) * r.width + r.left - e.clientX, (-v.y * 0.5 + 0.5) * r.height + r.top - e.clientY); if (d < bd) { bd = d; best = l; } });
-  if (best) { if (best.id !== rigSel) selectLight(best.id); } else if (rigSel) selectLight(null);
+  if (rig.markers) rig.lights.forEach(l => { if (l.type === 'sky' || l.type === 'ambient') return; v.copy(lightPos(l, g)).project(camera); if (v.z > 1) return; const d = Math.hypot((v.x * 0.5 + 0.5) * r.width + r.left - e.clientX, (-v.y * 0.5 + 0.5) * r.height + r.top - e.clientY); if (d < bd) { bd = d; best = l; } });
+  if (best) { if (best.id !== rigSel || rotGizmo) selectLight(best.id); } else { if (rotGizmo) setRotGizmo(false); if (rigSel) selectLight(null); }
 });
+/* clicking blank space in the Lights panel or the Lighting tab clears the selection and leaves rotate mode */
+function blankClear(e) {
+  if (e.target.closest('.lgi,button,select,input,label,a,summary,textarea,.sw2,.cpop,.colorpop,[role=dialog]')) return;
+  if (rotGizmo) setRotGizmo(false); if (rigSel) selectLight(null);
+}
+$('lgPanel').addEventListener('click', blankClear); $('tab-light').addEventListener('click', blankClear);
+/* ...and blank space in the Tools panel leaves measure / pin mode */
+$('lpanel').addEventListener('click', e => { if (!e.target.closest('button,select,input,label,a,summary,textarea,.trow,.pinrow,[contenteditable],.rtb,.rte,#measList,#pinList') && toolMode) setTool(null); });
 /* ---- persistence ---- */
 const DEFAULT_RIG_KEY = 'light.default';
 var presetLoading = false, undoSt = [], redoSt = [], rigCommitted = '', undoPending = false;

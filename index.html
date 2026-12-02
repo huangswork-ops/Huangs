@@ -590,6 +590,7 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 .dgpin.out{right:-6px}.dgpin.in{left:-6px}.dgrow .dgpin{position:absolute;left:-6px;top:50%}
 .dgn.mesh{display:flex;align-items:center;padding:0 12px;height:40px;box-sizing:border-box}
 .dghint{padding:7px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);background:#151821}
+#lgAdd,.lpanel .presets{flex-wrap:wrap}
 </style>
 </head>
 <body class="in-lib">
@@ -4276,7 +4277,7 @@ function rigGeo() {
   return { S: Math.max(s.x, s.y, s.z) || 1, c: new THREE.Vector3(0, s.y / 2, 0), r: (s.length() / 2) || 1 };
 }
 const dirOf = l => { const az = THREE.MathUtils.degToRad(l.az), el = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(l.el, -89, 89)); return new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)); };
-const lightDist = (l, g) => (l.type === 'directional' ? 3 : l.dist) * g.S;
+const lightDist = (l, g) => (l.type === 'directional' ? 1.7 : l.dist) * g.S;
 const lightPos = (l, g) => g.c.clone().addScaledVector(dirOf(l), lightDist(l, g));
 function makeLightObj(l) {
   switch (l.type) {

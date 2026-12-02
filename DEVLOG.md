@@ -2,6 +2,9 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v3.2.2 — View > Scene group moved into Composition
+- The View tab's Scene group (Grid, Axes, Auto-rotate, Rotation speed) now lives under Composition in the Lighting tab, above the turntable controls. Behaviour unchanged.
+
 ## v3.2.1 — Lighting tab headings
 - Removed the extra "Composition" heading above Scene; the turntable section is now titled "Composition".
 

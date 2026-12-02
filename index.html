@@ -715,12 +715,6 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
     <div class="row"><label>Background</label>
       <div id="bgSw"></div></div>
   </details>
-  <details class="grp" data-g="scene"><summary>Scene</summary>
-    <div class="row"><label>Grid</label><span class="sw2"><input type="checkbox" id="grid" checked><i></i></span></div>
-    <div class="row"><label>Axes</label><span class="sw2"><input type="checkbox" id="axes"><i></i></span></div>
-    <div class="row"><label>Auto-rotate</label><span class="sw2"><input type="checkbox" id="rotate"><i></i></span></div>
-    <div class="row"><label for="rotSpeed">Rotation speed</label><input type="range" id="rotSpeed" min="0.2" max="8" step="0.1" value="1.5"></div>
-  </details>
   <details class="grp" data-g="topo"><summary>Topology</summary>
     <div class="presets"><button class="btn" id="pEdges">Edges only</button><button class="btn" id="pVerts">Vertices only</button><button class="btn" id="pReset">Reset</button></div>
     <div class="row"><label>Show surface</label><span class="sw2"><input type="checkbox" id="surf" checked><i></i></span></div>
@@ -809,6 +803,12 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
         <div class="presets"><button class="btn" id="lgDefault" title="Use this rig for any model that has no lighting of its own">Use for new models</button><button class="btn" id="lgClearDefault">Clear default</button></div>
       </div>
       <div class="lgsub">Composition</div>
+  <details class="grp" data-g="scene"><summary>Scene</summary>
+    <div class="row"><label>Grid</label><span class="sw2"><input type="checkbox" id="grid" checked><i></i></span></div>
+    <div class="row"><label>Axes</label><span class="sw2"><input type="checkbox" id="axes"><i></i></span></div>
+    <div class="row"><label>Auto-rotate</label><span class="sw2"><input type="checkbox" id="rotate"><i></i></span></div>
+    <div class="row"><label for="rotSpeed">Rotation speed</label><input type="range" id="rotSpeed" min="0.2" max="8" step="0.1" value="1.5"></div>
+  </details>
       <div class="row"><label for="ttSpin">Spin</label><select id="ttSpin"><option value="model">Model turns (lights fixed)</option><option value="cam">Camera orbits</option></select></div>
       <div class="row"><label for="ttDir">Direction</label><select id="ttDir"><option value="1">Clockwise</option><option value="-1">Counter-clockwise</option></select></div>
       <div class="row lgrow"><label for="ttDur">Duration</label><input type="range" id="ttDur" min="3" max="30" step="1" value="8"><span class="lgv" id="ttDurV">8 s</span></div>

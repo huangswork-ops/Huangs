@@ -2,6 +2,13 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v5.0 — HUD redesign (floating windows)
+- Research note: gameuidatabase.com blocks automated access (robots), so I used general game-HUD / 3D-viewer patterns instead: non-diegetic overlays that stay small, glass panels over the scene, icon-first controls, UI that gets out of the way.
+- Side panels are now slim glass windows floating over a full-size model: drag by the header, minimise (–), close (x), double-click header to reset. Position and minimised state are remembered (localStorage hud.pos / hud.min).
+- Faces / Edges / Verts bar and the camera dock have a grip (drag, double-click resets) and a minimise chevron.
+- HUD fades while you orbit the model. Denser spacing and 12.5px type on every layout. Phone keeps bottom sheets, now with a header (title, minimise, close).
+- Canvas no longer shrinks for panels on desktop/tablet.
+
 ## v4.3 — UI revamp
 - Triangle counts removed everywhere; faces = triangles / 2 (library, filters, health report, compare, scene tree).
 - New top-centre bar: Faces / Edges / Verts chips double as show-hide toggles; the sliders button opens the topology options (colours, thickness, crease, vertex size). Topology section removed from View.

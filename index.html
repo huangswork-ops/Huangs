@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-D+yFKfDhAFAWW01lEEqCwoNi2ehQOovwIS1O+gPJAXM=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-b3ABlfJPqZoyHiMgJh3bMtObpe5FIWCchELJfWw7fUQ=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5556,7 +5556,7 @@ const aiLearnedGet = () => { try { return JSON.parse(localStorage.getItem('ai.le
 const aiLearnedSet = l => { try { localStorage.setItem('ai.learned', JSON.stringify(l)); } catch {} };
 const aiSlug = t => aiNorm(t).replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '').slice(0, 30) || 'thing';
 const aiReEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const aiTermRe = words => { const ws = [...new Set(words.map(aiNorm).filter(w => w.length > 1))]; return ws.length ? new RegExp('\\b(?:' + ws.map(w => aiReEsc(w).replace(/ /g, '[ ]?') + 's?').join('|') + ')\\b') : /$^/; };
+const aiTermRe = words => { const ws = [...new Set(words.map(aiNorm).filter(w => w.length > 1))]; return ws.length ? new RegExp('\\b(?:' + ws.map(w => (w.length >= 7 && !w.includes(' ') ? [...w].map((ch, i) => (i >= 3 && i <= w.length - 3 ? '[ ]?' : '') + aiReEsc(ch)).join('') : aiReEsc(w).replace(/ /g, '[ ]?')) + 's?').join('|') + ')\\b') : /$^/; };
 let AI_LEARNED_PARTS = [];
 function aiLearnLoad() {
   AI_LEARNED_PARTS = [];
@@ -5578,7 +5578,7 @@ function aiMatchName(raw, cat) {
   }
   // typo-tolerant: "whel", "propellor", "rotar" ...
   let best = null, bs = 0;
-  for (const tok of n.split(' ')) { if (tok.length < 5) continue; for (const [w, p] of AI_VOCAB) { if (p.only && (!cat || !p.only.includes(cat))) continue; if (p.ex && p.ex.test(n)) continue; const sc = aiWordSim(tok, w); if (sc >= 0.62 && sc > bs) { bs = sc; best = p; } } }
+  for (const tok of n.split(' ')) { if (tok.length < 4) continue; for (const [w, p] of AI_VOCAB) { if (p.only && (!cat || !p.only.includes(cat))) continue; if (p.ex && p.ex.test(n)) continue; const sc = aiWordSim(tok, w); if (sc >= 0.62 && sc > bs) { bs = sc; best = p; } } }
   return best;
 }
 function aiNodeKey(n) { const path = []; for (let c = n; c && c !== currentModel; c = c.parent) path.push(c.parent ? c.parent.children.indexOf(c) : 0); return path.reverse().join('/') + ':' + (n.name || ''); }
@@ -5826,10 +5826,11 @@ function aiUnderstand(term, web, as) {
   const text = web.pages.map(p => p.text).join(' ').slice(0, 4000), lower = text.toLowerCase();
   const mo = {}; for (const k of Object.keys(AI_MOTION)) mo[k] = (lower.match(AI_MOTION[k]) || []).length;
   const mk = Object.keys(mo).sort((a, b) => mo[b] - mo[a])[0], mScore = mo[mk];
-  const cats = Object.entries(AI_CATS).map(([k, c]) => [k, (c.re.test(lower) ? 1 : 0) + (lower.split(aiNormKeep(c.label).split(/[ /]+/)[0]).length - 1) * 0.5 + (c.re2 && c.re2.test(lower) ? 1 : 0)]).sort((a, b) => b[1] - a[1]);
   const first = text.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
+  const head = aiNormKeep(term + '. ' + first.split(/(?<=[.!?])\s+/)[0]);
+  const cats = Object.entries(AI_CATS).map(([k, c]) => [k, (c.re.test(head) ? 1.5 : 0) + (c.re2 && c.re2.test(head) ? 1.5 : 0) + (c.re.test(lower) ? 0.4 : 0)]).sort((a, b) => b[1] - a[1]);
   let type = as || null;
-  if (!type) type = mScore >= 3 && (!cats[0] || cats[0][1] < 2) ? 'part' : (cats[0] && cats[0][1] >= 1.5 ? 'object' : (mScore >= 2 ? 'part' : 'object'));
+  if (!type) type = cats[0] && cats[0][1] >= 1.5 ? 'object' : (mScore >= 2 ? 'part' : 'object');
   const e = { id: aiSlug(term), term: aiNormKeep(term), label: (best && best.title) || term.replace(/\b\w/g, c => c.toUpperCase()), type, info: first.slice(0, 380), url: best && best.url, src: [...new Set(web.pages.map(p => p.src))], alias: [] };
   if (best && aiNorm(best.title) !== T) e.alias.push(best.title);
   if (type === 'part') {
@@ -5846,6 +5847,7 @@ async function aiLearnTerm(term, opt) {
   AI.learnBusy = true; aiTeachStatus('<span class="aiw">Looking up “' + aiEsc(term) + '” on Wikipedia, Wiktionary and Wikidata…</span>');
   let web; try { web = await aiWeb(term); } catch (e) { web = { pages: [], notes: [String(e.message || e)], reachable: false }; }
   AI.learnBusy = false;
+  { const T = aiNorm(term), ws = T.split(' ').filter(w => w.length > 2); web.pages = web.pages.filter(pg => aiSim(aiNorm(pg.title), T) >= 0.5 || (ws.length && ws.every(w => pg.text.toLowerCase().includes(w)))); }
   if (!web.pages.length) { AI.lastLearn = { term, fail: true, reachable: web.reachable, notes: web.notes }; aiTeachStatus(); return null; }
   const e = aiUnderstand(term, web, opt.as); e.srcNotes = web.notes;
   return aiLearnSave(e);

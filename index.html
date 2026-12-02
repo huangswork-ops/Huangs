@@ -562,6 +562,34 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 .lgsec .row input[type=text]{flex:1;min-width:0;background:#12151a;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--text);font:inherit;outline:none}
 .lgsec .row select{max-width:150px}
 .lgc{width:34px;height:26px}
+
+/* ===================== v3.1: lights panel, merged materials/textures, dependency viewer ===================== */
+.texsec{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.texsec>summary{cursor:pointer;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:4px 0;list-style:none}
+.texsec>summary::before{content:"▸";display:inline-block;width:14px;transition:transform .15s}.texsec[open]>summary::before{transform:rotate(90deg)}
+.texsec>summary::-webkit-details-marker{display:none}
+#lgPanel #lgDock>h3{display:none}
+#lgDirsBtn.on{border-color:var(--accent);background:rgba(110,168,255,.14)}
+.dgv{position:fixed;inset:0;z-index:70;background:#0d0f13;display:flex;flex-direction:column;outline:none}
+.dgbar{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line);background:#151821;flex-wrap:wrap}
+.dgbar>div:first-child{flex:1 1 200px}.dgleg{display:flex;gap:5px;flex-wrap:wrap}.dgleg .chip{border:1px solid}.dgtools{display:flex;gap:6px}
+.dgvp{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 0) 0 0/24px 24px}
+.dgvp:active{cursor:grabbing}.dgstage{position:absolute;left:0;top:0;transform-origin:0 0}.dgsvg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.dgn{position:absolute;background:#1b1e25;border:1px solid #343b49;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;cursor:default;transition:opacity .15s}
+.dgn.dim{opacity:.3}.dgn.foc{border-color:var(--accent);box-shadow:0 0 0 2px rgba(110,168,255,.35),0 8px 22px rgba(0,0,0,.45)}
+.dgn.tex{display:flex;gap:10px;padding:10px;height:96px;box-sizing:border-box;align-items:center}
+.dgthumb{width:64px;height:64px;object-fit:cover;border-radius:6px;background:#0d0f13;flex:none;border:1px solid #2b313c}
+.dgtx{min-width:0;flex:1}.dgtx .inm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgn.tex .chips{margin-top:4px;flex-wrap:wrap}.dgn.tex .chip{border:1px solid;padding:0 6px;font-size:10.5px}
+.dgn.mat{padding:0 0 8px;box-sizing:border-box;border-color:#4a5568}
+.dghead{display:flex;align-items:center;gap:9px;height:48px;padding:0 12px;background:linear-gradient(#2a3140,#222834);border-radius:9px 9px 0 0;position:relative;box-sizing:border-box}
+.dgrow{display:flex;align-items:center;gap:8px;height:24px;padding:0 12px;font-size:12px;position:relative}
+.dgrow b{font-weight:600;min-width:72px}.dgrow span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dgrow.prop b{color:var(--muted);font-weight:500}.dgsw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.25)}
+.dgpin{position:absolute;width:11px;height:11px;border-radius:50%;border:2px solid #0d0f13;box-sizing:border-box;margin-top:-5.5px}
+.dgpin.out{right:-6px}.dgpin.in{left:-6px}.dgrow .dgpin{position:absolute;left:-6px;top:50%}
+.dgn.mesh{display:flex;align-items:center;padding:0 12px;height:40px;box-sizing:border-box}
+.dghint{padding:7px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);background:#151821}
 </style>
 </head>
 <body class="in-lib">
@@ -662,9 +690,10 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 </aside>
 <div class="rz" id="rzR" hidden title="Drag to resize · double-click to reset"></div><div class="rz rzl" id="rzL" hidden title="Drag to resize · double-click to reset"></div>
 <button class="phandle" id="phandle" title="Show / hide panel" aria-label="Show or hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+<aside class="panel lpanel hidden" id="lgPanel"><div class="grip"></div><h3 class="ptitle">Lights</h3><div id="lgDockHost"></div></aside>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="light">Lighting</button><button data-tab="info">Info</button></div>
+  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="light">Lighting</button><button data-tab="info">Info</button></div>
   <div class="tab on" id="tab-view">
   <h3>Model</h3>
   <dl class="stats" id="stats"><dt>—</dt><dd>Nothing loaded</dd></dl>
@@ -734,16 +763,16 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
   </div>
   <div class="tab" id="tab-mat">
     <h3 id="matHead">Materials</h3>
-    <div class="presets"><button class="btn" id="matMulti">Multi-select</button><button class="btn" id="matAll">Select all</button><button class="btn" id="matNone" disabled>Clear</button></div>
+    <div class="presets"><button class="btn" id="matMulti">Multi-select</button><button class="btn" id="matAll">Select all</button><button class="btn" id="matNone" disabled>Clear</button><button class="btn" id="matGraph" disabled title="Open the dependency viewer for the selected materials (or double-click a material)">Graph</button></div>
     <div class="isub" id="matSelInfo" style="margin:6px 0 8px"></div>
     <div class="ilist" id="matList"></div>
-    <p class="hint">Select a material to highlight every mesh that uses it. <b>Ctrl/Cmd-click</b> adds or removes one, <b>Shift-click</b> selects everything from the last click (on touch, switch on Multi-select). <b>Import</b> (bottom right) then applies to all selected materials.</p>
-  </div>
-  <div class="tab" id="tab-tex">
-    <h3 id="texHead">Textures</h3>
-    <div class="chipbar" id="texFilter"></div>
-    <div class="ilist" id="texList"></div>
-    <p class="hint">Use <b>Import</b> (bottom right) to add PNG/JPG/WebP maps — they are saved with the asset. Tap a texture for a large preview with R / G / B / A channel views. File size is shown when the source file reports it.</p>
+    <p class="hint">Select a material to highlight every mesh that uses it. <b>Ctrl/Cmd-click</b> adds or removes one, <b>Shift-click</b> selects everything from the last click (on touch, switch on Multi-select). <b>Double-click</b> a material (or the selected ones) to see how its textures link to it. <b>Import material</b> applies to all selected materials.</p>
+    <details class="texsec" id="texSec">
+      <summary><span id="texHead">Textures</span></summary>
+      <div class="chipbar" id="texFilter"></div>
+      <div class="ilist" id="texList"></div>
+      <p class="hint">Use <b>Import textures</b> (bottom right) to add PNG/JPG/WebP maps — they are saved with the asset and applied to the chosen material. Tap a texture for a large preview with R / G / B / A channel views.</p>
+    </details>
   </div>
   <div class="tab" id="tab-light">
     <h3>Lighting</h3>
@@ -755,10 +784,13 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
     <div id="lgBody" hidden>
       <div class="row"><label for="lgPreset">Presets</label><select id="lgPreset"></select></div>
       <div class="isub" id="lgNote" hidden></div>
-      <h3>Lights</h3>
-      <div class="lglist" id="lgList"></div>
-      <div class="presets" id="lgAdd"></div>
-      <div id="lgEdit"></div>
+      <div id="lgDockSlot"><div id="lgDock">
+        <h3>Lights</h3>
+        <div class="lglist" id="lgList"></div>
+        <div class="presets" id="lgAdd"></div>
+        <div class="presets"><button class="btn" id="lgDirsBtn" title="Show or hide the direction arrows, beams and cones of the lights">Directions: on</button></div>
+        <div id="lgEdit"></div>
+      </div></div>
       <h3>Scene</h3>
       <div class="row lgrow"><label for="lgAmb">Ambient reflections</label><input type="range" id="lgAmb" min="0" max="1" step="0.05" value="0"><span class="lgv" id="lgAmbV">0%</span></div>
       <div class="row"><label>Ground shadow</label><span class="sw2"><input type="checkbox" id="lgGround" checked><i></i></span></div>
@@ -787,8 +819,8 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
     </div>
   </div>
   <div class="pfoot" id="pfoot" hidden>
-    <button class="btn primary" id="impTex" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Import</button>
-    <button class="btn primary" id="impMat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Import</button>
+    <button class="btn primary" id="impTex" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Import textures</button>
+    <button class="btn primary" id="impMat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Import material</button>
   </div>
 </aside>
 
@@ -1537,12 +1569,12 @@ function renderMaterials() {
   $('matHead').textContent = `Materials · ${n} material${n === 1 ? '' : 's'} · ${inspect.meshCount} mesh${inspect.meshCount === 1 ? '' : 'es'}` + (dup.size ? ` · ${dup.size} duplicate${dup.size === 1 ? '' : 's'}` : '');
   $('matSelInfo').textContent = k ? `${k} of ${n} selected` : (n > 1 ? 'Click to select · Ctrl/Cmd-click adds · Shift-click selects a range' : '');
   $('matMulti').classList.toggle('on', inspect.multiMode); $('matMulti').textContent = inspect.multiMode ? 'Multi-select: on' : 'Multi-select';
-  $('matAll').disabled = !n || k === n; $('matNone').disabled = !k;
+  $('matAll').disabled = !n || k === n; $('matNone').disabled = !k; $('matGraph').disabled = !k;
   if (!n) { host.append(h('p', { class: 'hint', text: 'No model loaded.' })); return; }
   inspect.mats.forEach((it, i) => {
     const m = it.mat, sel = inspect.multi.has(m), col = m.color ? '#' + m.color.getHexString() : '#808080';
     const nt = Object.keys(m).filter(key => key !== 'envMap' && m[key] && m[key].isTexture).length;
-    host.append(h('div', { class: 'irow' + (sel ? ' sel' : ''), onclick: ev => selectMat(i, ev) },
+    host.append(h('div', { class: 'irow' + (sel ? ' sel' : ''), onclick: ev => matRowClick(i, ev), ondblclick: ev => matRowOpen(i, ev) },
       h('span', { class: 'sw3', style: `background:${col}` }),
       h('div', { class: 'imain' }, h('div', { class: 'inm', text: m.name || `(unnamed ${i + 1})`, title: m.name || '' }),
         h('div', { class: 'isub', text: m.type + (m.userData && m.userData.imported ? ' · imported' : '') + (nt ? ` · ${nt} texture${nt === 1 ? '' : 's'}` : '') + (dup.has(m) ? ` · ⚠ duplicate of “${dup.get(m).name || 'unnamed'}”` : '') })),
@@ -1550,6 +1582,20 @@ function renderMaterials() {
     if (sel && k === 1) host.append(matDetails(m));
   });
 }
+var matCollapseT = 0;
+/** A plain click on one of several selected materials normally collapses the selection to it; wait briefly so a double-click can open the whole selection instead. */
+function matRowClick(i, ev) {
+  if (ev.detail >= 2) return;
+  const m = inspect.mats[i].mat;
+  if (!(ev.ctrlKey || ev.metaKey || ev.shiftKey) && !inspect.multiMode && inspect.multi.size > 1 && inspect.multi.has(m)) { clearTimeout(matCollapseT); matCollapseT = setTimeout(() => selectMat(i, ev), 280); return; }
+  selectMat(i, ev);
+}
+function matRowOpen(i, ev) {
+  clearTimeout(matCollapseT); ev.preventDefault(); const m = inspect.mats[i].mat;
+  if (!(inspect.multi.size > 1 && inspect.multi.has(m))) { if (!(inspect.multi.size === 1 && inspect.multi.has(m))) selectMaterial(m); }
+  openDependencyViewer([...inspect.multi]);
+}
+$('matGraph').onclick = () => openDependencyViewer([...inspect.multi]);
 $('matMulti').onclick = () => { inspect.multiMode = !inspect.multiMode; renderMaterials(); };
 $('matAll').onclick = () => { inspect.mats.forEach(x => inspect.multi.add(x.mat)); inspect.anchor = 0; syncMatSel(); };
 $('matNone').onclick = () => { inspect.multi.clear(); syncMatSel(); };
@@ -1631,6 +1677,109 @@ function openTexture(e) {
     h('div', { class: 'tools' }, btn('RGB', 'rgb'), btn('R', 'r'), btn('G', 'g'), btn('B', 'b'), btn('A', 'a'), fitBtn), wrap);
   box.querySelector('[data-ch="rgb"]').classList.add('on');
   ov2.append(box); document.body.append(ov2);
+}
+
+
+/* ---------- V6: asset dependency viewer (material graph) ---------- */
+const SLOT_COL = { 'Base Color': '#f0c35a', Normal: '#7aa7ff', Roughness: '#9be07a', Metallic: '#c9cde0', AO: '#b58cff', Emissive: '#ff9a5a', Other: '#8b93a3' };
+const prettySlot = k => { const t = k.replace(/Map$/, '').replace(/([A-Z])/g, ' $1').trim(); return t ? t[0].toUpperCase() + t.slice(1) : 'Other'; };
+function openDependencyViewer(mats) {
+  mats = [...new Set((mats || []).filter(Boolean))]; if (!mats.length) return;
+  const entries = mats.map(m => inspect.mats.find(x => x.mat === m)).filter(Boolean); if (!entries.length) return;
+  const W = { tex: 214, mat: 276, mesh: 196 }, ROW = 24, nodes = [], wires = [], texNodes = new Map(), meshNodes = new Map();
+  const tris = c => { const g = c.geometry; return g ? Math.round((g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3) : 0; };
+  entries.forEach(en => {
+    const m = en.mat, slots = [], props = [];
+    for (const k in m) { const t = m[k]; if (t && t.isTexture && k !== 'envMap') { const label = SLOT_LABEL[k] || prettySlot(k); slots.push({ label, tex: t }); } }
+    slots.sort((a, b) => (SLOT_ORDER.indexOf(a.label) + 1 || 99) - (SLOT_ORDER.indexOf(b.label) + 1 || 99));
+    if (m.color) props.push({ k: 'Color', v: '#' + m.color.getHexString(), sw: true });
+    if ('roughness' in m) props.push({ k: 'Roughness', v: (+m.roughness).toFixed(2) });
+    if ('metalness' in m) props.push({ k: 'Metalness', v: (+m.metalness).toFixed(2) });
+    if (m.emissive && m.emissive.getHex() !== 0) props.push({ k: 'Emissive', v: '#' + m.emissive.getHexString(), sw: true });
+    if (m.transparent || m.opacity < 1) props.push({ k: 'Opacity', v: (+m.opacity).toFixed(2) });
+    const mn = { kind: 'mat', m, en, slots, props, w: W.mat, h: 48 + (slots.length + props.length) * ROW + 8, x: 0, y: 0, name: m.name || '(unnamed)' }; nodes.push(mn); en.__node = mn;
+    slots.forEach((sl, i) => {
+      const key = sl.tex.image || sl.tex; let tn = texNodes.get(key);
+      if (!tn) { const base = inspect.texs.find(x => (x.tex.image || x.tex) === key) || { tex: sl.tex, slots: new Set([sl.label]), mats: new Set([m]) }; tn = { kind: 'tex', e: texEntry(base), w: W.tex, h: 96, x: 0, y: 0 }; tn.name = tn.e.name; texNodes.set(key, tn); nodes.push(tn); }
+      wires.push({ a: tn, ay: 48, b: mn, by: 48 + i * ROW + ROW / 2, col: SLOT_COL[sl.label] || SLOT_COL.Other, label: sl.label });
+    });
+    const list = [...en.meshes]; let shown = 0;
+    list.forEach(c => { if (meshNodes.size >= 60 && !meshNodes.has(c)) return; let nd = meshNodes.get(c); if (!nd) { nd = { kind: 'mesh', c, w: W.mesh, h: 40, x: 0, y: 0, name: c.name || c.type || 'Mesh' }; meshNodes.set(c, nd); nodes.push(nd); } wires.push({ a: mn, ay: 24, b: nd, by: 20, col: '#5b6577' }); shown++; });
+    if (shown < list.length) mn.more = list.length - shown;
+  });
+  /* layout: textures | materials | meshes, ordered by the average height of what they connect to */
+  const X0 = 30, X1 = X0 + W.tex + 150, X2 = X1 + W.mat + 150, matsN = nodes.filter(n => n.kind === 'mat'), texN = nodes.filter(n => n.kind === 'tex'), meshN = nodes.filter(n => n.kind === 'mesh');
+  let y = 30; matsN.forEach(n => { n.x = X1; n.y = y; y += n.h + 30; });
+  const place = (arr, x, gap, pinOf) => {
+    arr.forEach(n => { const ws = wires.filter(w => w.a === n || w.b === n); const ys = ws.map(w => { const o = w.a === n ? w.b : w.a; return o.y + (w.a === n ? w.by : w.ay); }); n.want = ys.length ? ys.reduce((p, q) => p + q, 0) / ys.length : 0; });
+    arr.sort((p, q) => p.want - q.want); let bottom = 30; arr.forEach(n => { n.x = x; n.y = Math.max(n.want - pinOf(n), bottom); bottom = n.y + n.h + gap; });
+  };
+  place(texN, X0, 18, () => 48); place(meshN, X2, 12, () => 20);
+  /* DOM */
+  const ov2 = h('div', { class: 'dgv', tabindex: '-1' }), vp = h('div', { class: 'dgvp' }), stage = h('div', { class: 'dgstage' });
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'dgsvg'); svg.setAttribute('width', '4000'); svg.setAttribute('height', '4000'); stage.append(svg);
+  let focus = null, scale = 1, tx = 0, ty = 0;
+  const wireEls = wires.map(w => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', w.col); p.setAttribute('stroke-width', '2.4'); p.setAttribute('stroke-linecap', 'round'); svg.append(p); w.el = p; return p; });
+  const pinDot = c => h('i', { class: 'dgpin', style: `background:${c}` });
+  nodes.forEach(n => {
+    let el;
+    if (n.kind === 'tex') {
+      const th = texToCanvas(n.e.tex, 128) || h('canvas', { width: 64, height: 64 }); th.className = 'dgthumb';
+      el = h('div', { class: 'dgn tex', title: 'Double-click to preview' }, th, h('div', { class: 'dgtx' }, h('div', { class: 'inm', text: n.name, title: n.name }),
+        h('div', { class: 'isub', text: `${n.e.w && n.e.h ? n.e.w + ' × ' + n.e.h : 'unknown size'} · ${n.e.fmt}` }),
+        h('div', { class: 'chips' }, n.e.slotList.map(s => h('span', { class: 'chip', style: `border-color:${SLOT_COL[s] || SLOT_COL.Other}`, text: s })), n.e.warns.length ? h('span', { class: 'chip warn', text: '⚠ ' + n.e.warns.length }) : null)), h('i', { class: 'dgpin out', style: 'top:48px;background:#c9cde0' }));
+      el.ondblclick = ev => { ev.stopPropagation(); openTexture(n.e); };
+    } else if (n.kind === 'mat') {
+      const col = n.m.color ? '#' + n.m.color.getHexString() : '#808080';
+      el = h('div', { class: 'dgn mat' }, h('div', { class: 'dghead' }, h('span', { class: 'sw3', style: `background:${col}` }), h('div', { class: 'dgtx' }, h('div', { class: 'inm', text: n.name, title: n.name }), h('div', { class: 'isub', text: n.m.type + ` · ${n.en.meshes.size} mesh${n.en.meshes.size === 1 ? '' : 'es'}` })), h('i', { class: 'dgpin out', style: 'top:24px;background:#8b93a3' })),
+        ...n.slots.map(sl => h('div', { class: 'dgrow' }, pinDot(SLOT_COL[sl.label] || SLOT_COL.Other).cloneNode(), h('b', { text: sl.label }), h('span', { text: (imgInfo.get(sl.tex.image) || {}).name || sl.tex.name || 'texture' }))),
+        ...n.props.map(pr => h('div', { class: 'dgrow prop' }, h('b', { text: pr.k }), pr.sw ? h('span', {}, h('i', { class: 'dgsw', style: `background:${pr.v}` }), pr.v) : h('span', { text: pr.v }))));
+      n.slots.forEach((sl, i) => { const d = el.querySelectorAll('.dgrow:not(.prop) .dgpin')[i]; if (d) d.classList.add('in'); });
+    } else {
+      el = h('div', { class: 'dgn mesh' }, h('i', { class: 'dgpin in', style: 'top:20px;background:#8b93a3' }), h('div', { class: 'dgtx' }, h('div', { class: 'inm', text: n.name, title: n.name }), h('div', { class: 'isub', text: tris(n.c).toLocaleString() + ' tris' })));
+    }
+    el.style.width = n.w + 'px'; n.el = el; stage.append(el);
+    el.addEventListener('pointerdown', ev => {
+      if (ev.button !== 0) return; ev.stopPropagation(); const sx = ev.clientX, sy = ev.clientY, ox = n.x, oy = n.y; let moved = false;
+      const mv = e2 => { const dx = (e2.clientX - sx) / scale, dy = (e2.clientY - sy) / scale; if (!moved && Math.hypot(dx, dy) * scale < 4) return; moved = true; n.x = ox + dx; n.y = oy + dy; el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; draw(); };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (!moved) { focus = focus === n ? null : n; draw(); } };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    });
+  });
+  function draw() {
+    const rel = new Set(); if (focus) { rel.add(focus); wires.forEach(w => { if (w.a === focus || w.b === focus) { rel.add(w.a); rel.add(w.b); } }); }
+    nodes.forEach(n => { n.el.style.left = n.x + 'px'; n.el.style.top = n.y + 'px'; n.el.classList.toggle('dim', !!focus && !rel.has(n)); n.el.classList.toggle('foc', focus === n); });
+    wires.forEach(w => {
+      const x1 = w.a.x + w.a.w, y1 = w.a.y + w.ay, x2 = w.b.x, y2 = w.b.y + w.by, dx = Math.max(50, Math.abs(x2 - x1) * 0.45);
+      w.el.setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
+      w.el.setAttribute('opacity', !focus ? '0.9' : (w.a === focus || w.b === focus) ? '1' : '0.1'); w.el.setAttribute('stroke-width', focus && (w.a === focus || w.b === focus) ? '3.4' : '2.4');
+    });
+  }
+  const apply = () => { stage.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`; };
+  const fit = () => {
+    const r = vp.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; nodes.forEach(n => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + n.w); y1 = Math.max(y1, n.y + n.h); });
+    scale = Math.max(0.2, Math.min(1.15, (r.width - 60) / (x1 - x0 || 1), (r.height - 60) / (y1 - y0 || 1))); tx = (r.width - (x1 - x0) * scale) / 2 - x0 * scale; ty = Math.max(20, (r.height - (y1 - y0) * scale) / 2) - y0 * scale; apply();
+  };
+  const zoomAt = (f, cx, cy) => { const ns = Math.max(0.15, Math.min(2.5, scale * f)); tx = cx - (cx - tx) * ns / scale; ty = cy - (cy - ty) * ns / scale; scale = ns; apply(); };
+  vp.addEventListener('wheel', ev => { ev.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(ev.deltaY < 0 ? 1.12 : 1 / 1.12, ev.clientX - r.left, ev.clientY - r.top); }, { passive: false });
+  vp.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0 && ev.button !== 1) return; const sx = ev.clientX, sy = ev.clientY, ox = tx, oy = ty; let moved = false;
+    const mv = e2 => { if (Math.hypot(e2.clientX - sx, e2.clientY - sy) > 3) moved = true; tx = ox + e2.clientX - sx; ty = oy + e2.clientY - sy; apply(); };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (!moved && focus) { focus = null; draw(); } };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  });
+  const used = SLOT_ORDER.filter(sn => wires.some(w => w.label === sn));
+  const close = () => { ov2.remove(); window.removeEventListener('keydown', onKey, true); };
+  const onKey = ev => { if (document.querySelector('.modal-ov.tlb')) return; if (ev.key === 'Escape') { ev.stopPropagation(); close(); } else if (ev.key === 'f' || ev.key === 'F') fit(); };
+  window.addEventListener('keydown', onKey, true);
+  const zb = (t, f, title) => h('button', { class: 'btn', title, onclick: () => { const r = vp.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2); } }, t);
+  ov2.append(h('div', { class: 'dgbar' }, h('div', { style: 'min-width:0' }, h('div', { class: 'inm', text: 'Asset dependency viewer' }),
+      h('div', { class: 'isub', text: `${entries.length} material${entries.length === 1 ? '' : 's'} · ${texNodes.size} texture${texNodes.size === 1 ? '' : 's'} · ${meshNodes.size} mesh${meshNodes.size === 1 ? '' : 'es'}` })),
+    h('div', { class: 'dgleg' }, used.map(sn => h('span', { class: 'chip', style: `border-color:${SLOT_COL[sn]}`, text: sn }))),
+    h('div', { class: 'dgtools' }, zb('−', 1 / 1.25, 'Zoom out'), zb('+', 1.25, 'Zoom in'), h('button', { class: 'btn', onclick: fit, title: 'Fit everything (F)' }, 'Fit'), h('button', { class: 'btn primary', onclick: close }, 'Close'))),
+    vp, h('div', { class: 'dghint', text: 'Drag nodes or the background · wheel zooms · click a node to follow its links · double-click a texture to preview it · Esc closes' }));
+  vp.append(stage); document.body.append(ov2); draw(); fit(); ov2.focus();
+  if (!texNodes.size) toast('These materials have no texture maps. Import textures to link them here.', 'info', 3500);
 }
 
 /* panel tabs */
@@ -2228,8 +2377,8 @@ async function removeImported(itemId) {
 }
 function syncImportFoot() {
   const t = ((document.querySelector('.tabs .on') || {}).dataset || {}).tab;
-  $('pfoot').hidden = !(t === 'tex' || t === 'mat');
-  $('impTex').hidden = t !== 'tex'; $('impMat').hidden = t !== 'mat';
+  $('pfoot').hidden = t !== 'mat';
+  $('impTex').hidden = t !== 'mat'; $('impMat').hidden = t !== 'mat';
 }
 document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', syncImportFoot));
 (() => {
@@ -3600,9 +3749,9 @@ const clampW = (v, side) => Math.max(side === 'l' ? 200 : 240, Math.min(side ===
 function syncPanels() {
   PW.r = clampW(PW.r, 'r'); PW.l = clampW(PW.l, 'l');
   root.style.setProperty('--pw', PW.r + 'px'); root.style.setProperty('--lw', PW.l + 'px');
-  const ro = isDesk() && !panel.classList.contains('hidden'), lo = isDesk() && !lpanel.classList.contains('hidden');
+  const lgp = $('lgPanel'), lgOpen = !!lgp && !lgp.classList.contains('hidden'), ro = isDesk() && !panel.classList.contains('hidden'), lo = isDesk() && (!lpanel.classList.contains('hidden') || lgOpen);
   root.style.setProperty('--ro', ro ? PW.r + 24 + 'px' : '0px'); root.style.setProperty('--lo', lo ? PW.l + 24 + 'px' : '0px');
-  $('rzR').hidden = !ro; $('rzL').hidden = !lo; root.style.setProperty('--lh', lpanel.offsetHeight + 'px');
+  $('rzR').hidden = !ro; $('rzL').hidden = !lo; root.style.setProperty('--lh', (lgOpen ? lgp : lpanel).offsetHeight + 'px');
 }
 /** phones: shift the 3D view up so the model stays centred in the part of the screen the bottom sheet leaves free */
 function applyViewShift() {
@@ -3611,18 +3760,19 @@ function applyViewShift() {
   if (sh > 0 && hh > 0) camera.setViewOffset(w, hh, 0, Math.round(Math.min(sh, hh * 0.7) / 2), w, hh); else camera.clearViewOffset();
   camera.updateProjectionMatrix(); needsRender = true;
 }
-if (window.ResizeObserver) { const ro = new ResizeObserver(() => { root.style.setProperty('--lh', lpanel.offsetHeight + 'px'); applyViewShift(); }); ro.observe(lpanel); ro.observe(panel); }
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { const lgp = $('lgPanel'); root.style.setProperty('--lh', ((lgp && !lgp.classList.contains('hidden')) ? lgp : lpanel).offsetHeight + 'px'); applyViewShift(); }); ro.observe(lpanel); ro.observe(panel); if ($('lgPanel')) ro.observe($('lgPanel')); }
 window.addEventListener('resize', () => setTimeout(applyViewShift, 50));
 function setPanel(open) {
   panel.classList.toggle('hidden', !open); $('panelBtn').classList.toggle('on', open); $('phandle').classList.toggle('open', open);
-  if (open && !isDesk()) setLPanel(false); syncPanels(); applyViewShift();
+  if (open && !isDesk()) setLPanel(false); syncPanels(); applyViewShift(); if (typeof syncLgPanel === 'function') syncLgPanel();
 }
 function setLPanel(open) {
   lpanel.classList.toggle('hidden', !open); $('toolsBtn').classList.toggle('on', open); $('lhandle').classList.toggle('open', open);
   if (open && !isDesk()) setPanel(false); syncPanels(); applyViewShift();
 }
-$('toolsBtn').onclick = () => setLPanel(lpanel.classList.contains('hidden'));
-$('lhandle').onclick = () => setLPanel(lpanel.classList.contains('hidden'));
+const toggleLeft = () => { const lgp = $('lgPanel'); if (lgp && !lgp.classList.contains('hidden')) { lgDismissed = true; syncLgPanel(); setLPanel(true); return; } setLPanel(lpanel.classList.contains('hidden')); };
+$('toolsBtn').onclick = toggleLeft;
+$('lhandle').onclick = toggleLeft;
 $('lgrip').onclick = () => setLPanel(false);
 window.addEventListener('resize', syncPanels);
 function makeResizer(el, side) {
@@ -3648,8 +3798,8 @@ function clearSelections() {
   return had;
 }
 /** Clicking blank space in the Materials / Scene lists also clears the selection (like a file manager). */
-['tab-mat', 'tab-scene', 'tab-tex'].forEach(id => $(id).addEventListener('click', e => {
-  if (e.target.closest('.irow,.tnode,button,select,input,label,a,.mdet,summary,textarea,.chipbar')) return;
+['tab-mat', 'tab-scene'].forEach(id => $(id).addEventListener('click', e => {
+  if (e.target.closest('.irow,.tnode,button,select,input,label,a,.mdet,summary,textarea,.chipbar,.texsec')) return;
   clearSelections();
 }));
 if (window.innerWidth > 720) $('panelBtn').click();
@@ -4111,7 +4261,7 @@ function cleanRig(r) {
       intensity: num(l.intensity, 0, 20, 1), az: num(l.az, -180, 180, 0), el: num(l.el, -90, 90, 45), dist: num(l.dist, 0.3, 8, 2), angle: num(l.angle, 3, 85, 35), pen: num(l.pen, 0, 1, 0.35),
       w: num(l.w, 0.05, 6, 1), hgt: num(l.hgt, 0.05, 6, 0.6), shadow: !!l.shadow };
   });
-  return { on: !!(r && r.on), ground: !(r && r.ground === false), markers: !(r && r.markers === false), move: !(r && r.move === false), amb: num(r && r.amb, 0, 1, 0), preset: r && typeof r.preset === 'string' && LPRESETS[r.preset] ? r.preset : '', lights };
+  return { on: !!(r && r.on), ground: !(r && r.ground === false), markers: !(r && r.markers === false), move: !(r && r.move === false), amb: num(r && r.amb, 0, 1, 0), dirs: !(r && r.dirs === false), preset: r && typeof r.preset === 'string' && LPRESETS[r.preset] ? r.preset : '', lights };
 }
 var rig = cleanRig(null), rigSel = null, rigSaveT = 0;
 const rigGroup = new THREE.Group(); rigGroup.name = 'rig'; scene.add(rigGroup);
@@ -4176,7 +4326,7 @@ function applyLight(l) {
 const rigShadowsOn = () => rig.on && rig.lights.some(l => l.on && l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.shadow);
 function applyRigAll() {
   const ids = new Set(rig.lights.map(l => l.id)); [...LOBJ.keys()].forEach(id => { if (!ids.has(id)) disposeLightObj(id); });
-  rig.lights.forEach(applyLight); applyRigEnv(); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); needsRender = true;
+  rig.lights.forEach(applyLight); applyRigEnv(); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); syncLgPanel(); needsRender = true;
 }
 function applyRigEnv() {
   headlight.visible = !rig.on; rigGroup.visible = rig.on;
@@ -4196,31 +4346,36 @@ function updateCatcher() {
 const mkGroup = markOv(new THREE.Group(), true); mkGroup.name = 'lightMarkers'; scene.add(mkGroup);
 function rebuildMarkers() {
   while (mkGroup.children.length) { const c = mkGroup.children.pop(); c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-  const show = rig.on && rig.markers && !!currentModel, i = ov.meas.indexOf(mkGroup);
+  const show = rig.on && rig.markers && !!currentModel && lightTabActive(), i = ov.meas.indexOf(mkGroup);
   if (show && i < 0) ov.meas.push(mkGroup); else if (!show && i >= 0) ov.meas.splice(i, 1);
   mkGroup.visible = show; if (!show) { needsRender = true; return; }
-  const g = rigGeo(), u = g.S * 0.04;
+  const g = rigGeo(), u = g.S * 0.04, dirs = rig.dirs;
   rig.lights.forEach(l => {
     if (l.type === 'sky' || l.type === 'ambient') return;
-    const sel = l.id === rigSel, tint = new THREE.Color(l.color).lerp(new THREE.Color(0xffffff), 0.35), alpha = l.on ? 1 : 0.35;
-    const mat = new THREE.MeshBasicMaterial({ color: sel ? 0xffffff : tint, toneMapped: false, transparent: true, opacity: alpha * (sel ? 1 : 0.85) });
-    const line = new THREE.LineBasicMaterial({ color: sel ? 0xffffff : tint, toneMapped: false, transparent: true, opacity: alpha * (sel ? 0.9 : 0.4) });
+    /* idle lights are small and faint so they never block the view; the selected one is full size with its direction */
+    const sel = l.id === rigSel, tint = new THREE.Color(l.color).lerp(new THREE.Color(0xffffff), 0.35), alpha = l.on ? 1 : 0.35, k = sel ? 1 : 0.62;
+    const mk = (o) => new THREE.MeshBasicMaterial({ color: sel ? 0xffffff : tint, toneMapped: false, transparent: true, depthWrite: false, ...o });
+    const mat = mk({ opacity: alpha * (sel ? 1 : 0.7) }), line = new THREE.LineBasicMaterial({ color: sel ? 0xffffff : tint, toneMapped: false, transparent: true, opacity: alpha * (sel ? 0.9 : 0.4) });
     const pos = lightPos(l, g), grp = new THREE.Group(); grp.position.copy(pos); grp.lookAt(g.c);
     const add = (m) => { m.renderOrder = 998; markOv(m, true); grp.add(m); return m; };
+    const arrow = (a, hgt, r) => { const c = new THREE.ConeGeometry(r, hgt, 12); c.rotateX(Math.PI / 2); c.translate(0, 0, a + hgt / 2); return add(new THREE.Mesh(c, mat)); };
     if (l.type === 'directional') {
-      add(new THREE.Mesh(new THREE.SphereGeometry(u * 0.8, 14, 10), mat));
-      const arrow = new THREE.ConeGeometry(u * 0.45, u * 1.4, 12); arrow.translate(0, -u * 0.7, 0); arrow.rotateX(-Math.PI / 2); arrow.translate(0, 0, u * 2.2); add(new THREE.Mesh(arrow, mat));
-      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, gm = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a) * u * 1.1, Math.sin(a) * u * 1.1, 0), new THREE.Vector3(Math.cos(a) * u * 1.8, Math.sin(a) * u * 1.8, 0)]); add(new THREE.Line(gm, line)); }
+      add(new THREE.Mesh(new THREE.SphereGeometry(u * 0.8 * k, 14, 10), mat));
+      if (dirs) { arrow(u * (sel ? 1.8 : 1.1), u * 1.4 * k, u * 0.45 * k);
+        if (sel) for (let n = 0; n < 6; n++) { const a = n / 6 * Math.PI * 2, gm = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a) * u * 1.1, Math.sin(a) * u * 1.1, 0), new THREE.Vector3(Math.cos(a) * u * 1.8, Math.sin(a) * u * 1.8, 0)]); add(new THREE.Line(gm, line)); } }
     } else if (l.type === 'point') {
-      add(new THREE.Mesh(new THREE.SphereGeometry(u, 16, 12), mat)); if (sel) add(new THREE.Mesh(new THREE.SphereGeometry(u * 2, 16, 10), new THREE.MeshBasicMaterial({ color: tint, wireframe: true, toneMapped: false, transparent: true, opacity: 0.35 })));
+      add(new THREE.Mesh(new THREE.SphereGeometry(u * k, 16, 12), mat));
+      if (sel) add(new THREE.Mesh(new THREE.SphereGeometry(u * 2, 16, 10), mk({ color: tint, wireframe: true, opacity: 0.35 })));
     } else if (l.type === 'spot') {
-      const len = sel ? Math.min(pos.distanceTo(g.c), g.S * 0.9) : u * 3.5, rad = len * Math.tan(THREE.MathUtils.degToRad(l.angle)), cone = new THREE.ConeGeometry(rad, len, 24, 1, true); cone.translate(0, -len / 2, 0); cone.rotateX(-Math.PI / 2);
-      add(new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: sel ? 0xffffff : tint, wireframe: true, toneMapped: false, transparent: true, opacity: alpha * (sel ? 0.45 : 0.9) }))); add(new THREE.Mesh(new THREE.SphereGeometry(u * 0.55, 12, 8), mat));
+      add(new THREE.Mesh(new THREE.SphereGeometry(u * 0.55 * k, 12, 8), mat));
+      if (dirs) { const len = sel ? Math.min(pos.distanceTo(g.c), g.S * 0.9) : u * 2.6, rad = len * Math.tan(THREE.MathUtils.degToRad(l.angle)), cone = new THREE.ConeGeometry(rad, len, 24, 1, true); cone.translate(0, -len / 2, 0); cone.rotateX(-Math.PI / 2);
+        add(new THREE.Mesh(cone, mk({ wireframe: true, opacity: alpha * (sel ? 0.45 : 0.4) }))); }
     } else if (l.type === 'rect') {
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(l.w * g.S, l.hgt * g.S), new THREE.MeshBasicMaterial({ color: sel ? 0xffffff : tint, side: THREE.DoubleSide, toneMapped: false, transparent: true, opacity: alpha * 0.28 })); add(pl);
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(l.w * g.S, l.hgt * g.S), mk({ side: THREE.DoubleSide, opacity: alpha * (sel ? 0.28 : 0.1) })); add(pl);
       add(new THREE.LineSegments(new THREE.EdgesGeometry(pl.geometry), line));
+      if (dirs) arrow(0, u * 1.2 * k, u * 0.4 * k);
     }
-    if (sel || l.type === 'directional' || l.type === 'rect') { const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, pos.distanceTo(g.c))]); add(new THREE.Line(lg, line)); }
+    if (sel && dirs && l.type !== 'point') { const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, pos.distanceTo(g.c))]); add(new THREE.Line(lg, line)); }
     mkGroup.add(grp);
   });
   needsRender = true;
@@ -4251,12 +4406,12 @@ async function syncTC() {
   const g = rigGeo(); tcProxy.position.copy(lightPos(l, g)); tcProxy.updateMatrixWorld(true); tc.attach(tcProxy);
   if (ov.meas.indexOf(tc) < 0) ov.meas.push(tc); needsRender = true;
 }
-/* click a light marker in the viewport to select it */
+/* click a light marker to select it; click anywhere else in the viewport to deselect */
 renderer.domElement.addEventListener('pointerup', e => {
-  if (!rig.on || !rig.markers || e.button !== 0 || !lightTabActive() || (tc && tc.dragging) || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
+  if (!rig.on || !rig.markers || e.button !== 0 || !lightTabActive() || (tc && (tc.dragging || tc.axis)) || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
   const r = renderer.domElement.getBoundingClientRect(), g = rigGeo(); let best = null, bd = 26; const v = new THREE.Vector3();
   rig.lights.forEach(l => { if (l.type === 'sky' || l.type === 'ambient') return; v.copy(lightPos(l, g)).project(camera); if (v.z > 1) return; const d = Math.hypot((v.x * 0.5 + 0.5) * r.width + r.left - e.clientX, (-v.y * 0.5 + 0.5) * r.height + r.top - e.clientY); if (d < bd) { bd = d; best = l; } });
-  if (best && best.id !== rigSel) selectLight(best.id);
+  if (best) { if (best.id !== rigSel) selectLight(best.id); } else if (rigSel) selectLight(null);
 });
 /* ---- persistence ---- */
 const DEFAULT_RIG_KEY = 'light.default';
@@ -4270,7 +4425,7 @@ function lightsReset() {
 }
 function lightsAfterShow(asset) {
   let r = null; if (asset && asset.lighting) r = asset.lighting; else { try { r = JSON.parse(localStorage.getItem(DEFAULT_RIG_KEY) || 'null'); } catch {} }
-  rig = cleanRig(r); rigSel = rig.lights.length ? rig.lights[0].id : null; applyRigAll(); renderLighting();
+  rig = cleanRig(r); rigSel = null; applyRigAll(); renderLighting();
 }
 /* ---- UI ---- */
 const kelvinHex = K => {
@@ -4304,8 +4459,9 @@ function renderLighting() {
   $('lgNote').textContent = ['unlit', 'matcap', 'normals'].includes(mode) ? 'The current render mode (' + mode + ') ignores lights. Switch to Studio, Clay or Textured in the View tab.' : (weak && mode !== 'clay' && mode !== 'ao') ? 'Rect lights only affect standard (PBR) materials. This model has other material types: switch the View tab to Clay, or use Point/Spot/Directional lights.' : '';
   $('lgNote').hidden = !$('lgNote').textContent;
   renderLightList(); const ed = $('lgEdit'); ed.textContent = ''; $('lgAmb').value = rig.amb; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%';
-  $('lgGround').checked = rig.ground; $('lgMarkers').checked = rig.markers; $('lgMove').checked = rig.move;
-  const l = rig.lights.find(x => x.id === rigSel); if (!l || !rig.on) return;
+  $('lgDirsBtn').classList.toggle('on', rig.dirs); $('lgDirsBtn').textContent = rig.dirs ? 'Directions: on' : 'Directions: off'; $('lgGround').checked = rig.ground; $('lgMarkers').checked = rig.markers; $('lgMove').checked = rig.move;
+  const l = rig.lights.find(x => x.id === rigSel); if (!rig.on) return;
+  if (!l) { ed.append(h('p', { class: 'hint', text: 'Click a light in the list or in the viewport to edit and move it. Click empty space to deselect.' })); return; }
   const name = h('input', { type: 'text', value: l.name, maxlength: '40', 'aria-label': 'Light name' }); name.oninput = () => { l.name = name.value.slice(0, 40) || LTYPES[l.type].label; renderLightList(); saveRigSoon(); };
   const typeSel = h('select', { 'aria-label': 'Light type' }, ...Object.entries(LTYPES).map(([k, v]) => h('option', { value: k, text: v.label })));
   typeSel.value = l.type; typeSel.onchange = () => { const old = l.type; l.type = typeSel.value; if (l.name === LTYPES[old].label) l.name = LTYPES[l.type].label; Object.assign(l, { ...LDEF, ...LTYPE_DEF[l.type], id: l.id, type: l.type, name: l.name, on: l.on, color: l.color, az: l.az, el: l.el }); if (LTYPE_DEF[l.type].color) l.color = LTYPE_DEF[l.type].color; touchLight(l); renderLighting(); };
@@ -4323,26 +4479,37 @@ function renderLighting() {
     ...(l.type === 'rect' ? [lgSlider(l, 'w', 'Width', 0.1, 4, 0.05, v => (+v).toFixed(2) + '×'), lgSlider(l, 'hgt', 'Height', 0.1, 4, 0.05, v => (+v).toFixed(2) + '×')] : []),
     ...(l.type === 'directional' || l.type === 'point' || l.type === 'spot' ? [lgSwitch('Cast shadows', () => l.shadow, v => { l.shadow = v; touchLight(l); })] : []),
     h('div', { class: 'presets' }, h('button', { class: 'btn', onclick: () => { const c = { ...l, id: uid(), name: (l.name + ' copy').slice(0, 40), az: Math.max(-180, Math.min(180, l.az + 25)) }; rig.lights.push(c); rigSel = c.id; applyRigAll(); renderLighting(); saveRigSoon(); } }, 'Duplicate'),
-      h('button', { class: 'btn', onclick: () => { rig.lights = rig.lights.filter(x => x !== l); rigSel = rig.lights.length ? rig.lights[0].id : null; applyRigAll(); renderLighting(); saveRigSoon(); } }, 'Delete'))));
+      h('button', { class: 'btn', onclick: () => { rig.lights = rig.lights.filter(x => x !== l); rigSel = null; applyRigAll(); renderLighting(); saveRigSoon(); } }, 'Delete'))));
 }
 function setRigOn(on) {
-  rig.on = on; if (on && !rig.lights.length) { rig.lights = LPRESETS.threepoint.lights(); rig.amb = LPRESETS.threepoint.amb; rig.preset = 'threepoint'; rigSel = rig.lights[0].id; }
-  if (on && !rigSel && rig.lights.length) rigSel = rig.lights[0].id;
+  rig.on = on; if (on && !rig.lights.length) { rig.lights = LPRESETS.threepoint.lights(); rig.amb = LPRESETS.threepoint.amb; rig.preset = 'threepoint'; }
+  if (!on) rigSel = null;
   applyRigAll(); renderLighting(); saveRigSoon();
 }
-function loadLightPreset(key) { const p = LPRESETS[key]; if (!p) return; presetLoading = true; rig.preset = key; rig.lights = p.lights(); rig.amb = p.amb == null ? 0 : p.amb; rigSel = rig.lights[0] ? rig.lights[0].id : null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); presetLoading = false; }
+function loadLightPreset(key) { const p = LPRESETS[key]; if (!p) return; presetLoading = true; rig.preset = key; rig.lights = p.lights(); rig.amb = p.amb == null ? 0 : p.amb; rigSel = null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); presetLoading = false; }
+/* ---- separate Lights panel on the left (desktop), linked to the Lighting tab ---- */
+var lgDismissed = false, lpWasOpen = false;
+function syncLgPanel() {
+  if (!rig || !rig.lights) return; const lg = $('lgPanel'), dock = $('lgDock'); if (!lg || !dock) return;
+  const want = isDesk() && lightTabActive() && rig.on && !!currentModel && !panel.classList.contains('hidden') && !lgDismissed, was = !lg.classList.contains('hidden');
+  if (want) { if (!lpanel.classList.contains('hidden')) { lpWasOpen = true; setLPanel(false); } if (dock.parentNode !== $('lgDockHost')) $('lgDockHost').append(dock); lg.classList.remove('hidden'); }
+  else { if (dock.parentNode !== $('lgDockSlot')) $('lgDockSlot').append(dock); lg.classList.add('hidden'); if (was && lpWasOpen && isDesk()) { lpWasOpen = false; setLPanel(true); } }
+  $('lhandle').classList.toggle('open', want || !lpanel.classList.contains('hidden')); syncPanels(); needsRender = true;
+}
+window.addEventListener('resize', () => setTimeout(syncLgPanel, 60));
 function initLightingUI() {
   const sel = $('lgPreset'); sel.append(h('option', { value: '', text: 'Custom' }), ...Object.entries(LGROUPS).map(([g, gl]) => h('optgroup', { label: gl }, ...Object.entries(LPRESETS).filter(([, v]) => v.g === g).map(([k, v]) => h('option', { value: k, text: v.label })))));
   sel.onchange = () => { if (sel.value) loadLightPreset(sel.value); };
   $('lgOn').onchange = e => setRigOn(e.target.checked);
   const add = $('lgAdd'); Object.entries(LTYPES).forEach(([k, v]) => add.append(h('button', { class: 'btn', title: v.hint, onclick: () => { if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; } const l = newLight(k); if (rig.lights.some(x => x.name === l.name)) l.name = l.name + ' ' + (rig.lights.filter(x => x.type === k).length + 1); rig.lights.push(l); rigSel = l.id; applyRigAll(); renderLighting(); saveRigSoon(); } }, v.glyph + ' ' + v.label)));
   $('lgAmb').oninput = e => { rig.amb = +e.target.value; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%'; applyRigEnv(); saveRigSoon(); };
+  $('lgDirsBtn').onclick = () => { rig.dirs = !rig.dirs; renderLighting(); rebuildMarkers(); saveRigSoon(); };
   $('lgGround').onchange = e => { rig.ground = e.target.checked; updateCatcher(); saveRigSoon(); };
   $('lgMarkers').onchange = e => { rig.markers = e.target.checked; rebuildMarkers(); saveRigSoon(); };
   $('lgMove').onchange = e => { rig.move = e.target.checked; syncTC(); saveRigSoon(); };
   $('lgDefault').onclick = () => { try { localStorage.setItem(DEFAULT_RIG_KEY, JSON.stringify(rig)); toast('Saved as your default rig for assets without lighting.', 'ok', 2800); } catch { toast('Could not save the default.', 'err'); } };
   $('lgClearDefault').onclick = () => { try { localStorage.removeItem(DEFAULT_RIG_KEY); toast('Default rig cleared.', 'ok', 2000); } catch {} };
-  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => { syncTC(); if (b.dataset.tab === 'light') renderLighting(); }));
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => { if (b.dataset.tab === 'light') lgDismissed = false; syncTC(); rebuildMarkers(); syncLgPanel(); if (b.dataset.tab === 'light') renderLighting(); }));
   renderLighting();
 }
 initLightingUI();

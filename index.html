@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-DgOogsKUPkbPMJodOC3j1A9s0IApoGfou7x0nX3JCkc=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-oKj/PYt1HxoYDiItTZakarPe3wEQ4dBb7aZ5oGhHhog=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -924,6 +924,22 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
 .sgb{font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.1);color:#9fb4d2}
 .sgb.sure{background:rgba(88,214,141,.2);color:#7fd6a2}.sgb.likely{background:rgba(88,160,255,.22);color:#8fc3ff}.sgb.check{background:rgba(240,162,75,.25);color:#f5b872}
 .mdet dd{display:flex;align-items:center;gap:4px;justify-content:space-between}.mdet dd .rm{padding:0 6px;font-size:13px;line-height:1.2}
+
+/* ===================== v8.5: editable dependency viewer ===================== */
+.dgpin{cursor:crosshair}.dgpin::after{content:'';position:absolute;inset:-8px;border-radius:50%}
+.dgrow.empty{opacity:.55}.dgrow.empty span{font-style:italic}
+.dgrow.drop{background:rgba(110,168,255,.22);outline:1px solid var(--accent);border-radius:5px}
+.dgdots{position:absolute;right:10px;top:6px;width:26px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;line-height:1}
+.dgdots:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.dghead .dgdots{top:12px}
+.dgn.tex .dgtx{padding-right:22px}
+.dgmenu{position:fixed;z-index:75;min-width:210px;max-width:300px;max-height:70vh;overflow:auto;padding:5px;border-radius:10px;background:#1b1e25;border:1px solid #3a4254;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.dgmenu button{display:block;width:100%;text-align:left;padding:8px 11px;border:0;border-radius:7px;background:none;color:var(--text);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgmenu button:hover:not(:disabled){background:rgba(110,168,255,.18)}.dgmenu button.danger{color:#ff8f8f}.dgmenu button:disabled{opacity:.5;cursor:default;color:var(--muted)}
+.dgmenu hr{border:0;border-top:1px solid #343b49;margin:4px 2px}
+.dgprops{display:flex;flex-direction:column;gap:2px;max-height:62vh;overflow:auto;padding-right:4px}.dgprops .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+.dgprops .row label{flex:0 0 auto;font-size:13px;color:var(--muted)}.dgprops select,.dgprops input[type=number]{background:#11141a;color:var(--text);border:1px solid #343b49;border-radius:7px;padding:5px 8px;font:inherit;min-width:0}
+.dgprops .two{display:flex;gap:6px}.dgprops .two input{width:68px!important}.dgprops input[type=color]{width:46px;height:30px;padding:0;border:1px solid #343b49;border-radius:7px;background:none}
 </style>
 </head>
 <body class="in-lib">
@@ -2076,30 +2092,78 @@ function openTexture(e) {
 
 
 /* ---------- V6: asset dependency viewer (material graph) ---------- */
-const SLOT_COL = { 'Base Color': '#f0c35a', Normal: '#7aa7ff', Roughness: '#9be07a', Metallic: '#c9cde0', AO: '#b58cff', Emissive: '#ff9a5a', Other: '#8b93a3' };
+const SLOT_COL = { 'Base Color': '#f0c35a', Normal: '#7aa7ff', Roughness: '#9be07a', Metallic: '#c9cde0', AO: '#b58cff', Emissive: '#ff9a5a', Opacity: '#5ad6d6', Height: '#e07ab5', Other: '#8b93a3' };
 const prettySlot = k => { const t = k.replace(/Map$/, '').replace(/([A-Z])/g, ' $1').trim(); return t ? t[0].toUpperCase() + t.slice(1) : 'Other'; };
+/* ---------- v8.5: editable dependency viewer (link / unlink / delete / properties, like a texture-details panel) ---------- */
+const texOrig = new WeakMap(), texMax = new WeakMap(); let dgKeep = null;
+const slotStd = () => Object.entries(SLOT_KEY);          // [label, key]
+function aiTexDownscale(t, max) {
+  const im = t.image; if (!im) return; if (!texOrig.has(t.source)) texOrig.set(t.source, im); const orig = texOrig.get(t.source);
+  const w0 = orig.width || orig.naturalWidth || 0, h0 = orig.height || orig.naturalHeight || 0; if (!w0 || !h0) return;
+  if (!max || Math.max(w0, h0) <= max) { if (t.image !== orig) t.image = orig; texMax.set(t.source, 0); return; }
+  const k = max / Math.max(w0, h0), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+  c.getContext('2d').drawImage(orig, 0, 0, c.width, c.height);
+  const inf = imgInfo.get(orig); if (inf) imgInfo.set(c, inf);
+  t.image = c; texMax.set(t.source, max);
+}
+function applyLink(it) {
+  const src = curMat[it.from.i], t = src && src[it.from.key]; if (!t || !curMat[it.to.i]) return;
+  const c = t.clone(); c.needsUpdate = true; setSlot(ensureStandard(it.to.i), it.to.slot, c);
+}
+function applyTprop(it) {
+  const p = it.props, wrap = { repeat: THREE.RepeatWrapping, mirror: THREE.MirroredRepeatWrapping, clamp: THREE.ClampToEdgeWrapping };
+  it.pairs.forEach(q => {
+    const m = curMat[q.i], t = m && m[q.key]; if (!t) return;
+    if (p.cs) t.colorSpace = p.cs === 'srgb' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    if (p.flipY != null) t.flipY = !!p.flipY;
+    if (p.ws) t.wrapS = wrap[p.ws]; if (p.wt) t.wrapT = wrap[p.wt];
+    if (p.rep) t.repeat.set(p.rep[0], p.rep[1]); if (p.off) t.offset.set(p.off[0], p.off[1]);
+    if (p.rot != null) { t.center.set(0.5, 0.5); t.rotation = THREE.MathUtils.degToRad(p.rot); }
+    if (p.fil === 'mip') { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; }
+    else if (p.fil === 'linear') { t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; }
+    else if (p.fil === 'nearest') { t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; }
+    if (p.an) t.anisotropy = Math.min(p.an, renderer.capabilities.getMaxAnisotropy());
+    if (p.max != null) aiTexDownscale(t, p.max);
+    if (p.str && p.str[q.key] != null) { const v = p.str[q.key]; if (q.key === 'normalMap' && m.normalScale) m.normalScale.set(v, v); else if (q.key === 'aoMap') m.aoMapIntensity = v; else if (q.key === 'bumpMap') m.bumpScale = v; else if (q.key === 'emissiveMap') m.emissiveIntensity = v; }
+    t.needsUpdate = true; m.needsUpdate = true;
+  });
+}
+function applyMprop(it) {
+  let m = curMat[it.i]; if (!m) return; const p = it.props;
+  if ((p.rough != null || p.metal != null) && !m.isMeshStandardMaterial) m = ensureStandard(it.i);
+  if (p.color && m.color) m.color.set(p.color);
+  if (p.rough != null && 'roughness' in m) m.roughness = p.rough; if (p.metal != null && 'metalness' in m) m.metalness = p.metal;
+  if (p.opacity != null) { m.opacity = p.opacity; m.transparent = p.opacity < 1 || !!m.alphaMap; }
+  m.needsUpdate = true;
+}
+
 function openDependencyViewer(mats) {
   mats = [...new Set((mats || []).filter(Boolean))]; if (!mats.length) return;
   const entries = mats.map(m => inspect.mats.find(x => x.mat === m)).filter(Boolean); if (!entries.length) return;
   const W = { tex: 214, mat: 276, mesh: 196 }, ROW = 24, nodes = [], wires = [], texNodes = new Map(), meshNodes = new Map();
+  const mi = entries.map(e => inspect.mats.indexOf(e));
   const tris = c => { const g = c.geometry; return g ? Math.round((g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3) : 0; };
   entries.forEach(en => {
-    const m = en.mat, slots = [], props = [];
-    for (const k in m) { const t = m[k]; if (t && t.isTexture && k !== 'envMap') { const label = SLOT_LABEL[k] || prettySlot(k); slots.push({ label, tex: t }); } }
+    const m = en.mat, slots = [], props = [], mIdx = inspect.mats.indexOf(en);
+    const have = {}; for (const k in m) { const t = m[k]; if (t && t.isTexture && k !== 'envMap') have[k] = t; }
+    slotStd().forEach(([label, key]) => slots.push({ label, key, tex: have[key] || null, std: true }));
+    Object.keys(have).filter(k => !slotStd().some(([, key]) => key === k)).forEach(k => slots.push({ label: SLOT_LABEL[k] || prettySlot(k), key: k, tex: have[k], std: false }));
     slots.sort((a, b) => (SLOT_ORDER.indexOf(a.label) + 1 || 99) - (SLOT_ORDER.indexOf(b.label) + 1 || 99));
     if (m.color) props.push({ k: 'Color', v: '#' + m.color.getHexString(), sw: true });
     if ('roughness' in m) props.push({ k: 'Roughness', v: (+m.roughness).toFixed(2) });
     if ('metalness' in m) props.push({ k: 'Metalness', v: (+m.metalness).toFixed(2) });
     if (m.emissive && m.emissive.getHex() !== 0) props.push({ k: 'Emissive', v: '#' + m.emissive.getHexString(), sw: true });
     if (m.transparent || m.opacity < 1) props.push({ k: 'Opacity', v: (+m.opacity).toFixed(2) });
-    const mn = { kind: 'mat', m, en, slots, props, w: W.mat, h: 48 + (slots.length + props.length) * ROW + 8, x: 0, y: 0, name: m.name || '(unnamed)' }; nodes.push(mn); en.__node = mn;
+    const mn = { kind: 'mat', mi: mIdx, key: 'm' + mIdx, m, en, slots, props, w: W.mat, h: 48 + (slots.length + props.length) * ROW + 8, x: 0, y: 0, name: m.name || '(unnamed)' }; nodes.push(mn); en.__node = mn;
     slots.forEach((sl, i) => {
+      if (!sl.tex) return;
       const key = sl.tex.image || sl.tex; let tn = texNodes.get(key);
-      if (!tn) { const base = inspect.texs.find(x => (x.tex.image || x.tex) === key) || { tex: sl.tex, slots: new Set([sl.label]), mats: new Set([m]) }; tn = { kind: 'tex', e: texEntry(base), w: W.tex, h: 96, x: 0, y: 0 }; tn.name = tn.e.name; texNodes.set(key, tn); nodes.push(tn); }
+      if (!tn) { const base = inspect.texs.find(x => (x.tex.image || x.tex) === key) || { tex: sl.tex, slots: new Set([sl.label]), mats: new Set([m]) }; tn = { kind: 'tex', users: [], key: 't' + imgId(key), e: texEntry(base), w: W.tex, h: 96, x: 0, y: 0 }; tn.name = tn.e.name; texNodes.set(key, tn); nodes.push(tn); }
+      tn.users.push({ i: mIdx, key: sl.key });
       wires.push({ a: tn, ay: 48, b: mn, by: 48 + i * ROW + ROW / 2, col: SLOT_COL[sl.label] || SLOT_COL.Other, label: sl.label });
     });
     const list = [...en.meshes]; let shown = 0;
-    list.forEach(c => { if (meshNodes.size >= 60 && !meshNodes.has(c)) return; let nd = meshNodes.get(c); if (!nd) { nd = { kind: 'mesh', c, w: W.mesh, h: 40, x: 0, y: 0, name: c.name || c.type || 'Mesh' }; meshNodes.set(c, nd); nodes.push(nd); } wires.push({ a: mn, ay: 24, b: nd, by: 20, col: '#5b6577' }); shown++; });
+    list.forEach(c => { if (meshNodes.size >= 60 && !meshNodes.has(c)) return; let nd = meshNodes.get(c); if (!nd) { nd = { kind: 'mesh', key: 'c' + c.uuid, c, w: W.mesh, h: 40, x: 0, y: 0, name: c.name || c.type || 'Mesh' }; meshNodes.set(c, nd); nodes.push(nd); } wires.push({ a: mn, ay: 24, b: nd, by: 20, col: '#5b6577' }); shown++; });
     if (shown < list.length) mn.more = list.length - shown;
   });
   /* layout: textures | materials | meshes, ordered by the average height of what they connect to */
@@ -2110,6 +2174,7 @@ function openDependencyViewer(mats) {
     arr.sort((p, q) => p.want - q.want); let bottom = 30; arr.forEach(n => { n.x = x; n.y = Math.max(n.want - pinOf(n), bottom); bottom = n.y + n.h + gap; });
   };
   place(texN, X0, 18, () => 48); place(meshN, X2, 12, () => 20);
+  if (dgKeep && dgKeep.sig === mi.join(',')) nodes.forEach(n => { const q = dgKeep.pos[n.key]; if (q) { n.x = q[0]; n.y = q[1]; } });
   /* DOM */
   const ov2 = h('div', { class: 'dgv', tabindex: '-1' }), vp = h('div', { class: 'dgvp' }), stage = h('div', { class: 'dgstage' });
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'dgsvg'); svg.setAttribute('width', '4000'); svg.setAttribute('height', '4000'); stage.append(svg);
@@ -2122,12 +2187,12 @@ function openDependencyViewer(mats) {
       const th = texToCanvas(n.e.tex, 128) || h('canvas', { width: 64, height: 64 }); th.className = 'dgthumb';
       el = h('div', { class: 'dgn tex', title: 'Double-click to preview' }, th, h('div', { class: 'dgtx' }, h('div', { class: 'inm', text: n.name, title: n.name }),
         h('div', { class: 'isub', text: `${n.e.w && n.e.h ? n.e.w + ' × ' + n.e.h : 'unknown size'} · ${n.e.fmt}` }),
-        h('div', { class: 'chips' }, n.e.slotList.map(s => h('span', { class: 'chip', style: `border-color:${SLOT_COL[s] || SLOT_COL.Other}`, text: s })), n.e.warns.length ? h('span', { class: 'chip warn', text: '⚠ ' + n.e.warns.length }) : null)), h('i', { class: 'dgpin out', style: 'top:48px;background:#c9cde0' }));
+        h('div', { class: 'chips' }, n.e.slotList.map(s => h('span', { class: 'chip', style: `border-color:${SLOT_COL[s] || SLOT_COL.Other}`, text: s })), n.e.warns.length ? h('span', { class: 'chip warn', text: '⚠ ' + n.e.warns.length }) : null)), h('button', { class: 'dgdots', title: 'Properties, replace, unlink…' }, '\u22EF'), h('i', { class: 'dgpin out', style: 'top:48px;background:#c9cde0' }));
       el.ondblclick = ev => { ev.stopPropagation(); openTexture(n.e); };
     } else if (n.kind === 'mat') {
       const col = n.m.color ? '#' + n.m.color.getHexString() : '#808080';
-      el = h('div', { class: 'dgn mat' }, h('div', { class: 'dghead' }, h('span', { class: 'sw3', style: `background:${col}` }), h('div', { class: 'dgtx' }, h('div', { class: 'inm', text: n.name, title: n.name }), h('div', { class: 'isub', text: n.m.type + ` · ${n.en.meshes.size} mesh${n.en.meshes.size === 1 ? '' : 'es'}` })), h('i', { class: 'dgpin out', style: 'top:24px;background:#8b93a3' })),
-        ...n.slots.map(sl => h('div', { class: 'dgrow' }, pinDot(SLOT_COL[sl.label] || SLOT_COL.Other).cloneNode(), h('b', { text: sl.label }), h('span', { text: (imgInfo.get(sl.tex.image) || {}).name || sl.tex.name || 'texture' }))),
+      el = h('div', { class: 'dgn mat' }, h('div', { class: 'dghead' }, h('span', { class: 'sw3', style: `background:${col}` }), h('div', { class: 'dgtx' }, h('div', { class: 'inm', text: n.name, title: n.name }), h('div', { class: 'isub', text: n.m.type + ` · ${n.en.meshes.size} mesh${n.en.meshes.size === 1 ? '' : 'es'}` })), h('button', { class: 'dgdots', title: 'Material options…' }, '\u22EF'), h('i', { class: 'dgpin out', style: 'top:24px;background:#8b93a3' })),
+        ...n.slots.map(sl => h('div', { class: 'dgrow' + (sl.tex ? '' : ' empty'), 'data-i': n.mi, 'data-slot': sl.label, 'data-key': sl.key, 'data-std': sl.std ? '1' : '0' }, pinDot(SLOT_COL[sl.label] || SLOT_COL.Other).cloneNode(), h('b', { text: sl.label }), h('span', { text: sl.tex ? ((imgInfo.get(sl.tex.image) || {}).name || sl.tex.name || 'texture') : 'empty \u2014 drag a texture here' }))),
         ...n.props.map(pr => h('div', { class: 'dgrow prop' }, h('b', { text: pr.k }), pr.sw ? h('span', {}, h('i', { class: 'dgsw', style: `background:${pr.v}` }), pr.v) : h('span', { text: pr.v }))));
       n.slots.forEach((sl, i) => { const d = el.querySelectorAll('.dgrow:not(.prop) .dgpin')[i]; if (d) d.classList.add('in'); });
     } else {
@@ -2140,6 +2205,127 @@ function openDependencyViewer(mats) {
       const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (!moved) { focus = focus === n ? null : n; draw(); } };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     });
+  });
+  /* ---- editing: drag a wire to link, drag it off to unlink, right-click / long-press / ⋯ for properties ---- */
+  let menuEl = null;
+  const closeMenu = () => { if (menuEl) { menuEl.remove(); menuEl = null; } };
+  const nodeOf = elx => nodes.find(n => n.el === elx);
+  const keepState = () => { const pos = {}; nodes.forEach(n => { pos[n.key] = [n.x, n.y]; }); dgKeep = { scale, tx, ty, pos, sig: mi.join(',') }; };
+  const commit = async (items, msg) => {
+    items = [].concat(items); keepState();
+    try {
+      await applyItems(items); extrasItems.push(...items);
+      try { await saveExtras(); } catch (err) { toast('Applied, but could not save: ' + err.message); }
+      close(); openDependencyViewer(mi.map(i => curMat[i])); regenThumbs().catch(() => {}); renderMaterials(); if (msg) toast(msg, 'ok', 2200);
+    } catch (err) { logErr('dependency edit', err); toast('Could not apply that: ' + (err && err.message ? err.message : err)); dgKeep = null; }
+  };
+  const mk = (kind, extra) => Object.assign({ id: uid(), kind, name: kind, type: '', data: new ArrayBuffer(0) }, extra);
+  const doLink = (T, mIdx, label, quiet) => {
+    const u = T.users[0]; if (!u) return null;
+    const cur = curMat[mIdx][SLOT_KEY[label]]; if (cur && (cur.image || cur) === (T.e.tex.image || T.e.tex)) { if (!quiet) toast('Already linked to ' + label + '.', 'info', 1800); return null; }
+    return mk('link', { from: { i: u.i, key: u.key }, to: { i: mIdx, slot: label } });
+  };
+  const unlinkItem = (mIdx, key) => mk('clear', { slots: [key], target: { idx: [mIdx] } });
+  const pickFile = cb => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) cb(f); }; inp.click(); };
+  const fromFile = (mIdx, label) => pickFile(async f => commit(mk('tex', { slot: label, name: f.name, type: f.type || 'image/png', data: await f.arrayBuffer(), target: { i: mIdx }, groupId: uid() }), 'Linked ' + f.name + ' to ' + label + '.'));
+  const deleteTex = T => { const by = new Map(); T.users.forEach(u => (by.get(u.i) || by.set(u.i, []).get(u.i)).push(u.key)); commit([...by].map(([i, keys]) => mk('clear', { slots: keys, target: { idx: [i] } })), 'Texture unlinked from ' + by.size + ' material' + (by.size === 1 ? '' : 's') + '.'); };
+  const menu = (x, y, items) => {
+    closeMenu(); const m = h('div', { class: 'dgmenu' }, items.map(it => it.sep ? h('hr') : h('button', { class: it.danger ? 'danger' : '', disabled: !!it.off, onclick: () => { closeMenu(); it.fn && it.fn(); } }, it.label)));
+    ov2.append(m); const r = m.getBoundingClientRect(); m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px'; menuEl = m;
+  };
+  const texProps = async (T, pair) => {
+    const u0 = pair || T.users[0], t = curMat[u0.i] && curMat[u0.i][u0.key]; if (!t) return;
+    const row = (lbl, el2) => h('div', { class: 'row' }, h('label', { text: lbl }), el2);
+    const opt = (arr, val) => { const s = h('select', {}, ...arr.map(([v, l]) => h('option', { value: v }, l))); s.value = val; return s; };
+    const num = (v, st, mn, mx) => h('input', { type: 'number', value: String(+(+v).toFixed(4)), step: String(st), min: String(mn), max: String(mx), style: 'width:92px' });
+    const wn = w => (w === THREE.MirroredRepeatWrapping ? 'mirror' : w === THREE.ClampToEdgeWrapping ? 'clamp' : 'repeat');
+    const WR = [['repeat', 'Repeat'], ['mirror', 'Mirror'], ['clamp', 'Clamp']];
+    const cs = opt([['srgb', 'sRGB (colour)'], ['linear', 'Linear (data)']], t.colorSpace === THREE.SRGBColorSpace ? 'srgb' : 'linear');
+    const flip = h('input', { type: 'checkbox' }); flip.checked = !!t.flipY;
+    const ws = opt(WR, wn(t.wrapS)), wt = opt(WR, wn(t.wrapT));
+    const rx = num(t.repeat.x, 0.1, 0.01, 100), ry = num(t.repeat.y, 0.1, 0.01, 100), ox = num(t.offset.x, 0.05, -100, 100), oy = num(t.offset.y, 0.05, -100, 100), rot = num(THREE.MathUtils.radToDeg(t.rotation), 5, -360, 360);
+    const fil = opt([['mip', 'Smooth + mipmaps (best)'], ['linear', 'Smooth, no mipmaps'], ['nearest', 'Pixelated (nearest)']], t.minFilter === THREE.NearestFilter ? 'nearest' : t.generateMipmaps ? 'mip' : 'linear');
+    const an = opt([['1', '1× (off)'], ['4', '4×'], ['8', '8×'], ['16', '16× (sharpest)']], String([1, 4, 8, 16].reduce((p2, q) => (Math.abs(q - t.anisotropy) < Math.abs(p2 - t.anisotropy) ? q : p2), 1)));
+    const mx = opt([['0', 'Original size'], ['4096', '4096 px'], ['2048', '2048 px'], ['1024', '1024 px'], ['512', '512 px'], ['256', '256 px'], ['128', '128 px']], String(texMax.get(t.source) || 0));
+    const STR = { normalMap: ['Normal strength', m => (m.normalScale ? m.normalScale.x : 1), 0, 4, 0.1], aoMap: ['AO intensity', m => m.aoMapIntensity, 0, 3, 0.1], bumpMap: ['Height scale', m => m.bumpScale, 0, 10, 0.1], emissiveMap: ['Emissive intensity', m => m.emissiveIntensity, 0, 10, 0.1] };
+    const strEls = {}; const strRows = [];
+    [...new Set(T.users.map(u => u.key))].filter(k => STR[k]).forEach(k => { const u = T.users.find(x => x.key === k), s = STR[k]; strEls[k] = num(s[1](curMat[u.i]), s[4], s[2], s[3]); strRows.push(row(s[0], strEls[k])); });
+    const e = T.e, used = [...new Set(T.users.map(u => (SLOT_LABEL[u.key] || u.key)))].join(', ');
+    const body = h('div', { class: 'dgprops' }, h('p', { class: 'hint', style: 'margin:0 0 8px', text: `${e.name} · ${e.w && e.h ? e.w + '×' + e.h : 'size unknown'} · ${e.fmt} · about ${fmtBytes(e.gpu)} on the GPU · used as ${used}` }),
+      row('Colour space', cs), row('Flip vertically', flip), row('Wrap U', ws), row('Wrap V', wt), row('Tiling X / Y', h('span', { class: 'two' }, rx, ry)), row('Offset X / Y', h('span', { class: 'two' }, ox, oy)), row('Rotation °', rot),
+      row('Filtering', fil), row('Anisotropy', an), row('Maximum size', mx), ...strRows,
+      h('p', { class: 'hint', style: 'margin:8px 0 0', text: 'Applies to every material that uses this image. Maximum size shrinks it in memory only; your original file is untouched.' }));
+    const get = () => ({ cs: cs.value, flipY: flip.checked, ws: ws.value, wt: wt.value, rep: [+rx.value || 1, +ry.value || 1], off: [+ox.value || 0, +oy.value || 0], rot: +rot.value || 0, fil: fil.value, an: +an.value, max: +mx.value, str: Object.fromEntries(Object.entries(strEls).map(([k, v]) => [k, +v.value])) });
+    const r = await modal({ title: 'Texture properties', body, buttons: [{ label: 'Cancel', value: null }, { label: 'Apply', kind: 'primary', value: get }] });
+    if (r) commit(mk('tprop', { pairs: T.users.map(u => ({ i: u.i, key: u.key })), props: r, name: 'texture properties' }), 'Texture properties updated.');
+  };
+  const matProps = async mIdx => {
+    const m = curMat[mIdx]; if (!m) return;
+    const row = (lbl, el2) => h('div', { class: 'row' }, h('label', { text: lbl }), el2);
+    const col = h('input', { type: 'color', value: m.color ? '#' + m.color.getHexString() : '#ffffff' });
+    const rng = (v, id) => { const i = h('input', { type: 'range', min: '0', max: '1', step: '0.01', value: String(v), id, style: 'flex:1' }); return i; };
+    const ro = rng('roughness' in m ? m.roughness : 0.5, 'dgR'), me = rng('metalness' in m ? m.metalness : 0, 'dgM'), op = rng(m.opacity == null ? 1 : m.opacity, 'dgO');
+    const body = h('div', { class: 'dgprops' }, row('Colour', col), row('Roughness', ro), row('Metalness', me), row('Opacity', op), 'roughness' in m ? null : h('p', { class: 'hint', text: 'This is a simple (Phong) material; changing roughness or metalness converts it to a standard PBR material.' }));
+    const r = await modal({ title: 'Material — ' + (m.name || 'unnamed'), body, buttons: [{ label: 'Cancel', value: null }, { label: 'Apply', kind: 'primary', value: () => ({ color: col.value, rough: +ro.value, metal: +me.value, opacity: +op.value }) }] });
+    if (r) { const p = {}; if (m.color && r.color !== '#' + m.color.getHexString()) p.color = r.color; if (Math.abs(r.opacity - (m.opacity == null ? 1 : m.opacity)) > 0.004) p.opacity = r.opacity; if ('roughness' in m ? Math.abs(r.rough - m.roughness) > 0.004 : r.rough !== 0.5) p.rough = r.rough; if ('metalness' in m ? Math.abs(r.metal - m.metalness) > 0.004 : r.metal !== 0) p.metal = r.metal; if (Object.keys(p).length) commit(mk('mprop', { i: mIdx, props: p, name: 'material properties' }), 'Material updated.'); }
+  };
+  const ctxAt = (x, y, target) => {
+    const row = target.closest && target.closest('.dgrow[data-slot]'), tnEl = target.closest && target.closest('.dgn.tex'), mnEl = target.closest && target.closest('.dgn.mat');
+    if (row && row.dataset.std !== undefined && !row.classList.contains('prop')) {
+      const mIdx = +row.dataset.i, key = row.dataset.key, label = row.dataset.slot, t = curMat[mIdx] && curMat[mIdx][key];
+      if (t) {
+        const T = nodes.find(n => n.kind === 'tex' && n.users.some(u => u.i === mIdx && u.key === key)); if (!T) return;
+        menu(x, y, [{ label: 'Properties…', fn: () => texProps(T, { i: mIdx, key }) }, { label: 'Preview', fn: () => openTexture(T.e) }, { label: 'Replace image…', fn: () => fromFile(mIdx, SLOT_LABEL[key] || label) }, { sep: 1 },
+          ...slotStd().filter(([l]) => l !== label).map(([l, k2]) => ({ label: 'Also use as ' + l, fn: () => { const it = doLink({ users: [{ i: mIdx, key }], e: T.e }, mIdx, l); if (it) commit(it, 'Also linked to ' + l + '.'); } })), { sep: 1 },
+          { label: 'Unlink from ' + label, danger: true, fn: () => commit(unlinkItem(mIdx, key), 'Unlinked.') }, { label: 'Delete texture (unlink everywhere)', danger: true, fn: () => deleteTex(T) }]);
+      } else if (row.dataset.std === '1') {
+        const T2 = nodes.filter(n => n.kind === 'tex').slice(0, 12);
+        menu(x, y, [{ label: 'Link image from file…', fn: () => fromFile(mIdx, label) }, { sep: 1 }, ...(T2.length ? T2.map(T3 => ({ label: 'Link ' + T3.name, fn: () => { const it = doLink(T3, mIdx, label); if (it) commit(it, 'Linked to ' + label + '.'); } })) : [{ label: 'No other textures in this view', off: 1 }])]);
+      }
+    } else if (tnEl) {
+      const T = nodeOf(tnEl); if (!T) return;
+      menu(x, y, [{ label: 'Properties…', fn: () => texProps(T) }, { label: 'Preview', fn: () => openTexture(T.e) }, { sep: 1 }, { label: 'Delete (unlink from all materials)', danger: true, fn: () => deleteTex(T) }]);
+    } else if (mnEl) {
+      const M = nodeOf(mnEl); if (!M) return; const n = M.slots.filter(s => s.tex).length;
+      menu(x, y, [{ label: 'Properties…', fn: () => matProps(M.mi) }, { label: 'Make it look real (by name)', fn: () => commit(mk('look', { target: { idx: [M.mi] }, name: 'realistic materials' }), 'Material tuned.') }, { sep: 1 },
+        { label: 'Remove all textures' + (n ? ' (' + n + ')' : ''), danger: true, off: !n, fn: () => commit(mk('clear', { slots: null, target: { idx: [M.mi] } }), 'Textures removed.') }]);
+    }
+  };
+  vp.addEventListener('contextmenu', ev => { ev.preventDefault(); ctxAt(ev.clientX, ev.clientY, ev.target); });
+  ov2.addEventListener('pointerdown', ev => { if (menuEl && !menuEl.contains(ev.target)) closeMenu(); }, true);
+  vp.addEventListener('pointerdown', ev => {      // long-press = right-click on touch screens
+    if (ev.pointerType !== 'touch') return; const sx = ev.clientX, sy = ev.clientY, tg = ev.target; let done = false;
+    const t = setTimeout(() => { done = true; ctxAt(sx, sy, tg); }, 550), cancel = e2 => { if (e2 && e2.type === 'pointermove' && Math.hypot(e2.clientX - sx, e2.clientY - sy) < 8) return; clearTimeout(t); window.removeEventListener('pointermove', cancel); window.removeEventListener('pointerup', cancel); };
+    window.addEventListener('pointermove', cancel); window.addEventListener('pointerup', cancel);
+  }, true);
+  nodes.forEach(n => {
+    const dots = n.el.querySelector('.dgdots');
+    if (dots) { dots.addEventListener('pointerdown', ev => ev.stopPropagation()); dots.onclick = ev => { ev.stopPropagation(); const r = dots.getBoundingClientRect(); ctxAt(r.left, r.bottom + 4, n.el); }; }
+  });
+  const startWire = (ev, from) => {
+    if (ev.button !== 0) return; ev.stopPropagation(); ev.preventDefault(); closeMenu();
+    const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); tmp.setAttribute('fill', 'none'); tmp.setAttribute('stroke', '#ffffff'); tmp.setAttribute('stroke-width', '3'); tmp.setAttribute('stroke-dasharray', '6 5'); svg.append(tmp);
+    const a = from.type === 'tex' ? [from.T.x + from.T.w, from.T.y + 48] : [from.M.x, from.M.y + 48 + from.idx * ROW + ROW / 2]; let moved = false, sx = ev.clientX, sy = ev.clientY, hot = null;
+    const toS = e2 => { const r = vp.getBoundingClientRect(); return [(e2.clientX - r.left - tx) / scale, (e2.clientY - r.top - ty) / scale]; };
+    const mv = e2 => { if (Math.hypot(e2.clientX - sx, e2.clientY - sy) > 4) moved = true; const [x, y] = toS(e2), dx = Math.max(40, Math.abs(x - a[0]) * 0.4); tmp.setAttribute('d', `M${a[0]},${a[1]} C${a[0] + dx},${a[1]} ${x - dx},${y} ${x},${y}`);
+      const t2 = document.elementFromPoint(e2.clientX, e2.clientY), r2 = t2 && t2.closest && t2.closest('.dgrow[data-std="1"]'); if (hot !== r2) { if (hot) hot.classList.remove('drop'); hot = r2; if (hot && from.type === 'tex') hot.classList.add('drop'); } };
+    const up = e2 => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); tmp.remove(); if (hot) hot.classList.remove('drop');
+      if (!moved) { if (from.type === 'tex') { focus = focus === from.T ? null : from.T; draw(); } return; }
+      const t2 = document.elementFromPoint(e2.clientX, e2.clientY), rowT = t2 && t2.closest && t2.closest('.dgrow[data-std="1"]'), texT = t2 && t2.closest && t2.closest('.dgn.tex'), matT = t2 && t2.closest && t2.closest('.dgn.mat'), onNode = t2 && t2.closest && t2.closest('.dgn');
+      if (from.type === 'tex') {
+        if (rowT) { const it = doLink(from.T, +rowT.dataset.i, rowT.dataset.slot); if (it) commit(it, 'Linked to ' + rowT.dataset.slot + '.'); }
+        else if (matT) { const M = nodeOf(matT); menu(e2.clientX, e2.clientY, [{ label: 'Link to which input?', off: 1 }, ...slotStd().map(([l]) => ({ label: l, fn: () => { const it = doLink(from.T, M.mi, l); if (it) commit(it, 'Linked to ' + l + '.'); } }))]); }
+      } else if (from.T) {
+        if (rowT) { const mIdx = +rowT.dataset.i, label = rowT.dataset.slot; if (mIdx === from.M.mi && label === from.label) return; const it = doLink({ users: [{ i: from.M.mi, key: from.key }], e: from.T.e }, mIdx, label); if (it) commit([it, unlinkItem(from.M.mi, from.key)], 'Moved to ' + label + '.'); }
+        else if (!onNode) commit(unlinkItem(from.M.mi, from.key), 'Unlinked ' + from.label + '.');
+      } else if (texT) { const T = nodeOf(texT), it = doLink(T, from.M.mi, from.label); if (it) commit(it, 'Linked to ' + from.label + '.'); }
+    };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  };
+  nodes.forEach(n => {
+    if (n.kind === 'tex') { const p = n.el.querySelector('.dgpin.out'); if (p) p.addEventListener('pointerdown', ev => startWire(ev, { type: 'tex', T: n })); }
+    else if (n.kind === 'mat') n.el.querySelectorAll('.dgrow[data-std]').forEach((r, idx) => { const p = r.querySelector('.dgpin'), sl = n.slots[idx]; if (p && sl && sl.std) p.addEventListener('pointerdown', ev => { const T = sl.tex ? nodes.find(q => q.kind === 'tex' && q.users.some(u => u.i === n.mi && u.key === sl.key)) : null; startWire(ev, { type: 'slot', M: n, idx, key: sl.key, label: sl.label, T }); }); });
   });
   function draw() {
     const rel = new Set(); if (focus) { rel.add(focus); wires.forEach(w => { if (w.a === focus || w.b === focus) { rel.add(w.a); rel.add(w.b); } }); }
@@ -2172,8 +2358,10 @@ function openDependencyViewer(mats) {
       h('div', { class: 'isub', text: `${entries.length} material${entries.length === 1 ? '' : 's'} · ${texNodes.size} texture${texNodes.size === 1 ? '' : 's'} · ${meshNodes.size} mesh${meshNodes.size === 1 ? '' : 'es'}` })),
     h('div', { class: 'dgleg' }, used.map(sn => h('span', { class: 'chip', style: `border-color:${SLOT_COL[sn]}`, text: sn }))),
     h('div', { class: 'dgtools' }, zb('−', 1 / 1.25, 'Zoom out'), zb('+', 1.25, 'Zoom in'), h('button', { class: 'btn', onclick: fit, title: 'Fit everything (F)' }, 'Fit'), h('button', { class: 'btn primary', onclick: close }, 'Close'))),
-    vp, h('div', { class: 'dghint', text: 'Drag nodes or the background · wheel zooms · click a node to follow its links · double-click a texture to preview it · Esc closes' }));
-  vp.append(stage); document.body.append(ov2); draw(); fit(); ov2.focus();
+    vp, h('div', { class: 'dghint', text: 'Drag a texture’s dot onto a material input to link it · drag a link off its input to unlink · right-click, long-press or \u22EF for properties · wheel zooms · Esc closes' }));
+  vp.append(stage); document.body.append(ov2); draw();
+  if (dgKeep && dgKeep.sig === mi.join(',')) { scale = dgKeep.scale; tx = dgKeep.tx; ty = dgKeep.ty; apply(); } else fit();
+  dgKeep = null; ov2.focus();
   if (!texNodes.size) toast('These materials have no texture maps. Import textures to link them here.', 'info', 3500);
 }
 
@@ -2686,6 +2874,9 @@ async function applyItems(items) {
     if (it.kind === 'mat') { if (doneG.has(it.groupId)) continue; doneG.add(it.groupId); await applyMatGroup(items.filter(x => x.kind === 'mat' && x.groupId === it.groupId)); }
     else if (it.kind === 'clear') applyClear(it);
     else if (it.kind === 'look') aiLookApply(it.target);
+    else if (it.kind === 'link') applyLink(it);
+    else if (it.kind === 'tprop') applyTprop(it);
+    else if (it.kind === 'mprop') applyMprop(it);
     else await applyTexItem(it);
   }
   refreshAfterImport();

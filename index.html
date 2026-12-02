@@ -670,6 +670,22 @@ html[data-lay=compact] .panel .row{flex-wrap:wrap;row-gap:2px}
 html[data-lay=compact] .panel select{max-width:100%;min-width:0}
 html[data-lay=compact] .panel input[type=range]{flex:1 1 70px;width:auto;min-width:60px}
 html[data-lay=compact] .panel *{min-width:0}
+
+/* ===================== v4.3: topology bar ===================== */
+.statbar{align-items:center;gap:2px;padding:3px;border-radius:13px}
+.sbchip{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:6px;align-items:center;justify-items:start;background:transparent;border:0;color:var(--muted);border-radius:10px;padding:4px 10px 4px 8px;cursor:pointer;font:inherit;min-width:0}
+.sbchip svg{grid-row:1/3;width:18px;height:18px;opacity:.8}
+.sbchip b{font-size:14px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--text,#e6ebf5)}
+.sbchip span{font-size:9.5px;text-transform:uppercase;letter-spacing:.8px;line-height:1.1}
+.sbchip.on{background:rgba(88,160,255,.18);color:#7db4ff}.sbchip.on b{color:#fff}.sbchip.on svg{opacity:1}
+.sbchip.sbopt{display:flex;padding:6px 8px}.sbchip.sbopt.on{background:rgba(88,160,255,.18)}
+.sbchip:hover{background:rgba(255,255,255,.06)}
+.topopop{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(280px,92vw);background:var(--panel,#141a24);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px #0009;z-index:8}
+.topopop .presets{margin:0 0 6px}.topopop .btn{min-height:30px;padding:4px 8px;font-size:12px}
+html[data-lay=compact] .sbchip,html[data-lay=phone] .sbchip{padding:3px 8px 3px 6px;column-gap:5px}
+html[data-lay=compact] .sbchip svg,html[data-lay=phone] .sbchip svg{width:15px;height:15px}
+html[data-lay=compact] .sbchip b,html[data-lay=phone] .sbchip b{font-size:12.5px}
+html[data-lay=compact] .sbchip span,html[data-lay=phone] .sbchip span{font-size:8.5px}
 </style>
 </head>
 <body class="in-lib">
@@ -688,7 +704,7 @@ html[data-lay=compact] .panel *{min-width:0}
     </div>
     <select id="sortSel" aria-label="Sort">
       <option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name A–Z</option>
-      <option value="size">Largest file</option><option value="tris">Most triangles</option>
+      <option value="size">Largest file</option><option value="tris">Most faces</option>
     </select>
     <button class="btn" id="fltBtn" title="Filters">Filters<span class="cnt" id="fltCount" hidden></span></button>
     <div class="seg">
@@ -742,9 +758,23 @@ html[data-lay=compact] .panel *{min-width:0}
   </div><i class="cdiv"></i><button class="btn" id="fitBtn" title="Fit to screen (F)">Fit</button>
 </div>
 <div class="statbar" id="statBar" hidden>
-  <div title="Polygon faces as authored in the file (OBJ keeps quads/ngons). Other formats are stored as triangles, so this equals the triangle count."><b id="sbF">0</b><span>Faces</span></div>
-  <div title="Triangles that are actually drawn"><b id="sbT">0</b><span>Triangles</span></div>
-  <div title="Vertices in the geometry"><b id="sbV">0</b><span>Vertices</span></div>
+  <button class="sbchip on" id="sbFace" data-t="surf" title="Faces: show / hide the surface"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b id="sbF">0</b><span>Faces</span></button>
+  <button class="sbchip" id="sbEdge" data-t="edg" title="Edges (about one per face): show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg><b id="sbE">0</b><span>Edges</span></button>
+  <button class="sbchip" id="sbVert" data-t="vtx" title="Vertices: show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="9" cy="18" r="2"/><circle cx="19" cy="18" r="1.2"/></svg><b id="sbV">0</b><span>Verts</span></button>
+  <button class="sbchip sbopt" id="sbOpt" title="Topology options" aria-label="Topology options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  <div class="topopop" id="topoPop" hidden>
+    <div class="presets"><button class="btn" id="pEdges">Edges only</button><button class="btn" id="pVerts">Verts only</button><button class="btn" id="pReset">Reset</button></div>
+    <div class="row" style="display:none"><span class="sw2"><input type="checkbox" id="surf" checked><i></i></span><span class="sw2"><input type="checkbox" id="vtx"><i></i></span><span class="sw2"><input type="checkbox" id="edg"><i></i></span></div>
+    <div class="sopts" id="vtxOpts" hidden>
+      <div class="row col"><label>Vertex color</label><div id="vtxColor"></div></div>
+      <div class="row"><label for="vtxSize">Vertex size</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="vtxSize" min="1" max="14" step="0.5" value="3"><output id="vtxSizeV">3</output></span></div>
+    </div>
+    <div class="sopts" id="edgOpts" hidden>
+      <div class="row col"><label>Edge color</label><div id="edgColor"></div></div>
+      <div class="row"><label for="edgThick">Thickness</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgThick" min="1" max="8" step="0.5" value="1"><output id="edgThickV">1</output></span></div>
+      <div class="row"><label for="edgAngle">Crease angle</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgAngle" min="0" max="89" step="1" value="20"><output id="edgAngleV">20°</output></span></div>
+    </div>
+  </div>
 </div>
 <button class="phandle lhandle" id="lhandle" title="Show / hide tools" aria-label="Show or hide tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <aside class="panel lpanel hidden" id="lpanel">
@@ -789,23 +819,7 @@ html[data-lay=compact] .panel *{min-width:0}
     <div class="row"><label>Background</label>
       <div id="bgSw"></div></div>
   </details>
-  <details class="grp" data-g="topo"><summary>Topology</summary>
-    <div class="presets"><button class="btn" id="pEdges">Edges only</button><button class="btn" id="pVerts">Vertices only</button><button class="btn" id="pReset">Reset</button></div>
-    <div class="row"><label>Show surface</label><span class="sw2"><input type="checkbox" id="surf" checked><i></i></span></div>
-    <div class="row"><label>Vertices</label><span class="sw2"><input type="checkbox" id="vtx"><i></i></span></div>
-    <div class="sopts" id="vtxOpts" hidden>
-      <div class="row col"><label>Vertex color</label><div id="vtxColor"></div></div>
-      <div class="row"><label for="vtxSize">Vertex size</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="vtxSize" min="1" max="14" step="0.5" value="3"><output id="vtxSizeV">3</output></span></div>
-    </div>
-    <div class="row"><label>Edges</label><span class="sw2"><input type="checkbox" id="edg"><i></i></span></div>
-    <div class="sopts" id="edgOpts" hidden>
-      <div class="row col"><label>Edge color</label><div id="edgColor"></div></div>
-      <div class="row"><label for="edgThick">Thickness</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgThick" min="1" max="8" step="0.5" value="1"><output id="edgThickV">1</output></span></div>
-      <div class="row"><label for="edgAngle">Crease angle</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgAngle" min="0" max="89" step="1" value="20"><output id="edgAngleV">20°</output></span></div>
-    </div>
-    <p class="hint">Edges draw where faces meet at more than the crease angle. Smooth models have few sharp creases: slide to <b>All</b> to draw every face edge. Vertex/edge overlays show the bind pose on animated skinned meshes.</p>
-  </details>
-  <div id="animBox" hidden>
+    <div id="animBox" hidden>
     <h3>Animation</h3>
     <div class="row"><select id="clip" style="max-width:100%;flex:1"></select>
       <button class="btn" id="playBtn" style="min-height:36px;padding:6px 12px">Pause</button></div>
@@ -1003,6 +1017,7 @@ function logErr(where, err) {
 window.addEventListener('error', e => { logErr('window.error', e.error || e.message); toast('Script error: ' + (e.message || 'see Diagnostics'), 'err', 8000); });
 window.addEventListener('unhandledrejection', e => { logErr('unhandledrejection', e.reason); toast('Error: ' + ((e.reason && e.reason.message) || e.reason), 'err', 8000); });
 const fmtN = n => n.toLocaleString();
+const faceN = t => Math.round((t || 0) / 2);          // one face = two triangles, so faces are counted from the triangle total
 const fmtBytes = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
 const ext = n => (n.split('.').pop() || '').toLowerCase();
 const base = n => decodeURIComponent(n.split(/[\\/]/).pop().split('?')[0]).toLowerCase();
@@ -1470,13 +1485,13 @@ function renderStats() {
   const dl = $('stats'); dl.textContent = '';
   $('statBar').hidden = $('camDock').hidden = !curStats;
   if (!curStats) return;
-  $('sbF').textContent = Number(curStats.st.faces).toLocaleString('en-US'); $('sbT').textContent = Number(curStats.st.tris).toLocaleString('en-US'); $('sbV').textContent = Number(curStats.st.verts).toLocaleString('en-US');
+  $('sbF').textContent = faceN(curStats.st.tris).toLocaleString('en-US'); $('sbE').textContent = faceN(curStats.st.tris).toLocaleString('en-US'); $('sbV').textContent = Number(curStats.st.verts).toLocaleString('en-US');
   const { name, bytes, st, size } = curStats;
   const disp = dispUnit;
   const dim = v => `${fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp])} ${disp}`;
   const rows = [
     ['File', name], ['File size', bytes ? fmtBytes(bytes) : 'built-in'],
-    ['Meshes', fmtN(st.meshes)], ['Triangles', fmtN(st.tris)], ['Vertices', fmtN(st.verts)],
+    ['Meshes', fmtN(st.meshes)], ['Faces', fmtN(faceN(st.tris))], ['Vertices', fmtN(st.verts)],
     ['Materials', fmtN(st.mats.size)], ['Textures', fmtN(st.texs.size)],
     ['Width (X)', dim(size.x)], ['Height (Y)', dim(size.y)], ['Depth (Z)', dim(size.z)],
   ];
@@ -1969,7 +1984,7 @@ function renderScene() {
   const host = $('scnTree'); host.textContent = '';
   if (!currentModel) { host.append(h('p', { class: 'hint', style: 'margin:6px 0', text: 'Open a model to see its hierarchy.' })); renderSceneInfo(); syncSceneBtns(); return; }
   let rows = 0; const MAX = 1500; scn.more = 0;
-  host.append(h('div', { class: 'tnode root' }, h('span', { class: 'tname', text: 'Scene' }), h('span', { class: 'tcnt', text: fmtN(scn.info.get(currentModel) ? scn.info.get(currentModel).tris : 0) + ' tris' })));
+  host.append(h('div', { class: 'tnode root' }, h('span', { class: 'tname', text: 'Scene' }), h('span', { class: 'tcnt', text: fmtN(faceN(scn.info.get(currentModel) ? scn.info.get(currentModel).tris : 0)) + ' faces' })));
   const add = (o, depth) => {
     const info = scn.info.get(o); if (!info) return;
     if (rows >= MAX) { scn.more++; return; }
@@ -1979,7 +1994,7 @@ function renderScene() {
       kids.length ? h('button', { class: 'tcaret', title: open ? 'Collapse' : 'Expand', onclick: e => { e.stopPropagation(); if (open) scn.open.delete(o.uuid); else scn.open.add(o.uuid); renderScene(); } }, open ? '▾' : '▸')
         : h('span', { class: 'tcaret' }),
       h('span', { class: 'tname', text: nodeName(o), title: nodeName(o) + (o.isMesh ? ' (mesh)' : '') }),
-      h('span', { class: 'tcnt', text: info.tris ? fmtN(info.tris) : '' }),
+      h('span', { class: 'tcnt', text: info.tris ? fmtN(faceN(info.tris)) : '' }),
       h('button', { class: 'tbtn' + (scn.iso && scn.iso.node === o ? ' on' : ''), title: 'Isolate — show only this', onclick: e => { e.stopPropagation(); toggleIsolate(o); } }),
       h('button', { class: 'tbtn' + (o.visible ? '' : ' on'), title: o.visible ? 'Hide' : 'Show', onclick: e => { e.stopPropagation(); o.visible = !o.visible; needsRender = true; renderScene(); } }));
     row.children[row.children.length - 2].innerHTML = ICON_ISO;
@@ -2001,7 +2016,7 @@ function renderSceneInfo() {
   const disp = dispUnit, d = v => fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp]);
   const mats = new Set(); nodeMeshes(o).forEach(c => matList(c.material).forEach(m => mats.add(m.name || '(unnamed)')));
   const uvTxt = !info.meshes ? '—' : info.uv === info.meshes ? 'Yes' : info.uv ? `${info.uv} of ${info.meshes} meshes` : 'None';
-  [['Name', nodeName(o)], ['Type', o.type], ['Meshes', fmtN(info.meshes)], ['Triangles', fmtN(info.tris)], ['Vertices', fmtN(info.verts)],
+  [['Name', nodeName(o)], ['Type', o.type], ['Meshes', fmtN(info.meshes)], ['Faces', fmtN(faceN(info.tris))], ['Vertices', fmtN(info.verts)],
     ['Materials', mats.size ? [...mats].join(', ') : '—'], ['UVs', uvTxt],
     ['Size', box.isEmpty() ? '—' : `${d(sz.x)} × ${d(sz.y)} × ${d(sz.z)} ${disp}`], ['Visible', o.visible ? 'Yes' : 'No']]
     .forEach(([k, v]) => dl.append(h('dt', { text: k }), h('dd', { text: v })));
@@ -2215,7 +2230,7 @@ function topoOptsVisibility() {
   $('vtxOpts').hidden = !$('vtx').checked;
   $('edgOpts').hidden = !$('edg').checked;
 }
-function applyTopology() { topoOptsVisibility(); applySurface(); applyVerts(); applyEdges(); setSurfaceOffset(); }
+function applyTopology() { syncChips(); topoOptsVisibility(); applySurface(); applyVerts(); applyEdges(); setSurfaceOffset(); }
 $('surf').onchange = applySurface;
 $('vtx').onchange = () => { topoOptsVisibility(); applyVerts(); setSurfaceOffset(); };
 $('edg').onchange = () => { topoOptsVisibility(); applyEdges(); setSurfaceOffset(); };
@@ -2223,6 +2238,11 @@ $('vtxSize').oninput = syncOvStyle; $('wireBright').oninput = syncOvStyle;
 $('edgThick').oninput = () => { syncOvStyle(); if ($('edg').checked && ((+$('edgThick').value > 1) !== edgeIsThick)) applyEdges(); };
 let edgeTimer = 0;
 $('edgAngle').oninput = () => { syncOvStyle(); clearTimeout(edgeTimer); edgeTimer = setTimeout(() => { if ($('edg').checked) applyEdges(); }, 160); };
+function syncChips() { document.querySelectorAll('.sbchip[data-t]').forEach(b => b.classList.toggle('on', $(b.dataset.t).checked)); }
+document.querySelectorAll('.sbchip[data-t]').forEach(b => b.onclick = () => { const c = $(b.dataset.t); c.checked = !c.checked; c.dispatchEvent(new Event('change')); syncChips(); });
+['surf', 'vtx', 'edg'].forEach(id => $(id).addEventListener('change', syncChips));
+$('sbOpt').onclick = e => { e.stopPropagation(); $('topoPop').hidden = !$('topoPop').hidden; $('sbOpt').classList.toggle('on', !$('topoPop').hidden); };
+document.addEventListener('pointerdown', e => { if (!$('topoPop').hidden && !e.target.closest('#statBar')) { $('topoPop').hidden = true; $('sbOpt').classList.remove('on'); } }, true);
 function setTopo(o) { Object.entries(o).forEach(([k, v]) => { $(k).checked = v; }); applyWire(); applyTopology(); }
 $('pEdges').onclick = () => setTopo({ surf: false, edg: true, vtx: false, wire: false });
 $('pVerts').onclick = () => setTopo({ surf: false, vtx: true, edg: false, wire: false });
@@ -2807,7 +2827,7 @@ async function contactSheet(list, title) {
       await loadThumb(a.id); const u = (thumbURLs.get(a.id) || {}).hero;
       if (u) { try { const img = new Image(); img.src = u; await img.decode(); const S = CW - 16, k = Math.min(S / img.width, S / img.height), w = img.width * k, hh = img.height * k; g.save(); g.beginPath(); g.roundRect(x + 8, y + 8, S, S, 8); g.clip(); g.fillStyle = '#14171c'; g.fillRect(x + 8, y + 8, S, S); g.drawImage(img, x + 8 + (S - w) / 2, y + 8 + (S - hh) / 2, w, hh); g.restore(); } catch {} }
       g.fillStyle = '#e8ecf3'; g.font = '600 15px system-ui,sans-serif'; g.fillText(fit(a.name, CW - 20), x + 10, y + CW + 22);
-      g.fillStyle = '#8f98a0'; g.font = '12.5px system-ui,sans-serif'; g.fillText(`${(a.ext || '').toUpperCase()} · ${fmtN(a.tris || 0)} tris · ${fmtBytes(a.size || 0)}`, x + 10, y + CW + 42);
+      g.fillStyle = '#8f98a0'; g.font = '12.5px system-ui,sans-serif'; g.fillText(`${(a.ext || '').toUpperCase()} · ${fmtN(faceN(a.tris))} faces · ${fmtBytes(a.size || 0)}`, x + 10, y + CW + 42);
     }
     const blob = await new Promise(res => cv.toBlob(res, 'image/png')); if (!blob) throw new Error('could not create the image');
     dlBlob(blob, `contact-sheet_${title.replace(/[^\w\- ]+/g, '_')}.png`); toast('Contact sheet saved.', 'ok', 3000);
@@ -2902,7 +2922,7 @@ function renderInfo() {
   const dl = $('infoStats'); dl.textContent = '';
   [['Name', a.name], ['Format', (a.ext || '').toUpperCase()], ['File size', fmtBytes(a.size) + (a.fileCount > 1 ? ` (${a.fileCount} files)` : '')],
     ['Imported', fmtDateTime(a.importedAt)], ['Last opened', fmtDateTime(a.lastOpenedAt)], ['Times opened', fmtN(a.openCount || 0)],
-    ['Triangles', fmtN(a.tris)], ['Vertices', fmtN(a.verts)], ['Meshes', fmtN(a.meshes)], ['Materials', fmtN(a.materials)], ['Textures', fmtN(a.textures)],
+    ['Faces', fmtN(faceN(a.tris))], ['Vertices', fmtN(a.verts)], ['Meshes', fmtN(a.meshes)], ['Materials', fmtN(a.materials)], ['Textures', fmtN(a.textures)],
     ['Dimensions', a.dims ? `${d(a.dims.x)} × ${d(a.dims.y)} × ${d(a.dims.z)} ${disp}` : '—']]
     .forEach(([k, v]) => dl.append(h('dt', { text: k }), h('dd', { text: String(v) })));
   renderHealth(); renderWarnings();
@@ -3042,7 +3062,7 @@ function compileFilters(f = lib.flt) {
     if (f.cols.size && !x.collectionIds.some(id => f.cols.has(id))) return false;
     if (f.colors.size && !paletteNames(x).some(n => f.colors.has(n))) return false;
     if (f.tags.size && !(x.tags || []).some(t => f.tags.has(t.toLowerCase()))) return false;
-    if (!ok(x.tris || 0, T) || !ok(x.verts || 0, V) || !ok(x.size || 0, S)) return false;
+    if (!ok(faceN(x.tris), T) || !ok(x.verts || 0, V) || !ok(x.size || 0, S)) return false;
     if (D[0] > -Infinity || D[1] < Infinity) { const d = x.dims ? Math.max(x.dims.x, x.dims.y, x.dims.z) * (UNIT_M[x.unit || 'm'] || 1) : 0; if (!ok(d, D)) return false; }
     return true;
   };
@@ -3061,7 +3081,7 @@ function renderFilters() {
   bar.append(
     h('div', { class: 'frow' }, h('label', { text: 'Format' }), ...(exts.length ? exts.map(e => chip(e.toUpperCase(), f.fmt.has(e), tog(f.fmt, e))) : [h('span', { class: 'isub', text: 'No assets yet' })]),
       chip('★ Favorites only', f.fav, () => { f.fav = !f.fav; })),
-    range('Triangles', 'tris', 'e.g. 5k – 200k'), range('Vertices', 'verts', 'e.g. 10k'), range('File size (MB)', 'size', 'e.g. 0 – 50'), range('Longest side (cm)', 'dim', 'in centimetres'),
+    range('Faces', 'tris', 'e.g. 2k – 100k'), range('Vertices', 'verts', 'e.g. 10k'), range('File size (MB)', 'size', 'e.g. 0 – 50'), range('Longest side (cm)', 'dim', 'in centimetres'),
     h('div', { class: 'frow' }, h('label', { text: 'Colour' }), ...Object.entries(COLOR_SW).map(([n, c]) => h('button', { class: 'fchip' + (f.colors.has(n) ? ' on' : ''), title: n, onclick: () => { tog(f.colors, n)(); renderFilters(); lib.limit = 120; renderGrid(); } }, h('i', { class: 'cdot', style: `background:${c}` }), n))),
     ...(lib.cols.length ? [h('div', { class: 'frow' }, h('label', { text: 'Collections' }), ...lib.cols.map(c => chip(c.name, f.cols.has(c.id), tog(f.cols, c.id))))] : []),
     ...(tg.length ? [h('div', { class: 'frow' }, h('label', { text: 'Tags' }), ...tg.map(t => chip(t.name, f.tags.has(t.key), tog(f.tags, t.key))))] : []),
@@ -3273,7 +3293,7 @@ function gridCard(a) {
     thumbBox(a, true), checkBtn(a), starBtn(a), warnBadge(a),
     h('div', { class: 'cinfo' },
       h('div', { class: 'nm', text: a.name, title: a.name }),
-      h('div', { class: 'sub', text: `${a.ext.toUpperCase()} · ${fmtN(a.tris)} triangles` }),
+      h('div', { class: 'sub', text: `${a.ext.toUpperCase()} · ${fmtN(faceN(a.tris))} faces` }),
       h('div', { class: 'sub', text: `${fmtBytes(a.size)} · ${fmtDate(a.importedAt)}` })),
     h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
 }
@@ -3284,9 +3304,9 @@ function listRow(a) {
       onclick: ev => cardClick(a, ev), ondragstart: ev => dragStartAssets(ev, a), ondragend: dragEndAssets },
     tb,
     h('div', { style: 'min-width:0' }, h('div', { class: 'nm', style: 'display:flex;gap:4px;align-items:center' }, starBtn(a), h('span', { class: 'nmt', text: a.name, title: a.name })),
-      h('div', { class: 'msub sub', text: `${a.ext.toUpperCase()} · ${fmtN(a.tris)} tris · ${fmtBytes(a.size)}` }),
+      h('div', { class: 'msub sub', text: `${a.ext.toUpperCase()} · ${fmtN(faceN(a.tris))} faces · ${fmtBytes(a.size)}` }),
       chips.length ? h('div', { class: 'chips' }, chips) : null),
-    h('div', { class: 'c', text: a.ext.toUpperCase() }), h('div', { class: 'c', text: fmtN(a.tris) }),
+    h('div', { class: 'c', text: a.ext.toUpperCase() }), h('div', { class: 'c', text: fmtN(faceN(a.tris)) }),
     h('div', { class: 'c', text: fmtBytes(a.size) }), h('div', { class: 'c', text: fmtDate(a.importedAt) }),
     h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
 }
@@ -3318,7 +3338,7 @@ function renderGrid() {
   if (!list.length) { host.append(h('div', { class: 'libempty' }, 'No assets match this search, collection or filter.')); renderBulk(); renderStatus(); return; }
   host.className = (lib.view === 'grid' ? 'grid' : 'list') + (lib.sel.size ? ' selmode' : '');
   if (lib.view === 'list') host.append(h('div', { class: 'lrow lhead' }, h('div'), h('div', { text: 'Name' }), h('div', { text: 'Type' }),
-    h('div', { text: 'Triangles' }), h('div', { text: 'Size' }), h('div', { text: 'Imported' }), h('div')));
+    h('div', { text: 'Faces' }), h('div', { text: 'Size' }), h('div', { text: 'Imported' }), h('div')));
   const draw = (from, to) => { for (let i = from; i < Math.min(to, list.length); i++) host.append(lib.view === 'grid' ? gridCard(list[i]) : listRow(list[i])); };
   draw(0, lib.limit);
   if (list.length > lib.limit) {          // chunked rendering: more cards are added as you scroll
@@ -3377,7 +3397,7 @@ function heroBanner(a) {
     h('div', { class: 'hbody' },
       h('div', { class: 'hkick2', text: a.lastOpenedAt ? 'CONTINUE WHERE YOU LEFT OFF' : 'NEWEST ARRIVAL' }),
       h('h2', { text: a.name, title: a.name }),
-      h('div', { class: 'hmeta' }, [a.ext.toUpperCase(), fmtN(a.tris) + ' triangles', fmtBytes(a.size), dims].filter(Boolean).map(t => h('span', { text: t }))),
+      h('div', { class: 'hmeta' }, [a.ext.toUpperCase(), fmtN(faceN(a.tris)) + ' faces', fmtBytes(a.size), dims].filter(Boolean).map(t => h('span', { text: t }))),
       (tags.length || cols.length) ? h('div', { class: 'chips', style: 'margin:10px 0 0' }, ...cols, ...tags) : null,
       h('div', { class: 'hbtns' },
         h('button', { class: 'btn play', onclick: () => openAsset(a.id) }, '▶  OPEN'),
@@ -3420,7 +3440,7 @@ function dashParts() {
   const fm = new Map(); A.forEach(a => { const e = fm.get(a.ext) || { n: 0, b: 0 }; e.n++; e.b += a.size || 0; fm.set(a.ext, e); });
   const tile = (k, to, fmt, sub) => { const v = h('div', { class: 'hv', text: fmt(0) }); countUp(v, to, fmt); return panel('tile', v, h('div', { class: 'hk', text: k }), sub ? h('div', { class: 'hs', text: sub }) : null); };
   strip.append(h('div', { class: 'hstats' },
-    tile('Total assets', n, fmtN), tile('Storage used', total, fmtBytes, 'models + textures'), tile('Total triangles', tris, fmtN), tile('File formats', fm.size, fmtN)));
+    tile('Total assets', n, fmtN), tile('Storage used', total, fmtBytes, 'models + textures'), tile('Total faces', faceN(tris), fmtN), tile('File formats', fm.size, fmtN)));
   const fl = [...fm.entries()].sort((x, y) => y[1].n - x[1].n), mx = Math.max(1, ...fl.map(x => x[1].n));
   cols.append(panel('', ph('Format breakdown'),
     ...fl.map(([x, e]) => h('div', { class: 'hbar' }, h('span', { class: 'hl', text: (x || '?').toUpperCase() }), h('span', { class: 'htrack' }, h('i', { style: `width:${Math.max(4, e.n / mx * 100)}%` })),
@@ -3428,7 +3448,7 @@ function dashParts() {
   const top = (title, arr, sub) => panel('', ph(title), ...(arr.length ? arr.map((a, i) => h('div', { class: 'hrow', onclick: () => openAsset(a.id) },
     h('span', { class: 'hrk', text: String(i + 1).padStart(2, '0') }), thumbBox(a, false), h('div', { class: 'dnm' }, h('div', { class: 'nm', text: a.name, title: a.name }), h('div', { class: 'sub', text: sub(a) })))) : [h('div', { class: 'hs', text: 'Nothing yet.' })]));
   cols.append(top('Largest files', [...A].sort((p, q) => q.size - p.size).slice(0, 6), a => `${fmtBytes(a.size)} · ${a.ext.toUpperCase()}`),
-    top('Most complex models', [...A].sort((p, q) => q.tris - p.tris).slice(0, 6), a => `${fmtN(a.tris)} triangles · ${fmtN(a.verts)} vertices`));
+    top('Most complex models', [...A].sort((p, q) => q.tris - p.tris).slice(0, 6), a => `${fmtN(faceN(a.tris))} faces · ${fmtN(a.verts)} vertices`));
   return { strip, cols };
 }
 function progressDialog(title) {
@@ -4049,7 +4069,7 @@ function healthReport(target) {
     if (st === 'warn') score -= w * 0.5; else if (st === 'fail') score -= w;
     checks.push({ st, label, val: fmt(val), limit: fmt(limit), tip: st === 'ok' ? '' : tip(r) });
   };
-  lim('Triangles', a.tris || 0, B.tris, fmtN, 22, r => `Reduce triangles by about ${Math.round((1 - 1 / r) * 100)}% (decimate or retopologise).`);
+  lim('Faces', faceN(a.tris), faceN(B.tris), fmtN, 22, r => `Reduce faces by about ${Math.round((1 - 1 / r) * 100)}% (decimate or retopologise).`);
   lim('Meshes (draw calls)', a.meshes || 0, B.meshes, fmtN, 10, () => 'Merge meshes that share a material.');
   lim('Materials', a.materials || 0, B.mats, fmtN, 8, () => 'Combine materials or use a texture atlas.');
   lim('Textures', a.textures || 0, B.texs, fmtN, 6, () => 'Pack maps together (e.g. occlusion-roughness-metal) to cut the count.');
@@ -4339,7 +4359,7 @@ function renderCmpTable(A, B) {
   const dimTxt = a => a.dims ? [a.dims.x, a.dims.y, a.dims.z].map(v => fmtLen(Math.abs(v) < 1e-9 ? 0 : v * UNIT_M[a.unit || 'm'] * 100)).join(' × ') + ' cm' : '—';
   const longest = a => a.dims ? Math.max(a.dims.x, a.dims.y, a.dims.z) * UNIT_M[a.unit || 'm'] : 0;
   const delta = (p, q) => (p ? `${q >= p ? '+' : '−'}${Math.abs(Math.round((q - p) / p * 100))}%` : '—');
-  const rows = [['Triangles', fmtN(A.tris || 0), fmtN(B.tris || 0), delta(A.tris, B.tris)], ['Vertices', fmtN(A.verts || 0), fmtN(B.verts || 0), delta(A.verts, B.verts)],
+  const rows = [['Faces', fmtN(faceN(A.tris)), fmtN(faceN(B.tris)), delta(faceN(A.tris), faceN(B.tris))], ['Vertices', fmtN(A.verts || 0), fmtN(B.verts || 0), delta(A.verts, B.verts)],
     ['Materials', fmtN(A.materials || 0), fmtN(B.materials || 0), delta(A.materials, B.materials)], ['Textures', fmtN(A.textures || 0), fmtN(B.textures || 0), delta(A.textures, B.textures)],
     ['File size', fmtBytes(A.size || 0), fmtBytes(B.size || 0), delta(A.size, B.size)], ['Size', dimTxt(A), dimTxt(B), delta(longest(A), longest(B))]];
   const t = h('div', { class: 'cmp' }, h('b', { text: '' }), h('b', { text: 'A', title: A.name }), h('b', { text: 'B', title: B.name }), h('b', { text: 'B vs A' }));

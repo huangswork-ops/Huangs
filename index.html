@@ -424,7 +424,7 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
 .cmp{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:3px 10px;font-size:12px;margin-top:8px}.cmp b{color:var(--muted);font-weight:600}.cmp .ck2{color:var(--muted)}
 
 /* ===================== v2.1: layout revamp ===================== */
-.lpanel{left:12px;right:auto;width:var(--lw,300px)}
+@media (min-width:721px){.lpanel{left:12px;right:auto;width:var(--lw,300px)}}
 @media (min-width:721px){.lpanel.hidden{transform:translateX(calc(-1 * (var(--lw,300px) + 40px)))}}
 .ptitle{margin:10px 0 4px}
 .lhandle{right:auto;left:0;border-right:1px solid var(--line);border-left:none;border-radius:0 12px 12px 0;transition:left .25s ease,color .15s,background .15s}
@@ -514,7 +514,8 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 .tabs.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
 .tabs.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent)}
 .tabs{cursor:grab}.tabs button{flex:none}
-.lpanel{bottom:auto;max-height:calc(100vh - 76px);width:var(--lw,236px);padding:2px 12px 12px;font-size:13px}
+@media (min-width:721px){.lpanel{bottom:auto;max-height:calc(100vh - 76px);width:var(--lw,236px);padding:2px 12px 12px}}
+.lpanel{font-size:13px}
 @media (min-width:721px){.lpanel.hidden{transform:translateX(calc(-1 * (var(--lw,236px) + 40px)))}.lhandle.open{left:calc(var(--lw,236px) + 12px)}.rz.rzl{left:calc(var(--lw,236px) + 6px);bottom:auto;height:var(--lh,300px)}}
 .lpanel .ptitle{margin:8px 0 2px}
 .lpanel .row{margin:5px 0;min-height:26px;gap:8px}
@@ -537,6 +538,15 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 .steamhome .hph{color:#c6d4df;text-shadow:none;letter-spacing:1.6px;font-size:11px}.steamhome .hph i{background:#66c0f4;box-shadow:none;border-radius:50%;transform:none;width:6px;height:6px}
 .steamhome .xp,.steamhome .htrack{border-radius:3px}
 @media (max-width:720px){.steamhome .vstrip .hstats{grid-template-columns:repeat(2,1fr)}}
+
+/* ===================== v2.3: pins (drag / lock), notes in tools panel ===================== */
+.pin{touch-action:none;cursor:grab}.pin.locked{cursor:pointer;background:#fff;color:#1b2430;border-color:var(--accent)}
+.pin.locked::after{content:"🔒";position:absolute;right:-9px;top:-11px;font-size:10px;line-height:1}
+.pin.drag{cursor:grabbing;box-shadow:0 0 0 5px rgba(102,192,244,.45)}
+.trow .x{padding:0 3px}
+.lpanel .nhead{margin-top:16px;padding-top:10px;border-top:1px solid var(--line)}
+.lpanel .rte{min-height:130px;max-height:40vh;font-size:13px;padding:8px 10px}
+.lpanel .rtb select,.lpanel .rtbtn{min-height:28px;font-size:12px;padding:0 7px}
 </style>
 </head>
 <body class="in-lib">
@@ -626,12 +636,20 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
     <div id="measList"></div>
     <h3 style="margin-top:12px" id="pinHead">Pins</h3>
     <div id="pinList"></div>
-  </aside>
+    <h3 class="ptitle nhead">Notes</h3>
+  <p class="hint" id="notesNone" style="margin-top:6px">Open an asset from the library to write notes about it.</p>
+  <div id="notesBody" hidden>
+      <div class="rtb" id="rtb"></div>
+      <div class="rte" id="notesEd" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Write notes about this asset — headings, lists, colours and links are supported."></div>
+      <p class="hint" id="notesHint" style="margin-top:6px"></p>
+      <p class="hint" style="margin-top:2px">Saved automatically with this asset on this device. Ctrl/Cmd-click a link to open it.</p>
+  </div>
+</aside>
 <div class="rz" id="rzR" hidden title="Drag to resize · double-click to reset"></div><div class="rz rzl" id="rzL" hidden title="Drag to resize · double-click to reset"></div>
 <button class="phandle" id="phandle" title="Show / hide panel" aria-label="Show or hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="info">Info</button><button data-tab="notes">Notes</button></div>
+  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="info">Info</button></div>
   <div class="tab on" id="tab-view">
 
   <h3>Model</h3>
@@ -735,16 +753,6 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
       <div class="row"><input type="text" id="tagInp" list="tagList" placeholder="Add a tag, press Enter" autocomplete="off" maxlength="30" aria-label="Add tag">
         <button class="btn" id="tagAdd" style="min-height:36px">Add</button></div>
       <datalist id="tagList"></datalist>
-    </div>
-  </div>
-  <div class="tab" id="tab-notes">
-    <p class="hint" id="notesNone" style="margin-top:6px">Open an asset from the library to write notes about it.</p>
-    <div id="notesBody" hidden>
-      <h3>Notes</h3>
-      <div class="rtb" id="rtb"></div>
-      <div class="rte" id="notesEd" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Write notes about this asset — headings, lists, colours and links are supported."></div>
-      <p class="hint" id="notesHint" style="margin-top:6px"></p>
-      <p class="hint" style="margin-top:2px">Saved automatically with this asset on this device. Ctrl/Cmd-click a link to open it.</p>
     </div>
   </div>
   <div class="pfoot" id="pfoot" hidden>
@@ -3376,7 +3384,7 @@ function sanitizeAsset(r) {
     collectionIds: (Array.isArray(r.collectionIds) ? r.collectionIds : []).filter(x => typeof x === 'string'),
     openCount: cleanNum(r.openCount), lastOpenedAt: cleanNum(r.lastOpenedAt) || undefined, notes: cleanStr(r.notes, 100000), notesHtml: typeof r.notesHtml === 'string' ? sanitizeNotes(r.notesHtml).html : '', tags, favorite: !!r.favorite,
     palette: (Array.isArray(r.palette) ? r.palette : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 5),
-    pins: (Array.isArray(r.pins) ? r.pins : []).slice(0, 200).map(p => ({ id: cleanStr(p && p.id, 40) || uid(), p: vec3(p && p.p), n: vec3(p && p.n), t: cleanStr(p && p.t, 500) })).filter(p => p.t),
+    pins: (Array.isArray(r.pins) ? r.pins : []).slice(0, 200).map(p => ({ id: cleanStr(p && p.id, 40) || uid(), p: vec3(p && p.p), n: vec3(p && p.n), t: cleanStr(p && p.t, 500), k: !!(p && p.k) })).filter(p => p.t),
     missing: (Array.isArray(r.missing) ? r.missing : []).slice(0, 50).map(m => ({ name: cleanStr(m && m.name, 200), kind: ['texture', 'mtl', 'resource'].includes(m && m.kind) ? m.kind : 'resource' })).filter(m => m.name) };
 }
 async function restoreBackup(bk, mode) {
@@ -3782,10 +3790,28 @@ function rebuildPins() {
   pinLbls.forEach(dropLabel); pinLbls = [];
   pinsOf().forEach((pin, i) => {
     const L = addLabel('pin', String(i + 1), v => (currentModel ? currentModel.localToWorld(v.fromArray(pin.p)) : v.set(0, 0, 0)), () => pinHidden(pin));
-    L.el.title = pin.t; L.el.onclick = e => { e.stopPropagation(); openPinEditor(pin, L.el, false); }; pinLbls.push(L);
+    L.el.title = (pin.k ? 'Locked · ' : 'Drag to move · ') + pin.t; L.el.classList.toggle('locked', !!pin.k);
+    L.el.onclick = e => { e.stopPropagation(); if (L.el._moved) { L.el._moved = false; return; } openPinEditor(pin, L.el, false); };
+    L.el.onpointerdown = e => startPinDrag(e, pin, L); pinLbls.push(L);
   });
   renderToolLists();
 }
+/** hold the left button on an unlocked pin and drag it across the model surface */
+function startPinDrag(e, pin, L) {
+  if (e.button !== 0 || pin.k || !currentModel) return;
+  e.stopPropagation(); const x0 = e.clientX, y0 = e.clientY; let moved = false; L.el._moved = false;
+  const mv = ev => {
+    if (!moved) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; moved = true; closePinEditor(); L.el.classList.add('drag'); }
+    const hit = pickModel(ev); if (!hit) return;
+    const inv = new THREE.Matrix4().copy(currentModel.matrixWorld).invert();
+    pin.p = currentModel.worldToLocal(hit.point.clone()).toArray().map(x => +x.toFixed(5));
+    if (hit.face) pin.n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(inv).toArray().map(x => +x.toFixed(3));
+    needsRender = true;
+  };
+  const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); L.el.classList.remove('drag'); if (moved) { L.el._moved = true; savePins(); needsRender = true; } };
+  window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+}
+function togglePinLock(pin) { pin.k = !pin.k; savePins(); rebuildPins(); }
 function removePin(pin) { const l = pinsOf(), i = l.indexOf(pin); if (i >= 0) { l.splice(i, 1); savePins(); } rebuildPins(); }
 function closePinEditor() { if (pinPop) { pinPop._off(); pinPop.remove(); pinPop = null; } }
 function openPinEditor(pin, anchor, isNew) {
@@ -3793,7 +3819,7 @@ function openPinEditor(pin, anchor, isNew) {
   const ta = h('textarea', { maxlength: '500', rows: '3', placeholder: 'Note for this spot…', 'aria-label': 'Pin note' }); ta.value = pin.t || '';
   const done = () => { pin.t = ta.value.trim(); closePinEditor(); if (!pin.t && isNew) removePin(pin); else { savePins(); rebuildPins(); } };
   const pop = h('div', { class: 'pinpop' }, ta, h('div', { class: 'macts', style: 'margin:0' },
-    h('button', { class: 'btn', onclick: () => { closePinEditor(); removePin(pin); } }, 'Delete'), h('button', { class: 'btn primary', onclick: done }, 'Save')));
+    h('button', { class: 'btn', onclick: () => { closePinEditor(); removePin(pin); } }, 'Delete'), h('button', { class: 'btn', title: 'Locked pins cannot be dragged', onclick: () => { pin.k = !pin.k; done(); } }, pin.k ? '🔓 Unlock' : '🔒 Lock'), h('button', { class: 'btn primary', onclick: done }, 'Save')));
   document.body.append(pop); pinPop = pop; updateLabels();          // make sure the marker is positioned before measuring it
   const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, hh = pop.offsetHeight;
   pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left - w / 2 + 12)) + 'px';
@@ -3814,7 +3840,9 @@ function renderToolLists() {
   const ml = $('measList'), pl = $('pinList'); if (!ml || !pl) return; ml.textContent = ''; pl.textContent = ''; $('pinHead').hidden = !pinsOf().length;
   meas.forEach((m, i) => ml.append(h('div', { class: 'trow' }, h('span', { text: `Distance ${i + 1}: ${fmtCm(m.cm)}` }), h('button', { class: 'x', title: 'Remove', 'aria-label': 'Remove measurement', onclick: () => removeMeasure(m) }, '✕'))));
   pinsOf().forEach((p, i) => pl.append(h('div', { class: 'trow' }, h('button', { class: 'lk', title: 'Fly to this pin', onclick: () => flyToPin(p) }, `${i + 1}. ${p.t || '(empty)'}`),
+    h('button', { class: 'x', title: p.k ? 'Unlock pin (allow dragging)' : 'Lock pin in place', 'aria-label': 'Toggle pin lock', onclick: () => togglePinLock(p) }, p.k ? '🔒' : '🔓'),
     h('button', { class: 'x', title: 'Delete pin', 'aria-label': 'Delete pin', onclick: () => removePin(p) }, '✕'))));
+  if (pinsOf().length) pl.append(h('div', { class: 'isub', style: 'margin-top:4px', text: 'Hold and drag a pin to move it · 🔒 locks it in place' }));
 }
 function setTool(m) {
   toolMode = toolMode === m ? null : m; removePend();

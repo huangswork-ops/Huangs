@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-HwhLHkulDoQhTLPSLK2aQLEqcXpoAwqPU222tEpMS1s=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-HJ9AqU0KbzvGcIgd+TdWDdaS0F0iMsQPIW9PGxv5Ukg=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
@@ -766,6 +766,47 @@ html.orbiting .panel,html.orbiting .statbar,html.orbiting .camdock{pointer-event
 .panel::-webkit-scrollbar{width:6px}.panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:3px}.panel::-webkit-scrollbar-track{background:transparent}
 html[data-lay=phone].lp-open.rp-open .stgrid{grid-template-columns:repeat(2,1fr)}
 html[data-lay=phone].lp-open.rp-open .stc b{font-size:12px}
+
+/* ===================== v6.0: section rail ===================== */
+html{--railw:58px}html.rail-off{--railw:0px}
+#toolsBtn,#panelBtn,.lhandle,.phandle,#lpanel{display:none!important}
+.panel>.tabs{display:none!important}
+.rail{position:fixed;z-index:7;right:8px;top:54px;width:50px;display:flex;flex-direction:column;align-items:stretch;padding:4px;border-radius:16px;
+  background:rgba(14,17,23,.78);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 26px rgba(0,0,0,.45)}
+.rail[hidden],.railshow[hidden]{display:none!important}
+html.rail-off .rail{display:none}
+.rbtns{position:relative;display:flex;flex-direction:column}
+.ritem{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:12px;font:inherit;transition:color .18s}
+.ritem svg{width:21px;height:21px;transition:transform .2s,color .18s}
+.ritem span{font-size:8.5px;letter-spacing:.5px;text-transform:uppercase;line-height:1}
+.ritem:hover{color:#dbe6f7}.ritem:active svg{transform:scale(.9)}
+.ritem.on{color:#fff}.ritem.on svg{color:var(--accent);transform:scale(1.08)}
+.rind{position:absolute;left:0;top:0;z-index:0;border-radius:12px;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(88,160,255,.30),rgba(88,160,255,.06));box-shadow:inset 3px 0 0 var(--accent),0 0 14px rgba(88,160,255,.25);
+  transition:transform .3s cubic-bezier(.3,1.35,.5,1),width .2s,height .2s,opacity .2s}
+.rbadge{position:absolute;top:2px;right:3px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:var(--accent);color:#06101f;font:700 9px/15px system-ui,sans-serif;font-style:normal;text-align:center}
+.rbadge[hidden]{display:none}
+.rhide{height:22px;margin-top:3px;border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center;border-radius:9px;padding:0}
+.rhide:hover{background:rgba(255,255,255,.08);color:#fff}.rhide svg{width:15px;height:15px}
+.railshow{position:fixed;z-index:7;right:0;top:64px;width:20px;height:46px;border:1px solid rgba(255,255,255,.08);border-right:0;border-radius:12px 0 0 12px;background:rgba(14,17,23,.78);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;backdrop-filter:blur(14px)}
+.railshow svg{width:14px;height:14px}
+body.in-lib .rail,body.in-lib .railshow{display:none!important}
+/* panel sits beside the rail and slides out from it */
+html[data-lay=desk] #panel,html[data-lay=compact] #panel{right:calc(var(--railw) + 10px);top:54px}
+.tab.on{animation:tabin .22s ease}
+@keyframes tabin{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+/* portrait phone: the menu becomes a bar along the bottom, the panel pops up above it */
+html[data-lay=phone] .rail{left:8px;right:8px;top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:auto;height:54px;flex-direction:row;align-items:stretch;padding:3px 4px}
+html[data-lay=phone] .rbtns{flex-direction:row;flex:1}
+html[data-lay=phone] .ritem{flex:1;padding:6px 0 4px}
+html[data-lay=phone] .rind{background:linear-gradient(0deg,rgba(88,160,255,.30),rgba(88,160,255,.05));box-shadow:inset 0 -3px 0 var(--accent),0 0 14px rgba(88,160,255,.25)}
+html[data-lay=phone] .rhide{height:auto;width:22px;margin:0 0 0 2px}html[data-lay=phone] .rhide svg{transform:rotate(90deg)}
+html[data-lay=phone] .railshow{top:auto;right:8px;bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:22px;border:1px solid rgba(255,255,255,.08);border-radius:12px 12px 0 0}
+html[data-lay=phone] .railshow svg{transform:rotate(90deg)}
+html[data-lay=phone] #panel{left:8px!important;right:8px;width:auto;top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 62px);max-height:min(44vh,380px);border-radius:14px;border:1px solid rgba(255,255,255,.08)}
+html[data-lay=phone].rail-off #panel{bottom:max(8px,env(safe-area-inset-bottom))}
+html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
+@media (max-height:380px){.ritem span{display:none}.ritem{padding:9px 0}}
 </style>
 </head>
 <body class="in-lib">
@@ -856,46 +897,28 @@ html[data-lay=phone].lp-open.rp-open .stc b{font-size:12px}
     </div>
   </div>
 </div>
+<nav class="rail" id="rail" hidden aria-label="Sections">
+  <div class="rbtns" id="railBtns"><i class="rind" id="railInd"></i>
+    <button class="ritem" data-sec="view" title="View" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span><em class="rbadge" hidden></em></button>
+    <button class="ritem" data-sec="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span><em class="rbadge" hidden></em></button>
+    <button class="ritem" data-sec="mat" title="Material" aria-label="Material"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Material</span><em class="rbadge" hidden></em></button>
+    <button class="ritem" data-sec="light" title="Light" aria-label="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Light</span><em class="rbadge" hidden></em></button>
+    <button class="ritem" data-sec="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span><em class="rbadge" hidden></em></button>
+    <button class="ritem" data-sec="work" title="Tools" aria-label="Tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Tools</span><em class="rbadge" hidden></em></button>
+  </div>
+  <button class="rhide" id="railHide" title="Hide menu" aria-label="Hide menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+</nav>
+<button class="railshow" id="railShow" hidden title="Show menu" aria-label="Show menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
 <button class="phandle lhandle" id="lhandle" title="Show / hide tools" aria-label="Show or hide tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <aside class="panel lpanel hidden" id="lpanel">
   <div class="grip" id="lgrip"></div>
-  <h3 class="ptitle">Workspace</h3>
-  <details class="grp" data-g="display" open><summary>Display</summary>
-    <div class="row"><label for="preset">Render mode</label>
-      <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option></select></div>
-    <select id="shading" hidden><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option><option value="matcap">Matcap</option></select>
-    <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
-    <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div>
-      <label for="wireBright" style="margin-top:8px">Wireframe brightness</label><input type="range" id="wireBright" min="0.1" max="1.5" step="0.05" value="0.7" style="width:100%"></div>
-    <div class="row"><label for="expo">Brightness</label><input type="range" id="expo" min="0.2" max="2.5" step="0.05" value="1"></div>
-    <div class="row"><label>Background</label>
-      <div id="bgSw"></div></div>
-  </details>
-  <h3>Tools</h3>
-    <div class="row"><label for="refSel">Scale reference</label>
-      <select id="refSel"><option value="">None</option><option value="person">Person · 175 cm</option><option value="door">Door · 200 cm</option><option value="car">Car · 4.5 m</option><option value="mug">Mug · 10 cm</option></select></div>
-    <div class="row"><label for="cmpSel">Compare with</label><select id="cmpSel"><option value="">None</option></select></div>
-    <div id="cmpBox"></div>
-    <div class="presets"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button></div>
-    <div class="isub" id="toolHint" style="margin:6px 0"></div>
-    <div id="measList"></div>
-    <h3 style="margin-top:12px" id="pinHead">Pins</h3>
-    <div id="pinList"></div>
-    <h3 class="ptitle nhead">Notes</h3>
-  <p class="hint" id="notesNone" style="margin-top:6px">Open an asset to add notes.</p>
-  <div id="notesBody" hidden>
-      <div class="rtb" id="rtb"></div>
-      <div class="rte" id="notesEd" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Write notes about this asset — headings, lists, colours and links are supported."></div>
-      <p class="hint" id="notesHint" style="margin-top:6px"></p>
-      <p class="hint" style="margin-top:2px">Auto-saved with this asset.</p>
-  </div>
 </aside>
 <div class="rz" id="rzR" hidden title="Drag to resize · double-click to reset"></div><div class="rz rzl" id="rzL" hidden title="Drag to resize · double-click to reset"></div>
 <button class="phandle" id="phandle" title="Show / hide panel" aria-label="Show or hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <aside class="panel lpanel hidden" id="lgPanel"><div class="grip"></div><h3 class="ptitle">Lights</h3><div id="lgDockHost"></div></aside>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view" title="View" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span></button><button data-tab="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span></button><button data-tab="mat" title="Materials" aria-label="Materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Materials</span></button><button data-tab="light" title="Lighting" aria-label="Lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Lighting</span></button><button data-tab="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span></button></div>
+  <div class="tabs"><button class="on" data-tab="view" title="View" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span></button><button data-tab="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span></button><button data-tab="mat" title="Materials" aria-label="Materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Materials</span></button><button data-tab="light" title="Lighting" aria-label="Lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Lighting</span></button><button data-tab="work" title="Workspace" aria-label="Workspace"><span>Workspace</span></button><button data-tab="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span></button></div>
   <div class="tab on" id="tab-view">
   <h3>Model</h3>
   <div class="stgrid" id="stats"><p class="hint" style="grid-column:1/-1">Nothing loaded</p></div>
@@ -990,6 +1013,38 @@ html[data-lay=phone].lp-open.rp-open .stc b{font-size:12px}
       <p class="hint" id="ttNote">Records the current view.</p>
       <p class="hint">Metals look dark without reflections: raise Ambient reflections.</p>
     </div>
+  </div>
+  <div class="tab" id="tab-work">
+  <details class="grp" data-g="display" open><summary>Display</summary>
+    <div class="row"><label for="preset">Render mode</label>
+      <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option></select></div>
+    <select id="shading" hidden><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option><option value="matcap">Matcap</option></select>
+    <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
+    <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div>
+      <label for="wireBright" style="margin-top:8px">Wireframe brightness</label><input type="range" id="wireBright" min="0.1" max="1.5" step="0.05" value="0.7" style="width:100%"></div>
+    <div class="row"><label for="expo">Brightness</label><input type="range" id="expo" min="0.2" max="2.5" step="0.05" value="1"></div>
+    <div class="row"><label>Background</label>
+      <div id="bgSw"></div></div>
+  </details>
+  <h3>Tools</h3>
+    <div class="row"><label for="refSel">Scale reference</label>
+      <select id="refSel"><option value="">None</option><option value="person">Person · 175 cm</option><option value="door">Door · 200 cm</option><option value="car">Car · 4.5 m</option><option value="mug">Mug · 10 cm</option></select></div>
+    <div class="row"><label for="cmpSel">Compare with</label><select id="cmpSel"><option value="">None</option></select></div>
+    <div id="cmpBox"></div>
+    <div class="presets"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button></div>
+    <div class="isub" id="toolHint" style="margin:6px 0"></div>
+    <div id="measList"></div>
+    <h3 style="margin-top:12px" id="pinHead">Pins</h3>
+    <div id="pinList"></div>
+    <h3 class="ptitle nhead">Notes</h3>
+  <p class="hint" id="notesNone" style="margin-top:6px">Open an asset to add notes.</p>
+  <div id="notesBody" hidden>
+      <div class="rtb" id="rtb"></div>
+      <div class="rte" id="notesEd" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Write notes about this asset — headings, lists, colours and links are supported."></div>
+      <p class="hint" id="notesHint" style="margin-top:6px"></p>
+      <p class="hint" style="margin-top:2px">Auto-saved with this asset.</p>
+  </div>
+
   </div>
   <div class="tab" id="tab-info">
     <p class="hint" id="infoNone" style="margin-top:6px">Open an asset to see details.</p>
@@ -1561,7 +1616,7 @@ const curUnit = () => (currentAsset && currentAsset.unit) || tmpUnit;
 const fmtLen = x => Math.abs(x) >= 1e5 ? Math.round(x).toLocaleString() : String(+x.toPrecision(4));
 function renderStats() {
   const dl = $('stats'); dl.textContent = '';
-  $('statBar').hidden = $('camDock').hidden = !curStats;
+  $('statBar').hidden = $('camDock').hidden = !curStats; $('rail').hidden = !curStats; $('railShow').hidden = !curStats || !RAIL.off; if (typeof railSync === 'function') railSync();
   if (!curStats) return;
   $('sbF').textContent = faceN(curStats.st.tris).toLocaleString('en-US'); $('sbE').textContent = faceN(curStats.st.tris).toLocaleString('en-US'); $('sbV').textContent = Number(curStats.st.verts).toLocaleString('en-US');
   const { name, bytes, st, size } = curStats;
@@ -1572,6 +1627,7 @@ function renderStats() {
     ['Materials', fmtN(st.mats.size)], ['Textures', fmtN(st.texs.size)], ['Size', bytes ? fmtBytes(bytes) : 'built-in'],
     ['Width', dim(size.x)], ['Height', dim(size.y)], ['Depth', dim(size.z)],
   ];
+  railBadge('mat', st.mats.size); railBadge('scene', st.meshes);
   const nm = document.createElement('div'); nm.className = 'stname'; nm.textContent = name; nm.title = name; dl.append(nm);
   rows.forEach(([k, v]) => {
     const c = document.createElement('div'); c.className = 'stc';
@@ -4014,6 +4070,8 @@ $('diagBtn').onclick = () => {
 /* ---------- panel, fullscreen, keys ---------- */
 const panel = $('panel');
 const lpanel = $('lpanel'), root = document.documentElement;
+var RAIL = { off: false };
+try { RAIL.off = localStorage.getItem('hud.rail') === 'off'; } catch {}
 /* layout modes: desk = side panels, compact = slimmer side panels (tablets, landscape phones), phone = two docks along the bottom, side by side */
 const layMode = () => { const w = window.innerWidth, hh = window.innerHeight; return (w <= 720 && hh > w * 0.9) ? 'phone' : (w < 1000 || hh < 560) ? 'compact' : 'desk'; };
 root.dataset.lay = layMode();
@@ -4024,13 +4082,14 @@ let userW = false;
 try { const w = JSON.parse(localStorage.getItem('panel.w2') || 'null'); if (w && root.dataset.lay === 'desk') { PW.r = +w.r || PW.r; PW.l = +w.l || PW.l; userW = true; } } catch {}
 const clampW = (v, side) => root.dataset.lay === 'compact' ? Math.max(side === 'l' ? 160 : 190, Math.min(side === 'l' ? 300 : 340, Math.min(v, window.innerWidth * 0.34))) : Math.max(side === 'l' ? 200 : 240, Math.min(side === 'l' ? 460 : 720, Math.min(v, window.innerWidth - 160)));
 /** phone: how tall the bottom docks are, so the camera buttons can sit above them */
-function updateBh() { const h = isDesk() ? 0 : [panel, lpanel, $('lgPanel')].filter(p => p && !p.classList.contains('hidden')).reduce((m, p) => Math.max(m, p.offsetHeight), 0); root.style.setProperty('--bh', h + 'px'); }
+function updateBh() { const h = isDesk() ? 0 : (RAIL.off ? 0 : 62) + (panel.classList.contains('hidden') ? 0 : panel.offsetHeight + 8); root.style.setProperty('--bh', h + 'px'); }
 function syncPanels() {
   PW.r = clampW(PW.r, 'r'); PW.l = clampW(PW.l, 'l');
   root.style.setProperty('--pw', PW.r + 'px'); root.style.setProperty('--lw', PW.l + 'px');
   const lgp = $('lgPanel'), lgOpen = !!lgp && !lgp.classList.contains('hidden'), rOpen = !panel.classList.contains('hidden'), lOpen = !lpanel.classList.contains('hidden') || lgOpen, ro = false, lo = false;   // panels float over the 3D view, so the canvas keeps the full width
   root.classList.toggle('rp-open', rOpen); root.classList.toggle('lp-open', lOpen); updateBh();
-  root.style.setProperty('--ro', ro ? PW.r + 24 + 'px' : '0px'); root.style.setProperty('--lo', lo ? PW.l + 24 + 'px' : '0px');
+  const railW = (RAIL.off || $('rail').hidden) ? 0 : 58, insetPx = root.dataset.lay === 'compact' ? railW + (rOpen ? PW.r + 14 : 0) : 0;   // tablets and landscape phones: the 3D view ends where the menu begins
+  root.style.setProperty('--ro', insetPx + 'px'); root.style.setProperty('--lo', '0px');
   $('rzR').hidden = !ro; $('rzL').hidden = !lo; root.style.setProperty('--lh', (lgOpen ? lgp : lpanel).offsetHeight + 'px');
 }
 /** phones: shift the 3D view up so the model stays centred in the part of the screen the bottom sheet leaves free */
@@ -4044,13 +4103,13 @@ if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimatio
 function setLay() {
   const m = layMode(), old = root.dataset.lay; if (m === old) return; root.dataset.lay = m;
   if (!userW) { const d = PWD(); PW.r = d[0]; PW.l = d[1]; }
-  syncPanels(); applyViewShift(); if (typeof syncLgPanel === 'function') syncLgPanel(); needsRender = true;
+  syncPanels(); applyViewShift(); if (typeof syncLgPanel === 'function') syncLgPanel(); if (typeof railSync === 'function') railSync(); needsRender = true;
 }
 window.addEventListener('resize', () => { setLay(); setTimeout(() => { updateBh(); applyViewShift(); }, 50); });
 window.addEventListener('orientationchange', () => setTimeout(setLay, 120));
 function setPanel(open) {
   panel.classList.toggle('hidden', !open); $('panelBtn').classList.toggle('on', open); $('phandle').classList.toggle('open', open);
-  syncPanels(); applyViewShift(); if (typeof syncLgPanel === 'function') syncLgPanel();
+  syncPanels(); applyViewShift(); if (typeof syncLgPanel === 'function') syncLgPanel(); if (typeof railSync === 'function') railSync();
 }
 function setLPanel(open) {
   lpanel.classList.toggle('hidden', !open); $('toolsBtn').classList.toggle('on', open); $('lhandle').classList.toggle('open', open);
@@ -4088,7 +4147,7 @@ function clearSelections() {
   if (e.target.closest('.irow,.tnode,button,select,input,label,a,.mdet,summary,textarea,.chipbar,.texsec')) return;
   clearSelections();
 }));
-if (root.dataset.lay === 'desk' || (root.dataset.lay === 'compact' && window.innerWidth >= 760 && window.innerHeight >= 520)) $('panelBtn').click();
+
 
 if (document.fullscreenEnabled) {
   $('fsBtn').hidden = false;
@@ -4838,7 +4897,7 @@ window.addEventListener('keydown', e => {
 var lgDismissed = false, lpWasOpen = false;
 function syncLgPanel() {
   if (!rig || !rig.lights) return; const lg = $('lgPanel'), dock = $('lgDock'); if (!lg || !dock) return;
-  const want = lightTabActive() && rig.on && !!currentModel && !panel.classList.contains('hidden') && !lgDismissed, was = !lg.classList.contains('hidden');
+  const want = root.dataset.lay === 'desk' && lightTabActive() && rig.on && !!currentModel && !panel.classList.contains('hidden') && !lgDismissed, was = !lg.classList.contains('hidden');
   if (want) { if (!lpanel.classList.contains('hidden')) { lpWasOpen = true; setLPanel(false); } if (dock.parentNode !== $('lgDockHost')) $('lgDockHost').append(dock); lg.classList.remove('hidden'); }
   else { if (dock.parentNode !== $('lgDockSlot')) $('lgDockSlot').append(dock); lg.classList.add('hidden'); if (was && lpWasOpen) { lpWasOpen = false; setLPanel(true); } }
   $('lhandle').classList.toggle('open', want || !lpanel.classList.contains('hidden')); syncPanels(); needsRender = true;
@@ -4974,13 +5033,40 @@ function hudBar(el, key) {
   hudApply(el, key);
 }
 hudPanel($('panel'), 'right', 'Controls', () => setPanel(false));
-hudPanel($('lpanel'), 'left', 'Workspace', () => setLPanel(false));
 hudPanel($('lgPanel'), 'lights', 'Lights', () => { lgDismissed = true; syncLgPanel(); });
 hudBar($('statBar'), 'stat'); hudBar($('camDock'), 'cam');
-const hudAll = () => { [['panel', 'right'], ['lpanel', 'left'], ['lgPanel', 'lights'], ['statBar', 'stat'], ['camDock', 'cam']].forEach(([id, k]) => hudApply($(id), k)); };
+const hudAll = () => { [['panel', 'right'], ['lgPanel', 'lights'], ['statBar', 'stat'], ['camDock', 'cam']].forEach(([id, k]) => hudApply($(id), k)); };
 window.addEventListener('resize', () => setTimeout(hudAll, 80)); window.addEventListener('orientationchange', () => setTimeout(hudAll, 200));
 // the view gets out of the way while you orbit it
 (() => { const c = renderer.domElement, on = () => root.classList.add('orbiting'), off = () => root.classList.remove('orbiting'); c.addEventListener('pointerdown', on); window.addEventListener('pointerup', off); window.addEventListener('pointercancel', off); })();
+
+
+/* ---------- v6.0: section rail (icon menu on the edge; the chosen section opens beside it) ---------- */
+const SEC_LABEL = { view: 'View', scene: 'Scene', mat: 'Materials', light: 'Lighting', info: 'Info', work: 'Tools' };
+const tabBtn = sec => document.querySelector('.tabs [data-tab="' + sec + '"]');
+const curSec = () => ((document.querySelector('.tabs .on') || {}).dataset || {}).tab;
+function railSelect(sec) {
+  const open = !panel.classList.contains('hidden');
+  if (open && curSec() === sec) { setPanel(false); return; }
+  tabBtn(sec).click(); setPanel(true); railSync();
+}
+function railSync() {
+  const open = !panel.classList.contains('hidden'), cur = curSec(), ind = $('railInd');
+  root.classList.toggle('rail-off', RAIL.off);
+  let act = null;
+  document.querySelectorAll('.ritem').forEach(b => { const on = open && b.dataset.sec === cur; b.classList.toggle('on', on); if (on) act = b; });
+  if (act) { ind.style.width = act.offsetWidth + 'px'; ind.style.height = act.offsetHeight + 'px'; ind.style.transform = `translate(${act.offsetLeft}px,${act.offsetTop}px)`; ind.style.opacity = 1; } else ind.style.opacity = 0;
+  const t = panel.querySelector('.ptt'); if (t) t.textContent = SEC_LABEL[cur] || 'Controls';
+  $('railShow').hidden = !RAIL.off || $('rail').hidden;
+}
+function railBadge(sec, n) { const e = document.querySelector('.ritem[data-sec="' + sec + '"] .rbadge'); if (e) { e.textContent = n > 99 ? '99+' : n; e.hidden = !n; } }
+document.querySelectorAll('.ritem').forEach(b => b.onclick = () => railSelect(b.dataset.sec));
+$('railHide').onclick = () => { RAIL.off = true; try { localStorage.setItem('hud.rail', 'off'); } catch {} railSync(); syncPanels(); updateBh(); };
+$('railShow').onclick = () => { RAIL.off = false; try { localStorage.removeItem('hud.rail'); } catch {} railSync(); syncPanels(); updateBh(); };
+document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => setTimeout(railSync, 0)));
+$('toolsBtn').onclick = () => railSelect('work'); $('panelBtn').onclick = () => railSelect(curSec() || 'view');
+window.addEventListener('resize', () => setTimeout(railSync, 120));
+railSync();
 
 /* ---------- installable app: service worker (only on a real https site such as GitHub Pages) ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) {

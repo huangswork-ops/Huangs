@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-Xw1acpE9RqgdfHCMtXjlosj0sF8Lg/eQVoDL5r0fFE8=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-QLSzXUOit2BMTn2oCuzSfWEQArnAtfHrtdogtWEBLWA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -908,6 +908,21 @@ html.rail-off[data-lay=desk] #panel,html.rail-off[data-lay=compact] #panel{right
 .aitb-t .aiq{display:flex;gap:6px;margin-top:4px}.aitb-t .aiq input{flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#fff;font:12.5px system-ui,sans-serif}.aitb-t .aiq button{padding:5px 10px;border-radius:8px;border:0;background:rgba(88,160,255,.4);color:#fff;cursor:pointer}
 .aitb-b{display:flex;gap:5px}.aitb-b button{width:36px;height:36px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer}
 html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
+
+/* ===================== v8.1: smart texture import ===================== */
+#texDrop{position:fixed;z-index:60;display:none;place-items:center;border-radius:14px;background:rgba(14,22,38,.86);border:2px dashed #58a0ff;backdrop-filter:blur(3px);pointer-events:none;text-align:center;color:#dbe8ff}
+#texDrop.on{display:grid}#texDrop div{display:flex;flex-direction:column;gap:6px;padding:20px}#texDrop b{font-size:17px}#texDrop span{font-size:12.5px;color:#9fb4d2}
+.irow.dt{outline:2px solid #58a0ff;background:rgba(88,160,255,.18)}
+.sgwrap{max-height:62vh;overflow:auto;padding-right:4px}
+.sgc{margin:8px 0;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);overflow:hidden}
+.sgh{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(88,160,255,.1);flex-wrap:wrap}
+.sgt{display:flex;flex-direction:column;min-width:0}.sgt b{font-size:13px;color:#fff;text-transform:capitalize}.sgt span{font-size:11px;color:#8da4c4}
+.sgh select{max-width:100%;min-width:0;flex:1 1 150px}
+.sgr{align-items:flex-start;gap:9px}.sgr.dim{opacity:.55}.sgn{font-size:10.5px;color:#f0b46b;line-height:1.35;margin-top:2px}
+.sgs{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:0 0 auto;max-width:46%}.sgs select{max-width:100%;font-size:12px}
+.sgb{font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.1);color:#9fb4d2}
+.sgb.sure{background:rgba(88,214,141,.2);color:#7fd6a2}.sgb.likely{background:rgba(88,160,255,.22);color:#8fc3ff}.sgb.check{background:rgba(240,162,75,.25);color:#f5b872}
+.mdet dd{display:flex;align-items:center;gap:4px;justify-content:space-between}.mdet dd .rm{padding:0 6px;font-size:13px;line-height:1.2}
 </style>
 </head>
 <body class="in-lib">
@@ -1085,7 +1100,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
     <div class="presets"><button class="btn" id="matMulti" title="Multi-select">Multi</button><button class="btn" id="matAll">All</button><button class="btn" id="matNone" disabled>Clear</button><button class="btn" id="matGraph" disabled title="Open the dependency viewer for the selected materials (or double-click a material)">Graph</button></div>
     <div class="isub" id="matSelInfo" style="margin:6px 0 8px"></div>
     <div class="ilist" id="matList"></div>
-    <p class="hint">Tap to select · Ctrl/Shift multi-select · double-tap for dependencies.</p>
+    <p class="hint">Tap to select · Ctrl/Shift multi-select · double-tap for dependencies.<br>Drop a whole set of texture maps here and Libi sorts them into place.</p>
     <details class="texsec" id="texSec">
       <summary><span id="texHead">Textures</span></summary>
       <div class="chipbar" id="texFilter"></div>
@@ -1184,7 +1199,8 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
     </div>
   </div>
   <div class="pfoot" id="pfoot" hidden>
-    <button class="btn primary" id="impTex" hidden title="Import textures"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Textures</button>
+    <button class="btn" id="impClr" hidden title="Remove textures from the selected materials (or all materials if none is selected)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl">Remove textures</span></button>
+    <button class="btn primary" id="impTex" hidden title="Import textures — Libi sorts them into the right materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Textures</button>
     <button class="btn primary" id="impMat" hidden title="Import material"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></svg>Material</button>
   </div>
 </aside>
@@ -1848,8 +1864,8 @@ function markOv(o, own = false) {
 
 /* ---------- inspectors: materials + textures ---------- */
 const inspect = { mats: [], texs: [], sel: null, multi: new Set(), anchor: -1, multiMode: false, filter: 'All', meshCount: 0 };
-const SLOT_LABEL = { map: 'Base Color', normalMap: 'Normal', roughnessMap: 'Roughness', metalnessMap: 'Metallic', aoMap: 'AO', emissiveMap: 'Emissive' };
-const SLOT_ORDER = ['Base Color', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Other'];
+const SLOT_LABEL = { map: 'Base Color', normalMap: 'Normal', roughnessMap: 'Roughness', metalnessMap: 'Metallic', aoMap: 'AO', emissiveMap: 'Emissive', alphaMap: 'Opacity', bumpMap: 'Height' };
+const SLOT_ORDER = ['Base Color', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Opacity', 'Height', 'Other'];
 const hlMat = new THREE.MeshBasicMaterial({ color: 0xffa31a, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide,
   polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false });
 const hlPts = new THREE.PointsMaterial({ color: 0xffa31a, size: 6, sizeAttenuation: false, toneMapped: false });
@@ -1927,8 +1943,10 @@ function matDetails(m) {
   if (m.vertexColors) add('Vertex colors', 'yes');
   let tc = 0; for (const k in m) if (m[k] && m[k].isTexture && k !== 'envMap') tc++;
   add('Texture maps', tc);
-  for (const k in m) { const t = m[k]; if (t && t.isTexture && k !== 'envMap') { const i = imgInfo.get(t.image); add(SLOT_LABEL[k] || k, (i && i.name) || t.name || 'texture'); } }
-  return h('dl', { class: 'stats mdet' }, ...rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
+  for (const k in m) { const t = m[k]; if (t && t.isTexture && k !== 'envMap') { const i = imgInfo.get(t.image); rows.push([SLOT_LABEL[k] || k, (i && i.name) || t.name || 'texture', k]); } }
+  const mi = curMat.indexOf(m);
+  const dl = h('dl', { class: 'stats mdet' }, ...rows.flatMap(([k, v, tk]) => [h('dt', { text: k }), h('dd', {}, v, tk && mi >= 0 ? h('button', { class: 'rm', title: 'Remove this texture', onclick: ev => { ev.stopPropagation(); clearTextures([mi], [tk]); } }, '\u2715') : null)]));
+  return h('div', {}, dl, tc && mi >= 0 ? h('button', { class: 'btn', style: 'margin:6px 0 4px;min-height:32px;padding:4px 12px;font-size:12.5px', title: 'Remove every texture from this material', onclick: async ev => { ev.stopPropagation(); if (await confirmBox('Remove all textures?', 'All ' + tc + ' texture maps are removed from \u201C' + (m.name || 'this material') + '\u201D. The original model file is not changed.', 'Remove', true)) clearTextures([mi], null); } }, 'Remove all textures') : null);
 }
 function renderMaterials() {
   const host = $('matList'); host.textContent = '';
@@ -1942,7 +1960,7 @@ function renderMaterials() {
   inspect.mats.forEach((it, i) => {
     const m = it.mat, sel = inspect.multi.has(m), col = m.color ? '#' + m.color.getHexString() : '#808080';
     const nt = Object.keys(m).filter(key => key !== 'envMap' && m[key] && m[key].isTexture).length;
-    host.append(h('div', { class: 'irow' + (sel ? ' sel' : ''), onclick: ev => matRowClick(i, ev), ondblclick: ev => matRowOpen(i, ev) },
+    host.append(h('div', { class: 'irow' + (sel ? ' sel' : ''), 'data-i': i, onclick: ev => matRowClick(i, ev), ondblclick: ev => matRowOpen(i, ev) },
       h('span', { class: 'sw3', style: `background:${col}` }),
       h('div', { class: 'imain' }, h('div', { class: 'inm', text: m.name || `(unnamed ${i + 1})`, title: m.name || '' }),
         h('div', { class: 'isub', text: m.type + (m.userData && m.userData.imported ? ' · imported' : '') + (nt ? ` · ${nt} texture${nt === 1 ? '' : 's'}` : '') + (dup.has(m) ? ` · ⚠ duplicate of “${dup.get(m).name || 'unnamed'}”` : '') })),
@@ -2572,21 +2590,13 @@ async function exportPNG() {
 $('shotBtn').onclick = exportPNG;
 
 /* ---------- texture / material import (saved with the asset, re-applied on open) ---------- */
-const SLOT_KEY = { 'Base Color': 'map', 'Normal': 'normalMap', 'Roughness': 'roughnessMap', 'Metallic': 'metalnessMap', 'AO': 'aoMap', 'Emissive': 'emissiveMap' };
-const IMPORT_SLOTS = Object.keys(SLOT_KEY);
+const SLOT_KEY = { 'Base Color': 'map', 'Normal': 'normalMap', 'Roughness': 'roughnessMap', 'Metallic': 'metalnessMap', 'AO': 'aoMap', 'Emissive': 'emissiveMap', 'Opacity': 'alphaMap', 'Height': 'bumpMap' };
+const PACKED = { ORM: ['aoMap', 'roughnessMap', 'metalnessMap'], MR: ['roughnessMap', 'metalnessMap'] };   // several maps packed into one image's R/G/B channels
+const IMPORT_SLOTS = [...Object.keys(SLOT_KEY), 'ORM', 'MR'];
 let curMat = [], extrasItems = [];
 const texCache = new Map();
 
-function guessSlot(name) {
-  const n = name.toLowerCase().replace(/\.[^.]+$/, ''), has = re => re.test(n);
-  const w = words => new RegExp('(?:^|[^a-z])(?:' + words + ')(?:[^a-z]|$)');
-  if (/normal|nrm/.test(n) || has(w('nor|norm')) || /_n$/.test(n)) return 'Normal';
-  if (/rough|gloss/.test(n) || has(w('rgh')) || /_r$/.test(n)) return 'Roughness';
-  if (/metal/.test(n) || has(w('mtl|met')) || /_m$/.test(n)) return 'Metallic';
-  if (/occlusion/.test(n) || has(w('ao|ambient'))) return 'AO';
-  if (/emiss|glow|illum/.test(n) || has(w('emit'))) return 'Emissive';
-  return 'Base Color';
-}
+function guessSlot(name) { const g = aiTexParse(name); return g.slot === 'Specular' || !g.slot ? 'Base Color' : g.slot; }
 const groupName = files => {
   const strip = f => f.name.replace(/\.[^.]+$/, '').replace(/[_\-. ]*(base ?color|basecolor|albedo|diffuse|diff|color|colour|col|normal|normals|nrm|nor|norm|roughness|rough|metallic|metalness|metal|ambient ?occlusion|occlusion|ao|emissive|emission|height|disp|displacement|opacity|alpha|gl|dx|[ndrmc])$/i, '');
   const s = files.map(strip).filter(Boolean); return (s[0] || 'Imported material');
@@ -2606,11 +2616,13 @@ function setSlot(m, slot, tex) {
   tex.flipY = !(currentAsset && ['glb', 'gltf'].includes(currentAsset.ext));      // glTF UVs are top-left based
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   tex.needsUpdate = true;
-  m[SLOT_KEY[slot]] = tex;
+  (PACKED[slot] || [SLOT_KEY[slot]]).forEach(k => { m[k] = tex; });
   if (slot === 'Base Color' && m.color) m.color.set(0xffffff);
   if (slot === 'Emissive' && m.emissive) { m.emissive.set(0xffffff); m.emissiveIntensity = 1; }
-  if (slot === 'Roughness') m.roughness = 1;
-  if (slot === 'Metallic') m.metalness = 1;
+  if (slot === 'Roughness' || slot === 'ORM' || slot === 'MR') m.roughness = 1;
+  if (slot === 'Metallic' || slot === 'ORM' || slot === 'MR') m.metalness = 1;
+  if (slot === 'Opacity') { m.transparent = true; m.alphaTest = 0; }
+  if (slot === 'Height') m.bumpScale = 0.6;
   m.needsUpdate = true;
 }
 function replaceMaterial(i, neu) {
@@ -2626,7 +2638,7 @@ function ensureStandard(i) {
   const cur = curMat[i]; if (cur.isMeshStandardMaterial) return cur;
   const n = new THREE.MeshStandardMaterial({
     name: cur.name, color: cur.color ? cur.color.clone() : new THREE.Color(0xffffff), roughness: 0.8, metalness: 0,
-    map: cur.map || null, normalMap: cur.normalMap || null, aoMap: cur.aoMap || null, alphaMap: cur.alphaMap || null,
+    map: cur.map || null, normalMap: cur.normalMap || null, aoMap: cur.aoMap || null, alphaMap: cur.alphaMap || null, bumpMap: cur.bumpMap || null,
     emissive: cur.emissive ? cur.emissive.clone() : new THREE.Color(0), emissiveMap: cur.emissiveMap || null,
     opacity: cur.opacity, transparent: cur.transparent, side: cur.side, vertexColors: !!cur.vertexColors,
   });
@@ -2648,14 +2660,17 @@ async function applyMatGroup(g) {
     replaceMaterial(i, m);
   }
 }
+function applyClear(it) {
+  for (const i of targetIdxs(it.target)) { const m = curMat[i]; if (!m) continue; (it.slots || aiTexKeys(m)).forEach(k => { if (m[k] && m[k].isTexture) m[k] = null; }); m.needsUpdate = true; }
+}
 async function applyItems(items) {
   unapplyPreset();
-  const groups = new Map();
-  for (const it of items) {
-    if (it.kind === 'mat') { if (!groups.has(it.groupId)) groups.set(it.groupId, []); groups.get(it.groupId).push(it); }
+  const doneG = new Set();
+  for (const it of items) {          // in the order they were made, so a later "remove textures" wins over an earlier import
+    if (it.kind === 'mat') { if (doneG.has(it.groupId)) continue; doneG.add(it.groupId); await applyMatGroup(items.filter(x => x.kind === 'mat' && x.groupId === it.groupId)); }
+    else if (it.kind === 'clear') applyClear(it);
     else await applyTexItem(it);
   }
-  for (const g of groups.values()) await applyMatGroup(g);
   refreshAfterImport();
 }
 function refreshAfterImport() {
@@ -2755,7 +2770,7 @@ async function removeImported(itemId) {
 function syncImportFoot() {
   const t = ((document.querySelector('.tabs .on') || {}).dataset || {}).tab;
   $('pfoot').hidden = t !== 'mat';
-  $('impTex').hidden = t !== 'mat'; $('impMat').hidden = t !== 'mat';
+  $('impTex').hidden = t !== 'mat'; $('impMat').hidden = t !== 'mat'; $('impClr').hidden = t !== 'mat';
 }
 document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', syncImportFoot));
 (() => {
@@ -2777,9 +2792,10 @@ const importReady = () => {
   return true;
 };
 let impMode = 'tex';
-$('impTex').onclick = () => { if (importReady()) { impMode = 'tex'; $('impInput').click(); } };
+$('impTex').onclick = () => { if (importReady()) { impMode = 'smart'; $('impInput').click(); } };
+$('impClr').onclick = clearTexturesAsk;
 $('impMat').onclick = () => { if (importReady()) { impMode = 'mat'; $('impInput').click(); } };
-$('impInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; startImport(impMode, f); };
+$('impInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (impMode === 'smart') smartImport(f); else startImport(impMode, f); };
 syncImportFoot();
 
 /* ---------- sample model ---------- */
@@ -3984,7 +4000,7 @@ async function createBackup(includeFiles, sink) {
         const t = await db.get('thumbs', a.id);
         if (t) { const e = { id: a.id }; VIEW_KEYS.forEach(k => { if (t[k]) { const bl = binBlob(t[k]); e[k] = { type: t[k].type || 'image/webp', ...add(bl) }; } }); hdr.thumbs.push(e); }
         const x = await db.get('extras', a.id);
-        if (x && x.items && x.items.length) hdr.extras.push({ id: a.id, items: x.items.map(it => { const { data, ...rest } = it; return { ...rest, ...add(new Blob([data], { type: it.type || '' })) }; }) });
+        if (x && x.items && x.items.length) hdr.extras.push({ id: a.id, items: x.items.map(it => { const { data, ...rest } = it; return { ...rest, ...add(new Blob([data || new ArrayBuffer(0)], { type: it.type || '' })) }; }) });
       }
     }
     loading(true, 'Writing file…'); await nextFrame();
@@ -5692,6 +5708,239 @@ AI.probe = i => {   // screen point that lands on part i (used for testing)
   return null;
 };
 window.__ai = AI;
+
+
+/* ---------- v8.1: Libi smart texture import (read naming conventions, sort maps into material slots) ---------- */
+const AIT_SLOTS = [
+  ['ORM', /^(orm|arm|aorm|rma|rmo|mrao|ormh|aormh|occlusionroughnessmetal(lic|ness)?|aoroughnessmetal(lic|ness)?|aoroughmetal(lic|ness)?|aorm)$/, 0.95],
+  ['MR', /^(mr|rm|metalrough|metallicroughness|roughmetal|roughnessmetallic|metalnessroughness|metallicrough)$/, 0.9],
+  ['Base Color', /^(basecolou?r|albedo|diffuse|diff|dif|colou?r|col|bc|alb|basemap|basecol|diffusecolor|albedotransparency)$/, 0.9],
+  ['Normal', /^(normals?|nrm|nor|norm|nrml|normalmap|nm|normalgl|normaldx|normalopengl|normaldirectx)$/, 0.95],
+  ['Roughness', /^(roughness|rough|rgh|rou|rghn|roughnes)$/, 0.95],
+  ['Gloss', /^(glossiness|gloss|glossy|smoothness|smooth|gls)$/, 0.9],
+  ['Metallic', /^(metallic|metalness|metal|mtl|met|metl|metallness|metallicsmoothness)$/, 0.95],
+  ['AO', /^(ambientocclusion|occlusion|ao|occ|ambient|cavity|ambientocc)$/, 0.9],
+  ['Emissive', /^(emissive|emission|emit|emis|glow|illum|illumination|selfillum|lum|emi|emissivecolor)$/, 0.9],
+  ['Opacity', /^(opacity|alpha|transparency|transparent|opac|mask|cutout|opacitymask)$/, 0.85],
+  ['Height', /^(height|displacement|disp|displace|bump|depth|hgt|parallax|relief)$/, 0.85],
+  ['Specular', /^(specular|spec|reflection|reflectivity|ior|sheen|clearcoat|transmission|specularcolor)$/, 0.8],
+];
+const AIT_SINGLE = { n: 'Normal', r: 'Roughness', m: 'Metallic', d: 'Base Color', c: 'Base Color', a: 'AO', e: 'Emissive', o: 'Opacity', h: 'Height', g: 'Gloss' };
+const AIT_FILL = new Set(['tex', 'texture', 'textures', 'map', 'maps', 'mat', 'material', 'mtl', 'pbr', 'final', 'new', 'copy', 'png', 'jpg', 'jpeg', 'default', 'srgb', 'linear', 'raw', 'lod', 'high', 'low', 'sg', 'ue', 'unity', 'gl', 'dx', 'opengl', 'directx', 'bmp', 'webp', 'hd', 'uhd']);
+const aiTexTokens = name => String(name || '').replace(/\.[^.]+$/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\-.,()[\]+]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().split(' ').filter(Boolean);
+function aiTexParse(name) {
+  let toks = aiTexTokens(name), res = 0, udim = 0, dx = false, gl = false;
+  const rawExt = (String(name).match(/\.([^.]+)$/) || [])[1] || '';
+  // peel resolution / index suffixes glued onto words ("roughness2k", "normal4096")
+  toks = toks.flatMap(t => { const m = t.match(/^([a-z]{2,})(\d+k|\d{3,5})$/); if (m) { return [m[1], m[2]]; } return [t]; });
+  const kept = [];
+  toks.forEach(t => {
+    if (/^\d+k$/.test(t)) { res = Math.max(res, parseInt(t) * 1024); return; }
+    if (/^(256|512|1024|2048|4096|8192|16384)$/.test(t)) { res = Math.max(res, +t); return; }
+    if (/^10\d\d$/.test(t)) { udim = +t; return; }
+    if (t === 'dx' || t === 'directx') { dx = true; return; }
+    if (t === 'gl' || t === 'opengl') { gl = true; return; }
+    kept.push(t);
+  });
+  let slot = null, conf = 0, at = -1, len = 0;
+  outer: for (let L = 3; L >= 1; L--) for (let s = kept.length - L; s >= 0; s--) {
+    const j = kept.slice(s, s + L).join('');
+    for (const [sl, re, c] of AIT_SLOTS) if (re.test(j)) { slot = sl; conf = c; at = s; len = L; break outer; }
+  }
+  if (!slot && kept.length > 1) { const last = kept[kept.length - 1]; if (last.length === 1 && AIT_SINGLE[last]) { slot = AIT_SINGLE[last]; conf = 0.6; at = kept.length - 1; len = 1; } }
+  const keyToks = kept.filter((t, i) => !(i >= at && i < at + len) && !AIT_FILL.has(t) && !/^\d+$/.test(t) && t.length > 0);
+  const notes = [];
+  let invert = false, flipG = false;
+  if (slot === 'Gloss') { slot = 'Roughness'; invert = true; notes.push('named Glossiness/Smoothness — inverted into Roughness'); }
+  if (slot === 'Normal' && dx) { flipG = true; notes.push('DirectX normal map — green channel flipped for this viewer'); }
+  if (slot === 'Specular') { notes.push('Specular / reflection maps are not used by this metal-rough viewer'); }
+  if (slot === 'Metallic' && /metallicsmoothness/.test(kept.join(''))) notes.push('smoothness stored in alpha is ignored');
+  if (slot === 'MR') notes.push('packed: Roughness in green, Metal in blue');
+  if (slot === 'ORM') notes.push('packed: AO in red, Roughness in green, Metal in blue');
+  if (udim) notes.push('UDIM tile ' + udim + ' (only the first tile is used)');
+  return { slot, conf, key: keyToks.join(' '), res, udim, invert, flipG, notes, ext: rawExt };
+}
+const aiMatNorm = s => aiTexTokens(s).filter(t => !AIT_FILL.has(t) && !/^\d+$/.test(t)).join(' ');
+function aiSim(a, b) {
+  if (!a || !b) return 0; if (a === b) return 1;
+  const A = a.split(' '), B = b.split(' '); let i = 0;
+  A.forEach(x => { if (B.some(y => y === x || (x.length >= 4 && y.length >= 4 && (x.startsWith(y) || y.startsWith(x))))) i++; });
+  const jac = i / (A.length + B.length - i), cont = (a.includes(b) || b.includes(a)) ? 0.75 : 0;
+  return Math.max(jac, cont);
+}
+/* look inside the image: is it a normal map? colourful? grey? */
+async function aiTexStats(f) {
+  try {
+    const bmp = await createImageBitmap(f), S = 32, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, S, S);
+    const d = x.getImageData(0, 0, S, S).data; let r = 0, g = 0, b = 0, sat = 0, a = 0, n = S * S;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; a += d[i + 3]; const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); sat += mx ? (mx - mn) / mx : 0; }
+    r /= n * 255; g /= n * 255; b /= n * 255; sat /= n; a /= n * 255;
+    const out = { w: bmp.width, h: bmp.height, r, g, b, sat, lum: (r + g + b) / 3, gray: Math.abs(r - g) < 0.05 && Math.abs(g - b) < 0.05, alpha: a < 0.97 };
+    bmp.close && bmp.close(); return out;
+  } catch { return null; }
+}
+function aiTexReconcile(e, st) {
+  e.st = st; e.warn = [];
+  if (!st) return e;
+  const looksNormal = st.b > 0.72 && Math.abs(st.r - 0.5) < 0.2 && Math.abs(st.g - 0.5) < 0.2 && !st.gray;
+  if (e.slot === 'Normal' && !looksNormal && (st.gray || st.sat < 0.1)) e.warn.push('does not look like a normal map');
+  if (e.slot && e.slot !== 'Normal' && e.slot !== 'ORM' && e.slot !== 'MR' && looksNormal) { e.slot = 'Normal'; e.conf = 0.85; e.notes.push('the image itself looks like a normal map'); }
+  if (!e.slot) {
+    if (looksNormal) { e.slot = 'Normal'; e.conf = 0.85; e.notes.push('name unclear — the image looks like a normal map'); }
+    else if (!st.gray && st.sat > 0.12) { e.slot = 'Base Color'; e.conf = 0.6; e.notes.push('name unclear — colourful image, so probably Base Color'); }
+    else if (st.gray) { e.slot = st.lum > 0.72 ? 'AO' : 'Roughness'; e.conf = 0.35; e.notes.push('name unclear and the image is grey — please check'); }
+  }
+  if (e.slot === 'Base Color' && st.alpha) e.notes.push('has transparency — add an Opacity map if you want it cut out');
+  return e;
+}
+async function aiTexPlan(files, forceIdx) {
+  const mats = inspect.mats, matKeys = mats.map(x => ({ name: aiMatNorm(x.mat.name || ''), meshes: [...x.meshes].map(c => aiMatNorm(c.name || '')).filter(Boolean) }));
+  const entries = []; const queue = files.slice();
+  await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const f = queue.shift(); const p = aiTexParse(f.name); entries.push(aiTexReconcile({ f, ...p }, await aiTexStats(f))); } }));
+  entries.sort((a, b) => files.indexOf(a.f) - files.indexOf(b.f));
+  const selIdx = mats.map((x, i) => (inspect.multi.has(x.mat) ? i : -1)).filter(i => i >= 0);
+  const best = k => { if (!k) return [0, -1]; let bs = 0, bi = -1; matKeys.forEach((m, i) => { let s = aiSim(k, m.name); m.meshes.forEach(n => { s = Math.max(s, 0.9 * aiSim(k, n)); }); if (s > bs) { bs = s; bi = i; } }); return [bs, bi]; };
+  const byKey = new Map(); entries.forEach(e => { const k = forceIdx != null ? '' : e.key; (byKey.get(k) || byKey.set(k, []).get(k)).push(e); });
+  const groups = [];
+  for (const [k, list] of byKey) {
+    let idx = -1, conf = 0, why = '';
+    if (forceIdx != null) { idx = forceIdx; conf = 1; why = 'the material you dropped them on'; }
+    else {
+      const [s, i] = best(k);
+      if (i >= 0 && s >= 0.5) { idx = i; conf = Math.min(0.98, 0.5 + s / 2); why = 'matches “' + (mats[i].mat.name || 'material ' + (i + 1)) + '”'; }
+      else if (mats.length === 1) { idx = 0; conf = 0.6; why = 'the model has one material'; }
+      else if (!k && selIdx.length === 1) { idx = selIdx[0]; conf = 0.6; why = 'the selected material'; }
+      else { why = 'no material with a similar name — please choose'; }
+    }
+    const ex = groups.find(g => idx >= 0 && g.idx === idx); const g = ex || { key: k, idx, conf, why, maps: [] }; if (!ex) groups.push(g); g.maps.push(...list);
+  }
+  groups.forEach(g => {            // two maps for the same slot (e.g. 2k and 4k, or several UDIM tiles): keep the best one
+    const bySlot = new Map(); g.maps.forEach(m => { if (m.slot) (bySlot.get(m.slot) || bySlot.set(m.slot, []).get(m.slot)).push(m); });
+    bySlot.forEach(arr => { if (arr.length < 2) return; arr.sort((a, b) => (a.udim || 0) - (b.udim || 0) || (b.res || 0) - (a.res || 0) || b.f.size - a.f.size); arr.slice(1).forEach(m => { m.dup = true; m.notes.push('another ' + m.slot + ' map is already used for this material'); }); });
+    const has = s => g.maps.some(m => m.slot === s && !m.dup);
+    if (has('ORM') && (has('Roughness') || has('Metallic') || has('AO'))) g.maps.filter(m => m.slot === 'ORM').forEach(m => { m.dup = true; m.notes.push('separate maps exist, so the packed one is skipped'); });
+    if (has('ORM') && has('MR')) g.maps.filter(m => m.slot === 'MR').forEach(m => { m.dup = true; });
+  });
+  return { groups, count: entries.length };
+}
+async function aiTexBake(f, o) {
+  const bmp = await createImageBitmap(f), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0);
+  const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { if (o.invert) { d[i] = 255 - d[i]; d[i + 1] = 255 - d[i + 1]; d[i + 2] = 255 - d[i + 2]; } else if (o.flipG) d[i + 1] = 255 - d[i + 1]; }
+  x.putImageData(im, 0, 0); bmp.close && bmp.close();
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+const AIT_LABEL = { ORM: 'ORM (AO + Rough + Metal)', MR: 'Rough + Metal (packed)', 'Base Color': 'Base Color', Normal: 'Normal', Roughness: 'Roughness', Metallic: 'Metallic', AO: 'Ambient Occlusion', Emissive: 'Emissive', Opacity: 'Opacity', Height: 'Height / Bump' };
+
+async function smartImport(fileList, forceIdx) {
+  if (!importReady()) return;
+  let files = [...fileList].filter(f => (f.type && f.type.startsWith('image/')) || IMG_EXT.includes(ext(f.name)));
+  if (files.some(f => ext(f.name) === 'tga')) toast('TGA is not supported by browsers — convert it to PNG.', 'info', 4000);
+  files = files.filter(f => ext(f.name) !== 'tga');
+  if (!files.length) { toast('Pick image files (PNG, JPG or WebP).'); return; }
+  if (!inspect.mats.length) { toast('This model has no materials to put textures on.', 'info'); return; }
+  loading(true, 'Libi is reading ' + files.length + ' texture' + (files.length === 1 ? '' : 's') + '…'); await nextFrame();
+  let plan; try { plan = await aiTexPlan(files, forceIdx); } catch (err) { logErr('aiTexPlan', err); toast('Could not read the textures: ' + err.message); return; } finally { loading(false); }
+  const urls = []; const mats = inspect.mats;
+  const rowsOf = [];
+  const cards = plan.groups.map((g, gi) => {
+    const tgt = h('select', {}, h('option', { value: '-1' }, 'Choose a material…'), h('option', { value: 'all' }, 'All materials'),
+      ...mats.map((x, i) => h('option', { value: String(i) }, (x.mat.name || '(unnamed ' + (i + 1) + ')') + ' — ' + x.meshes.size + ' mesh' + (x.meshes.size === 1 ? '' : 'es'))));
+    tgt.value = String(g.idx);
+    const rows = g.maps.map(m => {
+      const url = URL.createObjectURL(m.f); urls.push(url);
+      const sel = h('select', {}, ...IMPORT_SLOTS.map(s => h('option', { value: s }, AIT_LABEL[s] || s)), h('option', { value: '' }, 'Skip'));
+      sel.value = m.dup || !m.slot || m.slot === 'Specular' ? '' : m.slot;
+      const c = m.slot ? m.conf : 0, tag = m.dup ? 'skip' : c >= 0.8 ? 'sure' : c >= 0.5 ? 'likely' : 'check';
+      const row = h('div', { class: 'irow sgr' + (m.dup ? ' dim' : ''), style: 'cursor:default' },
+        h('img', { src: url, class: 'tthumb', alt: '' }),
+        h('div', { class: 'imain' }, h('div', { class: 'inm', text: m.f.name, title: m.f.name }),
+          h('div', { class: 'isub', text: [m.st ? m.st.w + '×' + m.st.h : '', fmtBytes(m.f.size)].filter(Boolean).join(' · ') }),
+          ...[...m.notes, ...m.warn].map(t => h('div', { class: 'sgn', text: '• ' + t }))),
+        h('div', { class: 'sgs' }, h('span', { class: 'sgb ' + tag, text: tag === 'skip' ? 'skip' : tag }), sel));
+      const rec = { m, sel }; rowsOf.push(rec); return row;
+    });
+    const card = h('div', { class: 'sgc' }, h('div', { class: 'sgh' }, h('div', { class: 'sgt' }, h('b', { text: g.key ? g.key : 'Textures' }), h('span', { text: g.why })), tgt), ...rows);
+    return { card, tgt, g, recs: rowsOf.slice(rowsOf.length - rows.length) };
+  });
+  const nMapped = plan.groups.reduce((s, g) => s + g.maps.filter(m => m.slot && !m.dup).length, 0);
+  const body = h('div', { class: 'sgwrap' }, h('p', { class: 'hint', style: 'margin:0 0 8px', text: 'Libi read ' + plan.count + ' image' + (plan.count === 1 ? '' : 's') + ' → ' + plan.groups.length + ' material group' + (plan.groups.length === 1 ? '' : 's') + ', ' + nMapped + ' map' + (nMapped === 1 ? '' : 's') + ' sorted. Check anything marked “check”, then Apply.' }), ...cards.map(c => c.card));
+  const res = await modal({ title: 'Smart texture import', body, buttons: [{ label: 'Cancel', value: null }, { label: 'Apply', kind: 'primary', value: () => true }] });
+  urls.forEach(u => URL.revokeObjectURL(u));
+  if (!res) return;
+  loading(true, 'Applying…'); await nextFrame();
+  try {
+    const items = []; const gid = uid();
+    for (const c of cards) {
+      const tv = c.tgt.value; if (tv === '-1') continue;
+      for (const r of c.recs) {
+        const slot = r.sel.value; if (!slot) continue;
+        let data, type = r.m.f.type || 'image/png';
+        const inv = slot === 'Roughness' && r.m.invert, fl = slot === 'Normal' && r.m.flipG;
+        if (inv || fl) { const b = await aiTexBake(r.m.f, { invert: inv, flipG: fl }); data = await b.arrayBuffer(); type = 'image/png'; } else data = await r.m.f.arrayBuffer();
+        items.push({ id: uid(), kind: 'tex', slot, name: r.m.f.name, type, data, target: tv === 'all' ? { all: true } : { i: +tv }, groupId: gid });
+      }
+    }
+    if (!items.length) { toast('Nothing was applied — choose a material for each group, or set the maps you want.', 'info', 4500); return; }
+    await applyItems(items); extrasItems.push(...items);
+    try { await saveExtras(); } catch (err) { logErr('saveExtras', err); toast('Applied, but could not save with the asset: ' + err.message); }
+    loading(true, 'Updating thumbnails…'); await nextFrame(); await regenThumbs();
+    const noUV = []; forEachDrawable(c => { if (c.isMesh && !c.geometry.attributes.uv) noUV.push(c); });
+    toast(noUV.length ? 'Applied — note: some meshes have no UV coordinates, so textures will not show on them.' : 'Libi applied ' + items.length + ' map' + (items.length === 1 ? '' : 's') + ' and saved them with this asset.', noUV.length ? 'info' : 'ok', 4200);
+    renderMaterials();
+  } catch (err) { logErr('smartImport', err); toast('Import failed: ' + (err && err.message ? err.message : err)); }
+  finally { loading(false); }
+}
+
+/* ---- remove textures from materials in one go ---- */
+const aiTexKeys = m => { const k = []; for (const key in m) if (m[key] && m[key].isTexture && key !== 'envMap') k.push(key); return k; };
+async function clearTextures(idxs, keys, quiet) {
+  if (!currentAsset) { toast('Open an asset from the library first.', 'info'); return; }
+  const target = idxs.length === curMat.length ? { all: true } : { idx: idxs.slice() };
+  const it = { id: uid(), kind: 'clear', slots: keys || null, target, name: 'remove textures', type: '', data: new ArrayBuffer(0) };
+  loading(true, 'Removing textures…'); await nextFrame();
+  try {
+    await applyItems([it]); extrasItems.push(it);
+    try { await saveExtras(); } catch (err) { toast('Removed, but could not save: ' + err.message); }
+    await regenThumbs(); renderMaterials();
+    if (!quiet) toast('Textures removed. The original model file is unchanged.', 'ok', 3000);
+  } catch (err) { logErr('clearTextures', err); toast('Could not remove textures: ' + err.message); }
+  finally { loading(false); }
+}
+async function clearTexturesAsk() {
+  if (!currentModel) { toast('Open a model first.', 'info'); return; }
+  const sel = inspect.mats.map((x, i) => (inspect.multi.has(x.mat) ? i : -1)).filter(i => i >= 0);
+  const idxs = sel.length ? sel : inspect.mats.map((_, i) => i);
+  const n = idxs.reduce((s, i) => s + aiTexKeys(curMat[i]).length, 0);
+  if (!n) { toast('The ' + (sel.length ? 'selected material has' : 'materials have') + ' no textures to remove.', 'info'); return; }
+  if (!await confirmBox('Remove textures?', `This removes ${n} texture map${n === 1 ? '' : 's'} from ${sel.length ? (sel.length === 1 ? 'the selected material' : sel.length + ' selected materials') : 'all ' + idxs.length + ' materials'}. The original model file is not changed.`, 'Remove', true)) return;
+  await clearTextures(idxs, null);
+}
+
+/* ---- drag & drop texture maps onto the Materials panel ---- */
+(function texDrop() {
+  const pn = $('panel'); let ov = null;
+  const place = () => { if (!ov) { ov = document.createElement('div'); ov.id = 'texDrop'; ov.innerHTML = '<div><b>Drop texture maps here</b><span>Libi will read the names and sort them into the right materials</span></div>'; document.body.appendChild(ov); } const r = pn.getBoundingClientRect(); Object.assign(ov.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); ov.classList.add('on'); };
+  const off = () => { if (ov) ov.classList.remove('on'); pn.querySelectorAll('.irow.dt').forEach(e => e.classList.remove('dt')); };
+  const imgDrag = e => { const dt = e.dataTransfer; if (!dt || ![...(dt.types || [])].includes('Files') || curSec() !== 'mat' || !currentAsset) return false; const its = [...(dt.items || [])]; return its.length === 0 || its.some(i => i.kind === 'file' && (!i.type || i.type.startsWith('image/'))) && !its.some(i => i.type && !i.type.startsWith('image/')); };
+  pn.addEventListener('dragenter', e => { if (!imgDrag(e)) return; e.preventDefault(); e.stopPropagation(); $('drop').classList.remove('show'); place(); });
+  pn.addEventListener('dragover', e => { if (!imgDrag(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; place(); pn.querySelectorAll('.irow.dt').forEach(x => x.classList.remove('dt')); const r = e.target.closest && e.target.closest('.irow[data-i]'); if (r) r.classList.add('dt'); });
+  pn.addEventListener('dragleave', e => { if (!pn.contains(e.relatedTarget)) off(); });
+  pn.addEventListener('drop', async e => {
+    if (!imgDrag(e)) return; e.preventDefault(); e.stopPropagation(); const row = e.target.closest && e.target.closest('.irow[data-i]'); const forced = row ? +row.dataset.i : null; off(); dragDepth = 0; $('drop').classList.remove('show');
+    const items = e.dataTransfer.items, entries = []; const direct = [...(e.dataTransfer.files || [])];
+    if (items && items.length && items[0].webkitGetAsEntry) for (const it of items) { const en = it.webkitGetAsEntry && it.webkitGetAsEntry(); if (en) entries.push(en); }
+    const walk = en => new Promise(res => { if (en.isFile) en.file(f => res([f]), () => res([])); else if (en.isDirectory) { const rd = en.createReader(), all = []; const rr = () => rd.readEntries(async es => { if (!es.length) { res((await Promise.all(all.map(walk))).flat()); return; } all.push(...es); rr(); }, () => res([])); rr(); } else res([]); });
+    let files = entries.length ? (await Promise.all(entries.map(walk))).flat() : direct;
+    if (!files.length) files = direct;
+    const imgs = files.filter(f => (f.type && f.type.startsWith('image/')) || IMG_EXT.includes(ext(f.name)));
+    if (!imgs.length) { if (files.length) importFiles(files); return; }
+    smartImport(imgs, forced);
+  });
+  window.addEventListener('dragend', off);
+})();
 
 /* ---------- installable app: service worker (only on a real https site such as GitHub Pages) ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) {

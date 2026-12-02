@@ -729,7 +729,7 @@ html[data-lay=phone] .panel{max-height:min(42vh,380px)}
 .dragging{transition:none!important;opacity:.92}
 /* HUD bars: grab + minimise */
 .hudbar{align-items:center}
-.hudbar .bgrab{cursor:grab;touch-action:none}.hudbar .bgrab:active{cursor:grabbing}
+.hudbar .bgrab{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.hudbar .bgrab:active{cursor:grabbing}
 .hudbar.min>*:not(.bgrab):not(.bmin){display:none!important}
 .hudbar.min .bmin svg{transform:rotate(-90deg)}
 .camdock.hudbar{gap:2px}
@@ -4964,7 +4964,7 @@ function hudBar(el, key) {
   const g = document.createElement('button'); g.className = 'bgrab'; g.title = 'Drag to move · double-click to reset'; g.setAttribute('aria-label', 'Move'); g.innerHTML = SVGI('<circle cx="9" cy="7" r="1.1"/><circle cx="15" cy="7" r="1.1"/><circle cx="9" cy="12" r="1.1"/><circle cx="15" cy="12" r="1.1"/><circle cx="9" cy="17" r="1.1"/><circle cx="15" cy="17" r="1.1"/>');
   const m = document.createElement('button'); m.className = 'bmin'; m.title = 'Minimise / expand'; m.setAttribute('aria-label', 'Minimise'); m.innerHTML = SVGI('<path d="M6 9l6 6 6-6"/>');
   el.prepend(g); el.append(m); hudMin(el, key, m);
-  hudDrag(el, key, g); g.addEventListener('pointerdown', e => { if (hudFloating(el)) e.preventDefault(); });
+  hudDrag(el, key, g);
   hudApply(el, key);
 }
 hudPanel($('panel'), 'right', 'Controls', () => setPanel(false));

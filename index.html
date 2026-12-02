@@ -554,6 +554,19 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 @media (max-width:720px){#library .lib-head .btn .lbl{display:none!important}#library .lib-head select{max-width:112px;min-width:0;flex:1 1 90px}#library .lib-head .btn.primary{padding:9px 12px}}
 @media (max-width:720px){.camdock{bottom:calc(52px + env(safe-area-inset-bottom))}}
 @media (max-width:720px){.frow>label{width:100%}.frow input[type=text]{flex:1 1 0;width:auto;min-width:0}.fbar{max-height:48vh;padding:10px 12px;gap:6px}}
+
+/* ===================== v3.0: lighting tab ===================== */
+.lglist{display:grid;gap:4px;margin:4px 0 8px}
+.lgi{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:rgba(255,255,255,.02)}
+.lgi:hover{border-color:rgba(110,168,255,.45)}.lgi.sel{border-color:var(--accent);background:rgba(110,168,255,.12)}.lgi.off{opacity:.55}
+.lgg{font-size:16px;width:20px;text-align:center;flex:none;text-shadow:0 0 6px currentColor}.lgn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.lgi .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 4px}
+#lgAdd .btn{min-height:30px;padding:4px 9px;font-size:12.5px}
+.lgsec{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.lgrow input[type=range]{flex:1;width:auto;min-width:70px}.lgv{min-width:46px;text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lgsec .row input[type=text]{flex:1;min-width:0;background:#12151a;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--text);font:inherit;outline:none}
+.lgsec .row select{max-width:150px}
+.lgc{width:34px;height:26px}
 </style>
 </head>
 <body class="in-lib">
@@ -656,7 +669,7 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 <button class="phandle" id="phandle" title="Show / hide panel" aria-label="Show or hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="info">Info</button></div>
+  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="light">Lighting</button><button data-tab="info">Info</button></div>
   <div class="tab on" id="tab-view">
 
   <h3>Model</h3>
@@ -743,6 +756,29 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
     <div class="chipbar" id="texFilter"></div>
     <div class="ilist" id="texList"></div>
     <p class="hint">Use <b>Import</b> (bottom right) to add PNG/JPG/WebP maps — they are saved with the asset. Tap a texture for a large preview with R / G / B / A channel views. File size is shown when the source file reports it.</p>
+  </div>
+  <div class="tab" id="tab-light">
+    <h3>Lighting</h3>
+    <p class="hint" id="lgNone">Open a model to set up lighting.</p>
+    <div id="lgMaster">
+      <div class="row"><label for="lgOn">Custom lighting</label><span class="sw2"><input type="checkbox" id="lgOn"><i></i></span></div>
+      <p class="hint" style="margin:2px 0 8px">Replaces the default studio light with your own lights. Saved with this asset and used in screenshots.</p>
+    </div>
+    <div id="lgBody" hidden>
+      <div class="row"><label for="lgPreset">Presets</label><select id="lgPreset"></select></div>
+      <div class="isub" id="lgNote" hidden></div>
+      <h3>Lights</h3>
+      <div class="lglist" id="lgList"></div>
+      <div class="presets" id="lgAdd"></div>
+      <div id="lgEdit"></div>
+      <h3>Scene</h3>
+      <div class="row lgrow"><label for="lgAmb">Ambient reflections</label><input type="range" id="lgAmb" min="0" max="1" step="0.05" value="0"><span class="lgv" id="lgAmbV">0%</span></div>
+      <div class="row"><label>Ground shadow</label><span class="sw2"><input type="checkbox" id="lgGround" checked><i></i></span></div>
+      <div class="row"><label>Show light markers</label><span class="sw2"><input type="checkbox" id="lgMarkers" checked><i></i></span></div>
+      <div class="row"><label>Move lights in view</label><span class="sw2"><input type="checkbox" id="lgMove" checked><i></i></span></div>
+      <div class="presets"><button class="btn" id="lgDefault" title="Use this rig for any model that has no lighting of its own">Use for new models</button><button class="btn" id="lgClearDefault">Clear default</button></div>
+      <p class="hint">Environment lighting (HDRI) is not included yet. Ground shadows show in Studio and Textured modes. Metallic surfaces look dark without reflections: raise Ambient reflections a little.</p>
+    </div>
   </div>
   <div class="tab" id="tab-info">
     <p class="hint" id="infoNone" style="margin-top:6px">Open an asset from the library to see its details, tags and notes.</p>
@@ -1294,7 +1330,7 @@ function show(obj, anims, name, bytes, asset = null) {
   $('subtitle').textContent = name;
   $('empty').style.display = 'none';
   $('shading').disabled = hasPoints; if (hasPoints) { $('shading').value = 'orig'; }
-  applyShading(); applyWire(); reapplyPreset();
+  applyShading(); applyWire(); reapplyPreset(); lightsAfterShow(asset);
   currentTris = st.tris;
   resetOverlays(); buildInspectors(obj); buildScene(obj); applyTopology();
   curMat = inspect.mats.map(x => x.mat); extrasItems = []; texCache.clear();
@@ -1346,7 +1382,7 @@ function renderThumbStrip(asset) {
 }
 function clearViewer() {
   if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); currentModel = null; }
-  toolsReset(); resetOverlays(); buildInspectors(new THREE.Group()); buildScene(null);
+  toolsReset(); if (typeof rig !== 'undefined') lightsReset(); resetOverlays(); buildInspectors(new THREE.Group()); buildScene(null);
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   currentAsset = null; clips = []; $('animBox').hidden = true;
   curStats = null; $('stats').textContent = ''; $('statBar').hidden = $('camDock').hidden = true; $('tstrip').textContent = ''; renderInfo(); $('subtitle').textContent = 'No model loaded';
@@ -1372,6 +1408,7 @@ const matcapMat = (() => {                          // generated pearl matcap: s
 function applyShading() {
   const v = $('shading').value;
   scene.overrideMaterial = (wireOn() && !hasPoints) ? wireMat : v === 'clay' ? clay : v === 'normal' ? normalMat : v === 'matcap' ? matcapMat : null;
+  if (typeof rig !== 'undefined') { updateCatcher(); renderLighting(); }
   needsRender = true;
 }
 function applyWire() {            // wireframe renders every model in one selectable colour (topology inspection)
@@ -3316,7 +3353,7 @@ loadSettings(); applySettings();
 const APP_VERSION = 'v0.6';
 const BK_MAGIC = 'A3DLIB01', BK_SETTING_KEYS = ['lib.view', 'lib.sort', 'dispUnit', 'viewer.settings'];
 const BK_ASSET_FIELDS = ['id', 'name', 'ext', 'mainName', 'size', 'fileCount', 'tris', 'verts', 'meshes', 'materials', 'textures', 'dims', 'unit', 'importedAt',
-  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'notesHtml', 'tags', 'favorite', 'missing', 'pins', 'palette'];
+  'collectionIds', 'openCount', 'lastOpenedAt', 'notes', 'notesHtml', 'tags', 'favorite', 'missing', 'pins', 'palette', 'lighting'];
 function packContainer(hdr, payload) {
   const hj = new TextEncoder().encode(JSON.stringify(hdr)), pre = new Uint8Array(16);
   pre.set(new TextEncoder().encode(BK_MAGIC), 0);
@@ -3390,6 +3427,7 @@ function sanitizeAsset(r) {
     textures: cleanNum(r.textures), dims, unit: UNIT_M[r.unit] ? r.unit : 'm', importedAt: cleanNum(r.importedAt) || Date.now(),
     collectionIds: (Array.isArray(r.collectionIds) ? r.collectionIds : []).filter(x => typeof x === 'string'),
     openCount: cleanNum(r.openCount), lastOpenedAt: cleanNum(r.lastOpenedAt) || undefined, notes: cleanStr(r.notes, 100000), notesHtml: typeof r.notesHtml === 'string' ? sanitizeNotes(r.notesHtml).html : '', tags, favorite: !!r.favorite,
+    lighting: r.lighting && typeof r.lighting === 'object' ? cleanRig(r.lighting) : undefined,
     palette: (Array.isArray(r.palette) ? r.palette : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 5),
     pins: (Array.isArray(r.pins) ? r.pins : []).slice(0, 200).map(p => ({ id: cleanStr(p && p.id, 40) || uid(), p: vec3(p && p.p), n: vec3(p && p.n), t: cleanStr(p && p.t, 500), k: !!(p && p.k) })),
     missing: (Array.isArray(r.missing) ? r.missing : []).slice(0, 50).map(m => ({ name: cleanStr(m && m.name, 200), kind: ['texture', 'mtl', 'resource'].includes(m && m.kind) ? m.kind : 'resource' })).filter(m => m.name) };
@@ -4011,6 +4049,286 @@ async function loadCompare(id) {
   finally { loading(false); needsRender = true; }
 }
 $('cmpSel').onchange = e => loadCompare(e.target.value);
+
+/* ---------- V5: lighting rig (Unreal-style lights, per-asset) ---------- */
+const LTYPES = {
+  directional: { label: 'Directional', glyph: '☀', hint: 'Sun-like parallel light. Aim it with azimuth and elevation.' },
+  point: { label: 'Point', glyph: '●', hint: 'Light bulb: shines in every direction from a spot.' },
+  spot: { label: 'Spot', glyph: '◭', hint: 'Cone of light with an adjustable angle and soft edge.' },
+  rect: { label: 'Rect', glyph: '▭', hint: 'Soft rectangular panel (softbox). Does not cast shadows.' },
+  sky: { label: 'Sky', glyph: '◒', hint: 'Soft light from above (sky colour) and below (ground colour).' },
+  ambient: { label: 'Ambient', glyph: '○', hint: 'Flat light from everywhere. Use sparingly.' },
+};
+const LDEF = { color: '#ffffff', color2: '#3a3226', intensity: 1, az: 0, el: 45, dist: 2, angle: 35, pen: 0.35, w: 1, hgt: 0.6, shadow: false };
+const LTYPE_DEF = {
+  directional: { intensity: 2.2, az: 40, el: 45, shadow: true }, point: { intensity: 1.6, az: -35, el: 35, dist: 1.8 },
+  spot: { intensity: 2.4, az: -40, el: 50, dist: 2.4, shadow: true }, rect: { intensity: 1.8, az: 70, el: 20, dist: 1.8, w: 1.1, hgt: 0.7 },
+  sky: { intensity: 0.5, color: '#cfe3ff', color2: '#3a3226' }, ambient: { intensity: 0.2 },
+};
+const newLight = (type, over = {}) => ({ id: uid(), type, name: LTYPES[type].label, on: true, ...LDEF, ...LTYPE_DEF[type], ...over });
+const LPRESETS = {
+  threepoint: { label: 'Three-point (key / fill / rim)', lights: () => [
+    newLight('directional', { name: 'Key', az: 40, el: 40, intensity: 2.4, color: '#fff4e6', shadow: true }), newLight('directional', { name: 'Fill', az: -55, el: 20, intensity: 0.8, color: '#dbe7ff', shadow: false }),
+    newLight('directional', { name: 'Rim', az: 170, el: 35, intensity: 1.8, color: '#ffffff', shadow: false }), newLight('sky', { intensity: 0.35 })] },
+  softbox: { label: 'Product softbox', lights: () => [
+    newLight('rect', { name: 'Top softbox', az: 0, el: 80, dist: 1.6, w: 1.6, hgt: 1.2, intensity: 2.2 }), newLight('rect', { name: 'Left softbox', az: -70, el: 15, dist: 1.8, w: 0.8, hgt: 1.2, intensity: 1.4 }),
+    newLight('rect', { name: 'Right softbox', az: 70, el: 15, dist: 1.8, w: 0.8, hgt: 1.2, intensity: 1.4 }), newLight('ambient', { intensity: 0.18 })] },
+  hero: { label: 'Hero spotlight', lights: () => [
+    newLight('spot', { name: 'Hero', az: 25, el: 55, dist: 2.6, angle: 30, pen: 0.5, intensity: 3.2, color: '#fff2dd', shadow: true }), newLight('directional', { name: 'Back rim', az: 180, el: 25, intensity: 1.4, color: '#9ec3ff' }),
+    newLight('ambient', { intensity: 0.1 })] },
+  dramatic: { label: 'Dramatic (low key)', lights: () => [
+    newLight('directional', { name: 'Side key', az: 80, el: 18, intensity: 3, color: '#ffe2c4', shadow: true }), newLight('directional', { name: 'Rim', az: -150, el: 30, intensity: 1.2, color: '#7fa8ff' }),
+    newLight('ambient', { intensity: 0.04 })] },
+  sunset: { label: 'Warm sunset', lights: () => [
+    newLight('directional', { name: 'Sun', az: 65, el: 14, intensity: 3.2, color: '#ff9a4d', shadow: true }), newLight('sky', { intensity: 0.55, color: '#ffb48a', color2: '#3b2a3f' }),
+    newLight('directional', { name: 'Back fill', az: -120, el: 25, intensity: 0.6, color: '#7e8cff' })] },
+  moon: { label: 'Cool moonlight', lights: () => [
+    newLight('directional', { name: 'Moon', az: -50, el: 50, intensity: 1.6, color: '#a9c4ff', shadow: true }), newLight('sky', { intensity: 0.3, color: '#4a63a8', color2: '#10131c' })] },
+  neon: { label: 'Neon (magenta / cyan)', lights: () => [
+    newLight('point', { name: 'Magenta', az: -60, el: 25, dist: 1.5, intensity: 2.6, color: '#ff2fd0' }), newLight('point', { name: 'Cyan', az: 70, el: 20, dist: 1.5, intensity: 2.6, color: '#27e1ff' }),
+    newLight('ambient', { intensity: 0.06, color: '#6a5cff' })] },
+  flat: { label: 'Flat / even', lights: () => [newLight('sky', { intensity: 0.9, color: '#ffffff', color2: '#b9b9b9' }), newLight('directional', { name: 'Soft key', az: 30, el: 55, intensity: 1.2 })] },
+};
+function cleanRig(r) {
+  const num = (v, a, b, d) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(b, Math.max(a, +v)) : d), col = (v, d) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d);
+  const lights = (Array.isArray(r && r.lights) ? r.lights : []).slice(0, 16).map(l => {
+    l = l || {}; const type = LTYPES[l.type] ? l.type : 'directional';
+    return { id: cleanStr(l.id, 40) || uid(), type, name: cleanStr(l.name, 40) || LTYPES[type].label, on: l.on !== false, color: col(l.color, '#ffffff'), color2: col(l.color2, '#3a3226'),
+      intensity: num(l.intensity, 0, 20, 1), az: num(l.az, -180, 180, 0), el: num(l.el, -90, 90, 45), dist: num(l.dist, 0.3, 8, 2), angle: num(l.angle, 3, 85, 35), pen: num(l.pen, 0, 1, 0.35),
+      w: num(l.w, 0.05, 6, 1), hgt: num(l.hgt, 0.05, 6, 0.6), shadow: !!l.shadow };
+  });
+  return { on: !!(r && r.on), ground: !(r && r.ground === false), markers: !(r && r.markers === false), move: !(r && r.move === false), amb: num(r && r.amb, 0, 1, 0), lights };
+}
+var rig = cleanRig(null), rigSel = null, rigSaveT = 0;
+const rigGroup = new THREE.Group(); rigGroup.name = 'rig'; scene.add(rigGroup);
+const LOBJ = new Map();
+const ENV_TEX = scene.environment, envSaved = new WeakMap();
+const catcher = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.5 }));
+catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; catcher.visible = false; catcher.raycast = () => {}; catcher.renderOrder = -1; scene.add(catcher);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+function rigGeo() {
+  const s = curStats && curStats.size; if (!s) return { S: 1, c: new THREE.Vector3(0, 0.5, 0), r: 1 };
+  return { S: Math.max(s.x, s.y, s.z) || 1, c: new THREE.Vector3(0, s.y / 2, 0), r: (s.length() / 2) || 1 };
+}
+const dirOf = l => { const az = THREE.MathUtils.degToRad(l.az), el = THREE.MathUtils.degToRad(l.el); return new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)); };
+const lightDist = (l, g) => (l.type === 'directional' ? 3 : l.dist) * g.S;
+const lightPos = (l, g) => g.c.clone().addScaledVector(dirOf(l), lightDist(l, g));
+function makeLightObj(l) {
+  switch (l.type) {
+    case 'directional': return new THREE.DirectionalLight(0xffffff, 1);
+    case 'point': return new THREE.PointLight(0xffffff, 1, 0, 2);
+    case 'spot': return new THREE.SpotLight(0xffffff, 1, 0, 0.6, 0.3, 2);
+    case 'rect': return new THREE.RectAreaLight(0xffffff, 1, 1, 1);
+    case 'sky': return new THREE.HemisphereLight(0xffffff, 0x444444, 1);
+    default: return new THREE.AmbientLight(0xffffff, 1);
+  }
+}
+function disposeLightObj(id) {
+  const e = LOBJ.get(id); if (!e) return; rigGroup.remove(e.obj); if (e.obj.target) rigGroup.remove(e.obj.target);
+  if (e.obj.shadow && e.obj.shadow.map) e.obj.shadow.map.dispose(); if (e.obj.dispose) e.obj.dispose(); LOBJ.delete(id);
+}
+var rectReady = null, rectOK = false;
+function ensureRect() {
+  if (rectReady) return rectReady;
+  rectReady = import('three/addons/lights/RectAreaLightUniformsLib.js').then(m => { m.RectAreaLightUniformsLib.init(); rectOK = true; needsRender = true; }).catch(err => { logErr('rect area lights', err); toast('Rect lights could not load.', 'err'); });
+  return rectReady;
+}
+function applyLight(l) {
+  const g = rigGeo(); let e = LOBJ.get(l.id);
+  if (e && e.type !== l.type) { disposeLightObj(l.id); e = null; }
+  if (!e) { if (l.type === 'rect' && !rectOK) { ensureRect().then(() => applyLight(l)); return; } const o = makeLightObj(l); rigGroup.add(o); if (o.target) rigGroup.add(o.target); e = { obj: o, type: l.type }; LOBJ.set(l.id, e); }
+  const o = e.obj, k = Math.PI, D = lightDist(l, g); o.color.set(l.color); o.visible = rig.on && l.on;
+  if (l.type === 'directional' || l.type === 'point' || l.type === 'spot' || l.type === 'rect') o.position.copy(lightPos(l, g));
+  if (o.target) { o.target.position.copy(g.c); o.target.updateMatrixWorld(); }
+  if (l.type === 'directional') o.intensity = l.intensity * k;
+  else if (l.type === 'point') { o.intensity = l.intensity * k * D * D; o.decay = 2; o.distance = 0; }
+  else if (l.type === 'spot') { o.intensity = l.intensity * k * D * D; o.decay = 2; o.distance = 0; o.angle = THREE.MathUtils.degToRad(l.angle); o.penumbra = l.pen; }
+  else if (l.type === 'rect') { o.width = l.w * g.S; o.height = l.hgt * g.S; o.intensity = l.intensity * k * (l.dist * l.dist) / Math.max(0.02, l.w * l.hgt); o.lookAt(g.c); }
+  else if (l.type === 'sky') { o.groundColor.set(l.color2); o.intensity = l.intensity * k; o.position.set(0, 1, 0); }
+  else o.intensity = l.intensity * k;
+  if (o.shadow) {
+    const sh = o.shadow, want = !!l.shadow; o.castShadow = want && rig.on && l.on;
+    if (want) {
+      sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? 1024 : 2048; if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
+      const cam = sh.camera;
+      if (l.type === 'directional') { const r = g.r * 1.2; cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = Math.max(g.S * 0.01, D - r * 1.3); cam.far = D + r * 1.3; }
+      else { cam.near = Math.max(g.S * 0.02, D - g.r * 1.3); cam.far = D + g.r * 2; }
+      cam.updateProjectionMatrix();
+    }
+  }
+  needsRender = true;
+}
+const rigShadowsOn = () => rig.on && rig.lights.some(l => l.on && l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.shadow);
+function applyRigAll() {
+  const ids = new Set(rig.lights.map(l => l.id)); [...LOBJ.keys()].forEach(id => { if (!ids.has(id)) disposeLightObj(id); });
+  rig.lights.forEach(applyLight); applyRigEnv(); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); needsRender = true;
+}
+function applyRigEnv() {
+  headlight.visible = !rig.on; rigGroup.visible = rig.on;
+  const k = rig.on ? rig.amb : 1; scene.environment = k > 0 ? ENV_TEX : null;
+  eachMat(m => { if (!('envMapIntensity' in m)) return; if (!envSaved.has(m)) envSaved.set(m, m.envMapIntensity); m.envMapIntensity = rig.on ? rig.amb : envSaved.get(m); });
+  needsRender = true;
+}
+function syncShadowFlags() {
+  if (!currentModel) return; const on = rigShadowsOn();
+  currentModel.traverse(c => { if (c.isMesh && !isOv(c)) { c.castShadow = on; c.receiveShadow = on; } });
+}
+function updateCatcher() {
+  const g = rigGeo(); catcher.scale.setScalar(g.S * 14); catcher.position.y = g.S * 0.0004;
+  catcher.visible = !!currentModel && rigShadowsOn() && rig.ground && !scene.overrideMaterial; needsRender = true;
+}
+/* ---- viewport markers ---- */
+const mkGroup = markOv(new THREE.Group(), true); mkGroup.name = 'lightMarkers'; scene.add(mkGroup);
+function rebuildMarkers() {
+  while (mkGroup.children.length) { const c = mkGroup.children.pop(); c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  const show = rig.on && rig.markers && !!currentModel, i = ov.meas.indexOf(mkGroup);
+  if (show && i < 0) ov.meas.push(mkGroup); else if (!show && i >= 0) ov.meas.splice(i, 1);
+  mkGroup.visible = show; if (!show) { needsRender = true; return; }
+  const g = rigGeo(), u = g.S * 0.04;
+  rig.lights.forEach(l => {
+    if (l.type === 'sky' || l.type === 'ambient') return;
+    const sel = l.id === rigSel, tint = new THREE.Color(l.color).lerp(new THREE.Color(0xffffff), 0.35), alpha = l.on ? 1 : 0.35;
+    const mat = new THREE.MeshBasicMaterial({ color: sel ? 0xffffff : tint, toneMapped: false, transparent: true, opacity: alpha * (sel ? 1 : 0.85) });
+    const line = new THREE.LineBasicMaterial({ color: sel ? 0xffffff : tint, toneMapped: false, transparent: true, opacity: alpha * (sel ? 0.9 : 0.4) });
+    const pos = lightPos(l, g), grp = new THREE.Group(); grp.position.copy(pos); grp.lookAt(g.c);
+    const add = (m) => { m.renderOrder = 998; markOv(m, true); grp.add(m); return m; };
+    if (l.type === 'directional') {
+      add(new THREE.Mesh(new THREE.SphereGeometry(u * 0.8, 14, 10), mat));
+      const arrow = new THREE.ConeGeometry(u * 0.45, u * 1.4, 12); arrow.translate(0, -u * 0.7, 0); arrow.rotateX(-Math.PI / 2); arrow.translate(0, 0, u * 2.2); add(new THREE.Mesh(arrow, mat));
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, gm = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a) * u * 1.1, Math.sin(a) * u * 1.1, 0), new THREE.Vector3(Math.cos(a) * u * 1.8, Math.sin(a) * u * 1.8, 0)]); add(new THREE.Line(gm, line)); }
+    } else if (l.type === 'point') {
+      add(new THREE.Mesh(new THREE.SphereGeometry(u, 16, 12), mat)); if (sel) add(new THREE.Mesh(new THREE.SphereGeometry(u * 2, 16, 10), new THREE.MeshBasicMaterial({ color: tint, wireframe: true, toneMapped: false, transparent: true, opacity: 0.35 })));
+    } else if (l.type === 'spot') {
+      const len = sel ? pos.distanceTo(g.c) : u * 3.5, rad = len * Math.tan(THREE.MathUtils.degToRad(l.angle)), cone = new THREE.ConeGeometry(rad, len, 24, 1, true); cone.translate(0, -len / 2, 0); cone.rotateX(-Math.PI / 2);
+      add(new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: sel ? 0xffffff : tint, wireframe: true, toneMapped: false, transparent: true, opacity: alpha * (sel ? 0.45 : 0.9) }))); add(new THREE.Mesh(new THREE.SphereGeometry(u * 0.55, 12, 8), mat));
+    } else if (l.type === 'rect') {
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(l.w * g.S, l.hgt * g.S), new THREE.MeshBasicMaterial({ color: sel ? 0xffffff : tint, side: THREE.DoubleSide, toneMapped: false, transparent: true, opacity: alpha * 0.28 })); add(pl);
+      add(new THREE.LineSegments(new THREE.EdgesGeometry(pl.geometry), line));
+    }
+    if (sel || l.type === 'directional' || l.type === 'rect') { const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, pos.distanceTo(g.c))]); add(new THREE.Line(lg, line)); }
+    mkGroup.add(grp);
+  });
+  needsRender = true;
+}
+/* ---- move lights with a gizmo ---- */
+var tc = null, tcLoading = null; const tcProxy = new THREE.Object3D(); scene.add(tcProxy);
+async function ensureTC() {
+  if (tc) return tc;
+  if (!tcLoading) tcLoading = import('three/addons/controls/TransformControls.js').then(({ TransformControls }) => {
+    tc = new TransformControls(camera, renderer.domElement); tc.setSize(0.75); tc.setMode('translate'); tc.getRaycaster().layers.enable(1);
+    tc.traverse(o => o.layers.set(1)); markOv(tc, true); tc.raycast = () => {}; scene.add(tc);
+    tc.addEventListener('dragging-changed', e => { controls.enabled = !e.value; needsRender = true; if (!e.value) saveRigSoon(); });
+    tc.addEventListener('objectChange', () => {
+      const l = rig.lights.find(x => x.id === rigSel); if (!l) return; const g = rigGeo(), v = tcProxy.position.clone().sub(g.c), d = v.length() || 1e-6;
+      l.el = Math.round(THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(v.y / d, -1, 1))) * 10) / 10; l.az = Math.round(THREE.MathUtils.radToDeg(Math.atan2(v.x, v.z)) * 10) / 10;
+      if (l.type !== 'directional') l.dist = Math.round(THREE.MathUtils.clamp(d / g.S, 0.3, 8) * 100) / 100;
+      applyLight(l); rebuildMarkers(); syncEditorValues(); needsRender = true;
+    });
+    return tc;
+  }).catch(err => { logErr('transform controls', err); tcLoading = null; });
+  await tcLoading; return tc;
+}
+const lightTabActive = () => { const b = document.querySelector('.tabs .on'); return !!b && b.dataset.tab === 'light'; };
+async function syncTC() {
+  const l = rig.lights.find(x => x.id === rigSel), want = rig.on && rig.move && !!currentModel && lightTabActive() && l && l.type !== 'sky' && l.type !== 'ambient';
+  if (!want) { if (tc) { tc.detach(); const i = ov.meas.indexOf(tc); if (i >= 0) ov.meas.splice(i, 1); } needsRender = true; return; }
+  await ensureTC(); if (!tc) return;
+  const g = rigGeo(); tcProxy.position.copy(lightPos(l, g)); tcProxy.updateMatrixWorld(true); tc.attach(tcProxy);
+  if (ov.meas.indexOf(tc) < 0) ov.meas.push(tc); needsRender = true;
+}
+/* click a light marker in the viewport to select it */
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!rig.on || !rig.markers || e.button !== 0 || !lightTabActive() || (tc && tc.dragging) || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect(), g = rigGeo(); let best = null, bd = 26; const v = new THREE.Vector3();
+  rig.lights.forEach(l => { if (l.type === 'sky' || l.type === 'ambient') return; v.copy(lightPos(l, g)).project(camera); if (v.z > 1) return; const d = Math.hypot((v.x * 0.5 + 0.5) * r.width + r.left - e.clientX, (-v.y * 0.5 + 0.5) * r.height + r.top - e.clientY); if (d < bd) { bd = d; best = l; } });
+  if (best && best.id !== rigSel) selectLight(best.id);
+});
+/* ---- persistence ---- */
+const DEFAULT_RIG_KEY = 'light.default';
+function saveRigSoon() {
+  clearTimeout(rigSaveT); rigSaveT = setTimeout(() => { if (!currentAsset) return; currentAsset.lighting = JSON.parse(JSON.stringify(rig)); saveAsset(currentAsset); }, 500);
+}
+function lightsReset() {
+  clearTimeout(rigSaveT); rig = cleanRig(null); rigSel = null; applyRigAll(); renderLighting();
+}
+function lightsAfterShow(asset) {
+  let r = null; if (asset && asset.lighting) r = asset.lighting; else { try { r = JSON.parse(localStorage.getItem(DEFAULT_RIG_KEY) || 'null'); } catch {} }
+  rig = cleanRig(r); rigSel = rig.lights.length ? rig.lights[0].id : null; applyRigAll(); renderLighting();
+}
+/* ---- UI ---- */
+const kelvinHex = K => {
+  const t = THREE.MathUtils.clamp(K, 1000, 15000) / 100, c = v => Math.round(THREE.MathUtils.clamp(v, 0, 255)); let r, g, b;
+  if (t <= 66) { r = 255; g = 99.4708025861 * Math.log(t) - 161.1195681661; b = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307; }
+  else { r = 329.698727446 * Math.pow(t - 60, -0.1332047592); g = 288.1221695283 * Math.pow(t - 60, -0.0755148492); b = 255; }
+  return '#' + [r, g, b].map(x => c(x).toString(16).padStart(2, '0')).join('');
+};
+var edInputs = {};
+function syncEditorValues() { const l = rig.lights.find(x => x.id === rigSel); if (!l) return; for (const [k, inp] of Object.entries(edInputs)) { if (inp.type === 'range' && document.activeElement !== inp) { inp.value = l[k]; if (inp._val) inp._val.textContent = inp._fmt(l[k]); } } }
+function selectLight(id) { rigSel = id; renderLighting(); rebuildMarkers(); syncTC(); }
+function touchLight(l) { applyLight(l); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); saveRigSoon(); renderLightList(); needsRender = true; }
+function lgSlider(l, key, label, min, max, step, fmt) {
+  const val = h('span', { class: 'lgv', text: fmt(l[key]) }), inp = h('input', { type: 'range', min, max, step, value: l[key], 'aria-label': label });
+  inp._val = val; inp._fmt = fmt; edInputs[key] = inp;
+  inp.oninput = () => { l[key] = +inp.value; val.textContent = fmt(l[key]); applyLight(l); if (key === 'az' || key === 'el' || key === 'dist' || key === 'angle' || key === 'w' || key === 'hgt') { rebuildMarkers(); syncTC(); } updateCatcher(); saveRigSoon(); needsRender = true; };
+  return h('div', { class: 'row lgrow' }, h('label', { text: label }), inp, val);
+}
+function lgSwitch(label, get, set, id) { const cb = h('input', { type: 'checkbox' }); cb.checked = !!get(); if (id) cb.id = id; cb.onchange = () => set(cb.checked); return h('div', { class: 'row' }, h('label', { text: label }), h('span', { class: 'sw2' }, cb, h('i'))); }
+function renderLightList() {
+  const host = $('lgList'); if (!host) return; host.textContent = '';
+  rig.lights.forEach(l => host.append(h('div', { class: 'lgi' + (l.id === rigSel ? ' sel' : '') + (l.on ? '' : ' off'), onclick: () => { if (rigSel !== l.id) selectLight(l.id); } },
+    h('span', { class: 'lgg', text: LTYPES[l.type].glyph, style: `color:${l.type === 'sky' ? l.color : l.color}` }), h('span', { class: 'lgn', text: l.name, title: LTYPES[l.type].label }),
+    h('button', { class: 'x', title: l.on ? 'Turn this light off' : 'Turn this light on', 'aria-label': 'Toggle light', onclick: e => { e.stopPropagation(); l.on = !l.on; touchLight(l); } }, l.on ? '👁' : '⊘'))));
+  if (!rig.lights.length) host.append(h('p', { class: 'hint', text: 'No lights yet. Add one below or pick a preset.' }));
+}
+function renderLighting() {
+  if (!$('lgBody')) return; $('lgOn').checked = rig.on; $('lgBody').hidden = !rig.on; edInputs = {};
+  const hasModel = !!currentModel; $('lgNone').hidden = hasModel; $('lgMaster').hidden = !hasModel;
+  const mode = $('preset') ? $('preset').value : 'studio'; $('lgNote').textContent = ['unlit', 'matcap', 'normals'].includes(mode) ? 'The current render mode (' + mode + ') ignores lights. Switch to Studio, Clay or Textured in the View tab.' : '';
+  $('lgNote').hidden = !$('lgNote').textContent;
+  renderLightList(); const ed = $('lgEdit'); ed.textContent = ''; $('lgAmb').value = rig.amb; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%';
+  $('lgGround').checked = rig.ground; $('lgMarkers').checked = rig.markers; $('lgMove').checked = rig.move;
+  const l = rig.lights.find(x => x.id === rigSel); if (!l || !rig.on) return;
+  const name = h('input', { type: 'text', value: l.name, maxlength: '40', 'aria-label': 'Light name' }); name.oninput = () => { l.name = name.value.slice(0, 40) || LTYPES[l.type].label; renderLightList(); saveRigSoon(); };
+  const typeSel = h('select', { 'aria-label': 'Light type' }, ...Object.entries(LTYPES).map(([k, v]) => h('option', { value: k, text: v.label })));
+  typeSel.value = l.type; typeSel.onchange = () => { const old = l.type; l.type = typeSel.value; if (l.name === LTYPES[old].label) l.name = LTYPES[l.type].label; Object.assign(l, { ...LDEF, ...LTYPE_DEF[l.type], id: l.id, type: l.type, name: l.name, on: l.on, color: l.color, az: l.az, el: l.el }); if (LTYPE_DEF[l.type].color) l.color = LTYPE_DEF[l.type].color; touchLight(l); renderLighting(); };
+  const kelv = h('input', { type: 'range', min: '1500', max: '12000', step: '100', value: '6500', 'aria-label': 'Colour temperature' }), kv = h('span', { class: 'lgv', text: '6500 K' });
+  const cb = colorBtn(l.color, c => { l.color = c; touchLight(l); }, BASE_COLORS); cb.classList.add('lgc');
+  kelv.oninput = () => { kv.textContent = kelv.value + ' K'; l.color = kelvinHex(+kelv.value); cb.show(l.color); touchLight(l); };
+  ed.append(h('div', { class: 'lgsec' }, h('div', { class: 'row' }, h('label', { text: 'Name' }), name), h('div', { class: 'row' }, h('label', { text: 'Type' }), typeSel), h('div', { class: 'isub', text: LTYPES[l.type].hint }),
+    h('div', { class: 'row' }, h('label', { text: l.type === 'sky' ? 'Sky colour' : 'Colour' }), cb),
+    l.type === 'sky' ? h('div', { class: 'row' }, h('label', { text: 'Ground colour' }), (() => { const b2 = colorBtn(l.color2, c => { l.color2 = c; touchLight(l); }, BASE_COLORS); b2.classList.add('lgc'); return b2; })()) : null,
+    l.type !== 'sky' ? h('div', { class: 'row lgrow' }, h('label', { text: 'Temperature' }), kelv, kv) : null,
+    lgSlider(l, 'intensity', 'Intensity', 0, l.type === 'ambient' || l.type === 'sky' ? 3 : 8, 0.05, v => (+v).toFixed(2)),
+    ...(l.type === 'sky' || l.type === 'ambient' ? [] : [lgSlider(l, 'az', 'Azimuth', -180, 180, 1, v => Math.round(v) + '°'), lgSlider(l, 'el', 'Elevation', -90, 90, 1, v => Math.round(v) + '°')]),
+    ...(l.type === 'point' || l.type === 'spot' || l.type === 'rect' ? [lgSlider(l, 'dist', 'Distance', 0.3, 6, 0.05, v => (+v).toFixed(2) + '×')] : []),
+    ...(l.type === 'spot' ? [lgSlider(l, 'angle', 'Cone angle', 5, 80, 1, v => Math.round(v) + '°'), lgSlider(l, 'pen', 'Edge softness', 0, 1, 0.01, v => Math.round(v * 100) + '%')] : []),
+    ...(l.type === 'rect' ? [lgSlider(l, 'w', 'Width', 0.1, 4, 0.05, v => (+v).toFixed(2) + '×'), lgSlider(l, 'hgt', 'Height', 0.1, 4, 0.05, v => (+v).toFixed(2) + '×')] : []),
+    ...(l.type === 'directional' || l.type === 'point' || l.type === 'spot' ? [lgSwitch('Cast shadows', () => l.shadow, v => { l.shadow = v; touchLight(l); })] : []),
+    h('div', { class: 'presets' }, h('button', { class: 'btn', onclick: () => { const c = { ...l, id: uid(), name: (l.name + ' copy').slice(0, 40), az: Math.max(-180, Math.min(180, l.az + 25)) }; rig.lights.push(c); rigSel = c.id; applyRigAll(); renderLighting(); saveRigSoon(); } }, 'Duplicate'),
+      h('button', { class: 'btn', onclick: () => { rig.lights = rig.lights.filter(x => x !== l); rigSel = rig.lights.length ? rig.lights[0].id : null; applyRigAll(); renderLighting(); saveRigSoon(); } }, 'Delete'))));
+}
+function setRigOn(on) {
+  rig.on = on; if (on && !rig.lights.length) { rig.lights = LPRESETS.threepoint.lights(); rigSel = rig.lights[0].id; }
+  if (on && !rigSel && rig.lights.length) rigSel = rig.lights[0].id;
+  applyRigAll(); renderLighting(); saveRigSoon();
+}
+function loadLightPreset(key) { const p = LPRESETS[key]; if (!p) return; rig.lights = p.lights(); rigSel = rig.lights[0] ? rig.lights[0].id : null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); }
+function initLightingUI() {
+  const sel = $('lgPreset'); sel.append(h('option', { value: '', text: 'Choose a preset…' }), ...Object.entries(LPRESETS).map(([k, v]) => h('option', { value: k, text: v.label })));
+  sel.onchange = () => { if (sel.value) loadLightPreset(sel.value); sel.value = ''; };
+  $('lgOn').onchange = e => setRigOn(e.target.checked);
+  const add = $('lgAdd'); Object.entries(LTYPES).forEach(([k, v]) => add.append(h('button', { class: 'btn', title: v.hint, onclick: () => { if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; } const l = newLight(k); if (rig.lights.some(x => x.name === l.name)) l.name = l.name + ' ' + (rig.lights.filter(x => x.type === k).length + 1); rig.lights.push(l); rigSel = l.id; applyRigAll(); renderLighting(); saveRigSoon(); } }, v.glyph + ' ' + v.label)));
+  $('lgAmb').oninput = e => { rig.amb = +e.target.value; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%'; applyRigEnv(); saveRigSoon(); };
+  $('lgGround').onchange = e => { rig.ground = e.target.checked; updateCatcher(); saveRigSoon(); };
+  $('lgMarkers').onchange = e => { rig.markers = e.target.checked; rebuildMarkers(); saveRigSoon(); };
+  $('lgMove').onchange = e => { rig.move = e.target.checked; syncTC(); saveRigSoon(); };
+  $('lgDefault').onclick = () => { try { localStorage.setItem(DEFAULT_RIG_KEY, JSON.stringify(rig)); toast('Saved as your default rig for assets without lighting.', 'ok', 2800); } catch { toast('Could not save the default.', 'err'); } };
+  $('lgClearDefault').onclick = () => { try { localStorage.removeItem(DEFAULT_RIG_KEY); toast('Default rig cleared.', 'ok', 2000); } catch {} };
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => { syncTC(); if (b.dataset.tab === 'light') renderLighting(); }));
+  renderLighting();
+}
+initLightingUI();
 
 /* ---------- main loop ---------- */
 function tick() {

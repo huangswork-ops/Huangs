@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-evA0vvhse5fU07wuqMxTjp7ry2422hFmxAaSCYqlqYk=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-cMvfhkLnz1W/ege4P25hEF5mZvP/+6L9gj9cWK0gjFc=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="7.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -861,6 +861,15 @@ html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
 .lb-net em{font-style:normal}.lb-net{display:flex;align-items:center;gap:6px}.lb-net i{width:7px;height:7px;border-radius:50%;background:#6f84a3}.lb-net.on i{background:#58d68d;box-shadow:0 0 8px #58d68d}.lb-net.off i{background:#f0a24b}
 @media (max-height:560px){.lb-cube{display:none}.lb-stage{gap:6px}.lb-logo{font-size:40px!important}.lb-tag{margin-bottom:4px}.lb-start{margin-top:10px}.lb-card{padding:12px;gap:8px}}
 @media (prefers-reduced-motion:reduce){.lb-cube,.lb-start{animation:none}}
+
+#snapGuide{position:fixed;z-index:9;border-radius:3px;background:linear-gradient(90deg,#58a0ff,#9d7cff);box-shadow:0 0 14px 2px rgba(88,160,255,.7);opacity:0;pointer-events:none;transition:opacity .12s}
+#snapGuide.on{opacity:.95}
+.hudw.dragging,.hudbar.dragging{box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 1.5px rgba(88,160,255,.55)}
+/* the "open menu" tab: big, bright, gently pulsing so it is easy to find */
+.railshow{width:30px!important;height:76px!important;top:calc(50% - 38px)!important;border-color:rgba(88,160,255,.7)!important;background:linear-gradient(90deg,rgba(35,82,170,.95),rgba(20,28,44,.92))!important;color:#fff!important;box-shadow:-4px 0 22px rgba(88,160,255,.55);border-radius:16px 0 0 16px!important;animation:rsPulse 2.4s ease-in-out infinite}
+.railshow svg{width:20px!important;height:20px!important;stroke-width:3}
+@keyframes rsPulse{50%{box-shadow:-4px 0 30px rgba(88,160,255,.95);transform:translateX(-3px)}}
+html[data-lay=phone] .railshow{top:auto!important;right:calc(50% - 38px)!important;bottom:max(0px,env(safe-area-inset-bottom))!important;width:76px!important;height:28px!important;border-radius:16px 16px 0 0!important;background:linear-gradient(0deg,rgba(35,82,170,.95),rgba(20,28,44,.92))!important;animation:none}
 </style>
 </head>
 <body class="in-lib">
@@ -946,7 +955,7 @@ html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
 <div class="statbar" id="statBar" hidden>
   <button class="sbchip on" id="sbFace" data-t="surf" title="Faces: show / hide the surface"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b id="sbF">0</b><span>Faces</span></button>
   <button class="sbchip" id="sbEdge" data-t="edg" title="Edges (about one per face): show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg><b id="sbE">0</b><span>Edges</span></button>
-  <button class="sbchip" id="sbVert" data-t="vtx" title="Vertices: show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="9" cy="18" r="2"/><circle cx="19" cy="18" r="1.2"/></svg><b id="sbV">0</b><span>Verts</span></button>
+  <button class="sbchip" id="sbVert" data-t="vtx" title="Vertices (with edges, like Maya): show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="9" cy="18" r="2"/><circle cx="19" cy="18" r="1.2"/></svg><b id="sbV">0</b><span>Verts</span></button>
   <button class="sbchip sbopt" id="sbOpt" title="Topology options" aria-label="Topology options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   <div class="topopop" id="topoPop" hidden>
     <div class="presets"><button class="btn" id="pEdges">Edges only</button><button class="btn" id="pVerts">Verts only</button><button class="btn" id="pReset">Reset</button></div>
@@ -958,7 +967,7 @@ html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
     <div class="sopts" id="edgOpts" hidden>
       <div class="row col"><label>Edge color</label><div id="edgColor"></div></div>
       <div class="row"><label for="edgThick">Thickness</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgThick" min="1" max="8" step="0.5" value="1"><output id="edgThickV">1</output></span></div>
-      <div class="row"><label for="edgAngle">Crease angle</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgAngle" min="0" max="89" step="1" value="20"><output id="edgAngleV">20°</output></span></div>
+      <div class="row"><label for="edgAngle">Crease angle</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgAngle" min="0" max="89" step="1" value="0"><output id="edgAngleV">All</output></span></div>
     </div>
   </div>
 </div>
@@ -2328,6 +2337,7 @@ function colorPicker(host, initial, onChange, swatches) {
 const wireMat = new THREE.MeshBasicMaterial({ color: 0x2ecc71, wireframe: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 const vtxMat = new THREE.PointsMaterial({ color: 0xffd633, size: 3, sizeAttenuation: false, toneMapped: false });
 const edgeMatThin = new THREE.LineBasicMaterial({ color: 0xff9f1a, toneMapped: false });
+const edgeMatSoft = new THREE.LineBasicMaterial({ color: 0x8fb4e8, transparent: true, opacity: 0.6, toneMapped: false });   // edges shown behind vertices (like Maya's vertex mode)
 var edgeMatThick = null, LineMod = null, edgeSeq = 0, edgeIsThick = false, currentTris = 0;   // var: read by resize() before this line runs
 const bgCP = colorPicker($('bgSw'), '#0f1115', c => setBg(c), BG_SWATCHES);
 const wireCP = colorPicker($('wireColor'), '#2ecc71', () => syncOvStyle());
@@ -2349,7 +2359,7 @@ function updateLineRes() {
 function syncOvStyle() {
   wireMat.color.set(wireCP.get()).multiplyScalar(+$('wireBright').value);
   vtxMat.color.set(vtxCP.get()); vtxMat.size = +$('vtxSize').value; vtxMat.depthTest = true;
-  edgeMatThin.color.set(edgCP.get()); edgeMatThin.depthTest = true;
+  edgeMatThin.color.set(edgCP.get()); edgeMatThin.depthTest = true; edgeMatSoft.depthTest = true;
   if (edgeMatThick) { edgeMatThick.color.set(edgCP.get()); edgeMatThick.depthTest = true; updateLineRes(); }
   $('vtxSizeV').textContent = vtxMat.size; $('edgThickV').textContent = $('edgThick').value; $('edgAngleV').textContent = +$('edgAngle').value === 0 ? 'All' : $('edgAngle').value + '°';
   needsRender = true;
@@ -2357,7 +2367,7 @@ function syncOvStyle() {
 /* push the shaded surface back a hair so overlays do not z-fight with it */
 function setSurfaceOffset() {
   if (!currentModel) return;
-  const on = $('vtx').checked || $('edg').checked, seen = new Set();
+  const on = $('vtx').checked || $('edg').checked, seen = new Set();   // (vertex mode draws edges too)
   currentModel.traverse(c => {
     if (c.userData && c.userData.ov) return;
     matList(c.material).forEach(m => {
@@ -2392,8 +2402,9 @@ const edgeHinted = new WeakSet();
 async function applyEdges() {
   const seq = ++edgeSeq;
   clearOv(ov.edges);
-  if (!$('edg').checked) return;
-  let thick = +$('edgThick').value > 1;
+  const strong = $('edg').checked;
+  if (!strong && !$('vtx').checked) return;
+  let thick = strong && +$('edgThick').value > 1;
   if (thick && !LineMod) {
     try {
       const [a, b, c] = await Promise.all([import('three/addons/lines/LineSegments2.js'), import('three/addons/lines/LineSegmentsGeometry.js'), import('three/addons/lines/LineMaterial.js')]);
@@ -2412,13 +2423,13 @@ async function applyEdges() {
       const eg = new THREE.EdgesGeometry(c.geometry, angle); const n = eg.attributes.position.count / 2;
       if (!n) { eg.dispose(); return; } total += n; items.push([c, eg]);
     });
-    if (angle > 0 && currentTris > 200 && total < currentTris * 0.03 && !edgeHinted.has(currentModel)) { edgeHinted.add(currentModel); toast('This model is smooth, so few sharp edges exist. Set Crease angle to "All" to show every face edge.', 'info', 5500); }
+    if (strong && angle > 0 && currentTris > 200 && total < currentTris * 0.03 && !edgeHinted.has(currentModel)) { edgeHinted.add(currentModel); toast('This model is smooth, so few sharp edges exist. Set Crease angle to "All" to show every face edge.', 'info', 5500); }
     if (thick && total > 1200000) { thick = false; toast('Very dense model — drawing edges at 1px to stay fast.', 'info', 3500); }
     edgeIsThick = thick;
     for (const [c, eg] of items) {
       let o;
       if (thick) { const g = new LineMod.LineSegmentsGeometry(); g.fromEdgesGeometry(eg); eg.dispose(); o = new LineMod.LineSegments2(g, edgeMatThick); }
-      else o = new THREE.LineSegments(eg, edgeMatThin);
+      else o = new THREE.LineSegments(eg, strong ? edgeMatThin : edgeMatSoft);
       markOv(o, true); c.add(o); ov.edges.push(o);
     }
     syncOvStyle();
@@ -2431,12 +2442,12 @@ function topoOptsVisibility() {
 }
 function applyTopology() { syncChips(); topoOptsVisibility(); applySurface(); applyVerts(); applyEdges(); setSurfaceOffset(); }
 $('surf').onchange = applySurface;
-$('vtx').onchange = () => { topoOptsVisibility(); applyVerts(); setSurfaceOffset(); };
+$('vtx').onchange = () => { topoOptsVisibility(); applyVerts(); applyEdges(); setSurfaceOffset(); };
 $('edg').onchange = () => { topoOptsVisibility(); applyEdges(); setSurfaceOffset(); };
 $('vtxSize').oninput = syncOvStyle; $('wireBright').oninput = syncOvStyle;
 $('edgThick').oninput = () => { syncOvStyle(); if ($('edg').checked && ((+$('edgThick').value > 1) !== edgeIsThick)) applyEdges(); };
 let edgeTimer = 0;
-$('edgAngle').oninput = () => { syncOvStyle(); clearTimeout(edgeTimer); edgeTimer = setTimeout(() => { if ($('edg').checked) applyEdges(); }, 160); };
+$('edgAngle').oninput = () => { syncOvStyle(); clearTimeout(edgeTimer); edgeTimer = setTimeout(() => { if ($('edg').checked || $('vtx').checked) applyEdges(); }, 160); };
 function syncChips() { document.querySelectorAll('.sbchip[data-t]').forEach(b => b.classList.toggle('on', $(b.dataset.t).checked)); }
 document.querySelectorAll('.sbchip[data-t]').forEach(b => b.onclick = () => { const c = $(b.dataset.t); c.checked = !c.checked; c.dispatchEvent(new Event('change')); syncChips(); });
 ['surf', 'vtx', 'edg'].forEach(id => $(id).addEventListener('change', syncChips));
@@ -5094,6 +5105,15 @@ function hudApply(el, key) {
   } else { el.style.left = el.style.top = ''; el.classList.remove('moved'); }
   el.classList.toggle('min', !!HUD.min[key]);
 }
+function showSnap(sn) {
+  let g = $('snapGuide'); if (!g) { g = document.createElement('div'); g.id = 'snapGuide'; document.body.appendChild(g); }
+  if (!sn) { g.classList.remove('on'); return; }
+  const VW = innerWidth, VH = innerHeight, T = 5;
+  const x = sn.sl ? 0 : sn.sr ? VW - T : sn.x, y = sn.st ? 47 : sn.sb ? VH - T : sn.y;
+  const horiz = (sn.st || sn.sb) && !(sn.sl || sn.sr);
+  g.style.cssText = horiz ? `left:${sn.x}px;top:${y}px;width:${sn.w}px;height:${T}px` : `left:${x}px;top:${sn.sl || sn.sr ? sn.y : y}px;width:${T}px;height:${sn.sl || sn.sr ? sn.h : sn.h}px`;
+  g.classList.add('on');
+}
 function hudDrag(el, key, grip, canStart) {
   let drag = null;
   grip.addEventListener('pointerdown', e => {
@@ -5105,10 +5125,16 @@ function hudDrag(el, key, grip, canStart) {
     if (!drag) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;
     drag.moved = true; el.classList.add('moved', 'dragging');
-    const w = el.offsetWidth, x = Math.max(4 - w + 60, Math.min(window.innerWidth - 60, e.clientX - drag.dx)), y = Math.max(4, Math.min(window.innerHeight - 36, e.clientY - drag.dy));
+    const w = el.offsetWidth, h = el.offsetHeight, VW = window.innerWidth, VH = window.innerHeight, M = 8, S = 22;
+    let x = Math.max(4 - w + 60, Math.min(VW - 60, e.clientX - drag.dx)), y = Math.max(4, Math.min(VH - 36, e.clientY - drag.dy));
+    // magnetic snap to the screen sides (and corners), with a guide while it holds
+    let sl = false, sr = false, st = false, sb = false;
+    if (Math.abs(x - M) < S) { x = M; sl = true; } else if (Math.abs(x + w - (VW - M)) < S) { x = VW - M - w; sr = true; }
+    if (Math.abs(y - 52) < S) { y = 52; st = true; } else if (Math.abs(y + h - (VH - M)) < S) { y = VH - M - h; sb = true; }
+    drag.snap = (sl || sr || st || sb) ? { sl, sr, st, sb, x, y, w, h } : null; showSnap(drag.snap);
     el.style.left = x + 'px'; el.style.top = y + 'px'; HUD.pos[key] = { x, y };
   });
-  const end = () => { if (drag && drag.moved) hudSave(); el.classList.remove('dragging'); drag = null; };
+  const end = () => { if (drag && drag.moved) hudSave(); el.classList.remove('dragging'); showSnap(null); drag = null; };
   grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end); grip.addEventListener('lostpointercapture', end);
   grip.addEventListener('dblclick', e => { if (e.target.closest('button')) return; delete HUD.pos[key]; hudApply(el, key); hudSave(); syncPanels(); });
 }

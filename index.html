@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-QLSzXUOit2BMTn2oCuzSfWEQArnAtfHrtdogtWEBLWA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-dkipf4wJGwyIG2eJvDfVUo55d5D0VfslyurEkDd+Szw=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5714,16 +5714,16 @@ window.__ai = AI;
 const AIT_SLOTS = [
   ['ORM', /^(orm|arm|aorm|rma|rmo|mrao|ormh|aormh|occlusionroughnessmetal(lic|ness)?|aoroughnessmetal(lic|ness)?|aoroughmetal(lic|ness)?|aorm)$/, 0.95],
   ['MR', /^(mr|rm|metalrough|metallicroughness|roughmetal|roughnessmetallic|metalnessroughness|metallicrough)$/, 0.9],
-  ['Base Color', /^(basecolou?r|albedo|diffuse|diff|dif|colou?r|col|bc|alb|basemap|basecol|diffusecolor|albedotransparency)$/, 0.9],
-  ['Normal', /^(normals?|nrm|nor|norm|nrml|normalmap|nm|normalgl|normaldx|normalopengl|normaldirectx)$/, 0.95],
-  ['Roughness', /^(roughness|rough|rgh|rou|rghn|roughnes)$/, 0.95],
+  ['Base Color', /^(basecolou?r|albedo|diffuse|diff|dif|colou?r|col|bc|alb|basemap|basecol|diffusecolor|albedotransparency|clr|clour|difuse|diffus|dif|bcol|bcolor|bcolour|basecolormap|diffusemap|albedomap|colormap|texture|tex|base|surface|bco|alb)$/, 0.9],
+  ['Normal', /^(normals?|nrm|nor|norm|nrml|normalmap|nm|normalgl|normaldx|normalopengl|normaldirectx|nrmls|nmap|normalmap|nmal|norma|nrmmap|tangentnormal|objectnormal|nml|nmp)$/, 0.95],
+  ['Roughness', /^(roughness|rough|rgh|rou|rghn|roughnes|rgn|rghness|rf|roughmap|roughnessmap|rufness|rogh)$/, 0.95],
   ['Gloss', /^(glossiness|gloss|glossy|smoothness|smooth|gls)$/, 0.9],
-  ['Metallic', /^(metallic|metalness|metal|mtl|met|metl|metallness|metallicsmoothness)$/, 0.95],
-  ['AO', /^(ambientocclusion|occlusion|ao|occ|ambient|cavity|ambientocc)$/, 0.9],
-  ['Emissive', /^(emissive|emission|emit|emis|glow|illum|illumination|selfillum|lum|emi|emissivecolor)$/, 0.9],
-  ['Opacity', /^(opacity|alpha|transparency|transparent|opac|mask|cutout|opacitymask)$/, 0.85],
-  ['Height', /^(height|displacement|disp|displace|bump|depth|hgt|parallax|relief)$/, 0.85],
-  ['Specular', /^(specular|spec|reflection|reflectivity|ior|sheen|clearcoat|transmission|specularcolor)$/, 0.8],
+  ['Metallic', /^(metallic|metalness|metal|mtl|met|metl|metallness|metallicsmoothness|metalic|mtlns|mtlness|metmap|metallicmap|metalnessmap|mtlc|mt)$/, 0.95],
+  ['AO', /^(ambientocclusion|occlusion|ao|occ|ambient|cavity|ambientocc|amb|occl|oc|aomap|occlusionmap|ambocc|ambientocclusionmap|ambo|occlu)$/, 0.9],
+  ['Emissive', /^(emissive|emission|emit|emis|glow|illum|illumination|selfillum|lum|emi|emissivecolor|emss|emmisive|emmission|emissiv|selfemit|emitcolor|glowmap|emissivemap|emissionmap)$/, 0.9],
+  ['Opacity', /^(opacity|alpha|transparency|transparent|opac|mask|cutout|opacitymask|alphamask|opa|trans|tr|msk|alphamap|opacitymap|transp|opct|alfa)$/, 0.85],
+  ['Height', /^(height|displacement|disp|displace|bump|depth|hgt|parallax|relief|dsp|displ|bmp|hgt|heightmap|dispmap|bumpmap|ht|elevation)$/, 0.85],
+  ['Specular', /^(specular|spec|reflection|reflectivity|ior|sheen|clearcoat|transmission|specularcolor|spc|refl|specmap|speculars|specularmap|reflect|f0)$/, 0.8],
 ];
 const AIT_SINGLE = { n: 'Normal', r: 'Roughness', m: 'Metallic', d: 'Base Color', c: 'Base Color', a: 'AO', e: 'Emissive', o: 'Opacity', h: 'Height', g: 'Gloss' };
 const AIT_FILL = new Set(['tex', 'texture', 'textures', 'map', 'maps', 'mat', 'material', 'mtl', 'pbr', 'final', 'new', 'copy', 'png', 'jpg', 'jpeg', 'default', 'srgb', 'linear', 'raw', 'lod', 'high', 'low', 'sg', 'ue', 'unity', 'gl', 'dx', 'opengl', 'directx', 'bmp', 'webp', 'hd', 'uhd']);
@@ -5747,6 +5747,10 @@ function aiTexParse(name) {
     const j = kept.slice(s, s + L).join('');
     for (const [sl, re, c] of AIT_SLOTS) if (re.test(j)) { slot = sl; conf = c; at = s; len = L; break outer; }
   }
+  if (!slot) {                                  // fallback: a word that merely starts like a known map name (e.g. "roughnes_v2", "emissivecolour")
+    const PRE = [['Normal', /^(normal|nrm|norma)/], ['Roughness', /^(rough|rgh)/], ['Gloss', /^(gloss|smooth)/], ['Metallic', /^(metal|metall)/], ['AO', /^(occl|ambientocc|ambocc)/], ['Emissive', /^(emiss|emit|selfillum)/], ['Opacity', /^(opac|transpar)/], ['Height', /^(displac|height|bump)/], ['Base Color', /^(albed|diffus|basecol|basecolo)/], ['Specular', /^(specul|reflect)/]];
+    for (let s = kept.length - 1; s >= 0 && !slot; s--) for (const [sl, re] of PRE) if (re.test(kept[s])) { slot = sl; conf = 0.7; at = s; len = 1; break; }
+  }
   if (!slot && kept.length > 1) { const last = kept[kept.length - 1]; if (last.length === 1 && AIT_SINGLE[last]) { slot = AIT_SINGLE[last]; conf = 0.6; at = kept.length - 1; len = 1; } }
   const keyToks = kept.filter((t, i) => !(i >= at && i < at + len) && !AIT_FILL.has(t) && !/^\d+$/.test(t) && t.length > 0);
   const notes = [];
@@ -5760,13 +5764,25 @@ function aiTexParse(name) {
   if (udim) notes.push('UDIM tile ' + udim + ' (only the first tile is used)');
   return { slot, conf, key: keyToks.join(' '), res, udim, invert, flipG, notes, ext: rawExt };
 }
-const aiMatNorm = s => aiTexTokens(s).filter(t => !AIT_FILL.has(t) && !/^\d+$/.test(t)).join(' ');
+const aiMatNorm = s => aiTexTokens(s).filter(t => !AIT_FILL.has(t) && !/^\d+$/.test(t) && t.length > 1).join(' ');
+const aiLev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+/* how alike are two words? 1 same, ~0.8 one contains/starts the other, ~0.6 a typo apart */
+function aiWordSim(x, y) {
+  if (x === y) return 1;
+  const sh = Math.min(x.length, y.length), lg = Math.max(x.length, y.length);
+  if (sh >= 3 && (x.startsWith(y) || y.startsWith(x))) return 0.75 + 0.2 * sh / lg;
+  if (sh >= 4 && (x.includes(y) || y.includes(x))) return 0.7 + 0.2 * sh / lg;
+  if (sh >= 4 && aiLev(x, y) <= (lg >= 7 ? 2 : 1)) return 0.62;
+  return 0;
+}
+/* any shared or similar word links a map to a material: "I_Plastic_AO" -> "plastic", "Body_Blue" -> "Blue metal" */
 function aiSim(a, b) {
   if (!a || !b) return 0; if (a === b) return 1;
-  const A = a.split(' '), B = b.split(' '); let i = 0;
-  A.forEach(x => { if (B.some(y => y === x || (x.length >= 4 && y.length >= 4 && (x.startsWith(y) || y.startsWith(x))))) i++; });
-  const jac = i / (A.length + B.length - i), cont = (a.includes(b) || b.includes(a)) ? 0.75 : 0;
-  return Math.max(jac, cont);
+  const A = a.split(' '), B = b.split(' '); let tot = 0, n = 0;
+  A.forEach(x => { let best = 0; B.forEach(y => { best = Math.max(best, aiWordSim(x, y)); }); if (best) { tot += best * Math.min(1, x.length / 4 + 0.25); n++; } });
+  if (!n) { const ja = a.replace(/ /g, ''), jb = b.replace(/ /g, ''); return ja.length >= 4 && jb.length >= 4 && (ja.includes(jb) || jb.includes(ja)) ? 0.7 : 0; }
+  const cover = tot / Math.min(A.length, B.length), spread = tot / Math.max(A.length, B.length);
+  return Math.min(1, 0.7 * cover + 0.3 * spread + 0.1);
 }
 /* look inside the image: is it a normal map? colourful? grey? */
 async function aiTexStats(f) {
@@ -5808,7 +5824,7 @@ async function aiTexPlan(files, forceIdx) {
     if (forceIdx != null) { idx = forceIdx; conf = 1; why = 'the material you dropped them on'; }
     else {
       const [s, i] = best(k);
-      if (i >= 0 && s >= 0.5) { idx = i; conf = Math.min(0.98, 0.5 + s / 2); why = 'matches “' + (mats[i].mat.name || 'material ' + (i + 1)) + '”'; }
+      if (i >= 0 && s >= 0.3) { idx = i; conf = Math.min(0.98, 0.45 + s / 2); why = 'matches “' + (mats[i].mat.name || 'material ' + (i + 1)) + '”'; }
       else if (mats.length === 1) { idx = 0; conf = 0.6; why = 'the model has one material'; }
       else if (!k && selIdx.length === 1) { idx = selIdx[0]; conf = 0.6; why = 'the selected material'; }
       else { why = 'no material with a similar name — please choose'; }

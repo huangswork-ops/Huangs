@@ -43,7 +43,7 @@
   /* desktop: right side panel */
   .panel{top:64px;right:12px;bottom:12px;width:290px;border-radius:var(--r);padding:6px 14px 16px;
     transition:transform .25s ease,opacity .25s}
-  .panel.hidden{transform:translateX(320px);opacity:0;pointer-events:none}
+  .panel.hidden{transform:translateX(calc(var(--pw,310px) + 40px));opacity:0;pointer-events:none}
   .grip{display:none}
   h3{margin:16px 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:600}
   .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;min-height:30px}
@@ -102,7 +102,7 @@
 .phandle:hover{color:var(--text);background:#2a3140}
 .phandle svg{width:14px;height:14px;transition:transform .25s ease;transform:rotate(180deg)}      /* closed: points left = "pull out" */
 .phandle.open svg{transform:rotate(0deg)}                                                          /* open: points right = "tuck away" */
-@media (min-width:721px){.phandle.open{right:322px}}
+@media (min-width:721px){.phandle.open{right:calc(var(--pw,310px) + 12px)}}
 @media (max-width:720px){.phandle{top:30%}}
 body.in-lib .phandle{display:none}
 
@@ -251,7 +251,7 @@ body.in-lib #library{display:flex}
 .sopts output{width:34px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
 .presets{display:flex;gap:6px;margin:8px 0}
 .presets .btn{flex:1;justify-content:center;min-height:36px;padding:6px 4px;font-size:13px}
-.panel{width:310px}
+.panel{width:var(--pw,310px)}
 .vh{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0;margin-left:auto}
 .diag{width:100%;height:240px;background:#12151a;border:1px solid var(--line);border-radius:8px;color:var(--text);font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px;resize:vertical}
@@ -422,6 +422,92 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
 /* ===================== v2.0: colour chips, compare ===================== */
 .cdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid rgba(255,255,255,.35);vertical-align:-1px}
 .cmp{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:3px 10px;font-size:12px;margin-top:8px}.cmp b{color:var(--muted);font-weight:600}.cmp .ck2{color:var(--muted)}
+
+/* ===================== v2.1: layout revamp ===================== */
+.lpanel{left:12px;right:auto;width:var(--lw,300px)}
+@media (min-width:721px){.lpanel.hidden{transform:translateX(calc(-1 * (var(--lw,300px) + 40px)))}}
+.ptitle{margin:10px 0 4px}
+.lhandle{right:auto;left:0;border-right:1px solid var(--line);border-left:none;border-radius:0 12px 12px 0;transition:left .25s ease,color .15s,background .15s}
+.lhandle svg{transform:rotate(0deg)}.lhandle.open svg{transform:rotate(180deg)}
+@media (min-width:721px){.lhandle.open{right:auto;left:calc(var(--lw,300px) + 12px)}}
+@media (max-width:720px){.lhandle{display:none}.rz{display:none!important}}
+body.in-lib .lhandle,body.in-lib .lpanel,body.in-lib .camdock,body.in-lib .statbar,body.in-lib .rz{display:none}
+.rz{position:fixed;z-index:7;top:64px;bottom:12px;width:12px;cursor:ew-resize;touch-action:none;right:calc(var(--pw,310px) + 6px)}
+.rz.rzl{right:auto;left:calc(var(--lw,300px) + 6px)}
+.rz::after{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity .15s}
+.rz:hover::after,.rz.drag::after{opacity:.75}
+body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing canvas{pointer-events:none}
+.camdock{position:fixed;z-index:5;bottom:max(16px,env(safe-area-inset-bottom));left:calc(50% + (var(--lo,0px) - var(--ro,0px)) / 2);transform:translateX(-50%);
+  display:flex;align-items:center;gap:2px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.35);transition:left .25s ease;max-width:calc(100vw - 16px);overflow-x:auto}
+.camdock .views{display:flex;gap:2px}
+.camdock .btn{min-height:34px;padding:6px 12px;font-size:13px;background:transparent;border-color:transparent;border-radius:9px}
+.camdock .btn:hover{background:rgba(255,255,255,.08);border-color:transparent}
+.camdock .cdiv{width:1px;height:20px;background:var(--line);margin:0 4px;flex:none}
+.statbar{position:fixed;z-index:5;top:62px;left:calc(50% + (var(--lo,0px) - var(--ro,0px)) / 2);transform:translateX(-50%);display:flex;align-items:stretch;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 6px 22px rgba(0,0,0,.3);transition:left .25s ease;pointer-events:auto}
+.statbar>div{display:flex;flex-direction:column;align-items:center;padding:6px 18px;min-width:84px}
+.statbar>div+div{border-left:1px solid var(--line)}
+.statbar b{font-size:16px;font-variant-numeric:tabular-nums;font-weight:650;line-height:1.2}
+.statbar span{font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted)}
+@media (max-width:720px){.statbar{top:58px}.statbar>div{padding:5px 11px;min-width:64px}.statbar b{font-size:14px}.camdock .btn{padding:6px 9px}}
+
+/* ===================== v2.1: Steam-style library ===================== */
+#library{--accent:#66c0f4;--line:rgba(255,255,255,.08);background:radial-gradient(1100px 560px at 18% -12%,#2a475e 0%,transparent 62%),radial-gradient(900px 500px at 100% 110%,#1d3a52 0%,transparent 60%),linear-gradient(#1b2838,#0f151d)}
+#libBg{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;filter:blur(40px) saturate(1.25);transform:scale(1.2);opacity:0;transition:opacity .6s ease,background-image .3s;pointer-events:none}
+#libBg.on{opacity:.3}
+#library .lib-head,#library .lib-body,#library .fbar{position:relative;z-index:1}
+#library .lib-head{background:linear-gradient(#1f2a38,#171a21);border-bottom:1px solid #000;box-shadow:0 4px 18px rgba(0,0,0,.45);gap:12px}
+#library .lib-title{font-size:13px;letter-spacing:2.4px;text-transform:uppercase;color:#c6d4df;font-weight:700}
+#library .lib-title::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;border-radius:2px;background:#66c0f4;box-shadow:0 0 10px #66c0f4;vertical-align:0}
+#library .search input,#library select{background:rgba(103,193,245,.1);border:1px solid transparent;color:#dbe7f1}
+#library .search input:focus{background:rgba(103,193,245,.16);border-color:#66c0f4}
+#library .seg{border-color:transparent}#library .seg button{background:rgba(103,193,245,.1)}#library .seg button.on{background:#66c0f4;color:#0b1a26}
+#library .btn{background:rgba(103,193,245,.12);border-color:transparent;color:#dbe7f1}
+#library .btn:hover{background:rgba(103,193,245,.24);border-color:transparent}
+#library .btn.primary,#library .btn.play{background:linear-gradient(90deg,#75b022,#588a1b);color:#fff;font-weight:700;box-shadow:0 0 0 rgba(117,176,34,0);transition:box-shadow .2s,filter .2s}
+#library .btn.primary:hover,#library .btn.play:hover{filter:brightness(1.15);box-shadow:0 0 18px rgba(117,176,34,.5)}
+#library .side{background:rgba(10,15,22,.62);border-right:1px solid #000;backdrop-filter:blur(8px)}
+#library .side-h{color:#8f98a0;letter-spacing:1.4px}
+#library .side-i{border-radius:3px;color:#b8c7d4;transition:background .15s,padding-left .15s}
+#library .side-i:hover{background:rgba(103,193,245,.12);color:#fff;padding-left:14px}
+#library .side-i.on{background:linear-gradient(90deg,rgba(102,192,244,.32),rgba(102,192,244,.02));box-shadow:inset 3px 0 #66c0f4;color:#fff}
+#library .lib-foot{background:rgba(10,15,22,.8);border-top:1px solid #000;position:relative;z-index:1}
+#library .lib-scroll{padding:20px 22px}
+#library .grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:20px}
+#library .card{background:#16202c;border:0;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .2s ease,box-shadow .2s ease;overflow:hidden}
+#library .card:hover,#library .card:focus-visible{transform:translateY(-5px) scale(1.04);box-shadow:0 18px 38px rgba(0,0,0,.65),0 0 0 2px #66c0f4,0 0 26px rgba(102,192,244,.35);z-index:3;border:0}
+#library .card.sel{box-shadow:0 0 0 2px #66c0f4,0 6px 18px rgba(0,0,0,.5)}
+#library .card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 48%,transparent 60%);transform:translateX(-130%);pointer-events:none;z-index:2}
+#library .card:hover::after{transform:translateX(130%);transition:transform .75s ease}
+#library .thumb{background:radial-gradient(circle at 50% 38%,#3b556d,#16202c 75%)}
+#library .card .cinfo{position:absolute;left:0;right:0;bottom:0;padding:38px 12px 9px;background:linear-gradient(transparent,rgba(6,10,15,.94) 62%);z-index:1}
+#library .card .cinfo .sub+.sub{display:none}#library .card:hover .cinfo .sub+.sub{display:block}
+#library .card .nm{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#library .card .more{z-index:3}
+#library .badge{background:rgba(102,192,244,.9);color:#08141f;border-radius:3px}
+#library .lrow{background:rgba(10,15,22,.55);border-radius:4px}#library .lrow:hover{background:rgba(102,192,244,.16);border-color:transparent}
+.steamhome{display:flex;flex-direction:column;gap:24px}
+.shero{position:relative;min-height:300px;border-radius:8px;overflow:hidden;display:flex;align-items:flex-end;background:#101820;box-shadow:0 16px 44px rgba(0,0,0,.55);isolation:isolate}
+.shero .hbg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.55) saturate(1.35);z-index:-2}
+.shero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,18,26,.95) 0%,rgba(11,18,26,.55) 55%,rgba(11,18,26,.15) 100%),linear-gradient(0deg,rgba(11,18,26,.7),transparent 45%);z-index:-1}
+.shero .hart{position:absolute;right:5%;top:50%;width:min(34%,320px);aspect-ratio:1;transform:translateY(-50%);animation:heroFloat 6s ease-in-out infinite;filter:drop-shadow(0 24px 32px rgba(0,0,0,.65));z-index:0}
+.shero .hart img{width:100%;height:100%;object-fit:contain}
+@keyframes heroFloat{50%{transform:translateY(-54%)}}
+.shero .hbody{position:relative;z-index:2;padding:30px 34px;max-width:62%}
+.hkick2{font-size:11px;letter-spacing:2.6px;color:#66c0f4;font-weight:700}
+.shero h2{margin:6px 0 8px;font-size:clamp(24px,3.4vw,40px);line-height:1.1;font-weight:700;text-shadow:0 2px 14px rgba(0,0,0,.7);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hmeta{display:flex;flex-wrap:wrap;gap:6px 16px;color:#a9bccd;font-size:13px}
+.hmeta span+span::before{content:"·";margin-right:16px;color:#5b7389}
+.hbtns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.hbtns .btn.play{padding:11px 30px;font-size:15px;letter-spacing:.8px}
+.shelf .shh,.steamhome>.shh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.shh h4{margin:0;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:#c6d4df}
+.shrow{display:flex;gap:16px;overflow-x:auto;padding:10px 6px 22px;margin:0 -6px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.shrow .card{flex:none;width:190px;scroll-snap-align:start}
+.steamhome .dash.hud{margin:0;min-height:0;border-radius:8px}
+@media (max-width:720px){.shero .hart{display:none}.shero .hbody{max-width:100%;padding:22px 18px}#library .lib-scroll{padding:12px}}
 </style>
 </head>
 <body class="in-lib">
@@ -431,6 +517,7 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
 <input type="file" id="impInput" class="vh" multiple accept="image/*,.png,.jpg,.jpeg,.webp,.bmp,.gif" tabindex="-1" aria-hidden="true">
 
 <section id="library">
+  <div id="libBg"></div>
   <div class="lib-head">
     <div class="lib-title">Asset Library</div>
     <div class="search">
@@ -475,6 +562,10 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
   <button class="btn" id="fsBtn" title="Fullscreen" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
   </button>
+  <button class="btn" id="toolsBtn" title="Tools: measure, pins, compare, scale reference">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+    <span class="lbl">Tools</span>
+  </button>
   <button class="btn" id="panelBtn" title="Controls">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
     <span class="lbl">Controls</span>
@@ -482,6 +573,32 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
 </div>
 
 <button class="gear" id="gearBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<div class="camdock" id="camDock" hidden>
+  <div class="views">
+    <button class="btn" data-v="iso">Iso</button><button class="btn" data-v="front">Front</button><button class="btn" data-v="back">Back</button>
+    <button class="btn" data-v="left">Left</button><button class="btn" data-v="right">Right</button><button class="btn" data-v="top">Top</button>
+  </div><i class="cdiv"></i><button class="btn" id="fitBtn" title="Fit to screen (F)">Fit</button>
+</div>
+<div class="statbar" id="statBar" hidden>
+  <div title="Polygon faces as authored in the file (OBJ keeps quads/ngons). Other formats are stored as triangles, so this equals the triangle count."><b id="sbF">0</b><span>Faces</span></div>
+  <div title="Triangles that are actually drawn"><b id="sbT">0</b><span>Triangles</span></div>
+  <div title="Vertices in the geometry"><b id="sbV">0</b><span>Vertices</span></div>
+</div>
+<button class="phandle lhandle" id="lhandle" title="Show / hide tools" aria-label="Show or hide tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+<aside class="panel lpanel hidden" id="lpanel">
+  <div class="grip" id="lgrip"></div>
+  <h3 class="ptitle">Tools</h3>
+    <div class="row"><label for="refSel">Scale reference</label>
+      <select id="refSel"><option value="">None</option><option value="person">Person · 175 cm</option><option value="door">Door · 200 cm</option><option value="car">Car · 4.5 m</option><option value="mug">Mug · 10 cm</option></select></div>
+    <div class="row"><label for="cmpSel">Compare with</label><select id="cmpSel"><option value="">None</option></select></div>
+    <div id="cmpBox"></div>
+    <div class="presets"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button></div>
+    <div class="isub" id="toolHint" style="margin:6px 0"></div>
+    <div id="measList"></div>
+    <h3 style="margin-top:12px" id="pinHead">Pins</h3>
+    <div id="pinList"></div>
+  </aside>
+<div class="rz" id="rzR" hidden title="Drag to resize · double-click to reset"></div><div class="rz rzl" id="rzL" hidden title="Drag to resize · double-click to reset"></div>
 <button class="phandle" id="phandle" title="Show / hide panel" aria-label="Show or hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
@@ -534,26 +651,6 @@ html.light .cpop{filter:invert(1) hue-rotate(180deg)}html.light .hudpre .btn,htm
       <button class="btn" id="playBtn" style="min-height:36px;padding:6px 12px">Pause</button></div>
     <div class="row"><label for="speed">Speed</label><input type="range" id="speed" min="0.1" max="3" step="0.1" value="1"></div>
   </div>
-
-  <details class="grp" data-g="cam" open><summary>Camera</summary>
-    <div class="views">
-      <button class="btn" data-v="iso">Iso</button><button class="btn" data-v="front">Front</button><button class="btn" data-v="back">Back</button>
-      <button class="btn" data-v="left">Left</button><button class="btn" data-v="right">Right</button><button class="btn" data-v="top">Top</button>
-    </div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="fitBtn" style="flex:1;justify-content:center">Fit to screen</button></div>
-  </details>
-
-  <details class="grp" data-g="tools"><summary>Tools</summary>
-    <div class="row"><label for="refSel">Scale reference</label>
-      <select id="refSel"><option value="">None</option><option value="person">Person · 175 cm</option><option value="door">Door · 200 cm</option><option value="car">Car · 4.5 m</option><option value="mug">Mug · 10 cm</option></select></div>
-    <div class="row"><label for="cmpSel">Compare with</label><select id="cmpSel"><option value="">None</option></select></div>
-    <div id="cmpBox"></div>
-    <div class="presets"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button></div>
-    <div class="isub" id="toolHint" style="margin:6px 0"></div>
-    <div id="measList"></div>
-    <h3 style="margin-top:12px" id="pinHead">Pins</h3>
-    <div id="pinList"></div>
-  </details>
 
   <details class="grp" data-g="shot"><summary>Screenshot</summary>
     <div class="row"><label for="shotRes">Resolution</label>
@@ -830,9 +927,9 @@ async function parseModel(main, side = []) {
       const mats = new MTLLoader(manager).parse(await mtlFile.text(), '');
       mats.preload(); l.setMaterials(mats);
     }
-    const objText = await main.text();
+    const objText = await main.text(); const objFaces = (objText.match(/^[ \t]*f[ \t]/gm) || []).length;
     if (!mtlFile) [...objText.matchAll(/^\s*mtllib\s+(.+?)\s*$/gm)].forEach(m => missing.set('mtl:' + m[1].toLowerCase(), { name: decodeSafe(m[1].split(/[\\/]/).pop()), kind: 'mtl' }));
-    obj = l.parse(objText);
+    obj = l.parse(objText); obj.userData.faces = objFaces;
     obj.traverse(c => { if (c.isMesh && !c.geometry.attributes.normal) c.geometry.computeVertexNormals(); });
   } else if (e === 'stl') {
     const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
@@ -926,7 +1023,7 @@ function computeStats(obj) {
   });
   obj.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
-  return { tris: Math.round(tris), verts, meshes, mats, texs, hasPoints: hasPts, size };
+  return { tris: Math.round(tris), faces: obj.userData && obj.userData.faces ? obj.userData.faces : Math.round(tris), verts, meshes, mats, texs, hasPoints: hasPts, size };
 }
 
 /** Group a mixed list of files into assets: each model file + its sidecars (.mtl/.bin/textures). */
@@ -1176,7 +1273,9 @@ const curUnit = () => (currentAsset && currentAsset.unit) || tmpUnit;
 const fmtLen = x => Math.abs(x) >= 1e5 ? Math.round(x).toLocaleString() : String(+x.toPrecision(4));
 function renderStats() {
   const dl = $('stats'); dl.textContent = '';
+  $('statBar').hidden = $('camDock').hidden = !curStats;
   if (!curStats) return;
+  $('sbF').textContent = Number(curStats.st.faces).toLocaleString('en-US'); $('sbT').textContent = Number(curStats.st.tris).toLocaleString('en-US'); $('sbV').textContent = Number(curStats.st.verts).toLocaleString('en-US');
   const { name, bytes, st, size } = curStats;
   const disp = dispUnit;
   const dim = v => `${fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp])} ${disp}`;
@@ -1206,7 +1305,7 @@ function clearViewer() {
   toolsReset(); resetOverlays(); buildInspectors(new THREE.Group()); buildScene(null);
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   currentAsset = null; clips = []; $('animBox').hidden = true;
-  curStats = null; $('stats').textContent = ''; $('tstrip').textContent = ''; renderInfo(); $('subtitle').textContent = 'No model loaded';
+  curStats = null; $('stats').textContent = ''; $('statBar').hidden = $('camDock').hidden = true; $('tstrip').textContent = ''; renderInfo(); $('subtitle').textContent = 'No model loaded';
   needsRender = true;
 }
 
@@ -2809,7 +2908,7 @@ function renderGrid() {
       h('div', { style: 'margin-top:16px' }, h('button', { class: 'btn primary', onclick: addSample }, 'Add the sample model'))));
     renderBulk(); renderStatus(); return;
   }
-  if (lib.col === 'dash') { lib.cur = []; renderDashboard(host); renderBulk(); renderStatus(); return; }
+  if (lib.col === 'dash') { lib.cur = []; host.className = 'steamhome'; steamHome(host); const inner = h('div'); host.append(h('div', { class: 'shh' }, h('h4', { text: 'Vault statistics' })), inner); renderDashboard(inner); renderBulk(); renderStatus(); return; }
   if (lib.col === 'cols') {
     lib.cur = [];
     if (!lib.cols.length) { host.append(h('div', { class: 'libempty' }, h('div', { class: 'big', text: 'No collections yet' }), h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', onclick: newCollection }, 'New collection')))); renderBulk(); renderStatus(); return; }
@@ -2869,6 +2968,39 @@ function countUp(el, to, fmt) {
   const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(to * e)); if (k < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = fmt(to); };
   requestAnimationFrame(step);
 }
+/* ---------- Steam-style home: featured hero + shelves ---------- */
+function heroBanner(a) {
+  const bg = h('div', { class: 'hbg' }), art = h('div', { class: 'hart' });
+  loadThumb(a.id).then(() => { const t = thumbURLs.get(a.id); if (t && t.hero) { bg.style.backgroundImage = `url("${t.hero}")`; art.append(h('img', { src: t.hero, alt: '', draggable: 'false' })); } });
+  const tags = (a.tags || []).slice(0, 5).map(t => h('span', { class: 'chip', text: '#' + t })), cols = a.collectionIds.map(colName).filter(Boolean).slice(0, 3).map(n => h('span', { class: 'chip', text: n }));
+  const dims = a.dims ? [a.dims.x, a.dims.y, a.dims.z].map(v => fmtLen(v * UNIT_M[a.unit || 'm'] * 100)).join(' × ') + ' cm' : '';
+  return h('section', { class: 'shero' }, bg, art,
+    h('div', { class: 'hbody' },
+      h('div', { class: 'hkick2', text: a.lastOpenedAt ? 'CONTINUE WHERE YOU LEFT OFF' : 'NEWEST ARRIVAL' }),
+      h('h2', { text: a.name, title: a.name }),
+      h('div', { class: 'hmeta' }, [a.ext.toUpperCase(), fmtN(a.tris) + ' triangles', fmtBytes(a.size), dims].filter(Boolean).map(t => h('span', { text: t }))),
+      (tags.length || cols.length) ? h('div', { class: 'chips', style: 'margin:10px 0 0' }, ...cols, ...tags) : null,
+      h('div', { class: 'hbtns' },
+        h('button', { class: 'btn play', onclick: () => openAsset(a.id) }, '▶  OPEN'),
+        h('button', { class: 'btn', onclick: () => { a.favorite = !a.favorite; saveAsset(a); renderLibrary(); } }, a.favorite ? '★ Favorited' : '☆ Favorite'),
+        h('button', { class: 'btn', onclick: () => findSimilar(a) }, 'Find similar'))));
+}
+function shelf(title, arr, col) {
+  if (!arr.length) return null;
+  return h('section', { class: 'shelf' }, h('div', { class: 'shh' }, h('h4', { text: title }), col ? h('button', { class: 'linkbtn', onclick: () => { lib.col = col; renderLibrary(); } }, 'See all ›') : null),
+    h('div', { class: 'shrow' }, ...arr.map(gridCard)));
+}
+function steamHome(host) {
+  const A = lib.assets; if (!A.length) return;
+  const opened = A.filter(x => x.lastOpenedAt).sort((p, q) => q.lastOpenedAt - p.lastOpenedAt), added = [...A].sort((p, q) => q.importedAt - p.importedAt);
+  host.append(heroBanner(opened[0] || added[0]));
+  [shelf('Recently opened', opened.slice(0, 14), 'recent'), shelf('Recently added', added.slice(0, 14), 'imported'), shelf('Favorites', A.filter(x => x.favorite).slice(0, 14), 'fav')].forEach(e => e && host.append(e));
+}
+(() => {
+  const bg = $('libBg'), sc = $('libScroll');
+  sc.addEventListener('mouseover', e => { const c = e.target.closest && e.target.closest('.card[data-id],.lrow[data-id]'); if (!c) return; const im = c.querySelector('img'); if (im && im.src) { bg.style.backgroundImage = `url("${im.src}")`; bg.classList.add('on'); } });
+  sc.addEventListener('mouseleave', () => bg.classList.remove('on'));
+})();
 function renderDashboard(host) {
   host.className = 'dash hud';
   const A = lib.assets, total = A.reduce((s, a) => s + (a.size || 0), 0), tris = A.reduce((s, a) => s + (a.tris || 0), 0);
@@ -3380,14 +3512,47 @@ $('diagBtn').onclick = () => {
 
 /* ---------- panel, fullscreen, keys ---------- */
 const panel = $('panel');
-function setPanel(open) { panel.classList.toggle('hidden', !open); $('panelBtn').classList.toggle('on', open); $('phandle').classList.toggle('open', open); }
+const lpanel = $('lpanel'), root = document.documentElement, isDesk = () => window.innerWidth > 720;
+const PW = { r: 310, l: 300 };
+try { const w = JSON.parse(localStorage.getItem('panel.w') || 'null'); if (w) { PW.r = +w.r || 310; PW.l = +w.l || 300; } } catch {}
+const clampW = v => Math.max(240, Math.min(720, Math.min(v, window.innerWidth - 160)));
+function syncPanels() {
+  PW.r = clampW(PW.r); PW.l = clampW(PW.l);
+  root.style.setProperty('--pw', PW.r + 'px'); root.style.setProperty('--lw', PW.l + 'px');
+  const ro = isDesk() && !panel.classList.contains('hidden'), lo = isDesk() && !lpanel.classList.contains('hidden');
+  root.style.setProperty('--ro', ro ? PW.r + 24 + 'px' : '0px'); root.style.setProperty('--lo', lo ? PW.l + 24 + 'px' : '0px');
+  $('rzR').hidden = !ro; $('rzL').hidden = !lo;
+}
+function setPanel(open) {
+  panel.classList.toggle('hidden', !open); $('panelBtn').classList.toggle('on', open); $('phandle').classList.toggle('open', open);
+  if (open && !isDesk()) setLPanel(false); syncPanels();
+}
+function setLPanel(open) {
+  lpanel.classList.toggle('hidden', !open); $('toolsBtn').classList.toggle('on', open); $('lhandle').classList.toggle('open', open);
+  if (open && !isDesk()) setPanel(false); syncPanels();
+}
+$('toolsBtn').onclick = () => setLPanel(lpanel.classList.contains('hidden'));
+$('lhandle').onclick = () => setLPanel(lpanel.classList.contains('hidden'));
+$('lgrip').onclick = () => setLPanel(false);
+window.addEventListener('resize', syncPanels);
+function makeResizer(el, side) {
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return; e.preventDefault(); el.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, w0 = PW[side]; document.body.classList.add('rzing'); el.classList.add('drag');
+    el.onpointermove = ev => { PW[side] = clampW(w0 + (side === 'r' ? x0 - ev.clientX : ev.clientX - x0)); syncPanels(); };
+    el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; document.body.classList.remove('rzing'); el.classList.remove('drag'); try { localStorage.setItem('panel.w', JSON.stringify(PW)); } catch {} };
+  });
+  el.addEventListener('dblclick', () => { PW[side] = side === 'r' ? 310 : 300; syncPanels(); try { localStorage.setItem('panel.w', JSON.stringify(PW)); } catch {} });
+}
+makeResizer($('rzR'), 'r'); makeResizer($('rzL'), 'l');
+syncPanels();
 $('panelBtn').onclick = () => setPanel(panel.classList.contains('hidden'));
 $('phandle').onclick = () => setPanel(panel.classList.contains('hidden'));
 $('grip').onclick = () => setPanel(false);
 /** Click on empty viewport = clear every selection (materials, scene nodes). Returns true if something was cleared. */
 function clearSelections() {
-  const had = inspect.multi.size > 0 || !!scn.sel;
-  if (had) { inspect.multi.clear(); scn.sel = null; syncMatSel(); }
+  const had = inspect.multi.size > 0 || !!scn.sel || !!inspect.sel;
+  if (had) { inspect.multi.clear(); inspect.sel = null; scn.sel = null; syncMatSel(); }
   return had;
 }
 if (window.innerWidth > 720) $('panelBtn').click();

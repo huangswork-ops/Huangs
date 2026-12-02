@@ -2,6 +2,13 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v4.0 — Responsive layout + installable app
+- Three layouts chosen automatically (`data-lay`): **desk** (side panels), **compact** (tablets / landscape phones: slimmer side panels), **phone** (portrait: Tools and Controls docks sit side by side along the bottom, so both are visible together).
+- Panels no longer close each other; the 3D canvas only fills the space the panels leave free, so the model stays centred and fully visible.
+- Smaller controls, camera preset bar, stats and top bar on phones/tablets.
+- Fit camera now uses the narrower view angle, so models fill portrait screens.
+- Installable app (PWA): `manifest.webmanifest`, `sw.js` (network-first, so updates arrive on next open or within a minute with an "Update available" banner), icons. Service worker only registers on `*.github.io` (needs GitHub Pages enabled).
+
 ## v3.3.1 — Click anywhere to let go
 - Clicking empty space in the 3D view now exits Rotate-rig mode and deselects the light (also when light markers are hidden). Blank space in the Lights panel / Lighting tab does the same; blank space in the Tools panel leaves measure / pin mode.
 

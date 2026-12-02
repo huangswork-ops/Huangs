@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e121a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3D Viewer">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -4811,6 +4818,19 @@ tick();
 
 // expose for quick debugging
 window.__viewer = { scene, camera, controls, importFiles, openAsset, lib };
+
+/* ---------- installable app: service worker (only on a real https site such as GitHub Pages) ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const bump = () => { reg.update().catch(() => {}); };
+    setInterval(bump, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) bump(); });
+  }).catch(() => {});
+  let reloaded = false;
+  // the page itself is always fetched fresh (network-first), so compare the served build with the running one every minute
+  const myBuild = document.documentElement.outerHTML.length;
+  const check = async () => { try { const t = await (await fetch(location.pathname, { cache: 'no-store' })).text(); if (Math.abs(t.length - myBuild) > 200 && !reloaded) { reloaded = true; const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:99;background:#2c6be0;color:#fff;padding:9px 14px;border-radius:10px;font:13px system-ui;box-shadow:0 4px 18px #0008'; b.innerHTML = 'Update available — <u>tap to reload</u>'; b.onclick = () => location.reload(); document.body.appendChild(b); } } catch {} };
+  setInterval(check, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+}
 </script>
 </body>
 </html>

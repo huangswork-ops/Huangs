@@ -801,9 +801,9 @@ html[data-lay=compact] .panel *{min-width:0}
     <div class="sopts" id="edgOpts" hidden>
       <div class="row col"><label>Edge color</label><div id="edgColor"></div></div>
       <div class="row"><label for="edgThick">Thickness</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgThick" min="1" max="8" step="0.5" value="1"><output id="edgThickV">1</output></span></div>
-      <div class="row"><label for="edgAngle">Crease angle</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgAngle" min="1" max="89" step="1" value="20"><output id="edgAngleV">20°</output></span></div>
+      <div class="row"><label for="edgAngle">Crease angle</label><span style="display:flex;align-items:center;gap:6px"><input type="range" id="edgAngle" min="0" max="89" step="1" value="20"><output id="edgAngleV">20°</output></span></div>
     </div>
-    <p class="hint">Edges draw where faces meet at more than the crease angle (use 1° to see every hard edge). Vertex/edge overlays show the bind pose on animated skinned meshes.</p>
+    <p class="hint">Edges draw where faces meet at more than the crease angle. Smooth models have few sharp creases: slide to <b>All</b> to draw every face edge. Vertex/edge overlays show the bind pose on animated skinned meshes.</p>
   </details>
   <div id="animBox" hidden>
     <h3>Animation</h3>
@@ -2137,7 +2137,7 @@ function syncOvStyle() {
   vtxMat.color.set(vtxCP.get()); vtxMat.size = +$('vtxSize').value; vtxMat.depthTest = true;
   edgeMatThin.color.set(edgCP.get()); edgeMatThin.depthTest = true;
   if (edgeMatThick) { edgeMatThick.color.set(edgCP.get()); edgeMatThick.depthTest = true; updateLineRes(); }
-  $('vtxSizeV').textContent = vtxMat.size; $('edgThickV').textContent = $('edgThick').value; $('edgAngleV').textContent = $('edgAngle').value + '°';
+  $('vtxSizeV').textContent = vtxMat.size; $('edgThickV').textContent = $('edgThick').value; $('edgAngleV').textContent = +$('edgAngle').value === 0 ? 'All' : $('edgAngle').value + '°';
   needsRender = true;
 }
 /* push the shaded surface back a hair so overlays do not z-fight with it */
@@ -2174,6 +2174,7 @@ function applyVerts() {
   forEachDrawable(c => { const p = markOv(new THREE.Points(c.geometry, vtxMat)); c.add(p); ov.verts.push(p); });
   syncOvStyle();
 }
+const edgeHinted = new WeakSet();
 async function applyEdges() {
   const seq = ++edgeSeq;
   clearOv(ov.edges);
@@ -2197,6 +2198,7 @@ async function applyEdges() {
       const eg = new THREE.EdgesGeometry(c.geometry, angle); const n = eg.attributes.position.count / 2;
       if (!n) { eg.dispose(); return; } total += n; items.push([c, eg]);
     });
+    if (angle > 0 && currentTris > 200 && total < currentTris * 0.03 && !edgeHinted.has(currentModel)) { edgeHinted.add(currentModel); toast('This model is smooth, so few sharp edges exist. Set Crease angle to "All" to show every face edge.', 'info', 5500); }
     if (thick && total > 1200000) { thick = false; toast('Very dense model — drawing edges at 1px to stay fast.', 'info', 3500); }
     edgeIsThick = thick;
     for (const [c, eg] of items) {

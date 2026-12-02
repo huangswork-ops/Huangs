@@ -2,6 +2,10 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v4.2 — Edges on smooth models
+- Crease angle slider now goes down to 0 = "All" (every face edge). Smooth models (e.g. torus knot) have almost no sharp creases, so edges looked missing; a hint now appears when that happens.
+- Diagnostics counter: 1 update since last full run (v4.1).
+
 ## Process — full diagnostics
 - From v4.1 on: run `docs/DIAGNOSTICS.md` after every major update or every 5 updates, and log the results here.
 

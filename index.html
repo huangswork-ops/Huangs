@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-/PcnrxJ3APkojeJd3x1m2kEsStOcGLi+0tstzxmYTRE=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-D+yFKfDhAFAWW01lEEqCwoNi2ehQOovwIS1O+gPJAXM=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -1163,6 +1163,10 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   </div>
   <div class="tab" id="tab-sim">
   <h3>Libi AI</h3>
+  <div id="aiMaster" hidden>
+    <div class="row"><label for="aiOn">Libi AI</label><span class="sw2"><input type="checkbox" id="aiOn"><i></i></span></div>
+    <p class="hint" style="margin:2px 0 8px">Understands the model, finds moving parts and animates them. Off until you turn it on.</p>
+  </div>
   <div id="aiBody"><p class="hint">Open a model first.</p></div>
   </div>
   <div class="tab" id="tab-work">
@@ -5525,15 +5529,57 @@ const AI_PARTS = [
 const AI_GENERIC = /^(mesh|object|node|cube|cylinder|sphere|plane|geometry|group|polysurface|pcube|pcylinder|shape|default|untitled|root|scene|model|temp)( ?[0-9]*)?$/;
 const AI_SIDE = [[/front ?left|\bfl\b|\blf\b/, 'front left'], [/front ?right|\bfr\b|\brf\b/, 'front right'], [/(rear|back) ?left|\brl\b|\blr\b|\bbl\b/, 'rear left'], [/(rear|back) ?right|\brr\b|\bbr\b/, 'rear right'], [/\bleft\b|\bl\b/, 'left'], [/\bright\b|\br\b/, 'right'], [/\bfront\b/, 'front'], [/\b(rear|back)\b/, 'rear'], [/\bmain\b/, 'main'], [/\btop\b/, 'top']];
 
-const aiPartDef = id => AI_PARTS.find(p => p.t === id);
+/* ---- v8.6: wider vocabulary, typo-tolerant matching and learning from the web ---- */
+const AI_SYN = {
+  wheel: 'caster|castor|roller|pulley|tread|alloy|rueda|roue|rad|reifen|ruota|轮|车轮|ホイール|タイヤ',
+  rotor: 'impeller|vane|paddle|whirl|rotor ?blade|旋翼|ローター',
+  propeller: 'airscrew|helice|propulsor|screw ?blade|螺旋桨',
+  fan: 'ventilador|ventilateur|luefter|lufter|exhaust|cooler|风扇',
+  gear: 'cogwheel|pinion|engranaje|engrenage|zahnrad|齿轮|worm',
+  door: 'hatch|shutter|puerta|porte|portiere|tuer|门|ドア',
+  hood: 'capot|motorhaube|engine ?cover|发动机盖',
+  trunk: 'boot|kofferraum|maleta|coffre|后备箱',
+  lid: 'flip ?top|deckel|tapa|couvercle|盖|cap lid',
+  drawer: 'tiroir|schublade|cajon|抽屉|slider|pull ?out|tray',
+  piston: 'plunger|vastago|ram rod|telescop\\w*|hydraulic',
+  wiper: 'squeegee|limpiaparabrisas|essuie|雨刮',
+  arm: 'manipulator|limb|lever|bras|brazo|机械臂|segment',
+  crank: 'manivelle|kurbel|pedal arm',
+  hand: 'zeiger|aiguille|manecilla|指针|minute|second hand',
+  screen: 'panel display|bildschirm|pantalla|écran|ecran',
+  flap: 'airbrake|slat|trim tab|flaperon',
+};
+const AI_NONASCII = /[^\x00-\x7f]/;
+AI_PARTS.forEach(pt => { const syn = AI_SYN[pt.t]; if (!syn) return; const a = [], b = []; syn.split('|').forEach(w => (AI_NONASCII.test(w) ? b : a).push(w)); pt.re2 = new RegExp((a.length ? '\\b(?:' + a.join('|') + ')\\b' : '') + (a.length && b.length ? '|' : '') + b.join('|')); });
+const AI_VOCAB = (() => { const v = []; AI_PARTS.forEach(pt => { const ws = new Set([pt.t.replace(/_.*/, ''), ...String(pt.label).toLowerCase().split(/[^a-z]+/), ...(AI_SYN[pt.t] || '').split('|')]); ws.forEach(w => { if (/^[a-z]{5,}$/.test(w)) v.push([w, pt]); }); }); return v; })();
+const aiLearnedGet = () => { try { return JSON.parse(localStorage.getItem('ai.learned') || '[]') || []; } catch { return []; } };
+const aiLearnedSet = l => { try { localStorage.setItem('ai.learned', JSON.stringify(l)); } catch {} };
+const aiSlug = t => aiNorm(t).replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '').slice(0, 30) || 'thing';
+const aiReEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const aiTermRe = words => { const ws = [...new Set(words.map(aiNorm).filter(w => w.length > 1))]; return ws.length ? new RegExp('\\b(?:' + ws.map(w => aiReEsc(w).replace(/ /g, '[ ]?') + 's?').join('|') + ')\\b') : /$^/; };
+let AI_LEARNED_PARTS = [];
+function aiLearnLoad() {
+  AI_LEARNED_PARTS = [];
+  for (const k of Object.keys(AI_CATS)) { if (AI_CATS[k].learned) delete AI_CATS[k]; else delete AI_CATS[k].re2; }
+  aiLearnedGet().forEach(e => {
+    const re = aiTermRe([e.term, ...(e.alias || [])]);
+    if (e.type === 'object') { const bc = e.cat && AI_CATS[e.cat]; if (bc && !bc.learned) bc.re2 = bc.re2 ? new RegExp(bc.re2.source + '|' + re.source) : re; else AI_CATS['L_' + e.id] = { label: e.label, re, info: e.info, learned: true }; }
+    else AI_LEARNED_PARTS.push({ t: 'L_' + e.id, label: e.label, re, kind: e.kind, disc: !!e.disc, rpm: 60, angle: 60, dur: 3, dist: 0.5, mode: e.kind === 'hinge' ? 'loop' : e.kind === 'slide' ? 'pingpong' : 'loop', hinge: e.hinge || 'long', merge: e.kind === 'spin', info: e.info, fn: e.fn, learned: true });
+  });
+}
+const aiPartDef = id => AI_PARTS.find(p => p.t === id) || AI_LEARNED_PARTS.find(p => p.t === id);
 function aiMatchName(raw, cat) {
   const n = aiNorm(raw); if (!n || AI_GENERIC.test(n)) return null;
+  for (const p of AI_LEARNED_PARTS) if (p.re.test(n)) return p;   // what you taught Libi wins
   for (const p of AI_PARTS) {
     if (p.only && cat && !p.only.includes(cat)) continue;
     if (p.only && !cat) continue;
-    if (p.re.test(n) && !(p.ex && p.ex.test(n))) return p;
+    if ((p.re.test(n) || (p.re2 && p.re2.test(n))) && !(p.ex && p.ex.test(n))) return p;
   }
-  return null;
+  // typo-tolerant: "whel", "propellor", "rotar" ...
+  let best = null, bs = 0;
+  for (const tok of n.split(' ')) { if (tok.length < 5) continue; for (const [w, p] of AI_VOCAB) { if (p.only && (!cat || !p.only.includes(cat))) continue; if (p.ex && p.ex.test(n)) continue; const sc = aiWordSim(tok, w); if (sc >= 0.62 && sc > bs) { bs = sc; best = p; } } }
+  return best;
 }
 function aiNodeKey(n) { const path = []; for (let c = n; c && c !== currentModel; c = c.parent) path.push(c.parent ? c.parent.children.indexOf(c) : 0); return path.reverse().join('/') + ':' + (n.name || ''); }
 const aiHasMesh = n => { let f = false; n.traverse(c => { if (c.isMesh && !isOv(c)) f = true; }); return f; };
@@ -5545,9 +5591,9 @@ const aiSideWord = raw => { const n = aiNormKeep(raw); for (const [re, w] of AI_
 function aiGuessCategory(found) {
   const score = {}; const add = (k, v) => { score[k] = (score[k] || 0) + v; };
   const nm = aiNormKeep((currentAsset && currentAsset.name) || (curStats && curStats.name) || '');
-  for (const [k, c] of Object.entries(AI_CATS)) if (c.re.test(nm)) add(k, 4);
+  for (const [k, c] of Object.entries(AI_CATS)) if (c.re.test(nm) || (c.re2 && c.re2.test(nm))) add(k, 4);
   const seenT = new Set(); let nodeHits = {};
-  currentModel.traverse(n => { if (isOv(n) || !n.name) return; const t = aiNormKeep(n.name + ' ' + ((n.material && !Array.isArray(n.material) && n.material.name) || '')); for (const [k, c] of Object.entries(AI_CATS)) if (c.re.test(t)) { nodeHits[k] = (nodeHits[k] || 0) + 1; } });
+  currentModel.traverse(n => { if (isOv(n) || !n.name) return; const t = aiNormKeep(n.name + ' ' + ((n.material && !Array.isArray(n.material) && n.material.name) || '')); for (const [k, c] of Object.entries(AI_CATS)) if (c.re.test(t) || (c.re2 && c.re2.test(t))) { nodeHits[k] = (nodeHits[k] || 0) + 1; } });
   for (const [k, v] of Object.entries(nodeHits)) add(k, Math.min(3, 0.7 * v));
   for (const f of found) { if (!f.def.cats || seenT.has(f.def.t)) continue; seenT.add(f.def.t); f.def.cats.forEach(k => add(k, 1.4)); }
   const rank = Object.entries(score).sort((a, b) => b[1] - a[1]);
@@ -5747,6 +5793,99 @@ function aiRegen(p, text) {
   return false;
 }
 
+
+/* ---- v8.6: master switch (like Lighting) ---- */
+{ const sw = $('aiOn'); if (sw) sw.onchange = () => {
+  if (!currentModel) { sw.checked = false; return; }
+  if (sw.checked) { aiPurposeSet(aiId(), 'deep'); aiStartDeep(); toast('Libi AI is on.', 'ok', 1800); }
+  else { aiResetPose(); aiPurposeSet(aiId(), 'store'); AI.deep = false; AI.parts = []; AI.sim.playing = false; try { aiDriveReset(); } catch {} aiHidePop(); AI.tour = null; aiTourUI(); aiRender(); }
+}; }
+
+/* ---- v8.6: look things up and understand them ---- */
+const AI_MOTION = {
+  spin: /\b(rotat\w*|spin\w*|revolv\w*|turn\w*|whirl\w*|axle|shaft|blades?|propel\w*|turbine|gears?|wheels?|pulley|rotary|impeller|crank\w*)\b/gi,
+  hinge: /\b(hing\w*|pivot\w*|swing\w*|fold\w*|flaps?|lids?|doors?|hatch\w*|opens?|opening|closes?|closing|covers?|gates?|levers?)\b/gi,
+  slide: /\b(slid\w*|linear\w*|telescop\w*|drawers?|pistons?|plungers?|reciprocat\w*|extend\w*|retract\w*|sleeve|rails?|tracks?|shuttle)\b/gi,
+};
+async function aiJson(u, ms) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 9000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); } }
+async function aiWeb(term) {
+  const q = encodeURIComponent(term), pages = [], notes = [];
+  const wiki = host => `https://${host}/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrlimit=3&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exsentences=4&exlimit=3&format=json&origin=*`;
+  const [wp, wk, wd] = await Promise.allSettled([
+    aiJson(wiki('en.wikipedia.org')),
+    aiJson(`https://en.wiktionary.org/w/api.php?action=query&titles=${q}&prop=extracts%7Cinfo&inprop=url&explaintext=1&exchars=900&redirects=1&format=json&origin=*`),
+    aiJson(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${q}&language=en&limit=3&format=json&origin=*`),
+  ]);
+  const grab = (r, src) => { if (r.status !== 'fulfilled') { notes.push(src + ': ' + ((r.reason && r.reason.message) || 'unreachable')); return; } const P = (r.value.query && r.value.query.pages) || {}; Object.values(P).sort((a, b) => (a.index || 9) - (b.index || 9)).forEach(g => { if (g.extract && g.extract.trim().length > 20) pages.push({ src, title: g.title, text: g.extract.trim(), url: g.fullurl || '' }); }); };
+  grab(wp, 'Wikipedia'); grab(wk, 'Wiktionary');
+  if (wd.status === 'fulfilled') (wd.value.search || []).forEach(x => { if (x.description) pages.push({ src: 'Wikidata', title: x.label || term, text: (x.label || term) + ': ' + x.description, url: x.concepturi || '' }); }); else notes.push('Wikidata: unreachable');
+  return { pages, notes, reachable: [wp, wk, wd].some(r => r.status === 'fulfilled') };
+}
+function aiUnderstand(term, web, as) {
+  const T = aiNorm(term), best = web.pages.find(p => p.src === 'Wikipedia' && aiSim(aiNorm(p.title), T) >= 0.6) || web.pages.find(p => p.src === 'Wikipedia') || web.pages[0];
+  const text = web.pages.map(p => p.text).join(' ').slice(0, 4000), lower = text.toLowerCase();
+  const mo = {}; for (const k of Object.keys(AI_MOTION)) mo[k] = (lower.match(AI_MOTION[k]) || []).length;
+  const mk = Object.keys(mo).sort((a, b) => mo[b] - mo[a])[0], mScore = mo[mk];
+  const cats = Object.entries(AI_CATS).map(([k, c]) => [k, (c.re.test(lower) ? 1 : 0) + (lower.split(aiNormKeep(c.label).split(/[ /]+/)[0]).length - 1) * 0.5 + (c.re2 && c.re2.test(lower) ? 1 : 0)]).sort((a, b) => b[1] - a[1]);
+  const first = text.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
+  let type = as || null;
+  if (!type) type = mScore >= 3 && (!cats[0] || cats[0][1] < 2) ? 'part' : (cats[0] && cats[0][1] >= 1.5 ? 'object' : (mScore >= 2 ? 'part' : 'object'));
+  const e = { id: aiSlug(term), term: aiNormKeep(term), label: (best && best.title) || term.replace(/\b\w/g, c => c.toUpperCase()), type, info: first.slice(0, 380), url: best && best.url, src: [...new Set(web.pages.map(p => p.src))], alias: [] };
+  if (best && aiNorm(best.title) !== T) e.alias.push(best.title);
+  if (type === 'part') {
+    e.kind = mScore >= 1 ? mk : 'spin';
+    e.disc = e.kind === 'spin' && /wheel|disc|circular|round|blade|propel|gear|fan|rotor|turbine|pulley|tyre|tire/.test(lower);
+    e.hinge = /door|gate|hatch/.test(lower) ? 'door' : 'long';
+    e.fn = e.kind === 'spin' ? 'Turns around an axis (learned from the web).' : e.kind === 'hinge' ? 'Swings open and shut on a hinge (learned from the web).' : 'Slides in and out along a line (learned from the web).';
+    e.how = e.kind === 'spin' ? 'spins' : e.kind === 'hinge' ? 'swings on a hinge' : 'slides';
+  } else { if (cats[0] && cats[0][1] >= 1) e.cat = cats[0][0]; e.how = e.cat ? 'is a kind of ' + AI_CATS[e.cat].label.toLowerCase() : 'is a new kind of object'; }
+  return e;
+}
+async function aiLearnTerm(term, opt) {
+  term = String(term || '').trim().slice(0, 60); if (!term) return null; opt = opt || {};
+  AI.learnBusy = true; aiTeachStatus('<span class="aiw">Looking up “' + aiEsc(term) + '” on Wikipedia, Wiktionary and Wikidata…</span>');
+  let web; try { web = await aiWeb(term); } catch (e) { web = { pages: [], notes: [String(e.message || e)], reachable: false }; }
+  AI.learnBusy = false;
+  if (!web.pages.length) { AI.lastLearn = { term, fail: true, reachable: web.reachable, notes: web.notes }; aiTeachStatus(); return null; }
+  const e = aiUnderstand(term, web, opt.as); e.srcNotes = web.notes;
+  return aiLearnSave(e);
+}
+function aiLearnSave(e) {
+  const L = aiLearnedGet().filter(x => x.id !== e.id); L.unshift(e); aiLearnedSet(L.slice(0, 60)); aiLearnLoad();
+  const out = { entry: e }; if (e.type === 'part') out.partT = 'L_' + e.id; else out.catKey = e.cat || 'L_' + e.id;
+  AI.lastLearn = { term: e.term, entry: e };
+  const was = AI.sim.playing; if (AI.deep && currentModel) { aiResetPose(); try { aiAnalyze(); } catch (er) { logErr('aiAnalyze', er); } if (was) AI.sim.playing = true; }
+  aiRender(); return out;
+}
+function aiTeachStatus(html) { const o = $('aiLout'); if (o) { if (html != null) o.innerHTML = html; else o.innerHTML = aiLearnResultHTML(); } }
+function aiLearnResultHTML() {
+  const L = AI.lastLearn; if (!L) return '';
+  if (L.fail) return `<div class="aic"><b>Could not look up “${aiEsc(L.term)}”</b><p>${L.reachable ? 'Nothing useful came back for that word.' : 'The internet looks unreachable from here' + (L.notes && L.notes[0] ? ' (' + aiEsc(L.notes[0]) + ')' : '') + '.'} Tell Libi what it is instead:</p><div class="aip-row"><button data-m="spin">⟳ It spins</button><button data-m="hinge">↪ It swings open</button><button data-m="slide">↔ It slides</button><button data-m="object">A whole object</button></div></div>`;
+  const e = L.entry; if (!e) return '';
+  const links = (e.url ? `<a href="${aiEsc(e.url)}" target="_blank" rel="noopener noreferrer">${aiEsc((e.src || [])[0] || 'source')}</a>` : aiEsc((e.src || []).join(', ')));
+  return `<div class="aic"><b>Learned: ${aiEsc(e.label)}</b> <em>${aiEsc(e.how || '')}</em><p>${aiEsc(e.info)}</p><p class="hint">Sources: ${links}${e.src && e.src.length > 1 ? ' + ' + aiEsc(e.src.slice(1).join(', ')) : ''}. Not right? <a href="#" data-m="swap">Change what it is</a></p></div>`;
+}
+function aiLearnManual(term, how) {
+  const T = aiNormKeep(term), id = aiSlug(term), label = T.replace(/\b\w/g, c => c.toUpperCase());
+  const e = how === 'object' ? { id, term: T, label, type: 'object', info: 'Taught by you: ' + label + '.', src: ['you'], alias: [], how: 'is a new kind of object' }
+    : { id, term: T, label, type: 'part', kind: how, disc: how === 'spin', hinge: 'long', info: 'Taught by you: ' + label + ' ' + (how === 'spin' ? 'spins.' : how === 'hinge' ? 'swings open on a hinge.' : 'slides in and out.'), fn: 'Taught by you.', src: ['you'], alias: [], how: how === 'spin' ? 'spins' : how === 'hinge' ? 'swings on a hinge' : 'slides' };
+  aiLearnSave(e);
+}
+function aiTeachMount(box) {
+  const L = aiLearnedGet();
+  const d = document.createElement('div'); d.id = 'aiTeach';
+  d.innerHTML = `<h3>Teach Libi</h3><p class="hint">Tell Libi a word it doesn’t know — a part (“ceiling fan”, “trapdoor”) or a whole thing (“excavator”). It looks it up, works out how it moves, and remembers.</p>
+    <div class="aip-fb"><input id="aiLq" placeholder="e.g. excavator bucket, trapdoor…" maxlength="60" autocomplete="off"><button id="aiLgo">Look up</button></div>
+    <div id="aiLout">${aiLearnResultHTML()}</div>
+    ${L.length ? `<details class="grp" data-g="ailearn"><summary>Learned (${L.length})</summary>${L.map(x => `<div class="aiu"><span title="${aiEsc(x.info || '')}">${aiEsc(x.label)} · ${aiEsc(x.how || x.type)}</span><button data-rm="${aiEsc(x.id)}">Forget</button></div>`).join('')}</details>` : ''}`;
+  box.appendChild(d);
+  const go = () => { const v = d.querySelector('#aiLq').value; if (!v.trim() || AI.learnBusy) return; aiLearnTerm(v).then(r => { if (!r) aiTeachStatus(); }); };
+  d.querySelector('#aiLgo').onclick = go; d.querySelector('#aiLq').onkeydown = e => { if (e.key === 'Enter') go(); };
+  d.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { aiLearnedSet(aiLearnedGet().filter(x => x.id !== b.dataset.rm)); aiLearnLoad(); if (AI.deep) { aiResetPose(); aiAnalyze(); } aiRender(); });
+  d.querySelectorAll('#aiLout [data-m]').forEach(b => b.onclick = ev => { ev.preventDefault(); const L2 = AI.lastLearn; if (!L2) return; const m = b.dataset.m;
+    if (m === 'swap') { const e = L2.entry; const how = e.type === 'part' ? (e.kind === 'spin' ? 'hinge' : e.kind === 'hinge' ? 'slide' : 'object') : 'spin'; aiLearnManual(e.term, how); } else aiLearnManual(L2.term, m); });
+}
+
 /* ---- window to ask the person a question ---- */
 function aiModal(o) {
   let m = $('aiModal'); if (!m) { m = document.createElement('div'); m.id = 'aiModal'; document.body.appendChild(m); }
@@ -5762,18 +5901,11 @@ function aiModal(o) {
   if (inp) { inp.onkeydown = e => { if (e.key === 'Enter') { const d = o.buttons.find(b => b.needInput); if (d && inp.value.trim()) { close(); d.fn(inp.value.trim()); } } }; setTimeout(() => inp.focus(), 150); }
   return close;
 }
-function aiAskPurpose() {
-  aiModal({ icon: '📦', title: 'What will you use this model for?', text: `<b>${aiEsc((currentAsset && currentAsset.name) || 'This model')}</b> is open. Pick one — you can change it later in the Simulation section.`,
-    buttons: [
-      { label: 'Storage', sub: 'Just keep it in my library. Libi AI stays off.', fn: () => { aiPurposeSet(aiId(), 'store'); AI.deep = false; aiRender(); } },
-      { label: 'Dive deeper', sub: 'Let Libi AI understand it, explore its parts and make simple animations.', cls: 'pri', fn: () => { aiPurposeSet(aiId(), 'deep'); aiStartDeep(); } },
-    ] });
-}
 function aiAskCategory(retry) {
   aiModal({ icon: '🤔', title: retry ? 'I still don’t know that one' : 'What is this model?', text: retry ? 'Pick the closest kind from the list or describe it in a word or two. I’ll still look for common moving parts like wheels, doors and rotors.' : 'I couldn’t work out what this is from its shape and part names. Tell me and I’ll look for the right parts.',
     input: 'e.g. helicopter, car, desk, windmill…',
     chips: Object.entries(AI_CATS).slice(0, 12).map(([k, c]) => ({ label: c.label, fn: () => aiSetCategory(k) })),
-    buttons: [{ label: 'Tell Libi', cls: 'pri', needInput: true, fn: v => { const t = aiNormKeep(v); const k = Object.keys(AI_CATS).find(c => AI_CATS[c].re.test(t) || t.includes(c) || aiNormKeep(AI_CATS[c].label).includes(t)); if (k) aiSetCategory(k); else { AI.data.cat = null; AI.data.free = v; aiSaveData(); aiRender(); aiAskCategory(true); } } }, { label: 'Skip', sub: 'Look for parts anyway', fn: () => { AI.data.skipped = true; aiSaveData(); aiRender(); } }] });
+    buttons: [{ label: 'Tell Libi', cls: 'pri', needInput: true, fn: v => { const t = aiNormKeep(v); const k = Object.keys(AI_CATS).find(c => AI_CATS[c].re.test(t) || t.includes(c) || aiNormKeep(AI_CATS[c].label).includes(t)); if (k) aiSetCategory(k); else { toast('Looking up “' + v + '”…', 'info', 2500); aiLearnTerm(v, { as: 'object' }).then(r => { if (r && r.catKey) aiSetCategory(r.catKey); else { AI.data.cat = null; AI.data.free = v; aiSaveData(); aiRender(); aiAskCategory(true); } }); } } }, { label: 'Skip', sub: 'Look for parts anyway', fn: () => { AI.data.skipped = true; aiSaveData(); aiRender(); } }] });
 }
 function aiSetCategory(k) { aiResetPose(); AI.data.cat = k; AI.data.params = {}; aiSaveData(); aiStartDeep(true); }
 
@@ -5782,17 +5914,16 @@ function aiStartDeep(afterCat) {
   AI.deep = true; aiResetPose(); aiDriveReset(); AI.sim.fwd = null; AI.sim.playing = false; AI.data = AI.data || aiLoadData();
   try { aiAnalyze(); } catch (e) { logErr('aiAnalyze', e); toast('Libi AI could not analyse this model: ' + e.message); }
   aiRender();
-  if (!AI.cat && !AI.data.skipped && !afterCat) setTimeout(() => aiAskCategory(false), 350);
-  else if (!AI.cat && !afterCat) { /* skipped: stay quiet */ }
+  /* no pop-up: if Libi is unsure it says so in the panel and you can tell it */
 }
 function aiAfterShow() {
   { const D = AI.sim.drive; D.off.set(0, 0, 0); D.on = false; D.cell = 0; if (grid && D.g0) grid.position.copy(D.g0); D.g0 = null; AI.sim.fwd = null; }
   aiResetPose(); AI.parts = []; AI.unknown = []; AI.cat = null; AI.data = null; AI.sim.playing = false; AI.tour = null; aiHidePop(); aiTourUI();
+  aiLearnLoad();
   const pur = aiPurposeGet()[aiId()];
   AI.deep = pur === 'deep';
   AI.data = aiLoadData();
   if (AI.deep) aiStartDeep(); else aiRender();
-  if (!pur) setTimeout(() => { if (currentView === 'viewer' && currentModel && !aiPurposeGet()[aiId()]) aiAskPurpose(); }, 900);
 }
 const AI_ICON = { spin: '⟳', hinge: '↪', slide: '↔' };
 function aiKindText(P) { return P.kind === 'spin' ? `Spin · ${Math.round(P.rpm)} rpm · around ${P.axis.toUpperCase()}` : P.kind === 'hinge' ? `Swing · ${Math.round(P.angle)}° · hinge axis ${P.axis.toUpperCase()}` : `Slide · ${Math.round(P.dist * 100)}% · along ${P.axis.toUpperCase()}`; }
@@ -5810,15 +5941,13 @@ function aiCardHTML(p, i) {
 }
 function aiRender() {
   const box = $('aiBody'); if (!box) return;
+  const mst = $('aiMaster'); if (mst) mst.hidden = !currentModel;
   if (!currentModel) { box.innerHTML = '<p class="hint">Open a model first.</p>'; return; }
-  const pur = aiPurposeGet()[aiId()];
-  if (!AI.deep) {
-    box.innerHTML = `<div class="aic"><div class="aic-ic">${pur === 'store' ? '📦' : '✨'}</div><b>${pur === 'store' ? 'Storage mode' : 'Libi AI'}</b><p>${pur === 'store' ? 'This model is just being stored, so Libi AI is off.' : 'Libi AI can recognise this model, explore its parts and make simple animations.'}</p><button class="btn primary" id="aiGo">Dive deeper</button></div>`;
-    $('aiGo').onclick = () => { aiPurposeSet(aiId(), 'deep'); aiStartDeep(); }; return;
-  }
+  const onSw = $('aiOn'); if (onSw) onSw.checked = !!AI.deep;
+  if (!AI.deep) { box.innerHTML = '<p class="hint">Libi AI is off, so nothing is analysed or animated. Turn it on above whenever you want it.</p>'; return; }
   const catTxt = AI.cat ? `<b>${aiEsc(AI_CATS[AI.cat].label)}</b> <em>${AI.catSrc === 'you' ? 'told by you' : Math.round(AI.conf * 100) + '% sure'}</em>` : '<b>Not sure yet</b>';
   const catInfo = AI.cat ? `<p>${aiEsc(AI_CATS[AI.cat].info)}</p>` : '<p>Tell Libi what this is and it will look for the right parts.</p>';
-  box.innerHTML = `<div class="aic"><div class="aic-h"><span>Libi sees</span>${catTxt}</div>${catInfo}<div class="aic-btns"><button class="btn" id="aiWrong">${AI.cat ? 'Not right?' : 'Tell Libi'}</button><button class="btn" id="aiStore">Switch to storage</button></div></div>
+  box.innerHTML = `<div class="aic"><div class="aic-h"><span>Libi sees</span>${catTxt}</div>${catInfo}<div class="aic-btns"><button class="btn" id="aiWrong">${AI.cat ? 'Not right?' : 'Tell Libi'}</button></div></div>
     <h3>Simulation</h3>
     ${AI.parts.length ? `<div class="aip-bar"><button class="btn primary" id="aiPlayAll">${AI.sim.playing ? 'Pause all' : 'Play all'}</button><button class="btn" id="aiRst">Reset</button><button class="btn" id="aiTour">Explore parts</button></div>
     <div class="row lgrow"><label>Speed</label><input type="range" id="aiMul" min="0.25" max="3" step="0.05" value="${AI.sim.mul}"><span class="lgv" id="aiMulV">${AI.sim.mul}×</span></div>
@@ -5828,7 +5957,7 @@ function aiRender() {
     : `<p class="hint">I could not find parts that can be animated${AI.cat ? '' : ' yet'}. Label a mesh below and I’ll animate it.</p><div class="aip-bar"><button class="btn" id="aiTour">Explore meshes</button></div>`}
     ${AI.unknown.length ? `<details class="grp" data-g="aiunk"><summary>Unrecognised meshes (${AI.unknown.length})</summary><p class="hint">What is each one? Type a part name (wheel, door, propeller, drawer, lid…).</p><div id="aiUnk">${AI.unknown.slice(0, 20).map((n, i) => `<div class="aiu" data-i="${i}"><span title="${aiEsc(n.name)}">${aiEsc(n.name || '(unnamed mesh)')}</span><input placeholder="What is it?" maxlength="40"><button>Set</button></div>`).join('')}</div></details>` : ''}`;
   $('aiWrong').onclick = () => aiAskCategory(false);
-  $('aiStore').onclick = () => { aiResetPose(); aiPurposeSet(aiId(), 'store'); AI.deep = false; AI.parts = []; aiRender(); };
+  aiTeachMount(box);
   const pa = $('aiPlayAll'); if (pa) pa.onclick = () => aiSetPlaying(!AI.sim.playing);
   if ($('aiRst')) $('aiRst').onclick = () => { AI.sim.playing = false; aiResetPose(); aiDriveReset(); aiSyncPlay(); };
   if ($('aiDrive')) $('aiDrive').onchange = e => { AI.sim.drive.on = e.target.checked; if (AI.sim.drive.on) { if (!AI.sim.playing) aiSetPlaying(true); } else AI.parts.forEach(q => { q.drv = false; }); };
@@ -5840,7 +5969,7 @@ function aiRender() {
 }
 function aiLabelNode(n, text) {
   const t = aiNorm(text); const def = AI_PARTS.find(p => p.re.test(t)) || AI_PARTS.find(p => t.includes(p.t) || aiNorm(p.label).includes(t));
-  if (!def) { toast('I do not know a moving part called “' + text + '” yet. Try: wheel, door, rotor, propeller, lid, drawer, gear, fan, hood, piston.', 'info', 5000); return; }
+  if (!def) { toast('Never heard of “' + text + '” — looking it up…', 'info', 3000); aiLearnTerm(text, { as: 'part' }).then(r => { const d2 = r && r.partT && aiPartDef(r.partT); if (d2) aiLabelNode(n, text); else toast('I could not work out what “' + text + '” does. Teach it by hand in the Teach Libi box.', 'info', 5000); }); return; }
   AI.data.types[aiNodeKey(n)] = def.t; aiSaveData(); const was = AI.sim.playing; aiResetPose(); aiAnalyze(); aiRender(); toast('Got it — ' + n.name + ' is a ' + def.label.toLowerCase() + '.', 'ok', 2800); if (was) aiSetPlaying(true);
 }
 function aiRefreshCard(p) {

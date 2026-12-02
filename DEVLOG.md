@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v8.6 — Libi AI: on/off switch, no pop-ups, learns from the web
+- Simulation section has a Libi AI switch (like Custom lighting). Off by default; the "Storage / Dive deeper" and "What is this model?" pop-ups no longer appear on entry. If Libi is unsure it says so in the panel.
+- Wider part vocabulary: synonyms in several languages, plus typo-tolerant matching ("whel", "propellor").
+- Teach Libi box: look up an unknown word on Wikipedia, Wiktionary and Wikidata, read what it is and how it moves (spins / swings / slides / whole object), remember it on this device, and use it when matching mesh names. Unknown mesh labels trigger a lookup too. If offline, teach it by hand with one tap. Learned items can be forgotten.
+- CSP connect-src allows those three hosts.
+
 ## v8.5 — Editable dependency viewer (Unreal-style texture slots)
 - Material nodes now show all 8 slots (Base Color, Normal, Roughness, Metallic, AO, Emissive, Opacity, Height); empty slots are dimmed.
 - Drag a texture pin onto a slot to link; drag a slot pin to another slot to move; drag it off to empty canvas to unlink.

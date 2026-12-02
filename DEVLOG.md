@@ -2,6 +2,13 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v8.3 — Whole-model import, nothing skipped, full packed-map codes
+- Smart import no longer locks to one material: sets are matched by name, anything unmatched goes to the whole model, and an "Apply to" switch applies every map to all materials at once. Dropping on a row no longer forces one target.
+- No Skip: every imported map is applied. Duplicate slots (2k/4k, variants) are all applied with the largest last.
+- Single-letter / short codes: A D C BC Alb, N NRM, R RGH G (gloss), M MT MET, AO O, E EM EMI, H DSP B, S SPC, OP ALP T, SSS SC, TR TH, CRV CV, ID.
+- Channel-packed maps: ORM, ARM, RMA, MRA, RME (split into rough/metal + emissive), Unity MASK, MR, BC_A (colour + alpha), N_H (normal + height-alpha). RMA/MRA/MASK are re-packed to ORM channel order.
+- Specular, SSS, translucency, thickness, curvature, material ID and sheen are stored with the material (shown as "not rendered") since the viewer cannot display them yet; they can be removed like other maps.
+
 ## v8.2 — Fuzzy texture matching + short-form map names
 - Material matching now accepts any similar word: shared, prefix, contained or one-typo-apart (`I_Plastic_AO` -> `plastic`, `ped_Albedo` -> `Pedestal`, `BlueMetal` -> `Blue metal`); stray letters like `I_`/`T_` are ignored; threshold lowered, best match wins.
 - Corrupt images now give a readable error.

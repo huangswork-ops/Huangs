@@ -686,6 +686,20 @@ html[data-lay=compact] .sbchip,html[data-lay=phone] .sbchip{padding:3px 8px 3px 
 html[data-lay=compact] .sbchip svg,html[data-lay=phone] .sbchip svg{width:15px;height:15px}
 html[data-lay=compact] .sbchip b,html[data-lay=phone] .sbchip b{font-size:12.5px}
 html[data-lay=compact] .sbchip span,html[data-lay=phone] .sbchip span{font-size:8.5px}
+
+/* ===================== v4.3: icon tabs, compact model info ===================== */
+.tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.tabs button svg{width:18px;height:18px;flex:none}
+.tabs button:not(.on) span{display:none}.tabs button:not(.on){padding-left:12px;padding-right:12px}
+.tabs button.on span{font-size:12.5px}
+.stgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stname{grid-column:1/-1;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stc{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:9px;padding:5px 8px;min-width:0}
+.stc span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+.stc b{display:block;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lpanel .grp>summary{font-weight:600}
+html[data-lay=phone] .panel{max-height:min(42vh,380px)}
+@media (max-width:900px){html[data-lay=compact] .topbar .btn .lbl{display:none}}
 </style>
 </head>
 <body class="in-lib">
@@ -740,7 +754,7 @@ html[data-lay=compact] .sbchip span,html[data-lay=phone] .sbchip span{font-size:
   <button class="btn" id="fsBtn" title="Fullscreen" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
   </button>
-  <button class="btn" id="toolsBtn" title="Tools: measure, pins, compare, scale reference">
+  <button class="btn" id="toolsBtn" title="Display, tools and notes">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
     <span class="lbl">Tools</span>
   </button>
@@ -779,35 +793,7 @@ html[data-lay=compact] .sbchip span,html[data-lay=phone] .sbchip span{font-size:
 <button class="phandle lhandle" id="lhandle" title="Show / hide tools" aria-label="Show or hide tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <aside class="panel lpanel hidden" id="lpanel">
   <div class="grip" id="lgrip"></div>
-  <h3 class="ptitle">Tools</h3>
-    <div class="row"><label for="refSel">Scale reference</label>
-      <select id="refSel"><option value="">None</option><option value="person">Person · 175 cm</option><option value="door">Door · 200 cm</option><option value="car">Car · 4.5 m</option><option value="mug">Mug · 10 cm</option></select></div>
-    <div class="row"><label for="cmpSel">Compare with</label><select id="cmpSel"><option value="">None</option></select></div>
-    <div id="cmpBox"></div>
-    <div class="presets"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button></div>
-    <div class="isub" id="toolHint" style="margin:6px 0"></div>
-    <div id="measList"></div>
-    <h3 style="margin-top:12px" id="pinHead">Pins</h3>
-    <div id="pinList"></div>
-    <h3 class="ptitle nhead">Notes</h3>
-  <p class="hint" id="notesNone" style="margin-top:6px">Open an asset from the library to write notes about it.</p>
-  <div id="notesBody" hidden>
-      <div class="rtb" id="rtb"></div>
-      <div class="rte" id="notesEd" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Write notes about this asset — headings, lists, colours and links are supported."></div>
-      <p class="hint" id="notesHint" style="margin-top:6px"></p>
-      <p class="hint" style="margin-top:2px">Saved automatically with this asset on this device. Ctrl/Cmd-click a link to open it.</p>
-  </div>
-</aside>
-<div class="rz" id="rzR" hidden title="Drag to resize · double-click to reset"></div><div class="rz rzl" id="rzL" hidden title="Drag to resize · double-click to reset"></div>
-<button class="phandle" id="phandle" title="Show / hide panel" aria-label="Show or hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-<aside class="panel lpanel hidden" id="lgPanel"><div class="grip"></div><h3 class="ptitle">Lights</h3><div id="lgDockHost"></div></aside>
-<aside class="panel hidden" id="panel">
-  <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="light">Lighting</button><button data-tab="info">Info</button></div>
-  <div class="tab on" id="tab-view">
-  <h3>Model</h3>
-  <dl class="stats" id="stats"><dt>—</dt><dd>Nothing loaded</dd></dl>
-  <div class="tstrip" id="tstrip"></div>
+  <h3 class="ptitle">Workspace</h3>
   <details class="grp" data-g="display" open><summary>Display</summary>
     <div class="row"><label for="preset">Render mode</label>
       <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option></select></div>
@@ -819,7 +805,36 @@ html[data-lay=compact] .sbchip span,html[data-lay=phone] .sbchip span{font-size:
     <div class="row"><label>Background</label>
       <div id="bgSw"></div></div>
   </details>
-    <div id="animBox" hidden>
+  <h3>Tools</h3>
+    <div class="row"><label for="refSel">Scale reference</label>
+      <select id="refSel"><option value="">None</option><option value="person">Person · 175 cm</option><option value="door">Door · 200 cm</option><option value="car">Car · 4.5 m</option><option value="mug">Mug · 10 cm</option></select></div>
+    <div class="row"><label for="cmpSel">Compare with</label><select id="cmpSel"><option value="">None</option></select></div>
+    <div id="cmpBox"></div>
+    <div class="presets"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button></div>
+    <div class="isub" id="toolHint" style="margin:6px 0"></div>
+    <div id="measList"></div>
+    <h3 style="margin-top:12px" id="pinHead">Pins</h3>
+    <div id="pinList"></div>
+    <h3 class="ptitle nhead">Notes</h3>
+  <p class="hint" id="notesNone" style="margin-top:6px">Open an asset to add notes.</p>
+  <div id="notesBody" hidden>
+      <div class="rtb" id="rtb"></div>
+      <div class="rte" id="notesEd" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Write notes about this asset — headings, lists, colours and links are supported."></div>
+      <p class="hint" id="notesHint" style="margin-top:6px"></p>
+      <p class="hint" style="margin-top:2px">Auto-saved with this asset.</p>
+  </div>
+</aside>
+<div class="rz" id="rzR" hidden title="Drag to resize · double-click to reset"></div><div class="rz rzl" id="rzL" hidden title="Drag to resize · double-click to reset"></div>
+<button class="phandle" id="phandle" title="Show / hide panel" aria-label="Show or hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+<aside class="panel lpanel hidden" id="lgPanel"><div class="grip"></div><h3 class="ptitle">Lights</h3><div id="lgDockHost"></div></aside>
+<aside class="panel hidden" id="panel">
+  <div class="grip" id="grip"></div>
+  <div class="tabs"><button class="on" data-tab="view" title="View" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span></button><button data-tab="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span></button><button data-tab="mat" title="Materials" aria-label="Materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Materials</span></button><button data-tab="light" title="Lighting" aria-label="Lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Lighting</span></button><button data-tab="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span></button></div>
+  <div class="tab on" id="tab-view">
+  <h3>Model</h3>
+  <div class="stgrid" id="stats"><p class="hint" style="grid-column:1/-1">Nothing loaded</p></div>
+  <div class="tstrip" id="tstrip"></div>
+      <div id="animBox" hidden>
     <h3>Animation</h3>
     <div class="row"><select id="clip" style="max-width:100%;flex:1"></select>
       <button class="btn" id="playBtn" style="min-height:36px;padding:6px 12px">Pause</button></div>
@@ -834,10 +849,7 @@ html[data-lay=compact] .sbchip span,html[data-lay=phone] .sbchip span{font-size:
     <div class="row"><button class="btn primary" id="shotBtn" style="flex:1;justify-content:center">Save PNG</button></div>
   </details>
   <details class="grp" data-g="help"><summary>Help &amp; shortcuts</summary>
-    <p class="hint"><b>Formats:</b> GLB/glTF, OBJ(+MTL), STL, PLY, FBX, DAE, 3MF.<br>
-    For glTF/OBJ with separate textures or .bin files, select or drop all files together.<br>
-    <b>Touch:</b> 1 finger rotate · 2 fingers pan/zoom · double‑tap to refit.<br>
-    <b>Mouse:</b> left or right drag rotate · middle drag pan · wheel zoom. Keys: F fit, W wireframe, G grid, Space spin.</p>
+    <p class="hint"><b>GLB, glTF, OBJ, STL, PLY, FBX, DAE, 3MF.</b> Drop textures with the model.<br>Touch: 1 finger rotate · 2 pan/zoom · double-tap fit.<br>Keys: F fit · W wire · G grid · Space spin.</p>
   </details>
   </div>
   <div class="tab" id="tab-scene">
@@ -847,27 +859,27 @@ html[data-lay=compact] .sbchip span,html[data-lay=phone] .sbchip span{font-size:
     <div class="presets"><button class="btn" id="scnExp">Expand all</button><button class="btn" id="scnCol">Collapse all</button></div>
     <h3>Selected</h3>
     <dl class="stats" id="scnInfo"></dl>
-    <p class="hint">Tap a row to highlight it and fly the camera to it; tap it again to clear. The eye hides a part, the ring isolates it (everything else is hidden until you exit isolate or use Show all). Hiding only affects the view — thumbnails and saved data are unchanged.</p>
+    <p class="hint">Tap to focus · eye hides · ring isolates.</p>
   </div>
   <div class="tab" id="tab-mat">
     <h3 id="matHead">Materials</h3>
     <div class="presets"><button class="btn" id="matMulti">Multi-select</button><button class="btn" id="matAll">Select all</button><button class="btn" id="matNone" disabled>Clear</button><button class="btn" id="matGraph" disabled title="Open the dependency viewer for the selected materials (or double-click a material)">Graph</button></div>
     <div class="isub" id="matSelInfo" style="margin:6px 0 8px"></div>
     <div class="ilist" id="matList"></div>
-    <p class="hint">Select a material to highlight every mesh that uses it. <b>Ctrl/Cmd-click</b> adds or removes one, <b>Shift-click</b> selects everything from the last click (on touch, switch on Multi-select). <b>Double-click</b> a material (or the selected ones) to see how its textures link to it. <b>Import material</b> applies to all selected materials.</p>
+    <p class="hint">Tap to select · Ctrl/Shift multi-select · double-tap for dependencies.</p>
     <details class="texsec" id="texSec">
       <summary><span id="texHead">Textures</span></summary>
       <div class="chipbar" id="texFilter"></div>
       <div class="ilist" id="texList"></div>
-      <p class="hint">Use <b>Import textures</b> (bottom right) to add PNG/JPG/WebP maps — they are saved with the asset and applied to the chosen material. Tap a texture for a large preview with R / G / B / A channel views.</p>
+      <p class="hint">Import textures below, then tap one to preview.</p>
     </details>
   </div>
   <div class="tab" id="tab-light">
     <h3>Lighting</h3>
-    <p class="hint" id="lgNone">Open a model to set up lighting.</p>
+    <p class="hint" id="lgNone">Open a model first.</p>
     <div id="lgMaster">
       <div class="row"><label for="lgOn">Custom lighting</label><span class="sw2"><input type="checkbox" id="lgOn"><i></i></span></div>
-      <p class="hint" style="margin:2px 0 8px">Replaces the default studio light with your own lights. Saved with this asset and used in screenshots.</p>
+      <p class="hint" style="margin:2px 0 8px">Replaces the studio light.</p>
     </div>
     <div id="lgBody" hidden>
       <div class="row"><label for="lgPreset">Presets</label><select id="lgPreset"></select></div>
@@ -883,7 +895,7 @@ html[data-lay=compact] .sbchip span,html[data-lay=phone] .sbchip span{font-size:
         <div class="row lgrow"><label for="lgRotZ">Roll</label><input type="range" id="lgRotZ" min="-180" max="180" step="1" value="0"><span class="lgv" id="lgRotZV">0°</span></div>
         <div class="presets"><button class="btn" id="lgRotBtn" title="Show rotation rings in the viewport and drag them (E)">Rotate in view (E)</button><button class="btn" id="lgRotReset">Reset rotation</button></div>
         <div id="lgEdit"></div>
-        <p class="hint" id="lgKeys"><b>Del</b> delete · <b>Ctrl/Cmd+D</b> duplicate · <b>H</b> hide / show · <b>Arrows</b> aim (Shift bigger, Alt finer) · <b>PgUp/PgDn</b> distance · <b>E</b> rotate whole rig · <b>Tab</b> next light · <b>Esc</b> deselect · <b>Ctrl/Cmd+Z</b> undo</p>
+        <p class="hint" id="lgKeys"><b>Del</b> delete · <b>Ctrl+D</b> copy · <b>H</b> hide · <b>Arrows</b> aim · <b>E</b> rotate rig · <b>Esc</b> off</p>
       </div></div>
     </div>
     <div id="lgComp" hidden>
@@ -909,12 +921,12 @@ html[data-lay=compact] .sbchip span,html[data-lay=phone] .sbchip span{font-size:
       <div class="row"><label for="ttQ">Quality</label><select id="ttQ"><option value="8">Standard</option><option value="16">High</option></select></div>
       <div class="row"><label>Hide helpers</label><span class="sw2"><input type="checkbox" id="ttClean" checked><i></i></span></div>
       <div class="presets"><button class="btn primary" id="ttBtn">Record turntable (WebM)</button><button class="btn" id="ttCancel" hidden>Cancel</button></div>
-      <p class="hint" id="ttNote">Records the 3D view exactly as it is now: size, render mode and lights. Helpers (markers, grid, measurements) are hidden while recording.</p>
-      <p class="hint">Environment lighting (HDRI) is not included yet. Ground shadows show in Studio and Textured modes. Metallic surfaces look dark without reflections: raise Ambient reflections a little.</p>
+      <p class="hint" id="ttNote">Records the current view.</p>
+      <p class="hint">Metals look dark without reflections: raise Ambient reflections.</p>
     </div>
   </div>
   <div class="tab" id="tab-info">
-    <p class="hint" id="infoNone" style="margin-top:6px">Open an asset from the library to see its details, tags and notes.</p>
+    <p class="hint" id="infoNone" style="margin-top:6px">Open an asset to see details.</p>
     <div id="infoBody" hidden>
       <h3>Overview</h3>
       <div id="infoThumbs"></div>
@@ -1490,14 +1502,14 @@ function renderStats() {
   const disp = dispUnit;
   const dim = v => `${fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp])} ${disp}`;
   const rows = [
-    ['File', name], ['File size', bytes ? fmtBytes(bytes) : 'built-in'],
-    ['Meshes', fmtN(st.meshes)], ['Faces', fmtN(faceN(st.tris))], ['Vertices', fmtN(st.verts)],
-    ['Materials', fmtN(st.mats.size)], ['Textures', fmtN(st.texs.size)],
-    ['Width (X)', dim(size.x)], ['Height (Y)', dim(size.y)], ['Depth (Z)', dim(size.z)],
+    ['Meshes', fmtN(st.meshes)], ['Faces', fmtN(faceN(st.tris))], ['Verts', fmtN(st.verts)],
+    ['Materials', fmtN(st.mats.size)], ['Textures', fmtN(st.texs.size)], ['Size', bytes ? fmtBytes(bytes) : 'built-in'],
+    ['Width', dim(size.x)], ['Height', dim(size.y)], ['Depth', dim(size.z)],
   ];
+  const nm = document.createElement('div'); nm.className = 'stname'; nm.textContent = name; nm.title = name; dl.append(nm);
   rows.forEach(([k, v]) => {
-    const dt = document.createElement('dt'); dt.textContent = k;
-    const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd);
+    const c = document.createElement('div'); c.className = 'stc';
+    const l = document.createElement('span'); l.textContent = k; const b = document.createElement('b'); b.textContent = v; c.append(l, b); dl.append(c);
   });
 }
 function renderThumbStrip(asset) {

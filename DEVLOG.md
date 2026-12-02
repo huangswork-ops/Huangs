@@ -2,6 +2,13 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v4.3 — UI revamp
+- Triangle counts removed everywhere; faces = triangles / 2 (library, filters, health report, compare, scene tree).
+- New top-centre bar: Faces / Edges / Verts chips double as show-hide toggles; the sliders button opens the topology options (colours, thickness, crease, vertex size). Topology section removed from View.
+- Icon tabs (label only on the active tab), compact model-info grid, much shorter hints.
+- Display controls moved to the left panel (now Workspace: Display, Tools, Notes). Phone docks capped at 42% height. Topbar buttons are icon-only on small screens.
+- Diagnostics counter: 2 updates since last full run (v4.1).
+
 ## v4.2 — Edges on smooth models
 - Crease angle slider now goes down to 0 = "All" (every face edge). Smooth models (e.g. torus knot) have almost no sharp creases, so edges looked missing; a hint now appears when that happens.
 - Diagnostics counter: 1 update since last full run (v4.1).

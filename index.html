@@ -597,6 +597,63 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 @media (max-width:720px){#lgKeys{display:none}}
 #lgKeys{line-height:1.7}#lgKeys b{color:var(--text);font-weight:600}
 #lgRotBtn.on{border-color:var(--accent);background:rgba(110,168,255,.14)}
+
+/* ===================== v4.0: responsive layout (data-lay = desk | compact | phone) ===================== */
+/* shared: smaller controls on tablets and phones so the model stays the centre piece */
+html[data-lay=compact] .panel,html[data-lay=phone] .panel{font-size:12.5px}
+html[data-lay=compact] .btn,html[data-lay=phone] .btn{min-height:32px;padding:5px 10px;font-size:12.5px;border-radius:9px}
+html[data-lay=compact] .btn svg,html[data-lay=phone] .btn svg{width:16px;height:16px}
+html[data-lay=compact] .panel .row,html[data-lay=phone] .panel .row{margin:5px 0;min-height:26px;gap:8px}
+html[data-lay=compact] select,html[data-lay=phone] select{min-height:30px;padding:3px 6px;font-size:12.5px;max-width:130px}
+html[data-lay=compact] input[type=range],html[data-lay=phone] input[type=range]{width:110px;height:24px}
+html[data-lay=compact] .panel h3,html[data-lay=phone] .panel h3{margin:11px 0 5px}
+html[data-lay=compact] .tabs button,html[data-lay=phone] .tabs button{padding:6px 9px;font-size:12.5px}
+html[data-lay=compact] .tabs,html[data-lay=phone] .tabs{padding:5px 0 4px}
+html[data-lay=compact] .irow,html[data-lay=phone] .irow{padding:5px 7px;gap:8px}
+html[data-lay=compact] .views .btn,html[data-lay=phone] .views .btn{min-height:28px;font-size:12px;padding:4px}
+html[data-lay=compact] .sw2,html[data-lay=phone] .sw2{transform:scale(.88);transform-origin:right center}
+html[data-lay=compact] .topbar,html[data-lay=phone] .topbar{padding:6px 8px;gap:6px;padding-top:max(6px,env(safe-area-inset-top))}
+html[data-lay=compact] .title,html[data-lay=phone] .title{font-size:13px}
+html[data-lay=compact] .title small,html[data-lay=phone] .title small{font-size:10.5px}
+html[data-lay=compact] .camdock .btn,html[data-lay=phone] .camdock .btn{min-height:26px;padding:3px 8px;font-size:12px}
+html[data-lay=compact] .camdock,html[data-lay=phone] .camdock{padding:3px;border-radius:11px}
+html[data-lay=compact] .statbar>div,html[data-lay=phone] .statbar>div{padding:3px 10px;min-width:56px}
+html[data-lay=compact] .statbar b,html[data-lay=phone] .statbar b{font-size:12.5px}
+html[data-lay=compact] .statbar span,html[data-lay=phone] .statbar span{font-size:8.5px;letter-spacing:.6px}
+html[data-lay=compact] .statbar,html[data-lay=phone] .statbar{top:50px}
+html[data-lay=compact] .hint,html[data-lay=phone] .hint{font-size:11.5px;margin-top:10px}
+html[data-lay=compact] .pfoot .btn,html[data-lay=phone] .pfoot .btn{min-height:30px}
+/* compact: slim side panels that leave the middle of the screen free */
+html[data-lay=compact] .panel{top:48px;bottom:8px;right:8px;left:auto;width:var(--pw,250px);max-height:none;border-radius:12px;padding:2px 10px 10px;border:1px solid var(--line)}
+html[data-lay=compact] .panel.hidden{transform:translateX(calc(var(--pw,250px) + 40px))}
+html[data-lay=compact] .panel.lpanel{left:8px;right:auto;bottom:auto;width:var(--lw,210px);max-height:calc(100vh - 56px)}
+html[data-lay=compact] .panel.lpanel.hidden{transform:translateX(calc(-1 * (var(--lw,210px) + 40px)))}
+html[data-lay=compact] .grip{display:none}
+html[data-lay=compact] .phandle{display:grid;top:calc(50% + 20px);width:18px;height:48px}
+html[data-lay=compact] .phandle.open{right:calc(var(--pw,250px) + 8px)}
+html[data-lay=compact] .lhandle{display:grid}
+html[data-lay=compact] .lhandle.open{left:calc(var(--lw,210px) + 8px)}
+html[data-lay=compact] .rz{display:block!important;top:48px;bottom:8px;right:calc(var(--pw,250px) + 2px)}
+html[data-lay=compact] .rz.rzl{right:auto;left:calc(var(--lw,210px) + 2px);bottom:auto;height:var(--lh,300px)}
+html[data-lay=compact] .rz[hidden]{display:none!important}
+html[data-lay=compact] .btn .lbl{display:inline}
+html[data-lay=compact] .tabs{top:0}
+/* phone: both docks sit side by side along the bottom, each half width; one open = full width */
+html[data-lay=phone] .panel{top:auto;bottom:0;width:auto;max-height:min(46vh,400px);border-radius:14px 14px 0 0;padding:0 10px max(10px,env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:none}
+html[data-lay=phone] #panel{left:50%;right:0}
+html[data-lay=phone] #lpanel,html[data-lay=phone] #lgPanel{left:0;right:50%}
+html[data-lay=phone]:not(.rp-open) #lpanel,html[data-lay=phone]:not(.rp-open) #lgPanel{right:0}
+html[data-lay=phone]:not(.lp-open) #panel{left:0}
+html[data-lay=phone] .grip{margin:0 -10px;height:20px}
+html[data-lay=phone] .grip::after{top:7px;width:34px;height:4px;margin-left:-17px}
+html[data-lay=phone] .tabs{top:20px}
+html[data-lay=phone].lp-open.rp-open .panel .row{flex-wrap:wrap;row-gap:2px}
+html[data-lay=phone].lp-open.rp-open input[type=range]{flex:1 1 80px;width:auto;min-width:70px}
+html[data-lay=phone].lp-open.rp-open select{max-width:100%}
+html[data-lay=phone] .camdock{bottom:calc(var(--bh,0px) + max(8px,env(safe-area-inset-bottom)))}
+html[data-lay=phone] .phandle{top:26%;width:18px;height:46px}
+html[data-lay=phone] .empty{bottom:calc(var(--bh,0px) + 20px)}
+html[data-lay=phone] .lpanel .row,html[data-lay=phone] #lgPanel .row{flex-wrap:wrap}
 </style>
 </head>
 <body class="in-lib">
@@ -3840,33 +3897,48 @@ $('diagBtn').onclick = () => {
 
 /* ---------- panel, fullscreen, keys ---------- */
 const panel = $('panel');
-const lpanel = $('lpanel'), root = document.documentElement, isDesk = () => window.innerWidth > 720;
-const PW = { r: 310, l: 236 };
-try { const w = JSON.parse(localStorage.getItem('panel.w2') || 'null'); if (w) { PW.r = +w.r || 310; PW.l = +w.l || 236; } } catch {}
-const clampW = (v, side) => Math.max(side === 'l' ? 200 : 240, Math.min(side === 'l' ? 460 : 720, Math.min(v, window.innerWidth - 160)));
+const lpanel = $('lpanel'), root = document.documentElement;
+/* layout modes: desk = side panels, compact = slimmer side panels (tablets, landscape phones), phone = two docks along the bottom, side by side */
+const layMode = () => { const w = window.innerWidth, hh = window.innerHeight; return (w <= 720 && hh > w * 0.9) ? 'phone' : (w < 1000 || hh < 560) ? 'compact' : 'desk'; };
+root.dataset.lay = layMode();
+const isDesk = () => root.dataset.lay !== 'phone';            // true when the panels are side panels (not bottom docks)
+const PWD = () => ({ desk: [310, 236], compact: [Math.round(Math.min(250, window.innerWidth * 0.3)), Math.round(Math.min(210, window.innerWidth * 0.26))], phone: [0, 0] }[root.dataset.lay] || [310, 236]);
+const PW = { r: PWD()[0], l: PWD()[1] };
+let userW = false;
+try { const w = JSON.parse(localStorage.getItem('panel.w2') || 'null'); if (w && root.dataset.lay === 'desk') { PW.r = +w.r || PW.r; PW.l = +w.l || PW.l; userW = true; } } catch {}
+const clampW = (v, side) => root.dataset.lay === 'compact' ? Math.max(side === 'l' ? 160 : 190, Math.min(side === 'l' ? 300 : 340, Math.min(v, window.innerWidth * 0.34))) : Math.max(side === 'l' ? 200 : 240, Math.min(side === 'l' ? 460 : 720, Math.min(v, window.innerWidth - 160)));
+/** phone: how tall the bottom docks are, so the camera buttons can sit above them */
+function updateBh() { const h = isDesk() ? 0 : [panel, lpanel, $('lgPanel')].filter(p => p && !p.classList.contains('hidden')).reduce((m, p) => Math.max(m, p.offsetHeight), 0); root.style.setProperty('--bh', h + 'px'); }
 function syncPanels() {
   PW.r = clampW(PW.r, 'r'); PW.l = clampW(PW.l, 'l');
   root.style.setProperty('--pw', PW.r + 'px'); root.style.setProperty('--lw', PW.l + 'px');
-  const lgp = $('lgPanel'), lgOpen = !!lgp && !lgp.classList.contains('hidden'), ro = isDesk() && !panel.classList.contains('hidden'), lo = isDesk() && (!lpanel.classList.contains('hidden') || lgOpen);
+  const lgp = $('lgPanel'), lgOpen = !!lgp && !lgp.classList.contains('hidden'), rOpen = !panel.classList.contains('hidden'), lOpen = !lpanel.classList.contains('hidden') || lgOpen, ro = isDesk() && rOpen, lo = isDesk() && lOpen;
+  root.classList.toggle('rp-open', rOpen); root.classList.toggle('lp-open', lOpen); updateBh();
   root.style.setProperty('--ro', ro ? PW.r + 24 + 'px' : '0px'); root.style.setProperty('--lo', lo ? PW.l + 24 + 'px' : '0px');
   $('rzR').hidden = !ro; $('rzL').hidden = !lo; root.style.setProperty('--lh', (lgOpen ? lgp : lpanel).offsetHeight + 'px');
 }
 /** phones: shift the 3D view up so the model stays centred in the part of the screen the bottom sheet leaves free */
 function applyViewShift() {
-  const sh = isDesk() ? 0 : [panel, lpanel].filter(p => !p.classList.contains('hidden')).reduce((m, p) => Math.max(m, p.offsetHeight), 0);
+  const sh = isDesk() ? 0 : [panel, lpanel, $('lgPanel')].filter(p => p && !p.classList.contains('hidden')).reduce((m, p) => Math.max(m, p.offsetHeight), 0);
   const w = renderer.domElement.clientWidth || window.innerWidth, hh = renderer.domElement.clientHeight || window.innerHeight;
   if (sh > 0 && hh > 0) camera.setViewOffset(w, hh, 0, Math.round(Math.min(sh, hh * 0.7) / 2), w, hh); else camera.clearViewOffset();
   camera.updateProjectionMatrix(); needsRender = true;
 }
-if (window.ResizeObserver) { const ro = new ResizeObserver(() => { const lgp = $('lgPanel'); root.style.setProperty('--lh', ((lgp && !lgp.classList.contains('hidden')) ? lgp : lpanel).offsetHeight + 'px'); applyViewShift(); }); ro.observe(lpanel); ro.observe(panel); if ($('lgPanel')) ro.observe($('lgPanel')); }
-window.addEventListener('resize', () => setTimeout(applyViewShift, 50));
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { const lgp = $('lgPanel'); root.style.setProperty('--lh', ((lgp && !lgp.classList.contains('hidden')) ? lgp : lpanel).offsetHeight + 'px'); updateBh(); applyViewShift(); }); ro.observe(lpanel); ro.observe(panel); if ($('lgPanel')) ro.observe($('lgPanel')); }
+function setLay() {
+  const m = layMode(), old = root.dataset.lay; if (m === old) return; root.dataset.lay = m;
+  if (!userW) { const d = PWD(); PW.r = d[0]; PW.l = d[1]; }
+  syncPanels(); applyViewShift(); if (typeof syncLgPanel === 'function') syncLgPanel(); needsRender = true;
+}
+window.addEventListener('resize', () => { setLay(); setTimeout(() => { updateBh(); applyViewShift(); }, 50); });
+window.addEventListener('orientationchange', () => setTimeout(setLay, 120));
 function setPanel(open) {
   panel.classList.toggle('hidden', !open); $('panelBtn').classList.toggle('on', open); $('phandle').classList.toggle('open', open);
-  if (open && !isDesk()) setLPanel(false); syncPanels(); applyViewShift(); if (typeof syncLgPanel === 'function') syncLgPanel();
+  syncPanels(); applyViewShift(); if (typeof syncLgPanel === 'function') syncLgPanel();
 }
 function setLPanel(open) {
   lpanel.classList.toggle('hidden', !open); $('toolsBtn').classList.toggle('on', open); $('lhandle').classList.toggle('open', open);
-  if (open && !isDesk()) setPanel(false); syncPanels(); applyViewShift();
+  syncPanels(); applyViewShift();
 }
 const toggleLeft = () => { const lgp = $('lgPanel'); if (lgp && !lgp.classList.contains('hidden')) { lgDismissed = true; syncLgPanel(); setLPanel(true); return; } setLPanel(lpanel.classList.contains('hidden')); };
 $('toolsBtn').onclick = toggleLeft;
@@ -3874,7 +3946,7 @@ $('lhandle').onclick = toggleLeft;
 $('lgrip').onclick = () => setLPanel(false);
 window.addEventListener('resize', syncPanels);
 function makeResizer(el, side) {
-  const save = () => { try { localStorage.setItem('panel.w2', JSON.stringify(PW)); } catch {} };
+  const save = () => { userW = true; try { localStorage.setItem('panel.w2', JSON.stringify(PW)); } catch {} };
   el.addEventListener('pointerdown', e => {
     if (e.button !== 0) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch {}
     const x0 = e.clientX, w0 = PW[side]; document.body.classList.add('rzing'); el.classList.add('drag');
@@ -3882,7 +3954,7 @@ function makeResizer(el, side) {
     const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); document.body.classList.remove('rzing'); el.classList.remove('drag'); save(); };
     window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
   });
-  el.addEventListener('dblclick', () => { PW[side] = side === 'r' ? 310 : 236; syncPanels(); save(); });
+  el.addEventListener('dblclick', () => { PW[side] = PWD()[side === 'r' ? 0 : 1]; syncPanels(); save(); });
 }
 makeResizer($('rzR'), 'r'); makeResizer($('rzL'), 'l');
 syncPanels();
@@ -3900,7 +3972,7 @@ function clearSelections() {
   if (e.target.closest('.irow,.tnode,button,select,input,label,a,.mdet,summary,textarea,.chipbar,.texsec')) return;
   clearSelections();
 }));
-if (window.innerWidth > 720) $('panelBtn').click();
+if (root.dataset.lay === 'desk' || (root.dataset.lay === 'compact' && window.innerWidth >= 760 && window.innerHeight >= 520)) $('panelBtn').click();
 
 if (document.fullscreenEnabled) {
   $('fsBtn').hidden = false;
@@ -3936,7 +4008,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   else { lastTap = now; tapXY = [e.clientX, e.clientY]; }
   // a click on empty viewport clears the selection; on phones a tap with nothing selected also closes the sheet
   const cleared = e.button === 0 && clearSelections();
-  if (!cleared && window.innerWidth <= 720) { if (!panel.classList.contains('hidden')) $('grip').click(); if (!$('lpanel').classList.contains('hidden')) $('lgrip').click(); }
+  if (!cleared && root.dataset.lay === 'phone') { if (!panel.classList.contains('hidden')) $('grip').click(); if (!$('lpanel').classList.contains('hidden')) $('lgrip').click(); }
 });
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 controls.addEventListener('change', () => { needsRender = true; });
@@ -4650,9 +4722,9 @@ window.addEventListener('keydown', e => {
 var lgDismissed = false, lpWasOpen = false;
 function syncLgPanel() {
   if (!rig || !rig.lights) return; const lg = $('lgPanel'), dock = $('lgDock'); if (!lg || !dock) return;
-  const want = isDesk() && lightTabActive() && rig.on && !!currentModel && !panel.classList.contains('hidden') && !lgDismissed, was = !lg.classList.contains('hidden');
+  const want = lightTabActive() && rig.on && !!currentModel && !panel.classList.contains('hidden') && !lgDismissed, was = !lg.classList.contains('hidden');
   if (want) { if (!lpanel.classList.contains('hidden')) { lpWasOpen = true; setLPanel(false); } if (dock.parentNode !== $('lgDockHost')) $('lgDockHost').append(dock); lg.classList.remove('hidden'); }
-  else { if (dock.parentNode !== $('lgDockSlot')) $('lgDockSlot').append(dock); lg.classList.add('hidden'); if (was && lpWasOpen && isDesk()) { lpWasOpen = false; setLPanel(true); } }
+  else { if (dock.parentNode !== $('lgDockSlot')) $('lgDockSlot').append(dock); lg.classList.add('hidden'); if (was && lpWasOpen) { lpWasOpen = false; setLPanel(true); } }
   $('lhandle').classList.toggle('open', want || !lpanel.classList.contains('hidden')); syncPanels(); needsRender = true;
 }
 window.addEventListener('resize', () => setTimeout(syncLgPanel, 60));

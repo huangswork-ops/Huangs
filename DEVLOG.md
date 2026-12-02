@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v8.5 — Editable dependency viewer (Unreal-style texture slots)
+- Material nodes now show all 8 slots (Base Color, Normal, Roughness, Metallic, AO, Emissive, Opacity, Height); empty slots are dimmed.
+- Drag a texture pin onto a slot to link; drag a slot pin to another slot to move; drag it off to empty canvas to unlink.
+- Right-click / long-press / ⋯ menus: texture (Properties, Preview, Delete everywhere), slot (link from file or loaded image, unlink), material (Properties, realistic look, Remove all textures).
+- Texture properties: colour space, flip, wrap, tiling, offset, rotation, filtering, anisotropy, max size. Material properties: colour, roughness, metalness, opacity.
+- Edits persist (saved as extras) and survive reopening. Fixed `.empty` CSS clash that displaced rows.
+- Tested live with synthetic textures. v8.4 items (FBX links, looks, wheel split/drive) still untested on a real model.
+
 ## v8.4 (in testing) — Model-linked textures, realistic materials, wheel spin + drive
 - FBX: the file's own material-to-texture links are read, so Smart import puts each map on the exact material the artist intended (e.g. Swatches goes to chrome + plastic, not car paint). "Bump" slots that hold normal maps are corrected.
 - Look button / import checkbox: materials are tuned by name (car paint with clear coat, chrome, glass, lamp glass, rubber, metal, trim). Phong materials become physically based so they pick up the studio reflections.

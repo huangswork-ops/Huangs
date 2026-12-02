@@ -3857,6 +3857,7 @@ function setTool(m) {
   $('measBtn').classList.toggle('on', toolMode === 'measure'); $('pinBtn').classList.toggle('on', toolMode === 'pin');
   renderer.domElement.style.cursor = toolMode ? 'crosshair' : '';
   $('toolHint').textContent = toolMode === 'measure' ? 'Click two points on the model. Esc to stop.' : toolMode === 'pin' ? 'Click a spot on the model to drop a pin. Esc to stop.' : '';
+  if (toolMode === 'pin') { setLPanel(false); if (!isDesk()) setPanel(false); }       // clear the view so the pin can be placed precisely
 }
 $('measBtn').onclick = () => setTool('measure'); $('pinBtn').onclick = () => setTool('pin');
 $('toolClear').onclick = () => { removePend(); [...meas].forEach(removeMeasure); };
@@ -3876,6 +3877,7 @@ renderer.domElement.addEventListener('pointerup', e => {
     const nrm = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(inv) : new THREE.Vector3();
     const pin = { id: uid(), p: local.toArray().map(x => +x.toFixed(5)), n: nrm.toArray().map(x => +x.toFixed(3)), t: '' };
     pinsOf().push(pin); rebuildPins(); openPinEditor(pin, pinLbls[pinLbls.length - 1].el, true);
+    setTool(null);                                   // one pin per click of Add pin; touching the model again just moves the camera
   }
 });
 /** called whenever the model changes */

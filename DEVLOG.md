@@ -2,6 +2,9 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v2.3.2 — Pin tool
+- Pressing Add pin closes the side panels so the model is fully visible; the tool places exactly one pin, then switches off (press Add pin again for another).
+
 ## v2.3.1 — Fixes
 - Mobile library: the list area never shrank to the screen, so it could not scroll; fixed (and the header is more compact on phones).
 - Pins: releasing a dragged pin over the model no longer counts as a click on the model (no stray "click on the model" / new-pin prompts).

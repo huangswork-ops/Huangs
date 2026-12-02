@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v6.0 — Section rail (Arknights-inspired navigation)
+- Tabs row, Tools/Controls buttons, side handles and the left panel are replaced by one icon **rail** on the edge (bottom bar on portrait phones): View, Scene, Material, Light, Info, Tools. A sliding highlight marks the active section; tap it again to close; chevron hides the rail (remembered).
+- The chosen section opens as a floating window beside the rail, titled by section. Panels start closed so the model fills the screen; Display/Tools/Notes moved into the "Tools" section. Badges show material and mesh counts.
+- Lights list is inline in the Light section except on large screens. Tablet/landscape view inset keeps the model clear of the rail.
+- Checked: landscape phone, portrait phone, wide desktop; no console errors. Real touch untested.
+
 ## v5.1 — Safer-looking app (antivirus / browser safe-browsing friendliness)
 - Dropped the encryption/passphrase idea (not wanted). Goal now: avoid "unsafe" flags.
 - Removed the "download a single HTML file" button (downloaded .html files are a common antivirus trigger). Install page now says Install and has a privacy note.

@@ -2,6 +2,12 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v3.1 — Lights panel, merged Materials/Textures, dependency viewer
+- **Lights panel (left, desktop):** appears with the Lighting tab; holds the light list, add buttons, Directions toggle and the editor for the selected light. Replaces the Tools panel while Lighting is active and restores it afterwards. On phones the same list stays inside the Lighting tab.
+- **Viewport lights:** idle lights are small, faint icons; the selected light is full size with its direction beam, cone and move gizmo. "Directions" button shows/hides arrows, beams and cones (saved per asset). Click a light to select, click anywhere else to deselect. Markers only show while the Lighting tab is open. Directional markers sit nearer the model so they are in view.
+- **Merged tabs:** Textures now lives inside Materials as a collapsed "Textures" section; Import has two buttons (Import textures / Import material). All previous selection and import behaviour is unchanged.
+- **Asset dependency viewer:** double-click a material (or a multi-selection, or press Graph) to open a node graph: textures -> material slots (colour-coded) -> meshes. Drag nodes, pan, wheel/zoom, click a node to follow its links, double-click a texture for the full preview.
+
 ## v3.0.3 — Lighting: preset name stays visible
 - The preset dropdown now keeps the chosen preset's name (saved per asset). Editing any light switches it to "Custom".
 

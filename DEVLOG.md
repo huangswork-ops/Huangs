@@ -2,6 +2,9 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v3.3.1 — Click anywhere to let go
+- Clicking empty space in the 3D view now exits Rotate-rig mode and deselects the light (also when light markers are hidden). Blank space in the Lights panel / Lighting tab does the same; blank space in the Tools panel leaves measure / pin mode.
+
 ## v3.3 — Rotate the whole light rig
 - Lighting > "Rotate whole rig": Yaw / Pitch / Roll sliders spin every light around the model's centre (lights keep aiming at the model), plus **Rotate in view** (or press **E**): rotation rings appear at the model centre and can be dragged. Reset rotation button. Esc leaves rotate mode.
 - Rotation is saved per asset, is part of undo/redo, and survives preset changes (presets keep your current rotation). Individual light moves still work inside the rotated rig.

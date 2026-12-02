@@ -2,6 +2,13 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v2.1 — Layout revamp + Steam-style library
+- Viewer: camera angles + Fit moved to a floating dock at the bottom middle; new top-middle panel shows exact Faces / Triangles / Vertices (OBJ keeps authored polygon count; other formats = triangles). Both centre themselves in the free space between open panels.
+- Tools (scale reference, compare, measure, pins) moved out of the right panel into their own left panel (Tools button / left edge tab).
+- Panels are resizable: drag the inner edge (double-click resets); widths are remembered.
+- Selection: clicking empty viewport space, or blank space in the Materials / Scene lists, clears the selection. Fixed "[object HTMLElement]" text in the selected-material details.
+- Library restyled like the Steam library: blue-black palette, ambient blurred backdrop from the hovered asset, overlay-title cards with hover lift + shine, green primary buttons; Home now has a featured hero banner (continue / newest) and Recently opened / Recently added / Favorites shelves above the vault stats.
+
 ## v2.0 — Colour search, find similar, compare mode
 - Dominant colours (up to 5) extracted from each hero thumbnail; stored as `palette`, backfilled in the background for older assets, included in backup/restore.
 - Search by colour: type `blue`, `color:red`, or use the new Colour chips in Filters.

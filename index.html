@@ -1463,7 +1463,7 @@ function matDetails(m) {
   let tc = 0; for (const k in m) if (m[k] && m[k].isTexture && k !== 'envMap') tc++;
   add('Texture maps', tc);
   for (const k in m) { const t = m[k]; if (t && t.isTexture && k !== 'envMap') { const i = imgInfo.get(t.image); add(SLOT_LABEL[k] || k, (i && i.name) || t.name || 'texture'); } }
-  return h('dl', { class: 'stats mdet' }, rows.map(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
+  return h('dl', { class: 'stats mdet' }, ...rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
 }
 function renderMaterials() {
   const host = $('matList'); host.textContent = '';
@@ -3553,10 +3553,15 @@ $('phandle').onclick = () => setPanel(panel.classList.contains('hidden'));
 $('grip').onclick = () => setPanel(false);
 /** Click on empty viewport = clear every selection (materials, scene nodes). Returns true if something was cleared. */
 function clearSelections() {
-  const had = inspect.multi.size > 0 || !!scn.sel || !!inspect.sel;
+  const had = inspect.multi.size > 0 || !!scn.sel || !!inspect.sel || ov.hl.length > 0;
   if (had) { inspect.multi.clear(); inspect.sel = null; scn.sel = null; syncMatSel(); }
   return had;
 }
+/** Clicking blank space in the Materials / Scene lists also clears the selection (like a file manager). */
+['tab-mat', 'tab-scene', 'tab-tex'].forEach(id => $(id).addEventListener('click', e => {
+  if (e.target.closest('.irow,.tnode,button,select,input,label,a,.mdet,summary,textarea,.chipbar')) return;
+  clearSelections();
+}));
 if (window.innerWidth > 720) $('panelBtn').click();
 
 if (document.fullscreenEnabled) {

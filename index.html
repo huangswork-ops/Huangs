@@ -1026,7 +1026,7 @@ function logErr(where, err) {
   errLog.push(`[${new Date().toLocaleTimeString()}] ${where}: ${msg}`); if (errLog.length > 60) errLog.shift();
   console.error('[viewer]', where, err);
 }
-window.addEventListener('error', e => { logErr('window.error', e.error || e.message); toast('Script error: ' + (e.message || 'see Diagnostics'), 'err', 8000); });
+window.addEventListener('error', e => { if (/ResizeObserver loop/.test(e.message || '')) { e.stopImmediatePropagation(); return; } logErr('window.error', e.error || e.message); toast('Script error: ' + (e.message || 'see Diagnostics'), 'err', 8000); });
 window.addEventListener('unhandledrejection', e => { logErr('unhandledrejection', e.reason); toast('Error: ' + ((e.reason && e.reason.message) || e.reason), 'err', 8000); });
 const fmtN = n => n.toLocaleString();
 const faceN = t => Math.round((t || 0) / 2);          // one face = two triangles, so faces are counted from the triangle total
@@ -3974,7 +3974,7 @@ function applyViewShift() {
   if (sh > 0 && hh > 0) camera.setViewOffset(w, hh, 0, Math.round(Math.min(sh, hh * 0.7) / 2), w, hh); else camera.clearViewOffset();
   camera.updateProjectionMatrix(); needsRender = true;
 }
-if (window.ResizeObserver) { const ro = new ResizeObserver(() => { const lgp = $('lgPanel'); root.style.setProperty('--lh', ((lgp && !lgp.classList.contains('hidden')) ? lgp : lpanel).offsetHeight + 'px'); updateBh(); applyViewShift(); }); ro.observe(lpanel); ro.observe(panel); if ($('lgPanel')) ro.observe($('lgPanel')); }
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(() => { const lgp = $('lgPanel'); root.style.setProperty('--lh', ((lgp && !lgp.classList.contains('hidden')) ? lgp : lpanel).offsetHeight + 'px'); updateBh(); applyViewShift(); })); ro.observe(lpanel); ro.observe(panel); if ($('lgPanel')) ro.observe($('lgPanel')); }
 function setLay() {
   const m = layMode(), old = root.dataset.lay; if (m === old) return; root.dataset.lay = m;
   if (!userW) { const d = PWD(); PW.r = d[0]; PW.l = d[1]; }

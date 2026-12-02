@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-r/KlpE0KVQu7HGzNo6Qof/yBSZA2SXglC7gWop5KzsQ=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-TQCger9MUZEiFHnK7ZnDnAT/miKu2+tqq7C9FydS/6I=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="7.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -870,6 +870,7 @@ html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
 .railshow svg{width:20px!important;height:20px!important;stroke-width:3}
 @keyframes rsPulse{50%{box-shadow:-4px 0 30px rgba(88,160,255,.95);transform:translateX(-3px)}}
 html[data-lay=phone] .railshow{top:auto!important;right:calc(50% - 38px)!important;bottom:max(0px,env(safe-area-inset-bottom))!important;width:76px!important;height:28px!important;border-radius:16px 16px 0 0!important;background:linear-gradient(0deg,rgba(35,82,170,.95),rgba(20,28,44,.92))!important;animation:none}
+html.rail-off[data-lay=desk] #panel,html.rail-off[data-lay=compact] #panel{right:44px}
 </style>
 </head>
 <body class="in-lib">
@@ -4201,7 +4202,7 @@ function syncPanels() {
   root.style.setProperty('--pw', PW.r + 'px'); root.style.setProperty('--lw', PW.l + 'px');
   const lgp = $('lgPanel'), lgOpen = !!lgp && !lgp.classList.contains('hidden'), rOpen = !panel.classList.contains('hidden'), lOpen = !lpanel.classList.contains('hidden') || lgOpen, ro = false, lo = false;   // panels float over the 3D view, so the canvas keeps the full width
   root.classList.toggle('rp-open', rOpen); root.classList.toggle('lp-open', lOpen); updateBh();
-  const railW = (RAIL.off || $('rail').hidden) ? 0 : 58, insetPx = root.dataset.lay === 'compact' ? railW + (rOpen ? PW.r + 14 : 0) : 0;   // tablets and landscape phones: the 3D view ends where the menu begins
+  const railW = $('rail').hidden ? 0 : RAIL.off ? 34 : 58, insetPx = root.dataset.lay === 'compact' ? railW + (rOpen ? PW.r + 14 : 0) : 0;   // tablets and landscape phones: the 3D view ends where the menu begins
   root.style.setProperty('--ro', insetPx + 'px'); root.style.setProperty('--lo', '0px');
   $('rzR').hidden = !ro; $('rzL').hidden = !lo; root.style.setProperty('--lh', (lgOpen ? lgp : lpanel).offsetHeight + 'px');
 }

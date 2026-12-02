@@ -1031,8 +1031,8 @@ function frame(obj) {
   holder.position.set(-center.x, -box.min.y, -center.z);
   const radius = Math.max(size.length() / 2, 1e-6);
   const fov = THREE.MathUtils.degToRad(camera.fov);
-  let dist = radius / Math.sin(fov / 2) * 0.95;
-  if (camera.aspect < 1) dist /= Math.max(camera.aspect, 0.45) * 0.9;
+  const eff = camera.aspect < 1 ? 2 * Math.atan(Math.tan(fov / 2) * Math.max(camera.aspect, 0.3)) : fov;   // narrower of the two view angles
+  let dist = radius / Math.sin(eff / 2) * 0.9;
   const target = new THREE.Vector3(0, size.y / 2, 0);
   home = { pos: target.clone().add(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(dist)), target, dist, size: radius * 2 };
   camera.near = dist / 200; camera.far = dist * 200; camera.updateProjectionMatrix();

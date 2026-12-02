@@ -2,6 +2,13 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v8.4 (in testing) — Model-linked textures, realistic materials, wheel spin + drive
+- FBX: the file's own material-to-texture links are read, so Smart import puts each map on the exact material the artist intended (e.g. Swatches goes to chrome + plastic, not car paint). "Bump" slots that hold normal maps are corrected.
+- Look button / import checkbox: materials are tuned by name (car paint with clear coat, chrome, glass, lamp glass, rubber, metal, trim). Phong materials become physically based so they pick up the studio reflections.
+- Libi AI: merged wheel meshes (tyre / rim / disc with four wheels in one mesh) are split into four wheels that each spin on their own axle. New Drive forward switch rolls the wheels and moves the car with the camera following; Flip direction available.
+- Material numbering stays stable after the split so saved texture edits still line up.
+- Not yet tested in a browser with the GTO files; doors cannot open in that model (body is one welded shell).
+
 ## v8.3 — Whole-model import, nothing skipped, full packed-map codes
 - Smart import no longer locks to one material: sets are matched by name, anything unmatched goes to the whole model, and an "Apply to" switch applies every map to all materials at once. Dropping on a row no longer forces one target.
 - No Skip: every imported map is applied. Duplicate slots (2k/4k, variants) are all applied with the largest last.

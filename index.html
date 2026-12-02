@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-+D3EBS/THHdRjMQ9EqvUbtzKe+8v84kPanhCBTmqgtc=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-DgOogsKUPkbPMJodOC3j1A9s0IApoGfou7x0nX3JCkc=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -1098,7 +1098,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   </div>
   <div class="tab" id="tab-mat">
     <h3 id="matHead">Materials</h3>
-    <div class="presets"><button class="btn" id="matMulti" title="Multi-select">Multi</button><button class="btn" id="matAll">All</button><button class="btn" id="matNone" disabled>Clear</button><button class="btn" id="matGraph" disabled title="Open the dependency viewer for the selected materials (or double-click a material)">Graph</button></div>
+    <div class="presets"><button class="btn" id="matMulti" title="Multi-select">Multi</button><button class="btn" id="matAll">All</button><button class="btn" id="matNone" disabled>Clear</button><button class="btn" id="matLook" title="Libi: make materials look real by their names (car paint, chrome, glass, rubber, metal)">Look</button><button class="btn" id="matGraph" disabled title="Open the dependency viewer for the selected materials (or double-click a material)">Graph</button></div>
     <div class="isub" id="matSelInfo" style="margin:6px 0 8px"></div>
     <div class="ilist" id="matList"></div>
     <p class="hint">Tap to select · Ctrl/Shift multi-select · double-tap for dependencies.<br>Drop a whole set of texture maps here and Libi sorts them into place.</p>
@@ -1431,8 +1431,13 @@ async function parseModel(main, side = []) {
     }
   } else if (e === 'fbx') {
     const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
-    obj = new FBXLoader(manager).parse(await main.arrayBuffer(), '');
+    const fbxBuf = await main.arrayBuffer();
+    obj = new FBXLoader(manager).parse(fbxBuf, '');
     anims = obj.animations || [];
+    try {                      // remember which texture file the model links to which material, and fix "Bump" slots that really hold normal maps
+      const refs = fbxRefs(fbxBuf); if (refs) obj.userData.fbxRefs = refs;
+      obj.traverse(c => { if (!c.isMesh) return; (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => { if (!m || !m.bumpMap || m.normalMap) return; const r = (refs && refs[m.name] || []).find(q => q.prop === 'Bump'); if (r && aiTexParse(r.file).slot === 'Normal') { m.normalMap = m.bumpMap; m.bumpMap = null; m.normalMap.colorSpace = THREE.NoColorSpace; m.needsUpdate = true; } }); });
+    } catch (err) { logErr('fbxRefs', err); }
   } else if (e === 'dae') {
     const { ColladaLoader } = await import('three/addons/loaders/ColladaLoader.js');
     const c = new ColladaLoader(manager).parse(await main.text(), '');
@@ -1890,7 +1895,9 @@ function buildInspectors(root) {
       }
     });
   });
-  inspect.mats = [...mats.values()]; inspect.texs = [...texs.values()]; // warnings are rendered below
+  inspect.mats = [...mats.values()];
+  const mo = root.userData && root.userData.matOrder; if (mo) inspect.mats.sort((a, b) => { const x = mo.indexOf(a.mat), y = mo.indexOf(b.mat); return (x < 0 ? 1e9 : x) - (y < 0 ? 1e9 : y); });
+  inspect.texs = [...texs.values()]; // warnings are rendered below
   inspect.sel = null; inspect.multi = new Set(); inspect.anchor = -1; inspect.filter = 'All'; inspect.meshCount = meshes;
   renderMaterials(); renderTextures(); renderWarnings();
 }
@@ -2639,6 +2646,7 @@ function replaceMaterial(i, neu) {
     if (c.material === old) c.material = neu;
     else if (Array.isArray(c.material)) c.material = c.material.map(m => (m === old ? neu : m));
   });
+  { const mo = currentModel.userData.matOrder, k = mo ? mo.indexOf(old) : -1; if (k >= 0) mo[k] = neu; }
   curMat[i] = neu; old.dispose();
 }
 function ensureStandard(i) {
@@ -2677,6 +2685,7 @@ async function applyItems(items) {
   for (const it of items) {          // in the order they were made, so a later "remove textures" wins over an earlier import
     if (it.kind === 'mat') { if (doneG.has(it.groupId)) continue; doneG.add(it.groupId); await applyMatGroup(items.filter(x => x.kind === 'mat' && x.groupId === it.groupId)); }
     else if (it.kind === 'clear') applyClear(it);
+    else if (it.kind === 'look') aiLookApply(it.target);
     else await applyTexItem(it);
   }
   refreshAfterImport();
@@ -2802,6 +2811,7 @@ const importReady = () => {
 let impMode = 'tex';
 $('impTex').onclick = () => { if (importReady()) { impMode = 'smart'; $('impInput').click(); } };
 $('impClr').onclick = clearTexturesAsk;
+$('matLook').onclick = aiLookAsk;
 $('impMat').onclick = () => { if (importReady()) { impMode = 'mat'; $('impInput').click(); } };
 $('impInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (impMode === 'smart') smartImport(f); else startImport(impMode, f); };
 syncImportFoot();
@@ -5267,7 +5277,7 @@ railSync();
 /* No server and no network: Libi reads mesh names, the hierarchy and shapes, compares them with a built-in knowledge base of real-world objects,
    and asks the person whenever it is not sure. Everything it learns about a model (category, labels, animation settings) is saved on this device. */
 const AXN = ['x', 'y', 'z'];
-const AI = { purpose: {}, data: null, cat: null, conf: 0, catSrc: '', parts: [], unknown: [], sim: { playing: false, mul: 1 }, tour: null, deep: false, ctx: null };
+const AI = { purpose: {}, data: null, cat: null, conf: 0, catSrc: '', parts: [], unknown: [], sim: { playing: false, mul: 1, drive: { on: false, flip: false, off: new THREE.Vector3(), cell: 0, g0: null }, fwd: null }, tour: null, deep: false, ctx: null };
 const aiEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const aiV = a => new THREE.Vector3().fromArray(a);
 const aiAxisVec = a => new THREE.Vector3(a === 'x' ? 1 : 0, a === 'y' ? 1 : 0, a === 'z' ? 1 : 0);
@@ -5284,7 +5294,7 @@ const AI_CATS = {
   helicopter: { label: 'Helicopter', re: /helicopter|\bheli\b|chopper|apache|\bah ?-?64\b|\buh ?-?60\b|black ?hawk|huey|gunship|\bcobra\b|\bmi ?-?\d+\b|rotorcraft/, info: 'A rotorcraft that gets lift and thrust from spinning rotor blades, so it can hover and take off vertically.' },
   airplane: { label: 'Airplane', re: /air ?plane|aircraft|\bjet\b|fighter|boeing|airbus|cessna|fuselage|glider|bomber|\bf ?-?\d{2}\b/, info: 'A fixed-wing aircraft. Wings create lift as air flows over them; engines or propellers provide thrust.' },
   drone: { label: 'Drone', re: /drone|quad ?copter|multi ?rotor|\buav\b|hexacopter/, info: 'A small unmanned aircraft lifted by several rotors that are controlled independently to steer and hover.' },
-  car: { label: 'Car', re: /\bcars?\b|sedan|coupe|hatchback|\bsuv\b|automobile|sports ?car|\bvan\b|taxi|\bjeep\b|pickup|chassis|bumper|\bsupra\b|mustang|porsche|ferrari|bmw|audi/, info: 'A road vehicle with four wheels, an enclosed body, doors for entry and an engine or motor for drive.' },
+  car: { label: 'Car', re: /\bcars?\b|sedan|coupe|hatchback|\bsuv\b|automobile|sports ?car|\bvan\b|taxi|\bjeep\b|pickup|chassis|bumper|caliper|windshield|windscreen|car ?paint|\bsupra\b|mustang|porsche|ferrari|bmw|audi/, info: 'A road vehicle with four wheels, an enclosed body, doors for entry and an engine or motor for drive.' },
   truck: { label: 'Truck / heavy vehicle', re: /truck|lorry|\bbus\b|trailer|tractor|excavator|bulldozer|crane|forklift|digger/, info: 'A heavy vehicle for carrying loads or doing work. Many have hinged cabs, doors or hydraulic arms.' },
   motorcycle: { label: 'Motorcycle', re: /motor ?cycle|motor ?bike|scooter|moped|\bchopper bike\b/, info: 'A two-wheeled motor vehicle steered with handlebars.' },
   bicycle: { label: 'Bicycle', re: /bicycle|\bbike\b|\bbmx\b|cycle\b/, info: 'A two-wheeled vehicle powered by pedals that turn a crank and drive the rear wheel by a chain.' },
@@ -5346,7 +5356,7 @@ function aiGuessCategory(found) {
   const nm = aiNormKeep((currentAsset && currentAsset.name) || (curStats && curStats.name) || '');
   for (const [k, c] of Object.entries(AI_CATS)) if (c.re.test(nm)) add(k, 4);
   const seenT = new Set(); let nodeHits = {};
-  currentModel.traverse(n => { if (isOv(n) || !n.name) return; const t = aiNormKeep(n.name); for (const [k, c] of Object.entries(AI_CATS)) if (c.re.test(t)) { nodeHits[k] = (nodeHits[k] || 0) + 1; } });
+  currentModel.traverse(n => { if (isOv(n) || !n.name) return; const t = aiNormKeep(n.name + ' ' + ((n.material && !Array.isArray(n.material) && n.material.name) || '')); for (const [k, c] of Object.entries(AI_CATS)) if (c.re.test(t)) { nodeHits[k] = (nodeHits[k] || 0) + 1; } });
   for (const [k, v] of Object.entries(nodeHits)) add(k, Math.min(3, 0.7 * v));
   for (const f of found) { if (!f.def.cats || seenT.has(f.def.t)) continue; seenT.add(f.def.t); f.def.cats.forEach(k => add(k, 1.4)); }
   const rank = Object.entries(score).sort((a, b) => b[1] - a[1]);
@@ -5359,6 +5369,7 @@ function aiGuessCategory(found) {
 function aiAnalyze(keepUser) {
   AI.parts = []; AI.unknown = [];
   if (!currentModel) return;
+  if (aiSplitWheels()) { refreshAfterImport(); try { renderScene(); } catch {} }
   currentModel.updateWorldMatrix(true, true);
   const mb = new THREE.Box3().setFromObject(currentModel); const ctx = { box: mb, center: mb.getCenter(new THREE.Vector3()), size: mb.getSize(new THREE.Vector3()) };
   AI.ctx = ctx; AI.data = AI.data || aiLoadData();
@@ -5472,7 +5483,7 @@ function aiRig(p) {
 const aiSmooth = x => x * x * (3 - 2 * x);
 function aiValue(p) {
   const P = p.P;
-  if (P.kind === 'spin') return P.dir * Math.PI * 2 * (P.rpm / 60) * p.t;
+  if (P.kind === 'spin') return p.drv ? p.drvAng : P.dir * Math.PI * 2 * (P.rpm / 60) * p.t;
   const dur = Math.max(0.3, P.dur || 3); let f;
   if (P.mode === 'once') f = aiSmooth(Math.min(1, p.t / (dur * 0.4)));
   else { const u = (p.t / dur) % 1; f = u < 0.35 ? aiSmooth(u / 0.35) : u < 0.5 ? 1 : u < 0.85 ? 1 - aiSmooth((u - 0.5) / 0.35) : 0; }
@@ -5488,7 +5499,7 @@ function aiApply(p) {
   });
 }
 function aiResetPose() { AI.parts.forEach(p => { p.t = 0; p.rest.forEach(r => { r.n.position.copy(r.pos); r.n.quaternion.copy(r.quat); }); }); needsRender = true; }
-function aiUpdate(dt) { AI.parts.forEach(p => { if (!p.on) return; p.t += dt * AI.sim.mul; aiApply(p); }); }
+function aiUpdate(dt) { if (AI.sim.drive.on) aiDriveStep(dt); AI.parts.forEach(p => { if (!p.on) return; p.t += dt * AI.sim.mul; aiApply(p); }); }
 function aiSetPlaying(v) { AI.sim.playing = v; if (!v) { /* keep the pose */ } aiSyncPlay(); needsRender = true; }
 function aiSyncPlay() { const b = $('aiPlayAll'); if (b) { b.textContent = AI.sim.playing ? 'Pause all' : 'Play all'; } document.querySelectorAll('.aip .aip-pl').forEach(x => { const p = AI.parts[+x.closest('.aip').dataset.i]; x.textContent = p && p.on ? '⏸' : '▶'; }); }
 
@@ -5577,13 +5588,14 @@ function aiSetCategory(k) { aiResetPose(); AI.data.cat = k; AI.data.params = {};
 
 /* ---- start / render ---- */
 function aiStartDeep(afterCat) {
-  AI.deep = true; aiResetPose(); AI.sim.playing = false; AI.data = AI.data || aiLoadData();
+  AI.deep = true; aiResetPose(); aiDriveReset(); AI.sim.fwd = null; AI.sim.playing = false; AI.data = AI.data || aiLoadData();
   try { aiAnalyze(); } catch (e) { logErr('aiAnalyze', e); toast('Libi AI could not analyse this model: ' + e.message); }
   aiRender();
   if (!AI.cat && !AI.data.skipped && !afterCat) setTimeout(() => aiAskCategory(false), 350);
   else if (!AI.cat && !afterCat) { /* skipped: stay quiet */ }
 }
 function aiAfterShow() {
+  { const D = AI.sim.drive; D.off.set(0, 0, 0); D.on = false; D.cell = 0; if (grid && D.g0) grid.position.copy(D.g0); D.g0 = null; AI.sim.fwd = null; }
   aiResetPose(); AI.parts = []; AI.unknown = []; AI.cat = null; AI.data = null; AI.sim.playing = false; AI.tour = null; aiHidePop(); aiTourUI();
   const pur = aiPurposeGet()[aiId()];
   AI.deep = pur === 'deep';
@@ -5619,6 +5631,7 @@ function aiRender() {
     <h3>Simulation</h3>
     ${AI.parts.length ? `<div class="aip-bar"><button class="btn primary" id="aiPlayAll">${AI.sim.playing ? 'Pause all' : 'Play all'}</button><button class="btn" id="aiRst">Reset</button><button class="btn" id="aiTour">Explore parts</button></div>
     <div class="row lgrow"><label>Speed</label><input type="range" id="aiMul" min="0.25" max="3" step="0.05" value="${AI.sim.mul}"><span class="lgv" id="aiMulV">${AI.sim.mul}×</span></div>
+    ${AI.parts.some(p => p.def.t === 'wheel') ? `<div class="row"><label>Drive forward</label><span class="sw2"><input type="checkbox" id="aiDrive" ${AI.sim.drive.on ? 'checked' : ''}><i></i></span></div><div class="row"><label>Flip direction</label><span class="sw2"><input type="checkbox" id="aiFlip" ${AI.sim.drive.flip ? 'checked' : ''}><i></i></span></div>` : ''}
     <div id="aiCards">${AI.parts.map((p, i) => aiCardHTML(p, i)).join('')}</div>
     <p class="hint">Tip: click and hold on a moving part in the 3D view to see what it is.</p>`
     : `<p class="hint">I could not find parts that can be animated${AI.cat ? '' : ' yet'}. Label a mesh below and I’ll animate it.</p><div class="aip-bar"><button class="btn" id="aiTour">Explore meshes</button></div>`}
@@ -5626,7 +5639,9 @@ function aiRender() {
   $('aiWrong').onclick = () => aiAskCategory(false);
   $('aiStore').onclick = () => { aiResetPose(); aiPurposeSet(aiId(), 'store'); AI.deep = false; AI.parts = []; aiRender(); };
   const pa = $('aiPlayAll'); if (pa) pa.onclick = () => aiSetPlaying(!AI.sim.playing);
-  if ($('aiRst')) $('aiRst').onclick = () => { AI.sim.playing = false; aiResetPose(); aiSyncPlay(); };
+  if ($('aiRst')) $('aiRst').onclick = () => { AI.sim.playing = false; aiResetPose(); aiDriveReset(); aiSyncPlay(); };
+  if ($('aiDrive')) $('aiDrive').onchange = e => { AI.sim.drive.on = e.target.checked; if (AI.sim.drive.on) { if (!AI.sim.playing) aiSetPlaying(true); } else AI.parts.forEach(q => { q.drv = false; }); };
+  if ($('aiFlip')) $('aiFlip').onchange = e => { AI.sim.drive.flip = e.target.checked; };
   if ($('aiTour')) $('aiTour').onclick = aiTourStart;
   if ($('aiMul')) $('aiMul').oninput = e => { AI.sim.mul = +e.target.value; $('aiMulV').textContent = AI.sim.mul + '×'; };
   box.querySelectorAll('.aip').forEach(d => aiBindCard(d));
@@ -5832,16 +5847,32 @@ function aiTexReconcile(e, st) {
 }
 const AIT_SMART = ['Base Color', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Opacity', 'Height', 'ORM', 'RMA', 'MRA', 'RME', 'MASK', 'MR', 'BCA', 'NH', 'Specular', 'Subsurface', 'Translucency', 'Thickness', 'Curvature', 'Material ID', 'Sheen'];
 const AIT_LABEL = { ORM: 'ORM / ARM (AO R, Rough G, Metal B)', RMA: 'RMA (Rough R, Metal G, AO B)', MRA: 'MRA (Metal R, Rough G, AO B)', RME: 'RME (Rough R, Metal G, Emissive B)', MASK: 'Unity MASK (Metal R, AO G, Smooth A)', MR: 'MR (Rough G, Metal B)', BCA: 'Base Color + Alpha', NH: 'Normal + Height (alpha)', 'Base Color': 'Base Color', Normal: 'Normal', Roughness: 'Roughness', Metallic: 'Metallic', AO: 'Ambient Occlusion', Emissive: 'Emissive', Opacity: 'Opacity', Height: 'Height / Bump', Specular: 'Specular (stored)', Subsurface: 'Subsurface (stored)', Translucency: 'Translucency (stored)', Thickness: 'Thickness (stored)', Curvature: 'Curvature (stored)', 'Material ID': 'Material ID (stored)', Sheen: 'Sheen / Clearcoat (stored)' };
+const aiRefKey = f => String(f || '').split(/[\\/]/).pop().replace(/\.[^.]+$/, '').toLowerCase();
 async function aiTexPlan(files) {
   const mats = inspect.mats, matKeys = mats.map(x => ({ name: aiMatNorm(x.mat.name || ''), meshes: [...x.meshes].map(c => aiMatNorm(c.name || '')).filter(Boolean) }));
   const entries = []; const queue = files.slice();
   await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const f = queue.shift(); const p = aiTexParse(f.name); entries.push(aiTexReconcile({ f, ...p }, await aiTexStats(f))); } }));
   entries.sort((a, b) => files.indexOf(a.f) - files.indexOf(b.f));
+  /* 1) the model itself says which map belongs to which material (FBX): that beats guessing from names */
+  const refs = currentModel && currentModel.userData && currentModel.userData.fbxRefs, refIdx = new Map();
+  if (refs) mats.forEach((x, i) => (refs[x.mat.name] || []).forEach(r => { const k = aiRefKey(r.file); (refIdx.get(k) || refIdx.set(k, []).get(k)).push({ i, prop: r.prop }); }));
+  const PROP = { DiffuseColor: ['Base Color', 0], Bump: ['Height', 1], NormalMap: ['Normal', 1], EmissiveColor: ['Emissive', 2], SpecularColor: ['Specular', 3], TransparentColor: ['Opacity', 4], ShininessExponent: ['Roughness', 3] };
+  entries.forEach(e => {
+    const hits = refIdx.get(aiRefKey(e.f.name)); if (!hits) return;
+    const best = hits.filter(h => PROP[h.prop]).sort((a, b) => PROP[a.prop][1] - PROP[b.prop][1])[0]; if (!best) return;
+    let slot = PROP[best.prop][0];
+    if (best.prop === 'Bump') slot = (e.slot === 'Normal' || (e.st && e.st.b > 0.72 && !e.st.gray)) ? 'Normal' : 'Height';
+    if (best.prop === 'TransparentColor' && hits.some(h => h.prop === 'DiffuseColor')) slot = 'Base Color';
+    const idxs = [...new Set(hits.filter(h => h.i != null).map(h => h.i))];
+    if (slot !== e.slot) e.notes.push('the model lists it as ' + best.prop + ', so it is used as ' + slot);
+    e.slot = slot; e.conf = 0.98; e.refIdxs = idxs; e.notes.push('the model itself links it to “' + idxs.map(i => mats[i].mat.name || 'material ' + (i + 1)).join('”, “') + '”');
+  });
   entries.forEach(e => { if (!e.slot) { e.slot = 'Base Color'; e.conf = 0.3; e.notes.push('could not tell what this map is — please check the type'); } });
   const best = k => { if (!k) return [0, -1]; let bs = 0, bi = -1; matKeys.forEach((m, i) => { let s = aiSim(k, m.name); m.meshes.forEach(n => { s = Math.max(s, 0.9 * aiSim(k, n)); }); if (s > bs) { bs = s; bi = i; } }); return [bs, bi]; };
-  const byKey = new Map(); entries.forEach(e => (byKey.get(e.key) || byKey.set(e.key, []).get(e.key)).push(e));
+  const byKey = new Map(); entries.forEach(e => { const k = e.refIdxs ? 'ref:' + e.refIdxs.join(',') : e.key; (byKey.get(k) || byKey.set(k, []).get(k)).push(e); });
   const groups = [];
   for (const [k, list] of byKey) {
+    if (k.startsWith('ref:')) { const idxs = list[0].refIdxs; groups.push({ key: idxs.map(i => mats[i].mat.name || 'material ' + (i + 1)).join(' + '), idx: idxs[0], idxs, conf: 0.98, why: 'listed by the model for this material', maps: list }); continue; }
     const [s, i] = best(k); let idx = -1, conf = 0, why = '';
     if (i >= 0 && s >= 0.3) { idx = i; conf = Math.min(0.98, 0.45 + s / 2); why = 'name matches “' + (mats[i].mat.name || 'material ' + (i + 1)) + '”'; }
     else why = k ? 'no similar material name — applied to the whole model' : 'whole-model texture set';
@@ -5853,7 +5884,7 @@ async function aiTexPlan(files) {
     const has = s => g.maps.some(m => m.slot === s);
     if (['Roughness', 'Metallic', 'AO'].some(has)) g.maps.filter(m => ['ORM', 'RMA', 'MRA', 'MASK', 'MR'].includes(m.slot)).forEach(m => { m.rank = 2; m.notes.push('separate maps also exist — they are applied after this packed one'); });
   });
-  return { groups, count: entries.length };
+  return { groups, count: entries.length, refs: !!refs };
 }
 /* pixel-level re-packing: fn(src RGBA array, out index) writes the result channels */
 async function aiTexBake(f, fn) {
@@ -5895,8 +5926,10 @@ async function smartImport(fileList) {
   loading(true, 'Libi is reading ' + files.length + ' texture' + (files.length === 1 ? '' : 's') + '…'); await nextFrame();
   let plan; try { plan = await aiTexPlan(files); } catch (err) { logErr('aiTexPlan', err); toast('Could not read the textures: ' + err.message); return; } finally { loading(false); }
   const urls = []; const mats = inspect.mats;
+  const refVal = g => (g.idxs && g.idxs.length > 1) ? 'm:' + g.idxs.join(',') : null;
   const cards = plan.groups.map(g => {
     const tgt = h('select', {}, h('option', { value: 'all' }, 'All materials (whole model)'),
+      ...(refVal(g) ? [h('option', { value: refVal(g) }, g.idxs.map(i => mats[i].mat.name || 'material ' + (i + 1)).join(' + '))] : []),
       ...mats.map((x, i) => h('option', { value: String(i) }, (x.mat.name || '(unnamed ' + (i + 1) + ')') + ' — ' + x.meshes.size + ' mesh' + (x.meshes.size === 1 ? '' : 'es'))));
     const recs = g.maps.map(m => {
       const url = URL.createObjectURL(m.f); urls.push(url);
@@ -5911,10 +5944,13 @@ async function smartImport(fileList) {
     const card = h('div', { class: 'sgc' }, h('div', { class: 'sgh' }, h('div', { class: 'sgt' }, h('b', { text: g.key || 'Texture set' }), h('span', { text: g.why })), tgt), ...recs.map(r => r.row));
     return { card, tgt, g, recs };
   });
-  const setMode = mode => cards.forEach(c => { c.tgt.value = mode === 'all' || c.g.idx < 0 ? 'all' : String(c.g.idx); });
-  const mode = h('select', { onchange: e => setMode(e.target.value) }, h('option', { value: 'name' }, 'Match materials by name (unmatched → whole model)'), h('option', { value: 'all' }, 'Apply every map to the whole model'));
+  const own = c => refVal(c.g) || (c.g.idx < 0 ? 'all' : String(c.g.idx));
+  const setMode = mode => cards.forEach(c => { c.tgt.value = mode === 'all' ? 'all' : own(c); });
+  const mode = h('select', { onchange: e => setMode(e.target.value) }, h('option', { value: 'name' }, plan.refs ? 'Follow the model’s own links, then names' : 'Match materials by name (unmatched → whole model)'), h('option', { value: 'all' }, 'Apply every map to the whole model'));
   const anyMatch = plan.groups.some(g => g.idx >= 0); mode.value = anyMatch ? 'name' : 'all'; setMode(mode.value);
-  const body = h('div', { class: 'sgwrap' }, h('p', { class: 'hint', style: 'margin:0 0 8px', text: 'Libi read ' + plan.count + ' image' + (plan.count === 1 ? '' : 's') + ' in ' + plan.groups.length + ' set' + (plan.groups.length === 1 ? '' : 's') + '. Every map is imported — nothing is skipped. Check anything marked “check”, then Apply.' }), h('div', { class: 'sgmode' }, h('span', { text: 'Apply to' }), mode), ...cards.map(c => c.card));
+  const look = h('input', { type: 'checkbox' }); look.checked = true;
+  const body = h('div', { class: 'sgwrap' }, h('p', { class: 'hint', style: 'margin:0 0 8px', text: 'Libi read ' + plan.count + ' image' + (plan.count === 1 ? '' : 's') + ' in ' + plan.groups.length + ' set' + (plan.groups.length === 1 ? '' : 's') + '. Every map is imported — nothing is skipped. Check anything marked “check”, then Apply.' }), h('div', { class: 'sgmode' }, h('span', { text: 'Apply to' }), mode),
+    h('label', { class: 'sgmode', style: 'cursor:pointer' }, look, h('span', { text: 'Also make materials look real (car paint, chrome, glass, rubber… by name)' })), ...cards.map(c => c.card));
   const res = await modal({ title: 'Smart texture import', body, buttons: [{ label: 'Cancel', value: null }, { label: 'Apply', kind: 'primary', value: () => true }] });
   urls.forEach(u => URL.revokeObjectURL(u));
   if (!res) return;
@@ -5924,8 +5960,10 @@ async function smartImport(fileList) {
     const order = cards.slice().sort((a, b) => (b.tgt.value === 'all') - (a.tgt.value === 'all'));      // whole-model sets first, material-specific sets override them
     for (const c of order) {
       const tv = c.tgt.value, recs = c.recs.slice().sort((a, b) => b.m.rank - a.m.rank);
-      for (const r of recs) for (const x of await aiTexExpand(r.m, r.sel.value)) items.push({ id: uid(), kind: 'tex', slot: x.slot, name: x.name, type: x.type, data: x.data, target: tv === 'all' ? { all: true } : { i: +tv }, groupId: gid });
+      const target = tv === 'all' ? { all: true } : tv.startsWith('m:') ? { idx: tv.slice(2).split(',').map(Number) } : { i: +tv };
+      for (const r of recs) for (const x of await aiTexExpand(r.m, r.sel.value)) items.push({ id: uid(), kind: 'tex', slot: x.slot, name: x.name, type: x.type, data: x.data, target, groupId: gid });
     }
+    if (look.checked) items.push({ id: uid(), kind: 'look', name: 'realistic materials', type: '', data: new ArrayBuffer(0), target: { all: true } });
     await applyItems(items); extrasItems.push(...items);
     try { await saveExtras(); } catch (err) { logErr('saveExtras', err); toast('Applied, but could not save with the asset: ' + err.message); }
     loading(true, 'Updating thumbnails…'); await nextFrame(); await regenThumbs();
@@ -5983,6 +6021,173 @@ async function clearTexturesAsk() {
   });
   window.addEventListener('dragend', off);
 })();
+
+
+/* ---------- v8.4: realistic materials by name, FBX texture links ---------- */
+function fbxRefs(buf) {
+  const u8 = new Uint8Array(buf), d = new DataView(buf), lat = new TextDecoder('latin1');
+  if (new TextDecoder().decode(u8.subarray(0, 18)) !== 'Kaydara FBX Binary') return null;       // binary FBX only
+  const wide = d.getUint32(23, true) >= 7500;
+  const rd = o => {
+    let end, np, nl;
+    if (wide) { end = Number(d.getBigUint64(o, true)); np = Number(d.getBigUint64(o + 8, true)); nl = u8[o + 24]; o += 25; } else { end = d.getUint32(o, true); np = d.getUint32(o + 4, true); nl = u8[o + 12]; o += 13; }
+    if (!end) return [null, o];
+    const name = lat.decode(u8.subarray(o, o + nl)); o += nl; const props = [];
+    for (let i = 0; i < np; i++) {
+      const t = String.fromCharCode(u8[o++]);
+      if (t === 'Y') { props.push(d.getInt16(o, true)); o += 2; } else if (t === 'C') props.push(u8[o++]);
+      else if (t === 'I') { props.push(d.getInt32(o, true)); o += 4; } else if (t === 'F') { props.push(d.getFloat32(o, true)); o += 4; }
+      else if (t === 'D') { props.push(d.getFloat64(o, true)); o += 8; } else if (t === 'L') { props.push(String(d.getBigInt64(o, true))); o += 8; }
+      else if (t === 'S' || t === 'R') { const n = d.getUint32(o, true); o += 4; props.push(t === 'S' ? lat.decode(u8.subarray(o, o + n)) : null); o += n; }
+      else { o += 12 + d.getUint32(o + 8, true); props.push(null); }          // arrays are skipped
+    }
+    const kids = []; while (o < end) { const [k, no] = rd(o); o = no; if (!k) break; kids.push(k); }
+    return [{ name, props, kids }, end];
+  };
+  let o = 27, top = {};
+  while (o < u8.length - 13) { const [n, no] = rd(o); o = no; if (!n) break; top[n.name] = n; }
+  if (!top.Objects || !top.Connections) return null;
+  const obj = new Map(); top.Objects.kids.forEach(k => obj.set(k.props[0], k));
+  const out = {};
+  top.Connections.kids.forEach(c => {
+    const [kind, a, b, prop] = c.props; if (kind !== 'OP' && kind !== 'OO') return;
+    const tx = obj.get(a), mt = obj.get(b); if (!tx || !mt || tx.name !== 'Texture' || mt.name !== 'Material') return;
+    const fn = tx.kids.find(k => k.name === 'RelativeFilename' && k.props[0]) || tx.kids.find(k => k.name === 'FileName'); if (!fn) return;
+    const mname = String(mt.props[1]).split('\0')[0]; (out[mname] || (out[mname] = [])).push({ prop: prop || '', file: String(fn.props[0]).split(/[\\/]/).pop() });
+  });
+  return Object.keys(out).length ? out : null;
+}
+function ensurePhysical(i) {
+  const cur = curMat[i]; if (cur.isMeshPhysicalMaterial) return cur;
+  const n = new THREE.MeshPhysicalMaterial({
+    name: cur.name, color: cur.color ? cur.color.clone() : new THREE.Color(0xffffff), roughness: cur.isMeshStandardMaterial ? cur.roughness : 0.5, metalness: cur.isMeshStandardMaterial ? cur.metalness : 0,
+    map: cur.map || null, normalMap: cur.normalMap || null, aoMap: cur.aoMap || null, alphaMap: cur.alphaMap || null, bumpMap: cur.bumpMap || null,
+    roughnessMap: cur.roughnessMap || null, metalnessMap: cur.metalnessMap || null, emissive: cur.emissive ? cur.emissive.clone() : new THREE.Color(0), emissiveMap: cur.emissiveMap || null,
+    opacity: cur.opacity, transparent: cur.transparent, side: cur.side, vertexColors: !!cur.vertexColors,
+  });
+  if (cur.normalScale && n.normalScale) n.normalScale.copy(cur.normalScale);
+  if (extraMaps.has(cur)) extraMaps.set(n, extraMaps.get(cur));
+  replaceMaterial(i, n); return n;
+}
+const AI_LOOKS = [
+  { id: 'lamp glass', re: /glass ?light|head ?(light|lamp)|\blens\b|refracted|^ref$/, rough: 0.02, metal: 0, alpha: [0.25, 0.45], env: 1.5 },
+  { id: 'red glass', re: /red ?glass|tail ?light|brake ?light|rear ?light/, rough: 0.05, metal: 0, alpha: [0.5, 0.75], env: 1.4 },
+  { id: 'glass', re: /glass|window|windshield|windscreen|visor/, rough: 0.02, metal: 0, alpha: [0.18, 0.4], env: 1.6 },
+  { id: 'car paint', re: /car ?paint|^paint$|\bpaint\b|body ?work|lacquer|^body$/, rough: 0.3, metal: 0.55, cc: 1, ccr: 0.04, env: 1.2 },
+  { id: 'chrome', re: /chrome|mirror|nickel|polish/, rough: 0.05, metal: 1, env: 1.4 },
+  { id: 'rubber', re: /tire|tyre|rubber|tread/, rough: 0.85, metal: 0, dark: 0.12, env: 0.5 },
+  { id: 'metal', re: /\brims?\b|disk|disc|caliper|steel|alumin|iron|brake|exhaust|metal/, rough: 0.28, metal: 0.9, env: 1.2 },
+  { id: 'badge', re: /badge|emblem|logo/, rough: 0.3, metal: 0.7, env: 1.1 },
+  { id: 'trim', re: /internal|interior|seat|dash|plastic|trim|grille|chassis|underbody|plate/, rough: 0.65, metal: 0.1, env: 0.9 },
+];
+function aiLookApply(target) {
+  const out = [];
+  for (const i of targetIdxs(target)) {
+    const cm = curMat[i]; if (!cm) continue;
+    const nm = aiNorm(cm.name || ''), L = AI_LOOKS.find(r => r.re.test(nm));
+    if (!L) { if (cm.isMeshPhongMaterial || cm.isMeshLambertMaterial) { const sh = cm.shininess || 30, m = ensureStandard(i); m.roughness = Math.min(0.9, Math.max(0.15, Math.sqrt(2 / (sh + 2)))); m.metalness = 0.05; out.push((m.name || 'material') + ' → shaded'); } continue; }
+    const orig = cm.opacity, m = ensurePhysical(i);
+    if (!m.roughnessMap) m.roughness = L.rough; if (!m.metalnessMap) m.metalness = L.metal;
+    m.clearcoat = L.cc || 0; m.clearcoatRoughness = L.ccr == null ? 0.05 : L.ccr; m.envMapIntensity = L.env || 1;
+    if (L.alpha) { m.transparent = true; m.opacity = Math.min(L.alpha[1], Math.max(L.alpha[0], orig)); m.depthWrite = false; }
+    if (L.dark != null) m.color.setScalar(L.dark);
+    m.needsUpdate = true; out.push((m.name || 'material') + ' → ' + L.id);
+  }
+  return out;
+}
+async function aiLookAsk() {
+  if (!currentModel || !currentAsset) { toast('Open a model first.', 'info'); return; }
+  const sel = inspect.mats.map((x, i) => (inspect.multi.has(x.mat) ? i : -1)).filter(i => i >= 0);
+  const it = { id: uid(), kind: 'look', name: 'realistic materials', type: '', data: new ArrayBuffer(0), target: sel.length ? { idx: sel } : { all: true } };
+  loading(true, 'Libi is tuning materials…'); await nextFrame();
+  try {
+    await applyItems([it]); extrasItems.push(it);
+    try { await saveExtras(); } catch (err) { toast('Applied, but could not save: ' + err.message); }
+    await regenThumbs(); renderMaterials();
+    toast('Materials tuned by name (paint, chrome, glass, rubber, metal…).', 'ok', 4200);
+  } catch (err) { logErr('aiLookAsk', err); toast('Could not tune materials: ' + err.message); }
+  finally { loading(false); }
+}
+
+
+/* ---------- v8.4: split merged wheel meshes (4 wheels in one mesh) so each wheel can spin on its own axle ---------- */
+function aiIslands(mesh) {
+  const g = mesh.geometry, pos = g.attributes.position; if (!pos) return null;
+  const idx = g.index, n3 = idx ? idx.count : pos.count; if (n3 % 3) return null;
+  const vi = k => (idx ? idx.getX(k) : k), triN = n3 / 3;
+  g.computeBoundingBox(); const sz = g.boundingBox.getSize(new THREE.Vector3()), q = (Math.max(sz.x, sz.y, sz.z) || 1) * 1e-5;
+  const key = new Map(), wid = new Int32Array(pos.count);
+  for (let i = 0; i < pos.count; i++) { const k = Math.round(pos.getX(i) / q) + ',' + Math.round(pos.getY(i) / q) + ',' + Math.round(pos.getZ(i) / q); let w = key.get(k); if (w === undefined) { w = key.size; key.set(k, w); } wid[i] = w; }
+  const par = new Int32Array(key.size); for (let i = 0; i < par.length; i++) par[i] = i;
+  const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  for (let t = 0; t < triN; t++) { const a = find(wid[vi(3 * t)]), b = find(wid[vi(3 * t + 1)]), c = find(wid[vi(3 * t + 2)]); if (b !== a) par[b] = a; if (find(c) !== find(a)) par[find(c)] = find(a); }
+  const isl = new Map(); for (let t = 0; t < triN; t++) { const r = find(wid[vi(3 * t)]); (isl.get(r) || isl.set(r, []).get(r)).push(t); }
+  const out = [...isl.values()].map(tris => { const b = new THREE.Box3(), v = new THREE.Vector3(); for (const t of tris) for (let k = 0; k < 3; k++) b.expandByPoint(v.fromBufferAttribute(pos, vi(3 * t + k))); return { tris, box: b, c: b.getCenter(new THREE.Vector3()), s: b.getSize(new THREE.Vector3()) }; });
+  return { islands: out, vi };
+}
+function aiSubGeo(g, tris, vi, shift) {
+  const o = new THREE.BufferGeometry();
+  for (const nme in g.attributes) {
+    const a = g.attributes[nme], Arr = (a.array && a.array.constructor) || Float32Array, arr = new Arr(tris.length * 3 * a.itemSize); let p = 0;
+    for (const t of tris) for (let k = 0; k < 3; k++) { const v = vi(3 * t + k); for (let c = 0; c < a.itemSize; c++) arr[p++] = a.getComponent(v, c); }
+    if (nme === 'position' && shift) for (let i = 0; i < arr.length; i += 3) { arr[i] -= shift.x; arr[i + 1] -= shift.y; arr[i + 2] -= shift.z; }
+    o.setAttribute(nme, new THREE.BufferAttribute(arr, a.itemSize, a.normalized));
+  }
+  return o;
+}
+function aiSplitWheels() {
+  if (!currentModel || currentModel.userData.aiSplit) return false; currentModel.userData.aiSplit = 1;
+  const cands = [];
+  currentModel.traverse(n => { if (!n.isMesh || isOv(n) || n.isSkinnedMesh || Array.isArray(n.material) || !n.material) return; const nm = aiNorm((n.material.name || '') + ' ' + n.name); if (/\b(tire|tyre|rims?|wheel|disk|disc|hub)\b/.test(nm) && !/caliper|pad|chassis/.test(nm)) cands.push(n); });
+  if (!cands.length) return false;
+  const par = cands[0].parent; if (!cands.every(m => m.parent === par && m.matrix.equals(cands[0].matrix))) return false;
+  const info = cands.map(m => { const r = aiIslands(m); return r && { m, r }; }).filter(Boolean);
+  // anchors = the 2..8 big, similar islands (the tyres)
+  let anchors = null;
+  for (const f of info.slice().sort((a, b) => (/tire|tyre/.test(aiNorm(b.m.material.name)) ? 1 : 0) - (/tire|tyre/.test(aiNorm(a.m.material.name)) ? 1 : 0))) {
+    const mx = Math.max(...f.r.islands.map(i => i.tris.length)), big = f.r.islands.filter(i => i.tris.length >= 0.5 * mx);
+    if (big.length >= 2 && big.length <= 8) { anchors = big; break; }
+  }
+  if (!anchors) return false;
+  const Rmax = Math.max(...anchors.map(a => Math.max(a.s.x, a.s.y, a.s.z) / 2));
+  const wheels = anchors.map((a, k) => ({ c: a.c.clone(), R: Math.max(a.s.x, a.s.y, a.s.z) / 2, parts: [] }));
+  const before = inspect.mats.map(x => x.mat);
+  const tests = info.map(f => ({ ...f, keep: [] }));
+  tests.forEach(f => f.r.islands.forEach(isl => {
+    let bi = -1, bd = Infinity; wheels.forEach((w, k) => { const d = isl.c.distanceTo(w.c); if (d < bd) { bd = d; bi = k; } });
+    if (bi >= 0 && bd <= 1.2 * Rmax) wheels[bi].parts.push({ f, isl }); else f.keep.push(isl);
+  }));
+  if (wheels.some(w => !w.parts.length)) return false;
+  const T = new THREE.Matrix4(); const order = wheels.map((w, k) => k).sort((a, b) => wheels[a].c.x - wheels[b].c.x || wheels[a].c.z - wheels[b].c.z);
+  order.forEach((k, n) => {
+    const w = wheels[k], g = new THREE.Group(); g.name = 'Wheel ' + (n + 1);
+    g.matrix.copy(cands[0].matrix).multiply(T.makeTranslation(w.c.x, w.c.y, w.c.z)); g.matrix.decompose(g.position, g.quaternion, g.scale);
+    w.parts.forEach(({ f, isl }) => { const m = new THREE.Mesh(aiSubGeo(f.m.geometry, isl.tris, f.r.vi, w.c), f.m.material); m.name = (f.m.name || 'part') + ' ' + g.name; m.castShadow = f.m.castShadow; m.receiveShadow = f.m.receiveShadow; g.add(m); });
+    par.add(g);
+  });
+  tests.forEach(f => {
+    if (!f.keep.length) { f.m.parent.remove(f.m); f.m.geometry.dispose(); return; }
+    const tris = f.keep.flatMap(i => i.tris), ng = aiSubGeo(f.m.geometry, tris, f.r.vi, null); f.m.geometry.dispose(); f.m.geometry = ng;
+  });
+  currentModel.userData.matOrder = before;          // keeps material numbering stable for saved texture edits
+  currentModel.updateMatrixWorld(true);
+  return true;
+}
+function aiForward() {
+  const c = AI.ctx, axis = c.size.x >= c.size.z ? 'x' : 'z'; let score = 0;
+  currentModel.traverse(n => { if (!n.isMesh || isOv(n)) return; const t = aiNorm(n.name + ' ' + ((n.material && n.material.name) || '')); const hint = /grille|head ?(light|lamp)|hood|bonnet|front/.test(t) ? 1 : /plate|tail|exhaust|trunk|boot|rear|back/.test(t) ? -1 : 0; if (!hint) return; score += hint * Math.sign(new THREE.Box3().setFromObject(n).getCenter(new THREE.Vector3())[axis] - c.center[axis]); });
+  return aiAxisVec(axis).multiplyScalar(score < 0 ? -1 : 1);
+}
+function aiDriveStep(dt) {
+  const D = AI.sim.drive, ws = AI.parts.filter(p => p.def.t === 'wheel' && p.P.kind === 'spin' && p.on); if (!ws.length) return;
+  const f = (AI.sim.fwd || (AI.sim.fwd = aiForward())).clone().multiplyScalar(D.flip ? -1 : 1), up = new THREE.Vector3(0, 1, 0);
+  const v = Math.max(AI.ctx.size.x, AI.ctx.size.z) * 0.25 * AI.sim.mul, d = f.clone().multiplyScalar(v * dt);
+  currentModel.position.add(d); camera.position.add(d); controls.target.add(d); D.off.add(d);
+  if (grid) { if (!D.cell) { const b = new THREE.Box3().setFromObject(grid); D.cell = (b.max.x - b.min.x) / 20 || 1; D.g0 = grid.position.clone(); } grid.position.x = D.g0.x + Math.round(controls.target.x / D.cell) * D.cell; grid.position.z = D.g0.z + Math.round(controls.target.z / D.cell) * D.cell; }
+  const w = up.clone().cross(f);       // rolling forward turns the wheel about (up x forward)
+  ws.forEach(p => { const R = Math.max(...p.box.getSize(new THREE.Vector3()).toArray()) / 2 || 0.3; const a = aiAxisVec(p.P.axis); p.drvAng = (p.drvAng || 0) + Math.sign(w.dot(a) || 1) * (v / R) * dt / (p.P.dir || 1); p.drv = true; });
+}
+function aiDriveReset() { const D = AI.sim.drive; if (D.off.lengthSq() > 0 && currentModel) { currentModel.position.sub(D.off); camera.position.sub(D.off); controls.target.sub(D.off); } D.off.set(0, 0, 0); if (grid && D.g0) grid.position.copy(D.g0); AI.parts.forEach(p => { p.drv = false; p.drvAng = 0; }); }
 
 /* ---------- installable app: service worker (only on a real https site such as GitHub Pages) ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) {

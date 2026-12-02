@@ -2,6 +2,9 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v3.2.1 — Lighting tab headings
+- Removed the extra "Composition" heading above Scene; the turntable section is now titled "Composition".
+
 ## v3.2 — Light shortcuts, Composition group, Stage 3
 - **Light keyboard controls** (Lighting tab, desktop): Delete/Backspace delete, Ctrl/Cmd+D duplicate, H hide/show, Arrow keys aim (Shift bigger, Alt finer), PageUp/PageDown distance, Tab / Shift+Tab next/previous light, Esc deselect, Ctrl/Cmd+Z undo, Ctrl+Shift+Z / Ctrl+Y redo. Each add/delete/duplicate/preset/toggle is its own undo step; slider drags group into one.
 - **Composition group** below the lights: the Scene options moved into it, followed by **Turntable video** (WebM): model turns or camera orbits, direction, 3–30 s, 30/60 fps, quality, hide helpers. Records the viewport as shown, including the light rig. Works without custom lighting.

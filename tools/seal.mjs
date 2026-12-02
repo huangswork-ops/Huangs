@@ -8,7 +8,7 @@ const RE_META = /<meta http-equiv="Content-Security-Policy"[^>]*>\n?/;
 function csp(html) {
   const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
   return ["default-src 'none'", `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(' ')} https://cdn.jsdelivr.net`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
-    "media-src 'self' blob:", "font-src 'self' data:", "connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co data: blob:", "worker-src 'self' blob:", "manifest-src 'self'",
+    "media-src 'self' blob:", "font-src 'self' data:", "connect-src 'self' https://cdn.jsdelivr.net data: blob:", "worker-src 'self' blob:", "manifest-src 'self'",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'"].join('; ');
 }
 export function seal(html) {

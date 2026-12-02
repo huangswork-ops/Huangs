@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-GGHvAK7n3nOTbL6IeEVBVjl2CZtEhicCUaO6J52lDnA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-evA0vvhse5fU07wuqMxTjp7ry2422hFmxAaSCYqlqYk=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="6.0">
+<meta name="release" content="7.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -861,11 +861,6 @@ html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
 .lb-net em{font-style:normal}.lb-net{display:flex;align-items:center;gap:6px}.lb-net i{width:7px;height:7px;border-radius:50%;background:#6f84a3}.lb-net.on i{background:#58d68d;box-shadow:0 0 8px #58d68d}.lb-net.off i{background:#f0a24b}
 @media (max-height:560px){.lb-cube{display:none}.lb-stage{gap:6px}.lb-logo{font-size:40px!important}.lb-tag{margin-bottom:4px}.lb-start{margin-top:10px}.lb-card{padding:12px;gap:8px}}
 @media (prefers-reduced-motion:reduce){.lb-cube,.lb-start{animation:none}}
-.acct{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#c6d4df;font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
-.acct b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#4b8cf0,#8a5cf0);color:#fff;font-size:12px}
-.acct em{font-style:normal;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acct:hover{background:rgba(255,255,255,.1)}
-@media (max-width:720px){.acct em{display:none}.acct{padding:4px}}
 </style>
 </head>
 <body class="in-lib">
@@ -874,21 +869,8 @@ html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
   <div class="lb-stage">
     <div class="lb-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <h1 class="lb-logo">LIBI</h1>
-    <p class="lb-tag">Your 3D library. On every device.</p>
+    <p class="lb-tag">Your 3D asset library</p>
     <button class="lb-start" id="lbStart">TAP TO START</button>
-    <form class="lb-card" id="lbCard" autocomplete="on" novalidate>
-      <div class="lb-seg" id="lbSeg"><button type="button" data-m="in" class="on">Sign in</button><button type="button" data-m="up">Create account</button><i></i></div>
-      <label>Email<input id="lbEmail" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com"></label>
-      <label>Password<input id="lbPass" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
-      <div class="lb-err" id="lbErr" role="alert"></div>
-      <button class="lb-go" id="lbGo" type="submit">Sign in</button>
-      <button class="lb-guest" id="lbGuest" type="button">Play as guest <small>(models stay on this device)</small></button>
-    </form>
-    <div class="lb-card lb-back" id="lbBack">
-      <div class="lb-av" id="lbAv">?</div><div class="lb-who">Welcome back<b id="lbWho"></b></div>
-      <button class="lb-go" id="lbEnter" type="button">Enter</button>
-      <button class="lb-guest" id="lbSwitch" type="button">Use a different account</button>
-    </div>
     <div class="lb-conn" id="lbConn"><ol id="lbSteps"></ol><div class="lb-bar"><i id="lbBar"></i></div></div>
   </div>
   <div class="lb-foot"><span id="lbVer"></span><span class="lb-net" id="lbNet"><i></i><em></em></span></div>
@@ -906,7 +888,6 @@ html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" type="text" placeholder="Search name, tag, collection or format…  ( / )" autocomplete="off" spellcheck="false">
     </div>
-    <button class="acct" id="acctBtn" title="Account"><b id="acctAv">G</b><em id="acctName">Guest</em></button>
     <select id="sortSel" aria-label="Sort">
       <option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name A–Z</option>
       <option value="size">Largest file</option><option value="tris">Most faces</option>
@@ -1478,7 +1459,7 @@ function groupFiles(files) {
 }
 
 /* ---------- library storage (IndexedDB, with in-memory fallback) ---------- */
-let DB_NAME = 'asset-library-v1'; const STORES = ['assets', 'blobs', 'thumbs', 'collections', 'extras'];
+const DB_NAME = 'asset-library-v1', STORES = ['assets', 'blobs', 'thumbs', 'collections', 'extras'];
 let idb = null, persistent = false;
 const mem = Object.fromEntries(STORES.map(n => [n, new Map()]));
 let storageWarn = 'Browser storage is unavailable — the library will be lost when this page closes.';
@@ -4137,23 +4118,11 @@ $('diagBtn').onclick = () => {
 };
 
 
-/* ---------- v7.0: Libi launcher (title screen, account login, connecting sequence) ---------- */
-// Cloud project (public values — safe to ship; data is protected by per-user access rules on the server).
-const LIBI = { cfg: { url: '', key: '' }, user: null, token: null, online: false };
-const lbSess = { get() { try { return JSON.parse(localStorage.getItem('libi.session') || 'null'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('libi.session', JSON.stringify(v)) : localStorage.removeItem('libi.session'); } catch {} } };
-const cloudOn = () => !!(LIBI.cfg.url && LIBI.cfg.key);
-async function authCall(path, body, token) {
-  const r = await fetch(LIBI.cfg.url + '/auth/v1/' + path, { method: 'POST', headers: { apikey: LIBI.cfg.key, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.msg || j.error_description || j.message || j.error || ('Error ' + r.status)); return j;
-}
-function keepSession(j) { if (!j || !j.access_token) return; const u = j.user || {}; const sess = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000, id: u.id, email: u.email }; lbSess.set(sess); LIBI.token = sess.at; LIBI.user = { id: sess.id, email: sess.email }; return sess; }
-async function freshToken() { const s = lbSess.get(); if (!s) return null; if (Date.now() < s.exp) { LIBI.token = s.at; return s.at; } const j = await authCall('token?grant_type=refresh_token', { refresh_token: s.rt }); j.user = j.user || { id: s.id, email: s.email }; keepSession(j); return LIBI.token; }
-
+/* ---------- v7.0: Libi launcher (start-up title screen + loading sequence) ---------- */
 (function launcher() {
   const L = $('libi'), set = ph => { L.className = 'ph-' + ph; };
-  let mode = 'in';
   $('lbVer').textContent = 'LIBI ' + (((document.querySelector('meta[name=release]') || {}).content) || '');
-  const net = $('lbNet'), netUp = () => { const ok = cloudOn() && navigator.onLine; net.className = 'lb-net ' + (ok ? 'on' : 'off'); net.querySelector('em').textContent = !cloudOn() ? 'GUEST MODE' : navigator.onLine ? 'CLOUD READY' : 'OFFLINE'; };
+  const net = $('lbNet'), netUp = () => { net.className = 'lb-net ' + (navigator.onLine ? 'on' : 'off'); net.querySelector('em').textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE MODE'; };
   netUp(); addEventListener('online', netUp); addEventListener('offline', netUp);
 
   // drifting particles + faint perspective grid
@@ -4167,59 +4136,20 @@ async function freshToken() { const s = lbSess.get(); if (!s) return null; if (D
     for (const p of P) { p.y -= p.v; if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; } cx.fillStyle = `rgba(150,200,255,${p.a * (.6 + .4 * Math.sin(t0 * 2 + p.x))})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.3); cx.fill(); } };
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) raf = requestAnimationFrame(frame);
 
-  const showBack = () => { const s = lbSess.get(); if (s && cloudOn()) { $('lbAv').textContent = (s.email || '?')[0].toUpperCase(); $('lbWho').textContent = s.email; set('back'); } else showLogin(); };
-  const showLogin = () => { set('login'); setMode(mode); setTimeout(() => { try { $('lbEmail').focus({ preventScroll: true }); } catch {} }, 300); };
-  const go = () => { $('lbStart').onclick = null; const s = lbSess.get(); (s && cloudOn()) ? showBack() : showLogin(); };
-  $('lbStart').onclick = go;
-  addEventListener('keydown', e => { if (L.classList.contains('ph-title') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });
-
-  function setMode(m) { mode = m; $('lbSeg').classList.toggle('up', m === 'up'); $('lbSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); $('lbGo').textContent = m === 'in' ? 'Sign in' : 'Create account'; $('lbPass').autocomplete = m === 'in' ? 'current-password' : 'new-password'; $('lbErr').textContent = cloudOn() ? '' : 'Cloud accounts are not switched on yet — play as guest for now.'; $('lbErr').className = 'lb-err'; $('lbGo').disabled = !cloudOn(); }
-  $('lbSeg').querySelectorAll('button').forEach(b => b.onclick = () => setMode(b.dataset.m));
-  $('lbSwitch').onclick = () => { lbSess.set(null); LIBI.user = null; showLogin(); };
-
-  $('lbCard').onsubmit = async e => {
-    e.preventDefault(); const em = $('lbEmail').value.trim(), pw = $('lbPass').value, er = $('lbErr'); er.className = 'lb-err';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { er.textContent = 'Enter a valid email address.'; return; }
-    if (pw.length < 8) { er.textContent = 'Password needs at least 8 characters.'; return; }
-    $('lbGo').disabled = true; er.textContent = mode === 'in' ? 'Signing in…' : 'Creating account…'; er.className = 'lb-err ok';
-    try {
-      let j;
-      if (mode === 'up') { j = await authCall('signup', { email: em, password: pw }); if (!j.access_token) { er.className = 'lb-err ok'; er.textContent = 'Check your email for a confirmation link, then sign in.'; setMode('in'); $('lbErr').textContent = 'Check your email for a confirmation link, then sign in.'; $('lbErr').className = 'lb-err ok'; $('lbGo').disabled = false; return; } }
-      else j = await authCall('token?grant_type=password', { email: em, password: pw });
-      keepSession(j); $('lbPass').value = ''; enter(false);
-    } catch (err) { er.className = 'lb-err'; er.textContent = /invalid login/i.test(err.message) ? 'Wrong email or password.' : err.message; $('lbGo').disabled = false; }
-  };
-  $('lbEnter').onclick = () => enter(false);
-  $('lbGuest').onclick = () => enter(true);
-
-  async function enter(guest) {
-    set('connect'); const steps = guest ? ['Starting guest session', 'Opening this device’s library'] : ['Reaching Libi cloud', 'Verifying your account', 'Syncing your library', 'Entering'];
+  let started = false;
+  async function enter() {
+    if (started) return; started = true; set('connect');
+    const steps = ['Starting Libi', 'Opening your library', 'Preparing the viewer'];
     const ol = $('lbSteps'); ol.innerHTML = ''; steps.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
-    const lis = [...ol.children], bar = $('lbBar'); const prog = k => { bar.style.width = Math.round((k / steps.length) * 100) + '%'; };
-    const run = async (i, fn) => { lis[i].className = 'run'; try { await Promise.all([fn ? fn() : 0, new Promise(r => setTimeout(r, 380))]); lis[i].className = 'done'; } catch (err) { lis[i].className = 'fail'; throw err; } prog(i + 1); };
-    try {
-      if (guest) { LIBI.user = null; DB_NAME = 'asset-library-v1'; await run(0); await run(1, () => startLibrary()); }
-      else {
-        await run(0, async () => { const r = await fetch(LIBI.cfg.url + '/auth/v1/health', { headers: { apikey: LIBI.cfg.key } }); if (!r.ok) throw new Error('Libi cloud is unreachable'); });
-        await run(1, async () => { await freshToken(); const u = lbSess.get(); LIBI.user = { id: u.id, email: u.email }; DB_NAME = 'libi-' + u.id.slice(0, 8); });
-        await run(2, async () => { await startLibrary(); if (window.libiSync) await window.libiSync.pull(); });
-        await run(3);
-      }
-    } catch (err) {
-      const msg = err && err.message || String(err);
-      if (guest) { toast('Could not start: ' + msg); return; }
-      // cloud trouble: keep the person going with this device's copy
-      const li = document.createElement('li'); li.className = 'fail'; li.textContent = msg + ' — continuing offline'; ol.appendChild(li);
-      LIBI.offline = true; if (!lbSess.get()) { DB_NAME = 'asset-library-v1'; } else { const u = lbSess.get(); LIBI.user = { id: u.id, email: u.email }; DB_NAME = 'libi-' + u.id.slice(0, 8); }
-      try { if (!idb) await startLibrary(); } catch {}
-      await new Promise(r => setTimeout(r, 1400));
-    }
+    const lis = [...ol.children], bar = $('lbBar'), prog = k => { bar.style.width = Math.round((k / steps.length) * 100) + '%'; };
+    const run = async (i, fn) => { lis[i].className = 'run'; try { await Promise.all([fn ? fn() : 0, new Promise(r => setTimeout(r, 420))]); lis[i].className = 'done'; } catch (err) { lis[i].className = 'fail'; throw err; } prog(i + 1); };
+    try { await run(0); await run(1, () => startLibrary()); await run(2); }
+    catch (err) { logErr('launcher', err); toast('Library could not be opened: ' + (err && err.message || err)); }
     bar.style.width = '100%';
-    const nm = LIBI.user ? LIBI.user.email : 'Guest'; $('acctAv').textContent = nm[0].toUpperCase(); $('acctName').textContent = LIBI.user ? nm.split('@')[0] : 'Guest';
-    setTimeout(() => { L.classList.add('gone'); cancelAnimationFrame(raf); setTimeout(() => { L.style.display = 'none'; }, 700); }, 350);
+    setTimeout(() => { L.classList.add('gone'); cancelAnimationFrame(raf); setTimeout(() => { L.style.display = 'none'; }, 700); }, 300);
   }
-  $('acctBtn').onclick = () => { if (confirm(LIBI.user ? 'Sign out of ' + LIBI.user.email + '?' : 'Leave guest mode and go to the Libi start screen?')) { if (LIBI.user) lbSess.set(null); location.hash = ''; location.reload(); } };
-  window.libiLauncher = { cfg: LIBI.cfg };
+  $('lbStart').onclick = enter;
+  addEventListener('keydown', e => { if (L.classList.contains('ph-title') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); enter(); } });
 })();
 
 async function startLibrary() {
@@ -4233,8 +4163,8 @@ async function startLibrary() {
   renderLibrary();
   setTimeout(() => backfillPalettes(), 2000);
   // first run: put the sample model in so there is something to test with
-  let seeded = true; try { seeded = localStorage.getItem('seeded' + (LIBI.user ? ':' + LIBI.user.id : '')) === '1'; } catch {}
-  if (!lib.assets.length && !seeded) { try { localStorage.setItem('seeded' + (LIBI.user ? ':' + LIBI.user.id : ''), '1'); } catch {} await addSample(); }
+  let seeded = true; try { seeded = localStorage.getItem('seeded') === '1'; } catch {}
+  if (!lib.assets.length && !seeded) { try { localStorage.setItem('seeded', '1'); } catch {} await addSample(); }
 }
 
 /* ---------- panel, fullscreen, keys ---------- */

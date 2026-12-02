@@ -2,12 +2,10 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
-## v7.0 (in progress) — Libi launcher
-- New start flow: Libi title screen (animated cube, particle grid, TAP TO START) -> sign in / create account / guest -> "connecting" sequence -> library. Returning users see "Welcome back" with one-tap Enter.
-- Account chip in the library header (sign out / back to start screen). Each account gets its own local database (`libi-<id>`), guest keeps the original one.
-- Email accounts use Supabase REST auth (no library). Cloud URL/key are empty in `LIBI.cfg` until the project exists, so only guest works for now.
-- Release number stays 6.0 until cloud sync ships (so nobody gets an update notice early).
-- TODO: Supabase project + storage policy, model sync (push/pull), Netlify hosting, diagnostics.
+## v7.0 — Libi start-up screen
+- The app now opens on a Libi title screen (spinning wireframe cube, particle grid, TAP TO START / Enter), then a short loading sequence (Starting Libi, Opening your library, Preparing the viewer) before the library appears.
+- Accounts, passwords and cloud sync were dropped by request; everything stays on the device. Removed the login code and the Supabase CSP entry.
+- Release 7.0 (version.json + meta). Full diagnostics run: syntax, element-id audit, startup smoke test, phone/landscape/desktop screenshots. Real touch and real-device install remain untested.
 
 ## v6.1 — Quiet updates
 - The "Update available" notice fired constantly (it compared live page size, which always differed). It now compares a release number (`version.json` vs `<meta name=release>`), checked at start, on return to the app, and every 30 min. The number is only bumped when a finished update is published.

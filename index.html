@@ -549,6 +549,8 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 .lpanel .rte{min-height:130px;max-height:40vh;font-size:13px;padding:8px 10px}
 .lpanel .rtb select,.lpanel .rtbtn{min-height:28px;font-size:12px;padding:0 7px}
 @media (max-width:720px){#library .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#library .card:hover{transform:none}.shrow .card{width:150px}.shero{min-height:250px}#library .card .cinfo{padding:28px 9px 7px}}
+.lib-body,.lib-main,.lib-scroll{min-height:0}.lib-body{overflow:hidden}.lib-scroll{overscroll-behavior:contain}
+@media (max-width:720px){#library .lib-head{padding:8px 10px;gap:8px}#library .lib-title{display:none}#library .search{order:-1;flex:1 1 100%;max-width:none}}
 </style>
 </head>
 <body class="in-lib">
@@ -3646,6 +3648,7 @@ let lastTap = 0, tapXY = [0, 0], downXY = [0, 0];
 renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', e => {
   if (Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 8) return;
+  if (performance.now() < pinDragUntil) return;
   if (toolMode) return;                              // measure / pin tools use their own click handler
   const now = performance.now();
   if (now - lastTap < 320 && Math.hypot(e.clientX - tapXY[0], e.clientY - tapXY[1]) < 30) { fit(); lastTap = 0; }
@@ -3799,9 +3802,11 @@ function rebuildPins() {
   renderToolLists();
 }
 /** hold the left button on an unlocked pin and drag it across the model surface */
+var pinDragUntil = 0;
 function startPinDrag(e, pin, L) {
   if (e.button !== 0 || pin.k || !currentModel) return;
   e.stopPropagation(); const x0 = e.clientX, y0 = e.clientY; let moved = false; L.el._moved = false;
+  try { L.el.setPointerCapture(e.pointerId); } catch {}
   const mv = ev => {
     if (!moved) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; moved = true; closePinEditor(); L.el.classList.add('drag'); }
     const hit = pickModel(ev); if (!hit) return;
@@ -3810,7 +3815,7 @@ function startPinDrag(e, pin, L) {
     if (hit.face) pin.n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(inv).toArray().map(x => +x.toFixed(3));
     needsRender = true;
   };
-  const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); L.el.classList.remove('drag'); if (moved) { L.el._moved = true; savePins(); needsRender = true; } };
+  const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); L.el.classList.remove('drag'); if (moved) { L.el._moved = true; pinDragUntil = performance.now() + 400; savePins(); needsRender = true; } };
   window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
 }
 function togglePinLock(pin) { pin.k = !pin.k; savePins(); rebuildPins(); }
@@ -3857,6 +3862,7 @@ $('toolClear').onclick = () => { removePend(); [...meas].forEach(removeMeasure);
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && toolMode && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) setTool(null); });
 renderer.domElement.addEventListener('pointerup', e => {
   if (!toolMode || e.button !== 0 || !currentModel) return;
+  if (performance.now() < pinDragUntil) return;
   if (Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 8) return;
   const hit = pickModel(e); if (!hit) { toast('Click on the model.', 'info', 1500); return; }
   if (toolMode === 'measure') {

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-TQCger9MUZEiFHnK7ZnDnAT/miKu2+tqq7C9FydS/6I=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-AtBBkPSmp8z14GnXvm3HCPYgiA/Klsww6RrtuRJrc40=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="7.2">
+<meta name="release" content="7.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -3298,7 +3298,7 @@ function renderFilters() {
     h('div', { class: 'frow' }, h('label', { text: 'Colour' }), ...Object.entries(COLOR_SW).map(([n, c]) => h('button', { class: 'fchip' + (f.colors.has(n) ? ' on' : ''), title: n, onclick: () => { tog(f.colors, n)(); renderFilters(); lib.limit = 120; renderGrid(); } }, h('i', { class: 'cdot', style: `background:${c}` }), n))),
     ...(lib.cols.length ? [h('div', { class: 'frow' }, h('label', { text: 'Collections' }), ...lib.cols.map(c => chip(c.name, f.cols.has(c.id), tog(f.cols, c.id))))] : []),
     ...(tg.length ? [h('div', { class: 'frow' }, h('label', { text: 'Tags' }), ...tg.map(t => chip(t.name, f.tags.has(t.key), tog(f.tags, t.key))))] : []),
-    h('div', { class: 'frow' }, h('button', { class: 'btn', style: 'min-height:34px;padding:5px 12px', onclick: () => { lib.flt = newFilters(); lib.limit = 120; renderFilters(); renderGrid(); } }, 'Clear filters'), h('button', { class: 'btn', style: 'min-height:34px;padding:5px 12px', title: 'Save this search and these filters as a smart collection', onclick: newSmart }, '⚡ Save as smart collection'),
+    h('div', { class: 'frow' }, h('button', { class: 'btn', style: 'min-height:34px;padding:5px 12px', onclick: () => { lib.flt = newFilters(); lib.limit = 120; renderFilters(); renderGrid(); } }, 'Clear filters'),
       h('span', { class: 'isub', text: 'Filters combine with each other, with search and with the selected collection.' })));
 }
 $('fltBtn').onclick = () => { lib.fltOpen = !lib.fltOpen; renderFilters(); };
@@ -3481,12 +3481,9 @@ function renderSidebar() {
         h('span', { class: 'ccov', style: u ? `background-image:url("${u}")` : '' }), { col: c.id });
     }).concat(lib.cols.length ? [] : [h('div', { class: 'side-i muted', onclick: newCollection }, h('span', { class: 'n', text: 'No collections yet' }))]), h('button', { class: 'gadd', title: 'New collection', onclick: e => { e.stopPropagation(); newCollection(); } }, '+'), lib.cols.some(c => c.id === lib.col)));
   }
-  side.append(group('smart', 'Smart collections', lib.smart.map(r => item('smart:' + r.id, r.name, byCol('smart:' + r.id, lib.assets).length,
-    h('button', { class: 'mm', title: 'Smart collection options', onclick: e => { e.stopPropagation(); popMenu(e.currentTarget, smartMenu(r)); } }, '⋯'), ico('⚡'))).concat(lib.smart.length ? [] : [h('div', { class: 'side-i muted', title: 'Search or filter the library, then save it here', onclick: newSmart }, h('span', { class: 'n', text: 'Save a search as a smart collection' }))]),
-    h('button', { class: 'gadd', title: 'Save the current search and filters as a smart collection', onclick: e => { e.stopPropagation(); newSmart(); } }, '+'), String(lib.col).startsWith('smart:')));
   const tg = allTags();
   if (tg.length) side.append(group('tags', 'Tags', tg.map(t => item('tag:' + t.key, t.name, t.n, null, null, { tag: t.name })), null, String(lib.col).startsWith('tag:')));
-  side.append(h('div', { class: 'side-i muted addrow', onclick: e => popMenu(e.currentTarget, [{ label: 'New collection', fn: newCollection }, { label: 'Smart collection from current search…', fn: newSmart }, { label: 'Contact sheet of current view (PNG)…', fn: () => contactSheet(filtered(), colTitle(lib.col)) }, ...(lib.cols.length ? [] : [{ label: 'Add starter collections', fn: addStarterCollections }]), { label: 'Add sample model', fn: addSample }]) }, h('span', { class: 'n', text: '＋ Add…' })));
+  side.append(h('div', { class: 'side-i muted addrow', onclick: e => popMenu(e.currentTarget, [{ label: 'New collection', fn: newCollection }, { label: 'Contact sheet of current view (PNG)…', fn: () => contactSheet(filtered(), colTitle(lib.col)) }, ...(lib.cols.length ? [] : [{ label: 'Add starter collections', fn: addStarterCollections }]), { label: 'Add sample model', fn: addSample }]) }, h('span', { class: 'n', text: '＋ Add…' })));
   side.scrollTop = keep;
 }
 function collectionTile(c, st) {

@@ -2,6 +2,9 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v7.3 — Smart collections removed
+- Removed the "Smart collections" sidebar group, the "Smart collection from current search" menu item and the "Save as smart collection" filter button (judged confusing/pointless). Normal collections, tags and filters are unchanged. The unused code remains internally; old backups that contain smart collections still import without error.
+
 ## v7.2 — Composition moved to View
 - The View section was sparse; the Composition controls (Grid, Axes, Auto-rotate, rotation speed, and the Turntable video recorder) moved there from Light. Turntable settings are in their own collapsible "Turntable video" group. The Ambient-reflections hint stayed in Light.
 

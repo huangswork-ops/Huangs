@@ -2,6 +2,10 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v3.3 — Rotate the whole light rig
+- Lighting > "Rotate whole rig": Yaw / Pitch / Roll sliders spin every light around the model's centre (lights keep aiming at the model), plus **Rotate in view** (or press **E**): rotation rings appear at the model centre and can be dragged. Reset rotation button. Esc leaves rotate mode.
+- Rotation is saved per asset, is part of undo/redo, and survives preset changes (presets keep your current rotation). Individual light moves still work inside the rotated rig.
+
 ## v3.2.2 — View > Scene group moved into Composition
 - The View tab's Scene group (Grid, Axes, Auto-rotate, Rotation speed) now lives under Composition in the Lighting tab, above the turntable controls. Behaviour unchanged.
 

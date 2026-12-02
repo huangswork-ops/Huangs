@@ -4111,7 +4111,7 @@ function cleanRig(r) {
       intensity: num(l.intensity, 0, 20, 1), az: num(l.az, -180, 180, 0), el: num(l.el, -90, 90, 45), dist: num(l.dist, 0.3, 8, 2), angle: num(l.angle, 3, 85, 35), pen: num(l.pen, 0, 1, 0.35),
       w: num(l.w, 0.05, 6, 1), hgt: num(l.hgt, 0.05, 6, 0.6), shadow: !!l.shadow };
   });
-  return { on: !!(r && r.on), ground: !(r && r.ground === false), markers: !(r && r.markers === false), move: !(r && r.move === false), amb: num(r && r.amb, 0, 1, 0), lights };
+  return { on: !!(r && r.on), ground: !(r && r.ground === false), markers: !(r && r.markers === false), move: !(r && r.move === false), amb: num(r && r.amb, 0, 1, 0), preset: r && typeof r.preset === 'string' && LPRESETS[r.preset] ? r.preset : '', lights };
 }
 var rig = cleanRig(null), rigSel = null, rigSaveT = 0;
 const rigGroup = new THREE.Group(); rigGroup.name = 'rig'; scene.add(rigGroup);
@@ -4260,7 +4260,9 @@ renderer.domElement.addEventListener('pointerup', e => {
 });
 /* ---- persistence ---- */
 const DEFAULT_RIG_KEY = 'light.default';
+var presetLoading = false;
 function saveRigSoon() {
+  if (rig.preset && !presetLoading) { rig.preset = ''; const sp = $('lgPreset'); if (sp) sp.value = ''; }
   clearTimeout(rigSaveT); rigSaveT = setTimeout(() => { if (!currentAsset) return; currentAsset.lighting = JSON.parse(JSON.stringify(rig)); saveAsset(currentAsset); }, 500);
 }
 function lightsReset() {
@@ -4296,7 +4298,7 @@ function renderLightList() {
   if (!rig.lights.length) host.append(h('p', { class: 'hint', text: 'No lights yet. Add one below or pick a preset.' }));
 }
 function renderLighting() {
-  if (!$('lgBody')) return; $('lgOn').checked = rig.on; $('lgBody').hidden = !rig.on; edInputs = {};
+  if (!$('lgBody')) return; $('lgOn').checked = rig.on; $('lgPreset').value = rig.preset || ''; $('lgBody').hidden = !rig.on; edInputs = {};
   const hasModel = !!currentModel; $('lgNone').hidden = hasModel; $('lgMaster').hidden = !hasModel;
   const mode = $('preset') ? $('preset').value : 'studio'; const hasRect = rig.on && rig.lights.some(x => x.type === 'rect' && x.on); let weak = false; if (hasRect && currentModel) currentModel.traverse(c => { if (c.isMesh && !isOv(c)) [].concat(c.material).forEach(m => { if (m && !(m.isMeshStandardMaterial)) weak = true; }); });
   $('lgNote').textContent = ['unlit', 'matcap', 'normals'].includes(mode) ? 'The current render mode (' + mode + ') ignores lights. Switch to Studio, Clay or Textured in the View tab.' : (weak && mode !== 'clay' && mode !== 'ao') ? 'Rect lights only affect standard (PBR) materials. This model has other material types: switch the View tab to Clay, or use Point/Spot/Directional lights.' : '';
@@ -4324,14 +4326,14 @@ function renderLighting() {
       h('button', { class: 'btn', onclick: () => { rig.lights = rig.lights.filter(x => x !== l); rigSel = rig.lights.length ? rig.lights[0].id : null; applyRigAll(); renderLighting(); saveRigSoon(); } }, 'Delete'))));
 }
 function setRigOn(on) {
-  rig.on = on; if (on && !rig.lights.length) { rig.lights = LPRESETS.threepoint.lights(); rigSel = rig.lights[0].id; }
+  rig.on = on; if (on && !rig.lights.length) { rig.lights = LPRESETS.threepoint.lights(); rig.amb = LPRESETS.threepoint.amb; rig.preset = 'threepoint'; rigSel = rig.lights[0].id; }
   if (on && !rigSel && rig.lights.length) rigSel = rig.lights[0].id;
   applyRigAll(); renderLighting(); saveRigSoon();
 }
-function loadLightPreset(key) { const p = LPRESETS[key]; if (!p) return; rig.lights = p.lights(); rig.amb = p.amb == null ? 0 : p.amb; rigSel = rig.lights[0] ? rig.lights[0].id : null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); }
+function loadLightPreset(key) { const p = LPRESETS[key]; if (!p) return; presetLoading = true; rig.preset = key; rig.lights = p.lights(); rig.amb = p.amb == null ? 0 : p.amb; rigSel = rig.lights[0] ? rig.lights[0].id : null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); presetLoading = false; }
 function initLightingUI() {
-  const sel = $('lgPreset'); sel.append(h('option', { value: '', text: 'Choose a preset…' }), ...Object.entries(LGROUPS).map(([g, gl]) => h('optgroup', { label: gl }, ...Object.entries(LPRESETS).filter(([, v]) => v.g === g).map(([k, v]) => h('option', { value: k, text: v.label })))));
-  sel.onchange = () => { if (sel.value) loadLightPreset(sel.value); sel.value = ''; };
+  const sel = $('lgPreset'); sel.append(h('option', { value: '', text: 'Custom' }), ...Object.entries(LGROUPS).map(([g, gl]) => h('optgroup', { label: gl }, ...Object.entries(LPRESETS).filter(([, v]) => v.g === g).map(([k, v]) => h('option', { value: k, text: v.label })))));
+  sel.onchange = () => { if (sel.value) loadLightPreset(sel.value); };
   $('lgOn').onchange = e => setRigOn(e.target.checked);
   const add = $('lgAdd'); Object.entries(LTYPES).forEach(([k, v]) => add.append(h('button', { class: 'btn', title: v.hint, onclick: () => { if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; } const l = newLight(k); if (rig.lights.some(x => x.name === l.name)) l.name = l.name + ' ' + (rig.lights.filter(x => x.type === k).length + 1); rig.lights.push(l); rigSel = l.id; applyRigAll(); renderLighting(); saveRigSoon(); } }, v.glyph + ' ' + v.label)));
   $('lgAmb').oninput = e => { rig.amb = +e.target.value; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%'; applyRigEnv(); saveRigSoon(); };

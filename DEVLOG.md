@@ -2,6 +2,9 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v3.0.3 — Lighting: preset name stays visible
+- The preset dropdown now keeps the chosen preset's name (saved per asset). Editing any light switches it to "Custom".
+
 ## v3.0.2 — Lighting: trimmed similar presets
 - Removed near-duplicates (Flat, Beauty clamshell, Sci-fi blue, Map sunrise haze, Map storm break, Warm sunset). 18 presets remain: 7 hero, 6 maps/scenes, 5 stylised.
 

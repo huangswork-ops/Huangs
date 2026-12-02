@@ -3536,13 +3536,15 @@ $('lhandle').onclick = () => setLPanel(lpanel.classList.contains('hidden'));
 $('lgrip').onclick = () => setLPanel(false);
 window.addEventListener('resize', syncPanels);
 function makeResizer(el, side) {
+  const save = () => { try { localStorage.setItem('panel.w', JSON.stringify(PW)); } catch {} };
   el.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return; e.preventDefault(); el.setPointerCapture(e.pointerId);
+    if (e.button !== 0) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch {}
     const x0 = e.clientX, w0 = PW[side]; document.body.classList.add('rzing'); el.classList.add('drag');
-    el.onpointermove = ev => { PW[side] = clampW(w0 + (side === 'r' ? x0 - ev.clientX : ev.clientX - x0)); syncPanels(); };
-    el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; document.body.classList.remove('rzing'); el.classList.remove('drag'); try { localStorage.setItem('panel.w', JSON.stringify(PW)); } catch {} };
+    const mv = ev => { PW[side] = clampW(w0 + (side === 'r' ? x0 - ev.clientX : ev.clientX - x0)); syncPanels(); };
+    const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); document.body.classList.remove('rzing'); el.classList.remove('drag'); save(); };
+    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
   });
-  el.addEventListener('dblclick', () => { PW[side] = side === 'r' ? 310 : 300; syncPanels(); try { localStorage.setItem('panel.w', JSON.stringify(PW)); } catch {} });
+  el.addEventListener('dblclick', () => { PW[side] = side === 'r' ? 310 : 300; syncPanels(); save(); });
 }
 makeResizer($('rzR'), 'r'); makeResizer($('rzL'), 'l');
 syncPanels();

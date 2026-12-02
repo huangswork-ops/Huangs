@@ -4944,7 +4944,7 @@ function hudDrag(el, key, grip, canStart) {
     el.style.left = x + 'px'; el.style.top = y + 'px'; HUD.pos[key] = { x, y };
   });
   const end = () => { if (drag && drag.moved) hudSave(); el.classList.remove('dragging'); drag = null; };
-  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end); grip.addEventListener('lostpointercapture', end);
   grip.addEventListener('dblclick', e => { if (e.target.closest('button')) return; delete HUD.pos[key]; hudApply(el, key); hudSave(); syncPanels(); });
 }
 function hudMin(el, key, btn) {

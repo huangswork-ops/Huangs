@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-cMvfhkLnz1W/ege4P25hEF5mZvP/+6L9gj9cWK0gjFc=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-r/KlpE0KVQu7HGzNo6Qof/yBSZA2SXglC7gWop5KzsQ=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="7.0">
+<meta name="release" content="7.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -5125,7 +5125,7 @@ function hudDrag(el, key, grip, canStart) {
     if (!drag) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;
     drag.moved = true; el.classList.add('moved', 'dragging');
-    const w = el.offsetWidth, h = el.offsetHeight, VW = window.innerWidth, VH = window.innerHeight, M = 8, S = 22;
+    const w = el.offsetWidth, h = el.offsetHeight, VW = window.innerWidth, VH = window.innerHeight, M = 8, S = 30;
     let x = Math.max(4 - w + 60, Math.min(VW - 60, e.clientX - drag.dx)), y = Math.max(4, Math.min(VH - 36, e.clientY - drag.dy));
     // magnetic snap to the screen sides (and corners), with a guide while it holds
     let sl = false, sr = false, st = false, sb = false;

@@ -2,6 +2,13 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v7.1 — Edges, snapping, visible menu tab
+- Edge view was nearly empty on smooth models (crease angle defaulted to 20 deg). Default is now "All", so Edges shows the full mesh.
+- Vertex mode now draws the mesh edges softly behind the dots (like Maya). Edge mode keeps the bright orange edges.
+- Floating panels and bars snap magnetically to the screen sides/top/bottom (within 30px) with a glowing guide while dragging.
+- The "open menu" tab (after hiding the rail) is now a large pulsing tab with a bold arrow.
+- Checked on desktop: vertex mode, edge mode, rail hide/show, snapping via synthetic pointer events. Real touch not tested.
+
 ## v7.0 — Libi start-up screen
 - The app now opens on a Libi title screen (spinning wireframe cube, particle grid, TAP TO START / Enter), then a short loading sequence (Starting Libi, Opening your library, Preparing the viewer) before the library appears.
 - Accounts, passwords and cloud sync were dropped by request; everything stays on the device. Removed the login code and the Supabase CSP entry.

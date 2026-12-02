@@ -552,6 +552,7 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 .lib-body,.lib-main,.lib-scroll{min-height:0}.lib-body{overflow:hidden}.lib-scroll{overscroll-behavior:contain}
 @media (max-width:720px){#library .lib-head{padding:8px 10px;gap:8px}#library .lib-title{display:none}#library .search{order:-1;flex:1 1 100%;max-width:none}}
 @media (max-width:720px){#library .lib-head .btn .lbl{display:none!important}#library .lib-head select{max-width:112px;min-width:0;flex:1 1 90px}#library .lib-head .btn.primary{padding:9px 12px}}
+@media (max-width:720px){.camdock{bottom:calc(52px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body class="in-lib">
@@ -3580,14 +3581,22 @@ function syncPanels() {
   root.style.setProperty('--ro', ro ? PW.r + 24 + 'px' : '0px'); root.style.setProperty('--lo', lo ? PW.l + 24 + 'px' : '0px');
   $('rzR').hidden = !ro; $('rzL').hidden = !lo; root.style.setProperty('--lh', lpanel.offsetHeight + 'px');
 }
-if (window.ResizeObserver) new ResizeObserver(() => root.style.setProperty('--lh', lpanel.offsetHeight + 'px')).observe(lpanel);
+/** phones: shift the 3D view up so the model stays centred in the part of the screen the bottom sheet leaves free */
+function applyViewShift() {
+  const sh = isDesk() ? 0 : [panel, lpanel].filter(p => !p.classList.contains('hidden')).reduce((m, p) => Math.max(m, p.offsetHeight), 0);
+  const w = renderer.domElement.clientWidth || window.innerWidth, hh = renderer.domElement.clientHeight || window.innerHeight;
+  if (sh > 0 && hh > 0) camera.setViewOffset(w, hh, 0, Math.round(Math.min(sh, hh * 0.7) / 2), w, hh); else camera.clearViewOffset();
+  camera.updateProjectionMatrix(); needsRender = true;
+}
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { root.style.setProperty('--lh', lpanel.offsetHeight + 'px'); applyViewShift(); }); ro.observe(lpanel); ro.observe(panel); }
+window.addEventListener('resize', () => setTimeout(applyViewShift, 50));
 function setPanel(open) {
   panel.classList.toggle('hidden', !open); $('panelBtn').classList.toggle('on', open); $('phandle').classList.toggle('open', open);
-  if (open && !isDesk()) setLPanel(false); syncPanels();
+  if (open && !isDesk()) setLPanel(false); syncPanels(); applyViewShift();
 }
 function setLPanel(open) {
   lpanel.classList.toggle('hidden', !open); $('toolsBtn').classList.toggle('on', open); $('lhandle').classList.toggle('open', open);
-  if (open && !isDesk()) setPanel(false); syncPanels();
+  if (open && !isDesk()) setPanel(false); syncPanels(); applyViewShift();
 }
 $('toolsBtn').onclick = () => setLPanel(lpanel.classList.contains('hidden'));
 $('lhandle').onclick = () => setLPanel(lpanel.classList.contains('hidden'));

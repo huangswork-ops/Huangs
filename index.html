@@ -21,7 +21,6 @@
     font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
   #stage{position:fixed;inset:0}
   canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
-
   .topbar{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;
     padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));pointer-events:none;z-index:5}
   .topbar>*{pointer-events:auto}
@@ -36,7 +35,6 @@
   .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
   .btn.on{border-color:var(--accent);color:var(--accent)}
   .btn svg{width:18px;height:18px;flex:none}
-
   .panel{position:fixed;z-index:6;background:var(--panel);border:1px solid var(--line);
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:auto;
     -webkit-overflow-scrolling:touch}
@@ -66,12 +64,10 @@
   .views{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .views .btn{justify-content:center;padding:7px 4px;min-height:36px;font-size:13px}
   .hint{color:var(--muted);font-size:12px;margin-top:14px}
-
   .drop{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;
     background:rgba(10,14,22,.78);border:3px dashed var(--accent);margin:10px;border-radius:20px;
     font-size:22px;pointer-events:none}
   .drop.show{display:flex}
-
   .empty{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;
     text-align:center;color:var(--muted);font-size:13px;pointer-events:none;width:max-content;max-width:90vw}
   .toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);background:#3a1f24;border:1px solid #7a3a44;
@@ -83,7 +79,6 @@
   .loading.show{display:flex}
   .spin{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:sp .8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
-
   /* mobile: bottom sheet */
   @media (max-width:720px){
     .panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:56vh;border-radius:18px 18px 0 0;
@@ -671,11 +666,9 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
   <div class="grip" id="grip"></div>
   <div class="tabs"><button class="on" data-tab="view">View</button><button data-tab="scene">Scene</button><button data-tab="mat">Materials</button><button data-tab="tex">Textures</button><button data-tab="light">Lighting</button><button data-tab="info">Info</button></div>
   <div class="tab on" id="tab-view">
-
   <h3>Model</h3>
   <dl class="stats" id="stats"><dt>—</dt><dd>Nothing loaded</dd></dl>
   <div class="tstrip" id="tstrip"></div>
-
   <details class="grp" data-g="display" open><summary>Display</summary>
     <div class="row"><label for="preset">Render mode</label>
       <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option></select></div>
@@ -687,14 +680,12 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
     <div class="row"><label>Background</label>
       <div id="bgSw"></div></div>
   </details>
-
   <details class="grp" data-g="scene"><summary>Scene</summary>
     <div class="row"><label>Grid</label><span class="sw2"><input type="checkbox" id="grid" checked><i></i></span></div>
     <div class="row"><label>Axes</label><span class="sw2"><input type="checkbox" id="axes"><i></i></span></div>
     <div class="row"><label>Auto-rotate</label><span class="sw2"><input type="checkbox" id="rotate"><i></i></span></div>
     <div class="row"><label for="rotSpeed">Rotation speed</label><input type="range" id="rotSpeed" min="0.2" max="8" step="0.1" value="1.5"></div>
   </details>
-
   <details class="grp" data-g="topo"><summary>Topology</summary>
     <div class="presets"><button class="btn" id="pEdges">Edges only</button><button class="btn" id="pVerts">Vertices only</button><button class="btn" id="pReset">Reset</button></div>
     <div class="row"><label>Show surface</label><span class="sw2"><input type="checkbox" id="surf" checked><i></i></span></div>
@@ -711,14 +702,12 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
     </div>
     <p class="hint">Edges draw where faces meet at more than the crease angle (use 1° to see every hard edge). Vertex/edge overlays show the bind pose on animated skinned meshes.</p>
   </details>
-
   <div id="animBox" hidden>
     <h3>Animation</h3>
     <div class="row"><select id="clip" style="max-width:100%;flex:1"></select>
       <button class="btn" id="playBtn" style="min-height:36px;padding:6px 12px">Pause</button></div>
     <div class="row"><label for="speed">Speed</label><input type="range" id="speed" min="0.1" max="3" step="0.1" value="1"></div>
   </div>
-
   <details class="grp" data-g="shot"><summary>Screenshot</summary>
     <div class="row"><label for="shotRes">Resolution</label>
       <select id="shotRes"><option value="1024">1K (1024 px)</option><option value="2048" selected>2K (2048 px)</option><option value="4096">4K (4096 px)</option></select></div>
@@ -727,7 +716,6 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
     <div class="isub" id="shotDims"></div>
     <div class="row"><button class="btn primary" id="shotBtn" style="flex:1;justify-content:center">Save PNG</button></div>
   </details>
-
   <details class="grp" data-g="help"><summary>Help &amp; shortcuts</summary>
     <p class="hint"><b>Formats:</b> GLB/glTF, OBJ(+MTL), STL, PLY, FBX, DAE, 3MF.<br>
     For glTF/OBJ with separate textures or .bin files, select or drop all files together.<br>
@@ -981,7 +969,6 @@ async function parseModel(main, side = []) {
   const idle = () => new Promise(res => setTimeout(() => {
     if (pending === 0) res(); else { waiters.push(res); setTimeout(res, 20000); }
   }, 0));
-
   const e = ext(main.name);
   let obj, anims = [];
   if (e === 'glb' || e === 'gltf') {
@@ -1319,12 +1306,10 @@ function show(obj, anims, name, bytes, asset = null) {
   currentAsset = asset;
   currentModel = obj; holder.add(obj);
   toolsReset();
-
   const st = computeStats(obj);
   hasPoints = st.hasPoints;
   obj.traverse(c => { if (c.isSkinnedMesh) c.frustumCulled = false; });
   const size = frame(obj);
-
   curStats = { name, bytes, st, size }; renderStats();
   renderThumbStrip(asset); renderInfo(); toolsAfterShow();
   $('subtitle').textContent = name;
@@ -1334,7 +1319,6 @@ function show(obj, anims, name, bytes, asset = null) {
   currentTris = st.tris;
   resetOverlays(); buildInspectors(obj); buildScene(obj); applyTopology();
   curMat = inspect.mats.map(x => x.mat); extrasItems = []; texCache.clear();
-
   // animations
   $('animBox').hidden = !clips.length;
   if (clips.length) {
@@ -4077,9 +4061,6 @@ const LPRESETS = {
   whitestudio: { g: 'hero', label: 'Clean white studio (even)', amb: 0.3, lights: () => [
     newLight('sky', { name: 'Dome', intensity: 1, color: '#ffffff', color2: '#cfcfcf' }), newLight('directional', { name: 'Soft key', az: 30, el: 55, intensity: 1.4, shadow: true }),
     newLight('rect', { name: 'Front card', az: 0, el: 10, dist: 2, w: 1.6, hgt: 1, intensity: 0.8 })] },
-  clamshell: { g: 'hero', label: 'Beauty clamshell', amb: 0.1, lights: () => [
-    newLight('rect', { name: 'Top', az: 0, el: 55, dist: 1.7, w: 1.5, hgt: 1, intensity: 2.2 }), newLight('rect', { name: 'Bottom fill', az: 0, el: -8, dist: 1.7, w: 1.5, hgt: 0.5, intensity: 0.9, color: '#fff0e8' }),
-    newLight('directional', { name: 'Hair rim', az: 180, el: 40, intensity: 1.4 })] },
   hero: { g: 'hero', label: 'Hero spotlight', amb: 0.08, lights: () => [
     newLight('spot', { name: 'Hero', az: 25, el: 55, dist: 2.6, angle: 30, pen: 0.5, intensity: 3.2, color: '#fff2dd', shadow: true }), newLight('directional', { name: 'Back rim', az: 180, el: 25, intensity: 1.4, color: '#9ec3ff' }),
     newLight('ambient', { intensity: 0.1 })] },
@@ -4098,9 +4079,6 @@ const LPRESETS = {
   cinematic: { g: 'style', label: 'Cinematic teal & orange', amb: 0.08, lights: () => [
     newLight('directional', { name: 'Warm key', az: 50, el: 30, intensity: 2.8, color: '#ff9a4d', shadow: true }), newLight('directional', { name: 'Teal rim', az: -140, el: 25, intensity: 2.2, color: '#2bd0d0' }),
     newLight('sky', { intensity: 0.25, color: '#2a8a96', color2: '#14100c' })] },
-  scifi: { g: 'style', label: 'Sci-fi blue', amb: 0.05, lights: () => [
-    newLight('point', { name: 'Cyan', az: -50, el: 20, dist: 1.4, intensity: 2.8, color: '#27c8ff' }), newLight('spot', { name: 'Top blue', az: 10, el: 75, dist: 2.2, angle: 38, pen: 0.7, intensity: 2.4, color: '#5a7bff', shadow: true }),
-    newLight('point', { name: 'Magenta edge', az: 150, el: 15, dist: 1.4, intensity: 1.8, color: '#ff2fb0' })] },
   neon: { g: 'style', label: 'Neon (magenta / cyan)', amb: 0.05, lights: () => [
     newLight('point', { name: 'Magenta', az: -60, el: 25, dist: 1.5, intensity: 2.6, color: '#ff2fd0' }), newLight('point', { name: 'Cyan', az: 70, el: 20, dist: 1.5, intensity: 2.6, color: '#27e1ff' }),
     newLight('ambient', { intensity: 0.06, color: '#6a5cff' })] },
@@ -4108,10 +4086,6 @@ const LPRESETS = {
     newLight('spot', { name: 'Under', az: 15, el: -35, dist: 2.2, angle: 38, pen: 0.6, intensity: 3, color: '#9fe870', shadow: true }), newLight('ambient', { intensity: 0.03, color: '#304060' })] },
   moon: { g: 'style', label: 'Cool moonlight', amb: 0.05, lights: () => [
     newLight('directional', { name: 'Moon', az: -50, el: 50, intensity: 1.6, color: '#a9c4ff', shadow: true }), newLight('sky', { intensity: 0.3, color: '#4a63a8', color2: '#10131c' })] },
-  sunset: { g: 'style', label: 'Warm sunset', amb: 0.1, lights: () => [
-    newLight('directional', { name: 'Sun', az: 65, el: 14, intensity: 3.2, color: '#ff9a4d', shadow: true }), newLight('sky', { intensity: 0.55, color: '#ffb48a', color2: '#3b2a3f' }),
-    newLight('directional', { name: 'Back fill', az: -120, el: 25, intensity: 0.6, color: '#7e8cff' })] },
-  flat: { g: 'style', label: 'Flat / even', amb: 0.2, lights: () => [newLight('sky', { intensity: 0.9, color: '#ffffff', color2: '#b9b9b9' }), newLight('directional', { name: 'Soft key', az: 30, el: 55, intensity: 1.2 })] },
   mapnoon: { g: 'map', label: 'Map: midday sun', amb: 0.1, lights: () => [
     newLight('directional', { name: 'Sun', az: 30, el: 62, intensity: 3, color: '#fff6e8', shadow: true }), newLight('sky', { intensity: 0.7, color: '#bfd9ff', color2: '#7a6a55' })] },
   mapgolden: { g: 'map', label: 'Map: golden hour (long shadows)', amb: 0.1, lights: () => [
@@ -4119,16 +4093,12 @@ const LPRESETS = {
     newLight('directional', { name: 'Cool fill', az: -100, el: 30, intensity: 0.35, color: '#8aa0ff' })] },
   mapovercast: { g: 'map', label: 'Map: overcast (soft)', amb: 0.2, lights: () => [
     newLight('sky', { intensity: 1.1, color: '#e6ecf5', color2: '#8d8d8d' }), newLight('directional', { name: 'Diffuse sun', az: 20, el: 70, intensity: 0.9 })] },
-  mapdawn: { g: 'map', label: 'Map: sunrise haze', amb: 0.1, lights: () => [
-    newLight('directional', { name: 'Sunrise', az: -70, el: 8, intensity: 2.6, color: '#ffc89a', shadow: true }), newLight('sky', { intensity: 0.6, color: '#ffd8c0', color2: '#4a3a4a' })] },
   mapnight: { g: 'map', label: 'Map: night city', amb: 0.05, lights: () => [
     newLight('directional', { name: 'Moon', az: -30, el: 45, intensity: 0.9, color: '#8fb0ff', shadow: true }), newLight('sky', { intensity: 0.35, color: '#33427a', color2: '#0a0c14' }),
     newLight('point', { name: 'Warm A', az: 0, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' }), newLight('point', { name: 'Warm B', az: 120, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' }),
     newLight('point', { name: 'Warm C', az: -120, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' })] },
   mapsurvey: { g: 'map', label: 'Map: top-down survey (no shadows)', amb: 0.2, lights: () => [
     newLight('directional', { name: 'Overhead', az: 0, el: 88, intensity: 2.4 }), newLight('sky', { intensity: 0.8, color: '#ffffff', color2: '#cccccc' })] },
-  mapstorm: { g: 'map', label: 'Map: storm break (spot of light)', amb: 0.05, lights: () => [
-    newLight('spot', { name: 'Sun break', az: 20, el: 60, dist: 3, angle: 22, pen: 0.8, intensity: 4, color: '#fff0d0', shadow: true }), newLight('sky', { intensity: 0.3, color: '#7d8ba3', color2: '#2a2d33' })] },
   interior: { g: 'map', label: 'Interior / building', amb: 0.1, lights: () => [
     newLight('point', { name: 'Ceiling lamp', az: 0, el: 80, dist: 0.3, intensity: 2.2, color: '#ffd9a0', shadow: true }), newLight('rect', { name: 'Window', az: 90, el: 30, dist: 1.2, w: 1.2, hgt: 1, intensity: 2, color: '#d7e6ff' }),
     newLight('sky', { intensity: 0.4 })] },

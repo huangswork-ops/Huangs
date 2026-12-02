@@ -2,6 +2,9 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v3.0.2 — Lighting: trimmed similar presets
+- Removed near-duplicates (Flat, Beauty clamshell, Sci-fi blue, Map sunrise haze, Map storm break, Warm sunset). 18 presets remain: 7 hero, 6 maps/scenes, 5 stylised.
+
 ## v3.0.1 — Lighting: more presets and fixes
 - 24 presets in groups: Hero objects (three-point, softbox, white studio, clamshell, hero spot, rim, showroom, backlit glow), Large scenes & maps (midday, golden hour, overcast, sunrise haze, night city, top-down survey, storm break, interior), Stylised (dramatic, cinematic, sci-fi, neon, spooky, moonlight, sunset, flat).
 - Presets now also set Ambient reflections (previously kept the old value).

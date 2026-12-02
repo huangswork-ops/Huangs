@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-JACtZ4GfmLyEXcLBFh7wbd+k4ytVnyZ+wRFCr6gkX/M=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-AYV3Yj5IWGhymDQqeEaYFQi2xdsrF9FhXoucO0Tj9c8=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="7.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5417,6 +5417,7 @@ function aiDefaults(p) {
     const thin = AXN[idx[0]];
     if (T.hinge === 'door' && thin !== 'y') { P.axis = 'y'; P.pa = AXN.find(a => a !== thin && a !== 'y'); P.side = aiSgn(c[P.pa] - ctx.center[P.pa]); }
     else if (T.hinge === 'long') { P.axis = AXN[idx[2]]; P.pa = AXN[idx[1]]; P.side = c[P.pa] >= ctx.center[P.pa] ? -1 : 1; }
+    else if (thin === 'y') { const L = ctx.size.x >= ctx.size.z ? 'x' : 'z'; P.pa = L; P.axis = L === 'x' ? 'z' : 'x'; P.side = Math.abs(c[L] - ctx.center[L]) < 1e-9 ? -1 : (c[L] > ctx.center[L] ? -1 : 1); }   // hood / trunk: hinged on the edge nearest the middle of the model's long axis
     else { P.axis = AXN[idx[1]]; P.pa = AXN[idx[2]]; P.side = Math.abs(c[P.pa] - ctx.center[P.pa]) < 1e-9 ? -1 : (c[P.pa] > ctx.center[P.pa] ? -1 : 1); }
     P.thin = thin; P.out = thin === 'y' ? 1 : aiSgn(c[thin] - ctx.center[thin]);
     aiHingeSetup(p, P);

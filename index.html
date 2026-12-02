@@ -607,29 +607,29 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 
 /* ===================== v4.0: responsive layout (data-lay = desk | compact | phone) ===================== */
 /* shared: smaller controls on tablets and phones so the model stays the centre piece */
-html[data-lay=compact] .panel,html[data-lay=phone] .panel{font-size:12.5px}
-html[data-lay=compact] .btn,html[data-lay=phone] .btn{min-height:32px;padding:5px 10px;font-size:12.5px;border-radius:9px}
-html[data-lay=compact] .btn svg,html[data-lay=phone] .btn svg{width:16px;height:16px}
-html[data-lay=compact] .panel .row,html[data-lay=phone] .panel .row{margin:5px 0;min-height:26px;gap:8px}
-html[data-lay=compact] select,html[data-lay=phone] select{min-height:30px;padding:3px 6px;font-size:12.5px;max-width:130px}
-html[data-lay=compact] input[type=range],html[data-lay=phone] input[type=range]{width:110px;height:24px}
-html[data-lay=compact] .panel h3,html[data-lay=phone] .panel h3{margin:11px 0 5px}
-html[data-lay=compact] .tabs button,html[data-lay=phone] .tabs button{padding:6px 9px;font-size:12.5px}
-html[data-lay=compact] .tabs,html[data-lay=phone] .tabs{padding:5px 0 4px}
-html[data-lay=compact] .irow,html[data-lay=phone] .irow{padding:5px 7px;gap:8px}
-html[data-lay=compact] .views .btn,html[data-lay=phone] .views .btn{min-height:28px;font-size:12px;padding:4px}
-html[data-lay=compact] .sw2,html[data-lay=phone] .sw2{transform:scale(.88);transform-origin:right center}
-html[data-lay=compact] .topbar,html[data-lay=phone] .topbar{padding:6px 8px;gap:6px;padding-top:max(6px,env(safe-area-inset-top))}
-html[data-lay=compact] .title,html[data-lay=phone] .title{font-size:13px}
-html[data-lay=compact] .title small,html[data-lay=phone] .title small{font-size:10.5px}
-html[data-lay=compact] .camdock .btn,html[data-lay=phone] .camdock .btn{min-height:26px;padding:3px 8px;font-size:12px}
-html[data-lay=compact] .camdock,html[data-lay=phone] .camdock{padding:3px;border-radius:11px}
-html[data-lay=compact] .statbar>div,html[data-lay=phone] .statbar>div{padding:3px 10px;min-width:56px}
-html[data-lay=compact] .statbar b,html[data-lay=phone] .statbar b{font-size:12.5px}
-html[data-lay=compact] .statbar span,html[data-lay=phone] .statbar span{font-size:8.5px;letter-spacing:.6px}
-html[data-lay=compact] .statbar,html[data-lay=phone] .statbar{top:50px}
-html[data-lay=compact] .hint,html[data-lay=phone] .hint{font-size:11.5px;margin-top:10px}
-html[data-lay=compact] .pfoot .btn,html[data-lay=phone] .pfoot .btn{min-height:30px}
+html[data-lay] .panel{font-size:12.5px}
+html[data-lay] .btn{min-height:32px;padding:5px 10px;font-size:12.5px;border-radius:9px}
+html[data-lay] .btn svg{width:16px;height:16px}
+html[data-lay] .panel .row{margin:5px 0;min-height:26px;gap:8px}
+html[data-lay] select{min-height:30px;padding:3px 6px;font-size:12.5px;max-width:130px}
+html[data-lay] input[type=range]{width:110px;height:24px}
+html[data-lay] .panel h3{margin:11px 0 5px}
+html[data-lay] .tabs button{padding:6px 9px;font-size:12.5px}
+html[data-lay] .tabs{padding:5px 0 4px}
+html[data-lay] .irow{padding:5px 7px;gap:8px}
+html[data-lay] .views .btn{min-height:28px;font-size:12px;padding:4px}
+html[data-lay] .sw2{transform:scale(.88);transform-origin:right center}
+html[data-lay] .topbar{padding:6px 8px;gap:6px;padding-top:max(6px,env(safe-area-inset-top))}
+html[data-lay] .title{font-size:13px}
+html[data-lay] .title small{font-size:10.5px}
+html[data-lay] .camdock .btn{min-height:26px;padding:3px 8px;font-size:12px}
+html[data-lay] .camdock{padding:3px;border-radius:11px}
+html[data-lay] .statbar>div{padding:3px 10px;min-width:56px}
+html[data-lay] .statbar b{font-size:12.5px}
+html[data-lay] .statbar span{font-size:8.5px;letter-spacing:.6px}
+html[data-lay] .statbar{top:50px}
+html[data-lay] .hint{font-size:11.5px;margin-top:10px}
+html[data-lay] .pfoot .btn{min-height:30px}
 /* compact: slim side panels that leave the middle of the screen free */
 html[data-lay=compact] .panel{top:48px;bottom:8px;right:8px;left:auto;width:var(--pw,250px);max-height:none;border-radius:12px;padding:2px 10px 10px;border:1px solid var(--line)}
 html[data-lay=compact] .panel.hidden{transform:translateX(calc(var(--pw,250px) + 40px))}
@@ -707,6 +707,57 @@ html[data-lay=phone] .panel{max-height:min(42vh,380px)}
 .tabs button.on{padding-left:9px;padding-right:10px}
 .tabs button svg{width:17px;height:17px}.tabs button.on span{font-size:12px}
 .tabs{gap:1px;padding-left:4px;padding-right:4px}
+
+/* ===================== v5.0: HUD look - glass windows that float over the model ===================== */
+.panel,.statbar,.camdock,.topbar .btn,.phandle{background:rgba(14,17,23,.72);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25)}
+.panel{border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 32px rgba(0,0,0,.45);padding:0 10px 10px;font-size:12.5px}
+.phead{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:6px;height:28px;margin:0 -10px 2px;padding:0 6px 0 8px;background:rgba(14,17,23,.9);border-bottom:1px solid rgba(255,255,255,.06);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.phead:active{cursor:grabbing}
+.pgrab svg{width:13px;height:13px;color:var(--muted);opacity:.7;display:block}
+.ptt{flex:1;font-size:10.5px;font-weight:650;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.phead button,.hudbar .bgrab,.hudbar .bmin{background:none;border:0;color:var(--muted);cursor:pointer;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;padding:0;flex:none}
+.phead button:hover,.hudbar .bgrab:hover,.hudbar .bmin:hover{background:rgba(255,255,255,.1);color:#fff}
+.phead button svg,.hudbar .bgrab svg,.hudbar .bmin svg{width:14px;height:14px}
+.panel>.tabs{top:28px}
+.panel>h3.ptitle{display:none}
+.panel .tabs{background:rgba(14,17,23,.9)}
+.panel.min{overflow:hidden;max-height:none!important;height:auto}
+.panel.min>*:not(.phead):not(.grip){display:none!important}
+.panel.min .phead{border-bottom:0;margin-bottom:0}
+.hudw.moved,.hudbar.moved{right:auto!important;bottom:auto!important;transform:none!important}
+.hudw.moved.hidden{transform:scale(.96)!important}
+.dragging{transition:none!important;opacity:.92}
+/* HUD bars: grab + minimise */
+.hudbar{align-items:center}
+.hudbar .bgrab{cursor:grab;touch-action:none}.hudbar .bgrab:active{cursor:grabbing}
+.hudbar.min>*:not(.bgrab):not(.bmin){display:none!important}
+.hudbar.min .bmin svg{transform:rotate(-90deg)}
+.camdock.hudbar{gap:2px}
+.camdock .views,.camdock .btn{white-space:nowrap}
+/* panels: slim, only as tall as they need to be, overlaying the model (tablet / desktop) */
+html[data-lay=desk] .panel,html[data-lay=compact] .panel{top:58px;bottom:auto;right:10px;left:auto;width:var(--pw,282px);max-height:calc(100vh - 70px);height:auto;border-radius:14px}
+html[data-lay=desk] .panel.lpanel,html[data-lay=compact] .panel.lpanel{left:10px;right:auto;width:var(--lw,222px);max-height:calc(100vh - 70px)}
+html[data-lay=desk] .panel.hidden,html[data-lay=compact] .panel.hidden{transform:translateX(calc(var(--pw,282px) + 40px))}
+html[data-lay=desk] .panel.lpanel.hidden,html[data-lay=compact] .panel.lpanel.hidden{transform:translateX(calc(-1 * (var(--lw,222px) + 40px)))}
+html[data-lay=desk] .phandle,html[data-lay=compact] .phandle,html[data-lay=desk] .rz,html[data-lay=compact] .rz{display:none!important}
+html[data-lay=desk] .grip,html[data-lay=compact] .grip{display:none}
+/* phone sheets: header replaces the grip */
+html[data-lay=phone] .panel>.grip{display:none}
+html[data-lay=phone] .panel>.phead{margin-top:0;border-radius:14px 14px 0 0;height:30px}
+html[data-lay=phone] .panel>.tabs{top:30px}
+html[data-lay=phone] .pgrab{display:none}
+html[data-lay=phone] .ptt{text-align:center;padding-left:24px}
+/* denser content everywhere */
+.panel h3{margin:9px 0 4px}
+.panel .row{margin:4px 0;min-height:26px}
+.panel details.grp>summary{padding:5px 0;font-size:12px}
+.panel .stgrid{gap:5px}
+.panel .presets{gap:5px;margin:5px 0}
+/* immersion: the HUD fades while you orbit the model */
+.panel,.statbar,.camdock,.topbar{transition:opacity .2s ease,transform .25s ease}
+html.orbiting .panel:not(.hidden),html.orbiting .statbar,html.orbiting .camdock{opacity:.32}
+html.orbiting .panel,html.orbiting .statbar,html.orbiting .camdock{pointer-events:none}
+.sbchip.sbopt{margin-left:2px}
 </style>
 </head>
 <body class="in-lib">
@@ -3959,7 +4010,7 @@ const lpanel = $('lpanel'), root = document.documentElement;
 const layMode = () => { const w = window.innerWidth, hh = window.innerHeight; return (w <= 720 && hh > w * 0.9) ? 'phone' : (w < 1000 || hh < 560) ? 'compact' : 'desk'; };
 root.dataset.lay = layMode();
 const isDesk = () => root.dataset.lay !== 'phone';            // true when the panels are side panels (not bottom docks)
-const PWD = () => ({ desk: [310, 236], compact: [Math.round(Math.min(250, window.innerWidth * 0.3)), Math.round(Math.min(210, window.innerWidth * 0.26))], phone: [0, 0] }[root.dataset.lay] || [310, 236]);
+const PWD = () => ({ desk: [282, 222], compact: [Math.round(Math.min(250, window.innerWidth * 0.3)), Math.round(Math.min(210, window.innerWidth * 0.26))], phone: [0, 0] }[root.dataset.lay] || [310, 236]);
 const PW = { r: PWD()[0], l: PWD()[1] };
 let userW = false;
 try { const w = JSON.parse(localStorage.getItem('panel.w2') || 'null'); if (w && root.dataset.lay === 'desk') { PW.r = +w.r || PW.r; PW.l = +w.l || PW.l; userW = true; } } catch {}
@@ -3969,7 +4020,7 @@ function updateBh() { const h = isDesk() ? 0 : [panel, lpanel, $('lgPanel')].fil
 function syncPanels() {
   PW.r = clampW(PW.r, 'r'); PW.l = clampW(PW.l, 'l');
   root.style.setProperty('--pw', PW.r + 'px'); root.style.setProperty('--lw', PW.l + 'px');
-  const lgp = $('lgPanel'), lgOpen = !!lgp && !lgp.classList.contains('hidden'), rOpen = !panel.classList.contains('hidden'), lOpen = !lpanel.classList.contains('hidden') || lgOpen, ro = isDesk() && rOpen, lo = isDesk() && lOpen;
+  const lgp = $('lgPanel'), lgOpen = !!lgp && !lgp.classList.contains('hidden'), rOpen = !panel.classList.contains('hidden'), lOpen = !lpanel.classList.contains('hidden') || lgOpen, ro = false, lo = false;   // panels float over the 3D view, so the canvas keeps the full width
   root.classList.toggle('rp-open', rOpen); root.classList.toggle('lp-open', lOpen); updateBh();
   root.style.setProperty('--ro', ro ? PW.r + 24 + 'px' : '0px'); root.style.setProperty('--lo', lo ? PW.l + 24 + 'px' : '0px');
   $('rzR').hidden = !ro; $('rzL').hidden = !lo; root.style.setProperty('--lh', (lgOpen ? lgp : lpanel).offsetHeight + 'px');
@@ -4859,6 +4910,69 @@ tick();
 
 // expose for quick debugging
 window.__viewer = { scene, camera, controls, importFiles, openAsset, lib };
+
+
+/* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
+const HUD = { pos: {}, min: {} };
+try { HUD.pos = JSON.parse(localStorage.getItem('hud.pos') || '{}') || {}; HUD.min = JSON.parse(localStorage.getItem('hud.min') || '{}') || {}; } catch {}
+const hudSave = () => { try { localStorage.setItem('hud.pos', JSON.stringify(HUD.pos)); localStorage.setItem('hud.min', JSON.stringify(HUD.min)); } catch {} };
+const SVGI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const hudFloating = el => root.dataset.lay !== 'phone' || el.classList.contains('hudbar');
+function hudApply(el, key) {
+  const p = HUD.pos[key];
+  if (p && hudFloating(el)) {
+    const w = el.offsetWidth || 200, h = el.offsetHeight || 40;
+    const x = Math.max(4, Math.min(p.x, window.innerWidth - Math.min(w, 80) - 4)), y = Math.max(4, Math.min(p.y, window.innerHeight - 36));
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.classList.add('moved');
+  } else { el.style.left = el.style.top = ''; el.classList.remove('moved'); }
+  el.classList.toggle('min', !!HUD.min[key]);
+}
+function hudDrag(el, key, grip, canStart) {
+  let drag = null;
+  grip.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('button') || !hudFloating(el) || (canStart && !canStart(e))) return;
+    const r = el.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false, sx: e.clientX, sy: e.clientY };
+    try { grip.setPointerCapture(e.pointerId); } catch {}
+  });
+  grip.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;
+    drag.moved = true; el.classList.add('moved', 'dragging');
+    const w = el.offsetWidth, x = Math.max(4 - w + 60, Math.min(window.innerWidth - 60, e.clientX - drag.dx)), y = Math.max(4, Math.min(window.innerHeight - 36, e.clientY - drag.dy));
+    el.style.left = x + 'px'; el.style.top = y + 'px'; HUD.pos[key] = { x, y };
+  });
+  const end = () => { if (drag && drag.moved) hudSave(); el.classList.remove('dragging'); drag = null; };
+  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  grip.addEventListener('dblclick', e => { if (e.target.closest('button')) return; delete HUD.pos[key]; hudApply(el, key); hudSave(); syncPanels(); });
+}
+function hudMin(el, key, btn) {
+  btn.onclick = e => { e.stopPropagation(); HUD.min[key] = !HUD.min[key]; el.classList.toggle('min', !!HUD.min[key]); hudSave(); setTimeout(() => { syncPanels(); }, 30); needsRender = true; };
+}
+function hudPanel(el, key, title, close) {
+  const head = document.createElement('div'); head.className = 'phead';
+  head.innerHTML = `<span class="pgrab">${SVGI('<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>')}</span><span class="ptt">${title}</span><button class="pmin" title="Minimise" aria-label="Minimise">${SVGI('<path d="M6 12h12"/>')}</button>` + (close ? `<button class="pcls" title="Close" aria-label="Close">${SVGI('<path d="M6 6l12 12M18 6L6 18"/>')}</button>` : '');
+  const grip = el.querySelector(':scope > .grip'); grip ? grip.after(head) : el.prepend(head);
+  el.classList.add('hudw'); hudMin(el, key, head.querySelector('.pmin'));
+  if (close) head.querySelector('.pcls').onclick = e => { e.stopPropagation(); close(); };
+  hudDrag(el, key, head); hudApply(el, key);
+  if (grip) grip.addEventListener('click', () => { if (HUD.min[key]) head.querySelector('.pmin').click(); });
+}
+function hudBar(el, key) {
+  el.classList.add('hudbar');
+  const g = document.createElement('button'); g.className = 'bgrab'; g.title = 'Drag to move · double-click to reset'; g.setAttribute('aria-label', 'Move'); g.innerHTML = SVGI('<circle cx="9" cy="7" r="1.1"/><circle cx="15" cy="7" r="1.1"/><circle cx="9" cy="12" r="1.1"/><circle cx="15" cy="12" r="1.1"/><circle cx="9" cy="17" r="1.1"/><circle cx="15" cy="17" r="1.1"/>');
+  const m = document.createElement('button'); m.className = 'bmin'; m.title = 'Minimise / expand'; m.setAttribute('aria-label', 'Minimise'); m.innerHTML = SVGI('<path d="M6 9l6 6 6-6"/>');
+  el.prepend(g); el.append(m); hudMin(el, key, m);
+  hudDrag(el, key, g); g.addEventListener('pointerdown', e => { if (hudFloating(el)) e.preventDefault(); });
+  hudApply(el, key);
+}
+hudPanel($('panel'), 'right', 'Controls', () => setPanel(false));
+hudPanel($('lpanel'), 'left', 'Workspace', () => setLPanel(false));
+hudPanel($('lgPanel'), 'lights', 'Lights', () => { lgDismissed = true; syncLgPanel(); });
+hudBar($('statBar'), 'stat'); hudBar($('camDock'), 'cam');
+const hudAll = () => { [['panel', 'right'], ['lpanel', 'left'], ['lgPanel', 'lights'], ['statBar', 'stat'], ['camDock', 'cam']].forEach(([id, k]) => hudApply($(id), k)); };
+window.addEventListener('resize', () => setTimeout(hudAll, 80)); window.addEventListener('orientationchange', () => setTimeout(hudAll, 200));
+// the view gets out of the way while you orbit it
+(() => { const c = renderer.domElement, on = () => root.classList.add('orbiting'), off = () => root.classList.remove('orbiting'); c.addEventListener('pointerdown', on); window.addEventListener('pointerup', off); window.addEventListener('pointercancel', off); })();
 
 /* ---------- installable app: service worker (only on a real https site such as GitHub Pages) ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) {

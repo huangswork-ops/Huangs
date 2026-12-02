@@ -3,7 +3,7 @@
 Newest entries first. Each entry: what changed, why, and any known issues.
 
 ## v3.0.1 — Lighting: more presets and fixes
-- 27 presets in groups: Hero objects (three-point, softbox, white studio, clamshell, hero spot, rim, showroom, backlit glow), Large scenes & maps (midday, golden hour, overcast, sunrise haze, night city, top-down survey, storm break, interior), Stylised (dramatic, cinematic, sci-fi, neon, spooky, moonlight, sunset, flat).
+- 24 presets in groups: Hero objects (three-point, softbox, white studio, clamshell, hero spot, rim, showroom, backlit glow), Large scenes & maps (midday, golden hour, overcast, sunrise haze, night city, top-down survey, storm break, interior), Stylised (dramatic, cinematic, sci-fi, neon, spooky, moonlight, sunset, flat).
 - Presets now also set Ambient reflections (previously kept the old value).
 - Spot marker cone capped (it spanned the whole viewport); elevation clamped at ±89° so shadows never degenerate; directional shadow map 4096 for big maps.
 - Warning shown when rect lights are used with non-PBR materials (they only affect Standard/Physical).

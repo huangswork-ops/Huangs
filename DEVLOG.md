@@ -4,6 +4,19 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v11.0 — WebGPU renderer (WebGL kept as fallback)
+- The 3D view now draws with three.js's WebGPU renderer when the browser supports it; otherwise (or with Settings → Performance → Graphics engine → WebGL, or `?engine=webgl`) it uses the WebGL renderer as before. `?engine=webgpu` forces a try.
+- Features WebGPU can't run as written were given WebGPU versions; the WebGL code paths are unchanged:
+  - Libi wind/sway bend: the GLSL shader patch was rewritten in TSL (same maths) and set as the material's positionNode; WebGPU shadows follow it automatically.
+  - Ambient occlusion: SSAOPass/EffectComposer → RenderPipeline with three's SSAO node; strength tuned against WebGL on the sample (contact darkening −14 WebGL vs about −15 WebGPU).
+  - Thick edges: LineMaterial → Line2NodeMaterial; rect lights: RectAreaLightTexturesLib + RectAreaLightNode.setLTC.
+  - Points (vertex view, point clouds, highlights, measure markers): WebGPU only draws 1-pixel points, so each Points object gets an instanced-sprite stand-in with the same size/colour/layers; picking is forwarded to the original.
+  - On-demand shadows: flagged per light (WebGPU has no renderer-wide needsUpdate).
+  - WebGL-only calls (limits, MSAA, anisotropy, GPU timing for the shadow test) go through helpers that work on both engines.
+- Two WebGPU quirks fixed: (1) WebGPU tone-maps the background colour; the app now inverts three's ACES fit so the backdrop stays exactly #0f1115 (measured 15,17,21 on both engines). (2) three only advances its per-frame node counter in its own animation loop, so SSAO froze after one frame; the app advances it each draw.
+- Verified on the real Intel UHD GPU (built-in browser): sample, Apache take-off (both rotors, shadow, transport bar), Big tree wind bend (moving, intact), vertex points, softbox rect lights, thick edges, AO, thumbnails, Draco, KTX2, diagnostics — no errors. Pixel colours of the sample match WebGL exactly except the knot's clearcoat highlight, which WebGPU's shading model renders brighter.
+- Speed on that GPU: the visible view held ~56 fps on WebGPU for the Apache take-off, Big tree bend and the 480k sphere. GPU-synced frame timings were not faster than WebGL (the two engines' sync methods differ, so treat them as rough). No measured speed gain yet on this hardware.
+
 ## v10.4 — Main-thread work moved to workers
 - OBJ, STL and PLY files over 1.5 MB are parsed in a module worker (`workers/parse.js`, using worker copies of the r187 loaders in `workers/loaders/`). MTL materials are applied on the page the same way OBJLoader does. Checked on 4–6 MB test files (130k triangles): same triangle counts, sizes and MTL colours as before. Smaller files and browsers without module workers use the in-page loaders.
 - The model optimizer (merge vertices, meshoptimizer simplification, leaf thinning) runs in a module worker (`workers/opt.js` → `workers/opt-core.js`). The code moved out of index.html unchanged apart from material flags being precomputed on the page. Output checked bit-for-bit against v10.3 (same hash, triangles, vertices, groups) at both LOD levels; the page went from a 651 ms freeze to none. The page imports the same core as a fallback.

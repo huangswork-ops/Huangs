@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-bxqbQc3MslZss5fYfbL47+pGiSY9UUpZf4JpoggdpIM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-yeFBYOl9SLOODCj40/khLjxED06ZBHLlFhr2dIVQwUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -1219,7 +1219,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
     <div class="row"><button class="btn" id="pfReopt">Re-optimize</button></div>
     <div class="row"><label for="pfAdapt">Adaptive resolution while moving (can blur)</label><span class="sw2"><input type="checkbox" id="pfAdapt" checked><i></i></span></div>
     <div class="row"><label for="pfHudOn">Performance view panel (live fps and stats)</label><span class="sw2"><input type="checkbox" id="pfHudOn" checked><i></i></span></div>
-    <div class="row"><label for="pfApi">Graphics engine</label><select id="pfApi"><option value="auto">WebGPU when available (beta)</option><option value="webgl">WebGL</option></select></div>
+    <div class="row"><label for="pfApi">Graphics engine</label><select id="pfApi"><option value="auto">Auto (WebGPU when available)</option><option value="webgl">WebGL</option></select></div>
     <p class="hint" id="pfApiNote"></p>
     <div class="row"><label for="pfShQ">Shadow quality</label><select id="pfShQ"><option value="auto">Auto</option><option value="soft">Soft (nicest)</option><option value="fast">Fast</option></select></div>
     <div class="row"><label for="pfShEvery">Redraw shadows every frame (slower)</label><span class="sw2"><input type="checkbox" id="pfShEvery"><i></i></span></div>
@@ -1322,7 +1322,7 @@ const perfParams = () => PF_MODES[PERF.mode === 'auto' ? (PERF.tier === 'low' ? 
 /* ---------- renderer / scene ---------- */
 /* WebGPU when the browser has it (Settings → Performance → Graphics engine can force WebGL); the classic WebGL renderer otherwise.
    Features WebGPU can't run as-is (shader patches, SSAO, thick lines, rect lights, big points) have WebGPU versions further down (search IS_GPU). */
-const GPU_DEFAULT = 'webgl';   // becomes 'auto' (WebGPU when available) once WebGPU is verified on real hardware
+const GPU_DEFAULT = 'auto';   // WebGPU when available (verified on Intel UHD / Direct3D 12 via Chrome); ?engine=webgl or Settings forces WebGL
 const GPU = { want: (() => { const q = new URLSearchParams(location.search).get('engine'); if (q === 'webgpu') return 'auto'; if (q === 'webgl') return 'webgl'; try { return localStorage.getItem('render.api') || GPU_DEFAULT; } catch { return GPU_DEFAULT; } })(), mod: null, tsl: null, why: '' };
 async function makeRenderer() {
   const opts = { antialias: PERF.tier !== 'low', alpha: true, powerPreference: 'high-performance' };
@@ -4319,7 +4319,7 @@ function setAO(on) {
 }
 function tuneAO() {
   const sz = Math.max(home.size, 1e-6), range = Math.max(camera.far - camera.near, 1e-6);
-  if (IS_GPU) { const k = ao.k || (ao.k = { r: 0.35, i: 2.5, b: 0.003 }); ao.pass.radius.value = sz * k.r; ao.pass.intensity.value = k.i; ao.pass.bias.value = sz * k.b; return; }   // scaled like the WebGL SSAO kernel
+  if (IS_GPU) { const k = ao.k || (ao.k = { r: 0.35, i: 3.5, b: 0.003 }); ao.pass.radius.value = sz * k.r; ao.pass.intensity.value = k.i; ao.pass.bias.value = sz * k.b; return; }   // scaled like the WebGL SSAO kernel
   ao.pass.kernelRadius = sz * 0.35; ao.pass.minDistance = sz * 0.0002 / range; ao.pass.maxDistance = sz * 0.5 / range;
 }
 

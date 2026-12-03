@@ -4,6 +4,10 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v10.3 — Libi analysis in a web worker
+- Splitting a mesh into its connected pieces (the slowest step of Libi's analysis on big models) now runs in a web worker (`workers/geo.js`) for meshes over 20k vertices. Same algorithm, same result (checked piece-by-piece against the old code on a 361k-triangle, 60-piece test mesh); the page had no long task while it ran (was ~105 ms blocked on that mesh). Falls back to the old in-page code if workers are unavailable.
+- Still on the main thread: file parsing by the three.js loaders (they need the page's DOM/GL objects), the helicopter rotor fitting, and the optimizer.
+
 ## v10.2 — Security, dependencies and engine update
 - three.js upgraded r160 → r187 and served from this site (`vendor/three/`, 52 files, MIT) instead of cdn.jsdelivr.net. The model-simplifier engine now uses three's bundled meshoptimizer instead of a separate CDN import.
 - Content-Security-Policy no longer trusts any CDN: scripts and fetches come only from this site (plus the Wikipedia lookups for the exact-model field). No `'unsafe-eval'` on the page.

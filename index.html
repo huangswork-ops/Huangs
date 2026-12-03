@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CCG8uL4+eqdnWv58X0gtyivUPcLdZu8ZGPw2D0nV94Q=' 'sha256-xqjldiAp07Je/zdhoSgbW/xf7KqCnJz3rq0o5uvqCE4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CCG8uL4+eqdnWv58X0gtyivUPcLdZu8ZGPw2D0nV94Q=' 'sha256-CO7TIjRByRTwcs5rT1j6KlIsZn2Occ9MRvN/hObGy9Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="10.2">
+<meta name="release" content="10.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -6022,7 +6022,7 @@ $('pfHudProbe').onclick = async () => {
 };
 
 // expose for quick debugging
-window.__viewer = { errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
@@ -6177,6 +6177,26 @@ function lsComps(m, diag) {
   return { comp, list };
 }
 const LS_V = new THREE.Vector3();
+/* lsComps in a web worker (workers/geo.js): same result, but the page stays responsive on big models. Falls back to lsComps if workers are unavailable. */
+let LS_GW = null, LS_GWid = 0; const LS_GWq = new Map();
+function lsGeoWorker() {
+  if (LS_GW !== null) return LS_GW;
+  try { LS_GW = new Worker(new URL('workers/geo.js', location.href)); LS_GW.onmessage = e => { const r = LS_GWq.get(e.data.id); if (r) { LS_GWq.delete(e.data.id); r(e.data); } }; LS_GW.onerror = e => { logErr('geo worker', e.message || e); LS_GW = false; LS_GWq.forEach(r => r({ error: 'worker failed' })); LS_GWq.clear(); }; }
+  catch (e) { logErr('geo worker', e); LS_GW = false; }
+  return LS_GW;
+}
+async function lsCompsAsync(m, diag) {
+  const g = m.geometry, pos = g.attributes.position, idx = g.index, n = pos.count, T = ((idx ? idx.count : n) / 3) | 0;
+  if (n > 700000 || T < 30) return null;
+  const W = n > 20000 && lsGeoWorker(); if (!W) return lsComps(m, diag);
+  if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox, sz = bb.getSize(new THREE.Vector3());
+  let xyz; if (!pos.isInterleavedBufferAttribute && !pos.normalized && pos.itemSize === 3 && pos.array instanceof Float32Array) xyz = pos.array.slice(0, n * 3); else { xyz = new Float32Array(n * 3); for (let i = 0; i < n; i++) { xyz[i * 3] = pos.getX(i); xyz[i * 3 + 1] = pos.getY(i); xyz[i * 3 + 2] = pos.getZ(i); } }
+  let index = null; if (idx) { index = new Uint32Array(idx.count); for (let i = 0; i < idx.count; i++) index[i] = idx.getX(i); }
+  const id = ++LS_GWid, res = await new Promise(r => { LS_GWq.set(id, r); W.postMessage({ id, xyz, index, min: [bb.min.x, bb.min.y, bb.min.z], size: [sz.x, sz.y, sz.z] }, [xyz.buffer].concat(index ? [index.buffer] : [])); });
+  if (res.error) { logErr('geo worker', res.error); return lsComps(m, diag); }
+  const list = []; for (let c = 0; c < res.counts.length; c++) { const o = c * 6, B = res.boxes; const lb = new THREE.Box3(new THREE.Vector3(B[o], B[o + 1], B[o + 2]), new THREE.Vector3(B[o + 3], B[o + 4], B[o + 5])); list.push({ id: c, n: res.counts[c], lb, wb: lsWorldBox(lb, m.matrixWorld) }); }
+  return { comp: res.comp, list };
+}
 function lsWorldBox(lb, mw) { const b = new THREE.Box3(); for (let i = 0; i < 8; i++) b.expandByPoint(new THREE.Vector3(i & 1 ? lb.max.x : lb.min.x, i & 2 ? lb.max.y : lb.min.y, i & 4 ? lb.max.z : lb.min.z).applyMatrix4(mw)); return b; }
 const lsWait = () => new Promise(r => setTimeout(r, 0));
 function lsWord(b, tot) {
@@ -6441,7 +6461,7 @@ async function lsAnalyze() {
     if (rotorMeshes.has(m)) { const d = lsDiscAxis(m), tail = /back|tail|rear/i.test(m.name || '') || Math.abs(d.ax.y) < 0.5; if (!tail && d.ax.y < 0) d.ax.negate(); splitMeshes += 0; pieces.push({ mesh: m, comp: null, tris: trisOf(m), wb: new THREE.Box3().setFromObject(m), base: tail ? 'Tail rotor' : 'Main rotor', role: tail ? 'tail' : 'main', rpm: tail ? 300 : 150, axisW: d.ax, pivW: d.piv, tilt: Math.round(Math.acos(Math.min(1, Math.abs(d.ax.y))) * 180 / Math.PI), sim: null }); LST.heliFound = (LST.heliFound || []).concat(tail ? 'Tail rotor' : 'Main rotor'); continue; }
     if (LST.kind === 'heli' && !heliDone && (meshes.length <= 6 || trisOf(m) > allT * 0.4)) { const hr = lsHeliSplit(m, tot); if (hr) { heliDone = true; splitMeshes++; const wholeB = new THREE.Box3().setFromObject(m); hr.parts.forEach(pt => pieces.push({ mesh: m, comp: pt.id, cs: hr.cs, tris: pt.tris, wb: pt.wb, base: pt.name, role: pt.role, rpm: pt.rpm, axisW: pt.axisW, pivW: pt.pivW, sim: pt.sim, Ls: hr.Ls })); pieces.push({ mesh: m, comp: 0, cs: hr.cs, tris: hr.restTris, wb: wholeB, base: 'Fuselage and fixed parts', fixed: true }); LST.heliFound = hr.parts.map(p => p.name); continue; } else LST.heliFound = []; }
     const big = meshes.length <= 6 || trisOf(m) > allT * 0.4, single = !m.geometry.groups || m.geometry.groups.length <= 1, whole = new THREE.Box3().setFromObject(m);
-    let cs = (big && single && !Array.isArray(m.material) && !m.morphTargetInfluences) ? lsComps(m, diag) : null;
+    let cs = (big && single && !Array.isArray(m.material) && !m.morphTargetInfluences) ? await lsCompsAsync(m, diag) : null; if (LST.cancel) { LST.st = 'idle'; lsRender(); return; }
     if (cs && cs.list.length > 1) {
       const sorted = cs.list.slice().sort((a, b) => b.n - a.n), minN = Math.max(8, trisOf(m) * 0.004), keep = sorted.filter(c => c.n >= minN).slice(0, 40);
       if (keep.length > 1) { splitMeshes++; keep.forEach((c, i) => pieces.push({ mesh: m, comp: c.id, cs, tris: c.n, wb: c.wb, base: m.name || '' })); continue; }

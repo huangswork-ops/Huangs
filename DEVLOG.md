@@ -4,6 +4,16 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v9.7 — Real-life recipes, phase 1: plants bend, the ground stays still
+- Problems from the tree screenshots: pieces moved rigidly (trunk clipped in and out), leaves were given an "orbit", and the grass base rocked with the whole model.
+- Plants (tree, bush, grass, palm…) now bend as one continuous mesh in the GPU: weight grows with height above the base, so the trunk bends smoothly and nothing tears; leaves (cut-out materials) flutter; stronger wind adds branch buffeting; shadows follow the movement. Based on tree-wind research: one dominant slow sway, leaf flutter at low wind, branch buffeting at higher wind. The look at rest is unchanged and Remove restores the materials.
+- The ground (named ground/grass/base/pedestal or a flat wide low piece) is detected and held still; the "orbit" fallback is gone from automatic plans.
+- Questionnaire: new "Animation" text box ("tree swaying in the wind", "car driving"…) and a Movement list that depends on what Libi decides the model is (plant: gentle breeze / strong wind / gusts; vehicle: forward, reversing, stationary, turning; animal: walking, running, idle). Libi checks the two agree — "a tree can't drive" — and says what it used instead.
+- Details gets a Wind & bending panel (wind level, stiffness, leaf flutter, direction).
+- Not done yet (next phases): vehicle driving and animal walk cycles — the choices exist but Libi says they are coming and uses the parts it can find. Libi cannot watch videos; recipes are built in from research.
+- Tested live: kind detection, movement lists, intent check, generate → animate, bending changes the picture while the base stays identical. Not tested on the real tree model (library files missing in the test browser) or on a phone.
+- Perf: bending runs on the GPU (one extra depth-shader per shadow caster); shadows refresh each frame only while it plays.
+
 ## v9.6 — Libi Studio generates the whole animation
 - "Make it move" now asks first: what the model is (Libi shows its guess — correct it), what it is used for (Mechanical / machine, Toy / character personality, Product showcase, Game idle loop, Realistic demonstration) and how much movement. Libi then recognises the model, cuts single meshes into pieces (look unchanged) and generates a motion for every piece plus the whole model, with speed/strength set by the use.
 - The plan is now a correction step: a short summary of what Libi generated, a comment box ("slower", "no pulsing", "more mechanical", "make the top piece sway") that regenerates/adjusts it, then confirm. ✕ cancels.

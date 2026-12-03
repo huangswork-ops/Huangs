@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-uxpTCNdJRNstHSaS/lc2B8JYVtcd5Ifhy+QBUlCev3Y=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-d8Cqdb0Hf3xjYhv0JbmGYLK/3gtvR0Xo5CHGjPXpp9o=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="10.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6288,7 +6288,8 @@ function lsHeliSplit(m, tot) {
     const ux = W[b] - W[a], uy = W[b + 1] - W[a + 1], uz = W[b + 2] - W[a + 2], wx = W[c] - W[a], wy = W[c + 1] - W[a + 1], wz = W[c + 2] - W[a + 2];
     const X = uy * wz - uz * wy, Y = uz * wx - ux * wz, Z = ux * wy - uy * wx, L = Math.hypot(X, Y, Z) || 1e-12; ar[t] = L / 2; nx[t] = Math.abs(X / L); ny[t] = Math.abs(Y / L); nz[t] = Math.abs(Z / L);
   }
-  const size = tot.getSize(new THREE.Vector3()), H = size.y, lAx = size.x >= size.z ? 0 : 2, Ls = lAx === 0 ? size.x : size.z, cL = lAx === 0 ? cx : cz, cW = lAx === 0 ? cz : cx, nW = lAx === 0 ? nz : nx;
+  const size = tot.getSize(new THREE.Vector3()), H = size.y, lAx = size.x >= size.z ? 0 : 2, Ls = lAx === 0 ? size.x : size.z, /* a helicopter is long and low: a compact or tall model cannot be one */  cL = lAx === 0 ? cx : cz, cW = lAx === 0 ? cz : cx, nW = lAx === 0 ? nz : nx;
+  if (H > 0.7 * Ls) return null;
   const ymin = tot.min.y; let mx = 0, mz = 0, k = 0; for (let t = 0; t < T; t++) if (cy[t] > tot.max.y - 0.04 * H) { mx += cx[t]; mz += cz[t]; k++; } if (k < 3) return null; mx /= k; mz /= k;
   const rr = new Float32Array(T), sec = new Uint8Array(T); for (let t = 0; t < T; t++) { rr[t] = Math.hypot(cx[t] - mx, cz[t] - mz); sec[t] = ((Math.atan2(cz[t] - mz, cx[t] - mx) + Math.PI) / (2 * Math.PI) * 8) & 7; }
   const NB = 64, area = new Float32Array(NB), mask = new Uint16Array(NB), bin = t => Math.max(0, Math.min(NB - 1, ((cy[t] - ymin) / H * NB) | 0));

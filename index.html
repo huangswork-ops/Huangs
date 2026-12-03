@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-pjmOVjCazprhc4GVf3ckMKhFa+qIkChfcFwImO5qxQQ=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-D/Y8p6+OgwDwLPGzDa5fxGsLd7iEt8UwPGWSx2TH4EM=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5704,8 +5704,8 @@ function perfFrame(rendered) {
   pfAvg = pfAvg * 0.9 + dt * 0.1; PERF.fps = Math.round(1000 / pfAvg); HUDP.hist[HUDP.hn++ % 90] = dt;
   if (!PERF.adapt || ao.on) return;
   const P = perfParams();
-  if (pfAvg > 27) { pfBad++; pfGood = 0; } else if (pfAvg < 19) { pfGood++; pfBad = 0; } else { pfBad = pfGood = 0; }
-  if (pfBad > 12 && PERF.scale > P.minScale) { PERF.scale = Math.max(P.minScale, +(PERF.scale - 0.1).toFixed(2)); pfBad = 0; perfApplyRatio(); }
+  if (pfAvg > 24) { pfBad++; pfGood = 0; } else if (pfAvg < 17) { pfGood++; pfBad = 0; } else { pfBad = pfGood = 0; }
+  if (pfBad > 8 && PERF.scale > P.minScale) { PERF.scale = Math.max(P.minScale, +(PERF.scale - 0.1).toFixed(2)); pfBad = 0; perfApplyRatio(); }
   else if (pfGood > 90 && PERF.scale < 1) { PERF.scale = Math.min(1, +(PERF.scale + 0.05).toFixed(2)); pfGood = 0; perfApplyRatio(); }
 }
 function perfSetMode(m) { PERF.mode = m; PERF.scale = 1; perfSave(); perfApplyRatio(); perfRebuild(); perfUI(); }
@@ -5790,10 +5790,10 @@ function pfHudDraw(force) {
 }
 typeof setInterval === 'function' && setInterval(() => { const n = performance.now(); SHD.rate = SHD.n / Math.max(0.2, (n - SHD.t) / 1000); SHD.n = 0; SHD.t = n; pfHudDraw(); }, 700);
 $('pfHudCopy').onclick = async () => { pfHudDraw(); const t = HUDP.snap || pfHudText(pfHudData()); try { await navigator.clipboard.writeText(t); toast('Performance numbers copied.', 'ok', 1800); } catch { $('pfHudMsg').textContent = t; } };
-// measures real frame cost (gl.finish) with shadows on and off, so you can see how much lighting costs right now
+// measures real frame cost (forced GPU sync) with shadows on and off, so you can see how much lighting costs right now
 $('pfHudProbe').onclick = async () => {
   if (HUDP.probing || !currentModel) return; HUDP.probing = true; const msg = $('pfHudMsg'); msg.textContent = 'Testing…'; await nextFrame();
-  const gl = renderer.getContext(), run = (frames, shadows) => { const was = renderer.shadowMap.enabled, wasEvery = SHD.every, castW = []; if (!shadows) { currentModel.traverse(c => { if (c.isMesh && c.castShadow) { castW.push(c); c.castShadow = false; } }); } SHD.every = true; let t = 0; for (let i = 0; i < frames; i++) { const a = performance.now(); shDirty = true; drawScene(); gl.finish(); t += performance.now() - a; } SHD.every = wasEvery; castW.forEach(c => { c.castShadow = true; }); return t / frames; };
+  const gl = renderer.getContext(), px4 = new Uint8Array(4), run = (frames, shadows) => { const was = renderer.shadowMap.enabled, wasEvery = SHD.every, castW = []; if (!shadows) { currentModel.traverse(c => { if (c.isMesh && c.castShadow) { castW.push(c); c.castShadow = false; } }); } SHD.every = true; let t = 0; for (let i = 0; i < frames; i++) { const a = performance.now(); shDirty = true; drawScene(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px4); t += performance.now() - a; } SHD.every = wasEvery; castW.forEach(c => { c.castShadow = true; }); return t / frames; };
   try {
     run(2, true); const on = run(12, true), off = run(12, false); needsRender = shDirty = true;
     msg.textContent = `Every frame costs ${on.toFixed(1)} ms with shadows, ${off.toFixed(1)} ms without.\nShadows add ${Math.max(0, on - off).toFixed(1)} ms${on > 0 ? ' (' + Math.round(100 * Math.max(0, on - off) / on) + '% of the frame)' : ''}. Since 9.1 they are redrawn only when something changes, not while you orbit.`;

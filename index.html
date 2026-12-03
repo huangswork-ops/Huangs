@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-PPZ65GrD0AmlYjm0d6nQNR3ovk7SwvJ0hO09C/iy/KY=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-jBUzwQyppp8hi/kJGINSdn0ncdtIVeaTDd6Vrg4B2s4=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5698,7 +5698,7 @@ function perfSwapIn() {
 function perfSwapOut() { if (!LOD.swapped.length) return; for (const e of LOD.swapped) e.mesh.geometry = e.orig; LOD.swapped.length = 0; }
 
 /* adaptive resolution: drop resolution while moving if the device cannot keep up, restore full sharpness when still */
-PERF.interacting = false; let pfIdle = 0, pfLast = 0, pfAvg = 16.7, pfBad = 0, pfGood = 0, pfRendered = false, pfRestore = 0, gCool = 0; PERF.want = 1;
+PERF.interacting = false; let pfIdle = 0, pfLast = 0, pfAvg = 16.7, pfBad = 0, pfGood = 0, pfRendered = false, pfRestore = 0, gCool = 0; PERF.want = 1; PERF.period = 16.7; let pfTickT = 0;   // period = how often the screen can show a frame (60 Hz, 30 Hz battery saver…), measured from idle ticks so the governor never fights the display's own limit
 function perfApplyRatio() {
   const pr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, perfParams().cap) * PERF.scale);
   if (Math.abs(renderer.getPixelRatio() - pr) < 0.02) return;
@@ -5714,7 +5714,7 @@ function perfFrame(rendered) {
   pfRendered = rendered; if (dt > 200) return;
   pfAvg = pfAvg * 0.9 + dt * 0.1; PERF.fps = Math.round(1000 / pfAvg); HUDP.hist[HUDP.hn++ % 90] = dt;
   // frame-time governor: aim for 50 fps while moving. Cheapest-to-look-at steps first: Fast shadows, lower resolution, one shadow light, no shadows.
-  const P = perfParams(), HI = 21, LO = 15, floor = Math.min(P.minScale, 0.5), sh = rigShadowsOn(), shGov = SHQ.mode !== 'soft' && sh;
+  const P = perfParams(), HI = Math.max(21, PERF.period * 1.25), LO = Math.max(15, PERF.period * 0.9), floor = Math.min(P.minScale, 0.5), sh = rigShadowsOn(), shGov = SHQ.mode !== 'soft' && sh;
   if (gCool > 0) { gCool--; return; }
   if (pfAvg > HI) { pfBad++; pfGood = 0; } else if (pfAvg < LO) { pfGood++; pfBad = 0; } else { pfBad = pfGood = 0; }
   if (pfBad > 8) {
@@ -5762,6 +5762,7 @@ function tick() {
   if (mixer && playing) { mixer.update(dt); animating = true; }
   if (AI.sim.playing && AI.parts.length) { aiUpdate(dt); animating = true; }
   const moved = controls.update();
+  { const nt = performance.now(), d = nt - pfTickT; pfTickT = nt; if (d < 120 && !(needsRender || moved || animating || controls.autoRotate)) PERF.period = Math.min(50, Math.max(8, PERF.period * 0.97 + d * 0.03)); }
   const doR = needsRender || moved || animating || controls.autoRotate; if (doR) { if (animating) shDirty = true; const _t0 = performance.now(); drawScene(); PERF.cpuMs = PERF.cpuMs * 0.85 + (performance.now() - _t0) * 0.15; needsRender = false; }
   perfFrame(doR);
 }
@@ -5805,7 +5806,7 @@ function pfHudData() {
   return {
     fps: PERF.fps || 0, ms: PERF.fps ? 1000 / PERF.fps : 0, worst, cpu: PERF.cpuMs, tris: inf.render.triangles, calls: inf.render.calls, geos: inf.memory.geometries, texs: inf.memory.textures,
     modelTris: PERF.total, shown: perfShowing() ? OPT.shown : PERF.drawn || PERF.total, view, w: cv.width, h: cv.height, pr: renderer.getPixelRatio(), scale: PERF.scale, msaa,
-    lights: lights.length, casters: casters.map(l => l.type + ' ' + ((LOBJ.get(l.id).obj.shadow.mapSize || {}).x || '?')).join(', ') || 'none', shType: (['Basic (fast)', 'PCF', 'PCF soft', 'VSM'][renderer.shadowMap.type] || '?') + (SHQ.mode === 'auto' && SHQ.fast ? ' – auto' : ''), shRate: SHD.rate, shEvery: SHD.every, dist, tier: PERF.tier, ao: ao.on
+    lights: lights.length, casters: casters.map(l => l.type + ' ' + ((LOBJ.get(l.id).obj.shadow.mapSize || {}).x || '?')).join(', ') || 'none', shType: (['Basic (fast)', 'PCF', 'PCF soft', 'VSM'][renderer.shadowMap.type] || '?') + (SHQ.mode === 'auto' && SHQ.fast ? ' – auto' : ''), shRate: SHD.rate, shEvery: SHD.every, dist, tier: PERF.tier, ao: ao.on, hz: 1000 / PERF.period
   };
 }
 function pfHudText(d) {
@@ -5817,11 +5818,11 @@ function pfHudDraw(force) {
   const d = pfHudData(); $('pfHudFps').textContent = (d.fps || '–') + ' fps'; $('pfHudSub').textContent = d.casters !== 'none' ? 'shadows' : d.lights ? 'lights' : '';
   el.classList.toggle('good', d.fps >= 50); el.classList.toggle('mid', d.fps > 0 && d.fps < 50 && d.fps >= 28); el.classList.toggle('bad', d.fps > 0 && d.fps < 28);
   if (!HUDP.open) return;
-  const rows = [['Frame', `${d.fps} fps · ${d.ms.toFixed(1)} ms`], ['Worst (3 s)', d.worst.toFixed(0) + ' ms'], ['CPU draw', d.cpu.toFixed(1) + ' ms'],
+  const rows = [['Frame', `${d.fps} fps · ${d.ms.toFixed(1)} ms`], ['Worst (3 s)', d.worst.toFixed(0) + ' ms'], ['Screen refresh', Math.round(d.hz) + ' Hz'], ['CPU draw', d.cpu.toFixed(1) + ' ms'],
     ['Model', d.modelTris.toLocaleString('en-US') + ' tris'], ['Showing', d.view], ['Drawn (+shadows)', d.tris.toLocaleString('en-US') + ' tris'], ['Draw calls', d.calls],
     ['Geometries / textures', d.geos + ' / ' + d.texs], ['Resolution', `${d.w}×${d.h} @${d.pr.toFixed(2)}${d.scale < 1 ? ' ↓' + Math.round(d.scale * 100) + '%' : ''}`], ['Antialias samples', d.msaa || 'off'],
     ['Lights', d.lights], ['Shadow casters', d.casters], ['Shadow type', d.shType], ['Shadow redraws', d.shRate.toFixed(1) + '/s' + (d.shEvery ? ' (every frame)' : '')], ['Camera distance', d.dist.toFixed(2) + '× size']];
-  $('pfHudRows').innerHTML = rows.map((r, i) => `<div class="pr${i === 3 || i === 8 || i === 10 ? ' pg' : ''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+  $('pfHudRows').innerHTML = rows.map((r, i) => `<div class="pr${i === 4 || i === 9 || i === 11 ? ' pg' : ''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
   const c = $('pfHudGraph'), x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H);
   x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, H - H * 16.7 / 66); x.lineTo(W, H - H * 16.7 / 66); x.stroke();   // 60 fps line
   x.strokeStyle = '#6ee7a0'; x.lineWidth = 2; x.beginPath(); const n = Math.min(HUDP.hn, 90);

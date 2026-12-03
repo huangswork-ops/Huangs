@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-l9wa/1dmecViMLrdUwHACLGlafwEFoo2wGd09Ru/Fuc=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-ijLnECRbueIdqTfssBCB45+FS43E/r39EcDfUFRStJw=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.6">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5899,7 +5899,7 @@ function tick() {
   let animating = false;
   if (mixer && playing) { mixer.update(dt); animating = true; }
   if (AI.sim.playing && AI.parts.length) { aiUpdate(dt); animating = true; }
-  if (LST.playing && LST.anims.length) { lsStep(dt); animating = true; }
+  if (LST.playing && (LST.anims.length || LST.bend)) { lsStep(dt); animating = true; }
   const moved = controls.update();
   { const nt = performance.now(), d = nt - pfTickT; pfTickT = nt; if (d < 120 && !(needsRender || moved || animating || controls.autoRotate)) PERF.period = Math.min(50, Math.max(8, PERF.period * 0.97 + d * 0.03)); }
   const doR = needsRender || moved || animating || controls.autoRotate; if (doR) { if (animating) shDirty = true; const _t0 = performance.now(); drawScene(); PERF.cpuMs = PERF.cpuMs * 0.85 + (performance.now() - _t0) * 0.15; needsRender = false; }
@@ -6126,15 +6126,15 @@ function sheetApply() {
   window.addEventListener('resize', () => setTimeout(place, 100)); place();
 })();
 /* ---------- v9.4: Libi Studio — understands the model, splits meshes into pieces (look unchanged), proposes a plan you can comment on, then animates ---------- */
-const LST = { profile: 'real', thing: '', amount: 'normal', q: { thing: '', use: 'game', amount: 'normal' }, detOpen: false, st: 'idle', note: '', pieces: [], plan: [], info: null, anims: [], restore: [], playing: false, t: 0, mul: 1, amp: 1, speed: 1, limit: 8, rounds: 0, cancel: false, diff: [] };
+const LST = { anim: '', move: 'breeze', kind: 'object', rec: null, bend: null, wind: { level: 'breeze', stiff: 2.2, flutter: 1, dir: 35 }, groundMeshes: null, profile: 'real', thing: '', amount: 'normal', q: { thing: '', use: 'game', amount: 'normal', anim: '', move: 'breeze' }, detOpen: false, st: 'idle', note: '', pieces: [], plan: [], info: null, anims: [], restore: [], playing: false, t: 0, mul: 1, amp: 1, speed: 1, limit: 8, rounds: 0, cancel: false, diff: [] };
 const LS_MOT = {
   spin: ['Spin', 'turns around its own centre'], bob: ['Bob', 'floats gently up and down'], sway: ['Sway', 'leans side to side from its base'],
   pulse: ['Pulse', 'softly grows and shrinks'], wobble: ['Wobble', 'tilts back and forth'], orbit: ['Orbit', 'travels in a small circle'],
-  flap: ['Flap', 'swings open and shut on an edge'], swing: ['Swing', 'swings like a pendulum from its top'], hover: ['Hover', 'drifts and turns slowly'], none: ['Stay still', 'not animated']
+  flap: ['Flap', 'swings open and shut on an edge'], swing: ['Swing', 'swings like a pendulum from its top'], hover: ['Hover', 'drifts and turns slowly'], bend: ['Wind sway', 'bends smoothly like a tree in the wind'], none: ['Stay still', 'not animated']
 };
 const LS_SYN = { rotate: 'spin', turn: 'spin', spinning: 'spin', spin: 'spin', float: 'hover', hover: 'hover', bounce: 'bob', bob: 'bob', breathe: 'pulse', breathing: 'pulse', pulse: 'pulse', pulsing: 'pulse', pulsate: 'pulse', tilt: 'wobble', wobble: 'wobble', shake: 'wobble', sway: 'sway', swaying: 'sway', orbit: 'orbit', circle: 'orbit', flap: 'flap', open: 'flap', swing: 'swing', swinging: 'swing', nod: 'wobble' };
 function lsReset(drop) {
-  LST.playing = false;
+  LST.playing = false; lsBendOff();
   LST.anims.forEach(a => { a.n.position.copy(a.p0); a.n.quaternion.copy(a.q0); a.n.scale.copy(a.s0); });
   if (!drop) LST.restore.slice().reverse().forEach(r => { try { r.parent.add(r.mesh); r.parent.remove(r.group); r.group.children.forEach(c => c.geometry && c.geometry.dispose()); } catch {} });
   LST.restore = []; LST.anims = []; LST.pieces = []; LST.plan = []; LST.st = 'idle'; LST.note = ''; LST.diff = []; LST.rounds = 0; LST.info = null; needsRender = shDirty = true;
@@ -6189,6 +6189,80 @@ function lsTeach(term, motion, note) {
   lsAnalyze().then(() => { const w = LST.plan.find(q => LST.pieces.find(p => p.key === q.key && p.whole)); if (w) { LST.plan.forEach(q => { q.motion = 'none'; q.why = 'stays put while the whole model moves'; }); w.motion = motion; w.why = 'you said “' + key + '” ' + LS_MOT[motion][1]; LST.diff = [w.key]; LST.note = 'Plan for “' + key + '”: the whole model ' + LS_MOT[motion][1] + '. Change any row, comment, or confirm.'; lsRender(); const h = $('aiStudio'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
   aiTeachStatus('');
 }
+/* ---------- v9.7: real-life recipes — plants bend smoothly in the wind (vertex shader), ground stays put ---------- */
+const LSU = { t: { value: 0 }, amp: { value: 0.02 }, f: { value: 0.45 }, base: { value: 0 }, H: { value: 1 }, dir: { value: new THREE.Vector2(1, 0) }, stiff: { value: 2.2 }, ff: { value: 3.5 }, buf: { value: 0 }, leafU: [] };
+const LS_VERT_DECL = `uniform float uLsT,uLsAmp,uLsF,uLsBase,uLsH,uLsStiff,uLsFl,uLsFF,uLsBuf;uniform vec2 uLsDir;\n`;
+const LS_VERT_BODY = `{
+  vec4 lsW = modelMatrix * vec4(transformed, 1.0);
+  float lsHy = max(lsW.y - uLsBase, 0.0), lsh = clamp(lsHy / uLsH, 0.0, 1.0), lsw = pow(lsh, uLsStiff);
+  float ph = (lsW.x + lsW.z) * 2.2 / uLsH, w = 6.2831853 * uLsT;
+  float s = sin(w * uLsF + ph) * 0.8 + sin(w * uLsF * 2.1 + ph * 1.7) * 0.2;
+  vec2 d2 = uLsDir * (uLsAmp * uLsH * lsw * s) + vec2(-uLsDir.y, uLsDir.x) * (uLsAmp * uLsH * lsw * 0.3 * sin(w * uLsF * 1.3 + ph * 0.6));
+  float bf = sin(w * uLsF * 4.0 + lsW.x * 6.0 / uLsH) * sin(w * uLsF * 2.7 + lsW.z * 5.0 / uLsH);
+  d2 += uLsDir * (uLsBuf * uLsAmp * uLsH * lsh * lsh * bf);
+  vec3 dW = vec3(d2.x, 0.0, d2.y);
+  float hs = fract(sin(dot(floor(lsW.xyz * 40.0 / uLsH), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+  vec3 nW = normalize(mat3(modelMatrix) * normal);
+  dW += nW * (uLsFl * uLsH * (0.25 + lsh) * sin(w * uLsFF + hs * 6.2831853 + ph * 2.0));
+  dW.y -= min(dot(dW.xz, dW.xz) / (2.0 * max(lsHy, 0.1 * uLsH)), 0.02 * uLsH);
+  transformed += inverse(mat3(modelMatrix)) * dW;
+}
+`;
+function lsPatchMat(m, leaf) {
+  const orig = { ob: m.onBeforeCompile, key: m.customProgramCacheKey }, fl = { value: leaf ? LST.wind.flutter * 0.012 : 0 };
+  if (leaf) LSU.leafU.push(fl);
+  m.onBeforeCompile = (sh, r) => { if (orig.ob) orig.ob.call(m, sh, r); sh.uniforms.uLsT = LSU.t; sh.uniforms.uLsAmp = LSU.amp; sh.uniforms.uLsF = LSU.f; sh.uniforms.uLsBase = LSU.base; sh.uniforms.uLsH = LSU.H; sh.uniforms.uLsStiff = LSU.stiff; sh.uniforms.uLsFF = LSU.ff; sh.uniforms.uLsBuf = LSU.buf; sh.uniforms.uLsDir = LSU.dir; sh.uniforms.uLsFl = fl;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', LS_VERT_DECL + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + LS_VERT_BODY); };
+  m.customProgramCacheKey = () => (orig.key ? orig.key.call(m) : '') + '|lsbend' + (leaf ? 'L' : 'B'); m.needsUpdate = true;
+  return { m, orig };
+}
+function lsBendOn() {
+  lsBendOff(); const tot = new THREE.Box3().setFromObject(currentModel), seen = new Map(), mats = [], depth = [];
+  const isLeaf = (m, name) => !!(m.alphaTest > 0 || (m.transparent && m.map) || /leaf|leaves|foliage|grass|needle|frond|petal|blade/i.test((m.name || '') + ' ' + name));
+  currentModel.traverse(o => {
+    if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || isOv(o)) return;
+    const ground = LST.groundMeshes && LST.groundMeshes.has(o); if (ground) return;
+    [].concat(o.material).forEach(m => { if (m && !seen.has(m) && m.isMaterial && !m.isShaderMaterial) { seen.set(m, true); mats.push(lsPatchMat(m, isLeaf(m, o.name || ''))); } });
+    if (o.castShadow) { const m0 = [].concat(o.material)[0]; const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m0 && m0.map || null, alphaTest: m0 && m0.alphaTest || 0, side: m0 ? m0.side : THREE.FrontSide }); const rec = lsPatchMat(dm, isLeaf(m0 || {}, o.name || '')); depth.push({ o, prev: o.customDepthMaterial, dm, rec }); o.customDepthMaterial = dm; }
+  });
+  LSU.base.value = tot.min.y; LSU.H.value = Math.max(1e-3, tot.max.y - tot.min.y); LST.bend = { mats, depth }; lsBendParams();
+}
+function lsBendOff() {
+  const b = LST.bend; if (!b) return; b.mats.forEach(({ m, orig }) => { m.onBeforeCompile = orig.ob || (() => {}); m.customProgramCacheKey = orig.key || (() => ''); m.needsUpdate = true; });
+  b.depth.forEach(d => { d.o.customDepthMaterial = d.prev || undefined; d.dm.dispose(); }); LSU.leafU.length = 0; LST.bend = null; needsRender = shDirty = true;
+}
+const LS_WIND = { breeze: { amp: 0.012, f: 0.42, flutter: 1, buf: 0 }, wind: { amp: 0.032, f: 0.5, flutter: 1.2, buf: 0.8 }, gust: { amp: 0.026, f: 0.46, flutter: 1.1, buf: 0.5, gust: true } };
+function lsBendParams() {
+  const W = LST.wind, L = LS_WIND[W.level] || LS_WIND.breeze; LSU.stiff.value = W.stiff; LSU.dir.value.set(Math.cos(W.dir * Math.PI / 180), Math.sin(W.dir * Math.PI / 180)); LSU.buf.value = L.buf;
+  LSU.leafU.forEach(u => { u.value = L.flutter * W.flutter * 0.012; }); LSU.ff.value = 3.5 * (0.8 + 0.4 * LST.mul);
+}
+function lsBendStep() {
+  const W = LST.wind, L = LS_WIND[W.level] || LS_WIND.breeze, bq = LST.plan.find(q => q.motion === 'bend'), A = (bq ? bq.amp : 1) * LST.amp;
+  const g = L.gust ? 0.35 + 0.9 * Math.pow(Math.max(0, Math.sin(LST.t * 0.5)), 2) * (0.6 + 0.4 * Math.sin(LST.t * 0.23)) : 1;
+  LSU.t.value = LST.t; LSU.amp.value = L.amp * A * g; LSU.f.value = L.f * (bq && bq.speed ? bq.speed : 1);
+}
+/* what is it, and what do you want it to do */
+const LS_KIND_RE = { plant: /tree|bush|shrub|plant|palm|fern|foliage|grass|leaf|leaves|branch|trunk|bark|flower|hedge|vine|pine|oak|bamboo|conifer|willow|maple|birch|cactus|sapling/, vehicle: /\b(car|truck|bus|bike|bicycle|motorcycle|motorbike|vehicle|van|tank|tractor|jeep|taxi|train|lorry|scooter|wheelchair)\b/, animal: /\b(dog|cat|horse|animal|bird|fish|cow|deer|lion|tiger|bear|elephant|dinosaur|creature|human|person|man|woman|character|robot|pig|sheep|rabbit|wolf|fox|dragon)\b/ };
+function lsKind() {
+  const txt = [LST.thing, lsGuess(), LST.anim, currentAsset && currentAsset.name, ...(LST.pieces || []).map(p => p.base)].join(' ').toLowerCase();
+  let cut = 0; if (currentModel) currentModel.traverse(o => { if (o.isMesh && !isOv(o)) [].concat(o.material).forEach(m => { if (m && (m.alphaTest > 0 || (m.transparent && m.map))) cut++; }); });
+  for (const k of ['plant', 'vehicle', 'animal']) if (LS_KIND_RE[k].test(txt)) return k;
+  return cut > 0 && /leaf|tree|grass|plant/.test(txt) ? 'plant' : 'object';
+}
+function lsIntent() {
+  const t = ' ' + String(LST.anim || '').toLowerCase() + ' ', kind = LST.kind; let rec = null;
+  if (/sway|wind|breeze|blow|rustle|windy|flutter|swaying|storm|gust/.test(t)) rec = 'plant';
+  else if (/driv|car|vehicle|truck|roll|wheels|road/.test(t)) rec = 'vehicle';
+  else if (/walk|run|gallop|trot|animal|dog|cat|horse|bird|fly|crawl|stroll|jog|sprint/.test(t)) rec = 'animal';
+  else if (/spin|rotat|turbine|propel|fan\b|windmill|rotor/.test(t)) rec = 'machine';
+  const w = /storm|strong|heavy|windy|gale|violent|hard/.test(t) ? 'wind' : /gust/.test(t) ? 'gust' : /gentle|light|soft|calm|slight|breez/.test(t) ? 'breeze' : null;
+  let note = '';
+  if (rec && rec !== 'machine' && kind !== 'object' && rec !== kind) { note = `A ${kind === 'plant' ? 'tree or plant' : kind} can’t ${rec === 'vehicle' ? 'drive' : rec === 'animal' ? 'walk like an animal' : 'do that'} — Libi used ${kind === 'plant' ? 'swaying in the wind' : 'a style that fits it'} instead.`; rec = kind; }
+  if (!rec) rec = kind === 'object' ? null : kind;
+  if ((rec === 'vehicle' || rec === 'animal') && kind !== 'plant') note = (note ? note + ' ' : '') + (rec === 'vehicle' ? 'Driving' : 'Walk cycles') + ' (real-life motion) comes in the next update — for now Libi animates the parts it can find.';
+  return { rec, wind: w, note };
+}
+const LS_MOVES = { plant: { breeze: 'Gentle breeze', wind: 'Strong wind', gust: 'Gusts' }, vehicle: { forward: 'Driving forward', backward: 'Reversing', stationary: 'Stationary (idle)', turning: 'Turning' }, animal: { walk: 'Walking', run: 'Running', idle: 'Idle' }, object: { subtle: 'Subtle', normal: 'Normal', lively: 'Lively' } };
 async function lsAnalyze() {
   if (!currentModel) return; lsReset(false); LST.cancel = false; LST.st = 'busy'; LST.note = 'Looking at the model…'; lsRender();
   currentModel.updateMatrixWorld(true);
@@ -6211,9 +6285,11 @@ async function lsAnalyze() {
   pieces.push({ mesh: currentModel, comp: null, tris: allT, wb: tot.clone(), base: 'Whole model', whole: true });
   const cnt = {}; pieces.forEach((p, i) => { const w = lsWord(p.wb, tot); p.size = w.size; p.where = w.where; p.r = w.r; const nm = p.whole ? 'whole model' : p.base && !/^(mesh|object|node|geom|cube|plane|sphere|group)[._ -]?\d*$/i.test(p.base) ? p.base.replace(/[_.]+/g, ' ') : ''; p.named = !!nm; const key = nm || `${w.size} ${w.where} piece`; cnt[key] = (cnt[key] || 0) + 1; p.name = key + (cnt[key] > 1 ? ' ' + cnt[key] : ''); p.key = i; });
   const sz = tot.getSize(new THREE.Vector3()), shape = sz.y > 1.6 * Math.max(sz.x, sz.z) ? 'tall' : Math.max(sz.x, sz.z) > 1.8 * sz.y ? 'wide and low' : 'compact';
+  { const ts = tot.getSize(new THREE.Vector3()); LST.groundMeshes = new Set(); pieces.forEach(p => { const d = p.wb.getSize(new THREE.Vector3()), nm0 = (p.base || '').toLowerCase(); p.ground = !p.whole && (/ground|grass|floor|terrain|soil|dirt|lawn|turf|platform|pedestal|plane|base|pad/.test(nm0) || (d.y < 0.12 * Math.max(d.x, d.z) && (p.wb.max.y - tot.min.y) < 0.2 * ts.y && Math.max(d.x, d.z) > 0.45 * Math.max(ts.x, ts.z))); if (p.ground && p.comp === null) LST.groundMeshes.add(p.mesh); }); }
   LST.pieces = pieces; LST.info = { cat: AI.cat && AI_CATS[AI.cat] ? AI_CATS[AI.cat].label : '', meshes: meshes.length, splitMeshes, pieces: pieces.length, tris: allT, shape, tot, diag };
-  LST.limit = 8; LST.speed = 1; LST.rounds = 0; LST.diff = []; { const pr = LS_PROF[LST.profile] || LS_PROF.real, am = { subtle: [0.8, 0.6], normal: [1, 1], lively: [1.3, 1.4] }[LST.amount || 'normal']; LST.mul = Math.max(0.25, Math.min(3, +(pr.mul * am[0]).toFixed(2))); LST.amp = Math.max(0.3, Math.min(2.5, +(pr.amp * am[1]).toFixed(2))); } lsMakePlan();
-  LST.note = ''; LST.st = 'plan'; lsRender();
+  LST.limit = 8; LST.speed = 1; LST.rounds = 0; LST.diff = []; { const pr = LS_PROF[LST.profile] || LS_PROF.real, am = { subtle: [0.8, 0.6], normal: [1, 1], lively: [1.3, 1.4] }[LST.amount || 'normal']; LST.mul = Math.max(0.25, Math.min(3, +(pr.mul * am[0]).toFixed(2))); LST.amp = Math.max(0.3, Math.min(2.5, +(pr.amp * am[1]).toFixed(2))); } LST.kind = lsKind(); const it = lsIntent(); LST.rec = it.rec; LST.wind.level = it.wind || (['breeze', 'wind', 'gust'].includes(LST.move) ? LST.move : 'breeze'); if (LST.rec === 'plant' && LST.wind.level === 'wind') LST.amp = Math.max(LST.amp, 1.2);
+  lsMakePlan();
+  LST.note = it.note || ''; LST.st = 'plan'; lsRender();
 }
 function lsPick(p, i, n, info) {
   if (p.whole) return ['none', 'moves everything together — pick a movement to animate the whole model'];
@@ -6231,7 +6307,7 @@ function lsPick(p, i, n, info) {
   if (tallThin && r < 0.7) return ['sway', 'tall and slim, so it leans from its base'];
   if (p.where.startsWith('top') && r < 0.3) return ['bob', 'it sits on top, so it floats'];
   if (p.where.startsWith('bottom') && r > 0.25) return ['none', 'it holds the model up, so it stays'];
-  const o = ['spin', 'bob', 'wobble', 'pulse', 'orbit', 'sway', 'hover'], k = o[(i * 3 + (p.tris % 7)) % o.length]; return [k, 'a simple movement that suits its size and place'];
+  const o = ['bob', 'wobble', 'sway', 'hover'], k = o[(i * 3 + (p.tris % 7)) % o.length]; return [k, 'a simple movement that suits its size and place'];
 }
 const LS_PROF = {
   mech: { label: 'Mechanical / machine', mul: 1, amp: 0.9, hint: 'Parts turn, open and swing the way a real machine would; the body stays put.', map: { sway: 'swing', wobble: 'none', bob: 'none', pulse: 'none', hover: 'none' } },
@@ -6243,6 +6319,9 @@ const LS_PROF = {
 function lsGuess() { const nm = (currentAsset && currentAsset.name || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[_-]+/g, ' ').trim(); return (AI.cat && AI_CATS[AI.cat] ? AI_CATS[AI.cat].label : '') || nm || 'this model'; }
 function lsItemFor(p, i, n) {
   const prof = LS_PROF[LST.profile] || LS_PROF.real; let m, why;
+  const plant = LST.rec === 'plant' && LST.kind === 'plant';
+  if (p.ground) return { key: p.key, name: p.name, motion: 'none', why: 'the ground stays still', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
+  if (plant) return p.whole ? { key: p.key, name: p.name, motion: 'bend', why: 'trunk, branches and leaves bend smoothly together, like a real tree in the wind', speed: 1, amp: 1, phase: null, axis: 'auto', whole: true } : { key: p.key, name: p.name, motion: 'none', why: 'moves with the tree as it bends (no separate rigid motion — that would tear it)', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
   if (p.whole) {
     const sm = lsKnow(LST.thing || '') || lsKnow(lsGuess());
     if (LST.profile === 'product') [m, why] = ['spin', 'slow turntable so every side is seen'];
@@ -6255,7 +6334,7 @@ function lsItemFor(p, i, n) {
     if (prof.map[m]) { m = prof.map[m]; why = m === 'none' ? 'not used in the “' + prof.label + '” style' : why; }
     if (LST.profile === 'mech' && m === 'none' && p.r < 0.2 && !/body|base|main/.test(p.name)) { m = 'spin'; why = 'a small round-ish part: turns like a machine part'; }
   }
-  return { key: p.key, name: p.name, motion: m, why, speed: 1, amp: 1, phase: null, axis: 'auto' };
+  return { key: p.key, name: p.name, motion: m, why, speed: 1, amp: 1, phase: null, axis: 'auto', whole: !!p.whole };
 }
 function lsMakePlan() {
   const n = LST.pieces.filter(p => !p.whole).length; let used = 0;
@@ -6268,7 +6347,7 @@ function lsSummary() {
   return (L.length ? '<ul class="lsul">' + L.join('') + '</ul>' : '<p class="hint">Nothing is set to move yet.</p>') + (still ? `<p class="hint">${still} piece${still === 1 ? '' : 's'} stay still on purpose (see Details).</p>` : '');
 }
 function lsDetailRow(q) {
-  const mo = Object.keys(LS_MOT).map(k => `<option value="${k}"${q.motion === k ? ' selected' : ''}>${LS_MOT[k][0]}</option>`).join('');
+  const mo = Object.keys(LS_MOT).filter(k => k !== 'bend' || q.whole).map(k => `<option value="${k}"${q.motion === k ? ' selected' : ''}>${LS_MOT[k][0]}</option>`).join('');
   const sl = (f, lab, min, max, step, val, fmt) => `<div class="row lgrow"><label>${lab}</label><input type="range" data-f="${f}" min="${min}" max="${max}" step="${step}" value="${val}"><span class="lgv">${fmt(val)}</span></div>`;
   return `<details class="aip lsd${LST.diff.includes(q.key) ? ' chg' : ''}" data-k="${q.key}"><summary><span class="aip-t"><b>${aiEsc(q.name)}</b><small class="lsd-s">${LS_MOT[q.motion][0]}${q.motion === 'none' ? '' : ' · ' + (+q.speed).toFixed(2) + '× speed'} — ${aiEsc(q.why)}</small></span></summary><div class="aip-b">
     <div class="row"><label>Action</label><select data-f="motion">${mo}</select></div>
@@ -6276,22 +6355,30 @@ function lsDetailRow(q) {
     <div class="row"><label>Axis</label><select data-f="axis">${['auto', 'x', 'y', 'z'].map(a => `<option value="${a}"${q.axis === a ? ' selected' : ''}>${a === 'auto' ? 'Automatic' : a.toUpperCase() + ' axis'}</option>`).join('')}</select></div>
     <div class="aip-row"><button data-a="reset">Reset to Libi’s choice</button></div></div></details>`;
 }
+function lsWindHTML() {
+  if (!LST.plan.some(q => q.motion === 'bend')) return '';
+  const W = LST.wind, sl = (f, lab, min, max, step, val, fmt) => `<div class="row lgrow"><label>${lab}</label><input type="range" data-w="${f}" min="${min}" max="${max}" step="${step}" value="${val}"><span class="lgv">${fmt(val)}</span></div>`;
+  return `<div class="aip lsw"><div class="aip-t"><b>Wind &amp; bending</b><small>how the whole model bends (the ground is held still)</small></div><div class="row"><label>Wind</label><select data-w="level">${Object.keys(LS_MOVES.plant).map(k => `<option value="${k}"${W.level === k ? ' selected' : ''}>${LS_MOVES.plant[k]}</option>`).join('')}</select></div>${sl('stiff', 'Stiffness', 1, 4, 0.1, W.stiff, v => (+v).toFixed(1))}${sl('flutter', 'Leaf flutter', 0, 2, 0.05, W.flutter, v => Math.round(v * 100) + '%')}${sl('dir', 'Wind direction', 0, 360, 5, W.dir, v => Math.round(v) + '°')}</div>`;
+}
 function lsPlanHTML() {
   const I = LST.info, P = LS_PROF[LST.profile] || LS_PROF.real;
   return `<div class="ls-x" id="lsX" title="Cancel — change nothing">✕</div><div class="aic-h"><span>Libi Studio · generated${LST.rounds ? ' (corrected ×' + LST.rounds + ')' : ''}</span><b>${aiEsc(LST.thing || lsGuess())}</b></div>
     <p>Style: <b>${aiEsc(P.label)}</b>. ${I.meshes} mesh${I.meshes === 1 ? '' : 'es'}${I.splitMeshes ? ' (' + I.splitMeshes + ' cut into pieces — the look stays identical)' : ''} → ${I.pieces} piece${I.pieces === 1 ? '' : 's'}. Nothing has moved yet. Libi generated this:</p>
     ${LST.note ? `<p class="lsnote">${aiEsc(LST.note)}</p>` : ''}${lsSummary()}
     <div class="aip-fb"><input id="lsC" placeholder="Correct it… “slower”, “no pulsing”, “more mechanical”, “make the top piece sway”" maxlength="160"><button id="lsU">Update</button></div>
-    <details class="grp" data-g="lsdet"${LST.detOpen ? ' open' : ''}><summary>Details — every piece (${LST.plan.length})</summary><div id="lsDet">${LST.plan.map(lsDetailRow).join('')}</div></details>
+    <details class="grp" data-g="lsdet"${LST.detOpen ? ' open' : ''}><summary>Details — every piece (${LST.plan.length})</summary>${lsWindHTML()}<div id="lsDet">${LST.plan.map(lsDetailRow).join('')}</div></details>
     <div class="aic-btns"><button class="btn primary" id="lsOK">${LST.rounds ? 'Looks right — animate' : 'Looks good — animate'}</button><button class="btn" id="lsAsk">Change use…</button></div>`;
 }
+function lsMoveOpts(q) { const k = (() => { const t = ((q.thing || '') + ' ' + lsGuess() + ' ' + (q.anim || '')).toLowerCase(); for (const kk of ['plant', 'vehicle', 'animal']) if (LS_KIND_RE[kk].test(t)) return kk; return 'object'; })(), o = LS_MOVES[k], cur = o[q.move] ? q.move : Object.keys(o)[k === 'object' ? 1 : 0]; q.move = cur; q.moveKind = k; return Object.keys(o).map(x => `<option value="${x}"${cur === x ? ' selected' : ''}>${o[x]}</option>`).join(''); }
 function lsAskHTML() {
   const q = LST.q, opt = (o, cur) => Object.keys(o).map(k => `<option value="${k}"${cur === k ? ' selected' : ''}>${aiEsc(o[k].label || o[k])}</option>`).join('');
   return `<div class="ls-x" id="lsX" title="Cancel">✕</div><div class="aic-h"><span>Libi Studio</span><b>Tell Libi what you need</b></div>
     <p>Libi thinks this is <b>${aiEsc(lsGuess())}</b>. Correct it if that’s wrong, say what it will be used for, and Libi will generate the whole animation.</p>
     <div class="row"><label>It is</label><input id="lsThing" value="${aiEsc(q.thing || '')}" placeholder="${aiEsc(lsGuess())}" maxlength="60"></div>
     <div class="row"><label>Used for</label><select id="lsUse">${opt(LS_PROF, q.use)}</select></div>
-    <div class="row"><label>Movement</label><select id="lsAmt">${opt({ subtle: 'Subtle', normal: 'Normal', lively: 'Lively' }, q.amount)}</select></div>
+    <div class="row"><label>Animation</label><input id="lsAnim" value="${aiEsc(q.anim || '')}" placeholder="e.g. tree swaying in the wind, car driving, dog walking" maxlength="90"></div>
+    <p class="hint">Say what it should do like the real thing. Libi checks it fits the model (a tree can’t drive).</p>
+    <div class="row"><label>Movement</label><select id="lsAmt">${lsMoveOpts(q)}</select></div>
     <p class="hint" id="lsUseHint">${aiEsc(LS_PROF[q.use].hint)}</p>
     <div class="aic-btns"><button class="btn primary" id="lsGen"${currentModel ? '' : ' disabled'}>Generate animation</button></div>`;
 }
@@ -6301,15 +6388,16 @@ function lsRender() {
   else if (LST.st === 'ask') h.innerHTML = lsAskHTML();
   else if (LST.st === 'busy') h.innerHTML = `<div class="ls-x" id="lsX" title="Cancel">✕</div><div class="aic-h"><span>Libi Studio</span><b>Studying the model…</b></div><p>${aiEsc(LST.note)}</p>`;
   else if (LST.st === 'plan') h.innerHTML = lsPlanHTML();
-  else h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>${LST.anims.length} piece${LST.anims.length === 1 ? '' : 's'} animated</b></div><div class="aip-bar"><button class="btn primary" id="lsPlay">${LST.playing ? 'Pause' : 'Play'}</button><button class="btn" id="lsRe">Edit</button><button class="btn" id="lsOff">Remove</button></div>
+  else h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>${LST.anims.length + (LST.bend ? 1 : 0)} part${LST.anims.length + (LST.bend ? 1 : 0) === 1 ? '' : 's'} animated</b></div><div class="aip-bar"><button class="btn primary" id="lsPlay">${LST.playing ? 'Pause' : 'Play'}</button><button class="btn" id="lsRe">Edit</button><button class="btn" id="lsOff">Remove</button></div>
     <div class="row lgrow"><label>Speed</label><input type="range" id="lsMul" min="0.25" max="3" step="0.05" value="${LST.mul}"><span class="lgv">${LST.mul}×</span></div><div class="row lgrow"><label>Strength</label><input type="range" id="lsAmp" min="0.3" max="2.5" step="0.05" value="${LST.amp}"><span class="lgv">${LST.amp}×</span></div>
-    <p class="hint">${LST.anims.map(a => aiEsc(a.name) + ' — ' + LS_MOT[a.motion][0].toLowerCase()).join(' · ')}</p>`;
+    <p class="hint">${(LST.bend ? ['whole model — wind sway (smooth bending, ground still)'] : []).concat(LST.anims.map(a => aiEsc(a.name) + ' — ' + LS_MOT[a.motion][0].toLowerCase())).join(' · ')}</p>`;
   const g = id => h.querySelector('#' + id);
   if (g('lsGo')) g('lsGo').onclick = () => { LST.q.thing = LST.q.thing || ''; LST.st = 'ask'; lsRender(); };
   if (g('lsUse')) g('lsUse').onchange = e => { LST.q.use = e.target.value; g('lsUseHint').textContent = LS_PROF[LST.q.use].hint; };
-  if (g('lsAmt')) g('lsAmt').onchange = e => { LST.q.amount = e.target.value; };
-  if (g('lsThing')) g('lsThing').oninput = e => { LST.q.thing = e.target.value; };
-  if (g('lsGen')) g('lsGen').onclick = () => { LST.thing = (g('lsThing').value || '').trim(); LST.q.thing = LST.thing; LST.profile = LST.q.use; LST.amount = LST.q.amount; lsAnalyze(); };
+  if (g('lsAmt')) g('lsAmt').onchange = e => { LST.q.move = e.target.value; };
+  if (g('lsAnim')) g('lsAnim').oninput = e => { LST.q.anim = e.target.value; const sl = g('lsAmt'); if (sl) sl.innerHTML = lsMoveOpts(LST.q); };
+  if (g('lsThing')) g('lsThing').oninput = e => { LST.q.thing = e.target.value; const sl = g('lsAmt'); if (sl) sl.innerHTML = lsMoveOpts(LST.q); };
+  if (g('lsGen')) g('lsGen').onclick = () => { LST.thing = (g('lsThing').value || '').trim(); LST.q.thing = LST.thing; LST.profile = LST.q.use; LST.anim = (g('lsAnim').value || '').trim(); LST.q.anim = LST.anim; LST.move = LST.q.move; LST.amount = ['subtle', 'normal', 'lively'].includes(LST.q.move) ? LST.q.move : 'normal'; lsAnalyze(); };
   if (g('lsAsk')) g('lsAsk').onclick = () => { LST.st = 'ask'; lsRender(); };
   if (g('lsX')) g('lsX').onclick = () => { LST.cancel = true; LST.st = 'idle'; lsRender(); };
   if (g('lsU')) g('lsU').onclick = () => { const v = g('lsC').value.trim(); if (v) lsRevise(v); };
@@ -6323,6 +6411,7 @@ function lsRender() {
   if (g('lsAmp')) g('lsAmp').oninput = e => { LST.amp = +e.target.value; e.target.nextElementSibling.textContent = LST.amp + '×'; };
 }
 function lsDetailEvent(e) {
+  { const t = e.target; if (t && t.dataset && t.dataset.w) { const f = t.dataset.w; if (f === 'level') LST.wind.level = t.value; else { LST.wind[f] = +t.value; if (t.nextElementSibling) t.nextElementSibling.textContent = f === 'flutter' ? Math.round(+t.value * 100) + '%' : f === 'dir' ? Math.round(+t.value) + '°' : (+t.value).toFixed(1); } if (LST.bend) lsBendParams(); return; } }
   const t = e.target, row = t.closest && t.closest('.lsd'); if (!row) return; const q = LST.plan.find(x => x.key === +row.dataset.k); if (!q) return;
   if (t.dataset.a === 'reset') { const p = LST.pieces.find(x => x.key === q.key), n = LST.pieces.filter(x => !x.whole).length, f = lsItemFor(p, LST.pieces.indexOf(p), n); Object.assign(q, f); LST.diff = LST.diff.filter(k => k !== q.key); const open = row.open; lsRender(); const r2 = $('aiStudio').querySelector(`.lsd[data-k="${q.key}"]`); if (r2) r2.open = open; return; }
   const f = t.dataset.f; if (!f) return; if (f === 'motion') { q.motion = t.value; q.why = t.value === 'none' ? 'you chose to keep it still' : 'you chose this'; } else if (f === 'axis') q.axis = t.value; else { q[f] = +t.value; if (t.nextElementSibling) t.nextElementSibling.textContent = f === 'phase' ? Math.round(q.phase * 100) + '%' : (+t.value).toFixed(2) + '×'; }
@@ -6332,7 +6421,7 @@ function lsMount(box) { let h = $('aiStudio'); if (!h) { h = document.createElem
 function lsRevise(text) {
   { const tt = ' ' + text.toLowerCase() + ' ', st = /mechanic|machine|robotic/.test(tt) ? 'mech' : /\b(toy|playful|bouncy|cartoon|personality)\b/.test(tt) ? 'toy' : /\b(product|showcase|turntable|display)\b/.test(tt) ? 'product' : /\b(game|idle)\b/.test(tt) ? 'game' : /\b(realistic|real life|real-life|natural)\b/.test(tt) ? 'real' : null; if (st && st !== LST.profile) { LST.profile = st; LST.q.use = st; const keepAmp = LST.mul, pr = LS_PROF[st]; lsMakePlan(); LST.mul = pr.mul; LST.amp = pr.amp; LST._style = pr.label; } }
   const t = ' ' + text.toLowerCase().replace(/[“”"']/g, '') + ' ', before = JSON.stringify(LST.plan.map(q => q.motion)), ch = [], diff = new Set();
-  const set = (q, m) => { if (q.motion !== m) { q.motion = m; q.why = m === 'none' ? 'you asked for it to stay still' : 'you asked for this'; diff.add(q.key); } };
+  const set = (q, m) => { if (LST.rec === 'plant' && m === 'sway') m = q.whole ? 'bend' : 'none'; if (q.motion !== m) { q.motion = m; q.why = m === 'none' ? 'you asked for it to stay still' : 'you asked for this'; diff.add(q.key); } };
   const mots = []; Object.keys(LS_SYN).forEach(w => { if (new RegExp('\\b' + w + '\\w*').test(t)) { const m = LS_SYN[w]; if (!mots.includes(m)) mots.push(m); } });
   const neg = /\b(no|not|dont|don't|without|never|stop|remove|skip|avoid|less)\b/.test(t) || /\bdo not\b/.test(t);
   const words = ['top', 'bottom', 'left', 'right', 'front', 'back', 'centre', 'center', 'tiny', 'small', 'medium', 'large', 'big', 'body', 'base', 'main'];
@@ -6374,8 +6463,8 @@ function lsSplit(m, cs, ids) {
   const par = m.parent; par.add(grp); par.remove(m); LST.restore.push({ mesh: m, group: grp, parent: par }); grp.updateMatrixWorld(true); return res;
 }
 function lsApply() {
-  const todo = LST.plan.filter(q => q.motion !== 'none');
-  if (!todo.length) { toast('Nothing is set to move yet — pick a movement for at least one piece.', 'info', 3500); return; }
+  const bendQ = LST.plan.find(q => q.motion === 'bend'), todo = LST.plan.filter(q => q.motion !== 'none' && q.motion !== 'bend');
+  if (!todo.length && !bendQ) { toast('Nothing is set to move yet — pick a movement for at least one piece.', 'info', 3500); return; }
   const byMesh = new Map(); todo.forEach(q => { const p = LST.pieces.find(x => x.key === q.key); if (p && p.comp !== null) { if (!byMesh.has(p.mesh)) byMesh.set(p.mesh, { cs: p.cs, ids: new Set() }); byMesh.get(p.mesh).ids.add(p.comp); } });
   const nodeOf = new Map();
   try { byMesh.forEach((v, m) => { const r = lsSplit(m, v.cs, v.ids); r.forEach((me, id) => nodeOf.set(m.uuid + ':' + id, me)); }); } catch (e) { logErr('lsSplit', e); toast('Could not cut this mesh into pieces: ' + e.message); lsReset(false); lsRender(); return; }
@@ -6399,11 +6488,12 @@ function lsApply() {
     if (q.axis && q.axis !== 'auto' && (mo === 'spin' || mo === 'sway' || mo === 'swing')) { ax.set(0, 0, 0); ax[q.axis] = 1; }
     anims.push({ n, name: q.name, motion: mo, amp: q.amp || 1, kind, pivL: pv.clone().applyMatrix4(inv), axL: ax.clone().applyQuaternion(invQ).normalize(), invQ, sc: par.getWorldScale(new THREE.Vector3()).x || 1, trv, ang, sign, sp: sp * LST.speed * (q.speed || 1), ph: q.phase != null && q.phase > 0 ? q.phase : (LST.profile === 'mech' ? 0 : i * 1.3), p0: n.position.clone(), q0: n.quaternion.clone(), s0: n.scale.clone() });
   });
+  if (bendQ) { try { lsBendOn(); } catch (e) { logErr('lsBendOn', e); toast('Could not bend this model: ' + e.message); } }
   LST.anims = anims; LST.t = 0; LST.playing = true; LST.st = 'run'; LST.diff = []; lsRender(); needsRender = shDirty = true;
 }
 const LS_Q = new THREE.Quaternion(), LS_T = new THREE.Vector3();
 function lsStep(dt) {
-  LST.t += dt * LST.mul; const G = LST.amp;
+  LST.t += dt * LST.mul; const G = LST.amp; if (LST.bend) lsBendStep();
   for (const a of LST.anims) { const A = G * (a.amp || 1);
     const u = (LST.t * a.sp + a.ph) * Math.PI * 2, s = Math.sin(u); let rot = 0, sc = 1; LS_T.set(0, 0, 0);
     switch (a.motion) {

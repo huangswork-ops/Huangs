@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-tB0mJjDhw6fyUxFV3t3NhivQuGnSDwjp6sLqyWzxlqo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-MEg+MXEhhpfTBVIMEtCRmqsUjW5a82xvUuDaJsmwcRA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -2044,7 +2044,23 @@ function drawScene() {
   renderer.info.reset();
   if (shDirty || SHD.every) { renderer.shadowMap.needsUpdate = true; SHD.n++; if (IS_GPU) gpuShadowsDirty(); } shDirty = false;
   if (IS_GPU) gpuPointsSync(scene);
-  perfSwapIn(); try { drawScene0(); } finally { perfSwapOut(); }
+  const bg0 = scene.background; if (IS_GPU && bg0 && bg0.isColor) scene.background = gpuBgComp(bg0);
+  perfSwapIn(); try { drawScene0(); } finally { perfSwapOut(); scene.background = bg0; }
+}
+/* WebGPU tone-maps the background colour along with the scene (WebGL clears to it untouched). To keep the same backdrop, draw with a colour
+   that ACES maps back onto the chosen one: invert three's ACES fit (same constants as its TSL acesFilmicToneMapping; row-major, checked against measured pixels) by fixed-point iteration. */
+const GPU_BG = { key: '', c: new THREE.Color() };
+function gpuAces(v, e) {
+  const x = v.map(c => c * e / 0.6), i = [0.59719 * x[0] + 0.35458 * x[1] + 0.04823 * x[2], 0.07600 * x[0] + 0.90834 * x[1] + 0.01566 * x[2], 0.02840 * x[0] + 0.13383 * x[1] + 0.83777 * x[2]];
+  const f = i.map(c => (c * (c + 0.0245786) - 0.000090537) / (c * (c * 0.983729 + 0.4329510) + 0.238081));
+  return [1.60475 * f[0] - 0.53108 * f[1] - 0.07367 * f[2], -0.10208 * f[0] + 1.10813 * f[1] - 0.00605 * f[2], -0.00327 * f[0] - 0.07276 * f[1] + 1.07602 * f[2]].map(c => Math.min(1, Math.max(0, c)));
+}
+function gpuBgComp(bg) {
+  if (renderer.toneMapping !== THREE.ACESFilmicToneMapping) return bg;
+  const e = renderer.toneMappingExposure, key = bg.getHexString() + '|' + e; if (GPU_BG.key === key) return GPU_BG.c;
+  const t = [bg.r, bg.g, bg.b]; let c = t.slice();
+  for (let k = 0; k < 60; k++) { const f = gpuAces(c, e); c = c.map((v, j) => (t[j] <= 1e-6 ? 0 : Math.max(1e-7, v * Math.min(4, Math.max(0.25, t[j] / Math.max(1e-7, f[j])))))); }
+  GPU_BG.key = key; GPU_BG.c.setRGB(c[0], c[1], c[2]); return GPU_BG.c;   // Color stores linear values, like bg.r/g/b
 }
 /* WebGPU: shadow maps are flagged per light (the renderer-wide needsUpdate of WebGL doesn't exist there) */
 function gpuShadowsDirty() { LOBJ.forEach(e => { const sh = e.obj && e.obj.shadow; if (sh) { sh.autoUpdate = false; sh.needsUpdate = true; } }); }

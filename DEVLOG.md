@@ -2,13 +2,15 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
-## v9.0 — Optimize big models on import, Original / Optimized toggle
-- Models above ~300k triangles (150k on Light) get an optimized low-poly copy built right after import, with a progress bar. It keeps about 15% of the triangles (slider 10–30%), uses the real vertices so UVs, normals and textures are unchanged, and switches on automatically when ready.
-- View tab: Model detail → Original / Optimized, with triangle counts. The status bar shows the shown version's face count.
-- Export, picking, measuring and Libi AI always use the original geometry (the copy is only swapped in while drawing).
-- The optimized copy is stored in the library next to the asset and reloaded instantly next time; deleting the asset deletes it. Tools → Performance: on/off switch, Keep slider, Re-optimize.
-- Smart distance detail (8.9) still runs in Original mode.
-- Perf: generated 1,000,000-triangle test mesh optimized to 157,300 (15.7%) in under a second with zero differing pixels vs the original at several distances; sample asset cache save/reload verified. Not yet tested with a real 128 MB file or on a low-end phone. Known limit: edge/vertex overlays are built from the original, so they follow the original surface, not the optimized one.
+## v9.0 — Tree-aware optimizer on import, Original / Optimized toggle, delete original
+- Reworked after feedback that the first optimizer stretched textures and lost the look. Research (games: LODs, alpha-cutout leaf cards, billboard clouds/impostors; Simplygon notes that plain decimation makes foliage sparse) shaped the method.
+- Models above ~300k triangles (150k on Light) get an optimized copy built right after import, with a progress bar. Uses meshoptimizer attribute-aware simplification (UV seams respected, real vertices only, so textures stay unstretched). Solid parts (trunk, branches) are simplified normally. Leaf-like parts (many tiny disconnected pieces, alpha-cutout materials) have each leaf simplified, then a share of leaves is thinned and the kept ones are enlarged slightly so the canopy keeps its density. About 15% of triangles kept (slider 10–30%).
+- View tab: Model detail → Original / Optimized. Status bar shows the shown version's face count.
+- Original screenshot: taken at import time (before optimizing) and stored in the library.
+- "Delete original, keep only optimized…": asks for confirmation, exports the optimized model as GLB, re-reads it and checks meshes, triangle count (within 3%) and textures before touching anything; only then replaces the library file. If any check fails the original is NOT deleted. After deleting, the Original button shows the screenshot with a note.
+- Export, picking, measuring and Libi AI use the original geometry until the original is deleted (the copy is only swapped in while drawing).
+- Bug fixed during testing: the replace step wrote the screenshot record and then deleted it in the same cleanup call, so the toggle lost its screenshot.
+- Perf: synthetic trees (1.0M triangles, card leaves and 12-triangle leaves) optimized to ~15% in about 2 s with textures intact; test oak asset (146k, thresholds lowered) optimized and replaced (7.2 MB to 1.5 MB). Not tested: real 128 MB tree, real low-end phone, memory/time on a single huge mesh (wasm simplify blocks the UI briefly), exporter fidelity for textures above 4096 px. Leaves are thinned and enlarged, so close-ups differ somewhat from the original; tune after trying the real tree.
 
 ## v8.9 — Performance: smart detail, adaptive resolution, device profiles
 - Tools → Performance: Auto / Light / Balanced / Quality profile, Smart detail switch, Adaptive resolution switch, live readout (device, fps, triangles drawn vs total).

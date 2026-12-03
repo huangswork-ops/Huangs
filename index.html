@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-Vj7459+UrYx3tsUY4n9/d6AwMKGnZ9gHV+lyB1x8Mlw=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-C/L93PmgMPe/24ss9ktIpQ6ga9eEuJSV23AEEQGvoiw=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5627,7 +5627,7 @@ async function perfReplace() {
     const shotRec = { id: 'optshot:' + a.id, shot: OPT.shotBlob ? await OPT.shotBlob.arrayBuffer() : (OPT.rec && OPT.rec.shot) || null, type: 'image/jpeg', origTris: OPT.origTris || PERF.total, origSize: oldSize, replaced: true };
     if (!shotRec.shot) throw new Error('no screenshot of the original was captured');
     await db.putMany([['blobs', { id: a.id, files: [{ name, type: 'model/gltf-binary', data: buf }] }], ['extras', shotRec], ['extras', { id: a.id, items: [] }]]);
-    await db.delMany([['extras', 'opt:' + a.id], ['extras', 'optshot:' + a.id]]);
+    await db.delMany([['extras', 'opt:' + a.id]]);
     const rec = lib.assets.find(x => x.id === a.id) || a; Object.assign(rec, { ext: 'glb', mainName: name, size: buf.byteLength, fileCount: 1, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, missing: [] });
     await db.put('assets', rec);
     toast(`Done — the library now holds only the optimized model (${fmtBytes(buf.byteLength)} instead of ${fmtBytes(oldSize)}).`, 'ok', 5000);

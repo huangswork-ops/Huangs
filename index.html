@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-FK4IXQMqyj/UtxoL1KG/kQ3tPppvac7VXs5uCNr0D5Y=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-kW7IUSeE9QRRW1xjSItZ6VaCXOUO3JAbuNk063NvASM=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -1200,6 +1200,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
     <div class="row"><button class="btn" id="pfReopt">Re-optimize</button></div>
     <div class="row"><label for="pfAdapt">Adaptive resolution while moving</label><span class="sw2"><input type="checkbox" id="pfAdapt" checked><i></i></span></div>
     <div class="row"><label for="pfHudOn">Show performance panel (bottom left)</label><span class="sw2"><input type="checkbox" id="pfHudOn" checked><i></i></span></div>
+    <div class="row"><label for="pfShQ">Shadow quality</label><select id="pfShQ"><option value="auto">Auto</option><option value="soft">Soft (nicest)</option><option value="fast">Fast</option></select></div>
     <div class="row"><label for="pfShEvery">Redraw shadows every frame (slower)</label><span class="sw2"><input type="checkbox" id="pfShEvery"><i></i></span></div>
     <p class="hint" id="pfInfo" style="white-space:pre-line"></p>
     <p class="hint">Up close the original model is always used. Picking, measuring, export and editing never touch the simplified copies.</p>
@@ -1290,6 +1291,7 @@ function perfDetect() {
   else if (!mobile && mem >= 8 && cores >= 8) tier = 'high';
   return { tier, gpu, mem, cores, mobile };
 }
+const SHQ = { mode: 'auto', fast: false, bad: 0 };   // shadow filtering: soft (nicest) or fast (about 2x cheaper per pixel); auto switches to fast when frames stay slow with shadows on
 const HUDP = { open: false, on: true, hist: new Float32Array(90), hn: 0, snap: '', probing: false };
 const PERF = Object.assign(perfDetect(), { mode: 'auto', lod: true, adapt: true, opt: true, keep: 0.15, view: 'opt', scale: 1, fps: 0, drawn: 0, total: 0, simplified: 0, cpuMs: 0 });
 try { const sv = JSON.parse(localStorage.getItem('perf.set') || '{}') || {}; if (['auto', 'light', 'balanced', 'quality'].includes(sv.mode)) PERF.mode = sv.mode; if (sv.lod === false) PERF.lod = false; if (sv.adapt === false) PERF.adapt = false; if (sv.opt === false) PERF.opt = false; if (sv.keep >= 0.1 && sv.keep <= 0.3) PERF.keep = sv.keep; } catch {}
@@ -5064,6 +5066,11 @@ const ENV_TEX = scene.environment, envSaved = new WeakMap();
 const catcher = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.5 }));
 catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; catcher.visible = false; catcher.raycast = () => {}; catcher.renderOrder = -1; scene.add(catcher);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+function perfShadowFast() { return SHQ.mode === 'fast' || (SHQ.mode === 'auto' && SHQ.fast); }
+function perfApplyShadowType() {
+  const t = perfShadowFast() ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap; if (renderer.shadowMap.type === t) return;
+  renderer.shadowMap.type = t; try { eachMat(m => { m.needsUpdate = true; }); } catch {} try { rig.lights.forEach(applyLight); } catch {} shDirty = needsRender = true;
+}
 
 function rigGeo() {
   const s = curStats && curStats.size; if (!s) return { S: 1, c: new THREE.Vector3(0, 0.5, 0), r: 1 };
@@ -5109,7 +5116,7 @@ function applyLight(l) {
   if (o.shadow) {
     const sh = o.shadow, want = !!l.shadow; o.castShadow = want && rig.on && l.on;
     if (want) {
-      sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? 1024 : l.type === 'directional' ? Math.min(4096, perfParams().shadow) : Math.min(2048, perfParams().shadow); if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
+      sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? (perfShadowFast() ? 512 : 1024) : l.type === 'directional' ? Math.min(4096, perfParams().shadow) : Math.min(2048, perfParams().shadow); if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
       const cam = sh.camera;
       if (l.type === 'directional') { const r = g.r * 1.2; cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = Math.max(g.S * 0.01, D - r * 1.3); cam.far = D + r * 1.3; }
       else { cam.near = Math.max(g.S * 0.02, D - g.r * 1.3); cam.far = D + g.r * 2; }
@@ -5702,6 +5709,7 @@ function perfFrame(rendered) {
   if (!rendered || !pfRendered) { pfRendered = rendered; return; }
   pfRendered = rendered; if (dt > 200) return;
   pfAvg = pfAvg * 0.9 + dt * 0.1; PERF.fps = Math.round(1000 / pfAvg); HUDP.hist[HUDP.hn++ % 90] = dt;
+  if (SHQ.mode === 'auto' && !SHQ.fast && pfAvg > 33 && typeof rigShadowsOn === 'function' && rigShadowsOn()) { if (++SHQ.bad > 20) { SHQ.fast = true; SHQ.bad = 0; perfApplyShadowType(); toast('Shadows switched to Fast to keep things smooth. Change this in Tools → Performance → Shadow quality.', 'ok', 5000); } } else if (pfAvg <= 33) SHQ.bad = 0;
   if (!PERF.adapt || ao.on) return;
   const P = perfParams();
   if (pfAvg > 24) { pfBad++; pfGood = 0; } else if (pfAvg < 17) { pfGood++; pfBad = 0; } else { pfBad = pfGood = 0; }
@@ -5749,10 +5757,12 @@ function tick() {
 tick();
 
 /* ---------- v9.1: performance panel (bottom left) ---------- */
-try { const hv = JSON.parse(localStorage.getItem('perf.hud') || '{}') || {}; if (hv.on === false) HUDP.on = false; if (hv.every === true) SHD.every = true; } catch {}
-const hudPSave = () => { try { localStorage.setItem('perf.hud', JSON.stringify({ on: HUDP.on, every: SHD.every })); } catch {} };
+try { const hv = JSON.parse(localStorage.getItem('perf.hud') || '{}') || {}; if (hv.on === false) HUDP.on = false; if (['auto', 'soft', 'fast'].includes(hv.shq)) SHQ.mode = hv.shq; if (hv.every === true) SHD.every = true; } catch {}
+const hudPSave = () => { try { localStorage.setItem('perf.hud', JSON.stringify({ on: HUDP.on, every: SHD.every, shq: SHQ.mode })); } catch {} };
+if (PERF.tier === 'low' && SHQ.mode === 'auto') SHQ.fast = true; perfApplyShadowType();
 $('pfHud').hidden = !HUDP.on; $('pfHudOn').checked = HUDP.on; $('pfShEvery').checked = SHD.every;
 $('pfHudOn').onchange = e => { HUDP.on = e.target.checked; $('pfHud').hidden = !HUDP.on; hudPSave(); };
+$('pfShQ').value = SHQ.mode; $('pfShQ').onchange = e => { SHQ.mode = e.target.value; SHQ.fast = false; SHQ.bad = 0; hudPSave(); perfApplyShadowType(); };
 $('pfShEvery').onchange = e => { SHD.every = e.target.checked; hudPSave(); needsRender = shDirty = true; };
 $('pfHudHead').onclick = () => { HUDP.open = !HUDP.open; $('pfHud').classList.toggle('open', HUDP.open); pfHudDraw(true); };
 function pfHudData() {
@@ -5765,7 +5775,7 @@ function pfHudData() {
   return {
     fps: PERF.fps || 0, ms: PERF.fps ? 1000 / PERF.fps : 0, worst, cpu: PERF.cpuMs, tris: inf.render.triangles, calls: inf.render.calls, geos: inf.memory.geometries, texs: inf.memory.textures,
     modelTris: PERF.total, shown: perfShowing() ? OPT.shown : PERF.drawn || PERF.total, view, w: cv.width, h: cv.height, pr: renderer.getPixelRatio(), scale: PERF.scale, msaa,
-    lights: lights.length, casters: casters.map(l => l.type + ' ' + ((LOBJ.get(l.id).obj.shadow.mapSize || {}).x || '?')).join(', ') || 'none', shType: ['Basic', 'PCF', 'PCF soft', 'VSM'][renderer.shadowMap.type] || '?', shRate: SHD.rate, shEvery: SHD.every, dist, tier: PERF.tier, ao: ao.on
+    lights: lights.length, casters: casters.map(l => l.type + ' ' + ((LOBJ.get(l.id).obj.shadow.mapSize || {}).x || '?')).join(', ') || 'none', shType: (['Basic (fast)', 'PCF', 'PCF soft', 'VSM'][renderer.shadowMap.type] || '?') + (SHQ.mode === 'auto' && SHQ.fast ? ' – auto' : ''), shRate: SHD.rate, shEvery: SHD.every, dist, tier: PERF.tier, ao: ao.on
   };
 }
 function pfHudText(d) {

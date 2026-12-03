@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-4qMYLDeG9Ln/UKE/dqRZX/4vmBb2XeMdPldxZi6PvjM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-bxqbQc3MslZss5fYfbL47+pGiSY9UUpZf4JpoggdpIM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -2043,7 +2043,7 @@ const SHD = { n: 0, last: 0, rate: 0, t: 0, every: false };   // shadow maps are
 function drawScene() {
   renderer.info.reset();
   if (shDirty || SHD.every) { renderer.shadowMap.needsUpdate = true; SHD.n++; if (IS_GPU) gpuShadowsDirty(); } shDirty = false;
-  if (IS_GPU) gpuPointsSync(scene);
+  if (IS_GPU) { gpuPointsSync(scene); const nf = renderer._nodes && renderer._nodes.nodeFrame; if (nf) nf.update(); }   // WebGPU: per-frame nodes (SSAO) only refresh when the frame counter moves; three advances it only in its own animation loop, which this app doesn't use
   const bg0 = scene.background; if (IS_GPU && bg0 && bg0.isColor) scene.background = gpuBgComp(bg0);
   perfSwapIn(); try { drawScene0(); } finally { perfSwapOut(); scene.background = bg0; }
 }

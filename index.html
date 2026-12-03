@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-DlrGrjU3ZzBALMVKRFWvyWtA8+3oefrwma8/Uxptlp4=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-5o1+U8gmYB4zpBOM4qx3pNM7DVp0sCZuvkaSp+HAG4s=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -804,11 +804,17 @@ html[data-lay=phone] .rind{background:linear-gradient(0deg,rgba(88,160,255,.30),
 html[data-lay=phone] .rhide{height:auto;width:22px;margin:0 0 0 2px}html[data-lay=phone] .rhide svg{transform:rotate(90deg)}
 html[data-lay=phone] .railshow{top:auto;right:8px;bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:22px;border:1px solid rgba(255,255,255,.08);border-radius:12px 12px 0 0}
 html[data-lay=phone] .railshow svg{transform:rotate(90deg)}
-html[data-lay=phone] #panel{left:8px!important;right:8px;width:auto;top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 62px);max-height:min(44vh,380px);border-radius:14px;border:1px solid rgba(255,255,255,.08)}
+html[data-lay=phone] #panel{left:8px!important;right:8px;width:auto;top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 62px);height:var(--sheet,auto);max-height:var(--sheet,min(44vh,380px));overflow-y:auto;border-radius:14px;border:1px solid rgba(255,255,255,.08)}
 html[data-lay=phone].rail-off #panel{bottom:max(8px,env(safe-area-inset-bottom))}
 html[data-lay=phone] #panel.hidden{transform:translateY(20px)}
 @media (max-height:380px){.ritem span{display:none}.ritem{padding:9px 0}}
 
+/* v9.4: portrait sheet slides; side panels get draggable edges */
+html[data-lay=phone] #panel>.grip{touch-action:none;cursor:ns-resize;padding:8px 0 6px}html[data-lay=phone] #panel .phead{touch-action:none}
+.pedge{position:fixed;z-index:8;width:12px;cursor:ew-resize;touch-action:none;display:none}.pedge.on{display:block}
+.pedge::after{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity .15s}
+.pedge:hover::after,.pedge.drag::after{opacity:.8}
+html[data-lay=phone] .pedge{display:none!important}
 /* ===================== v7.0: Libi launcher ===================== */
 #libi{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;color:#e6eefb;font-family:inherit;
   background:radial-gradient(120% 90% at 50% 20%,#16233a 0%,#0b0f17 60%,#06080c 100%);transition:opacity .6s ease,visibility .6s,transform .6s}
@@ -4536,8 +4542,8 @@ const isDesk = () => root.dataset.lay !== 'phone';            // true when the p
 const PWD = () => ({ desk: [282, 222], compact: [Math.round(Math.min(250, window.innerWidth * 0.3)), Math.round(Math.min(210, window.innerWidth * 0.26))], phone: [0, 0] }[root.dataset.lay] || [310, 236]);
 const PW = { r: PWD()[0], l: PWD()[1] };
 let userW = false;
-try { const w = JSON.parse(localStorage.getItem('panel.w2') || 'null'); if (w && root.dataset.lay === 'desk') { PW.r = +w.r || PW.r; PW.l = +w.l || PW.l; userW = true; } } catch {}
-const clampW = (v, side) => root.dataset.lay === 'compact' ? Math.max(side === 'l' ? 160 : 190, Math.min(side === 'l' ? 300 : 340, Math.min(v, window.innerWidth * 0.34))) : Math.max(side === 'l' ? 200 : 240, Math.min(side === 'l' ? 460 : 720, Math.min(v, window.innerWidth - 160)));
+try { const w = JSON.parse(localStorage.getItem('panel.w2') || 'null'); if (w && root.dataset.lay !== 'phone') { PW.r = +w.r || PW.r; PW.l = +w.l || PW.l; userW = true; } } catch {}
+const clampW = (v, side) => root.dataset.lay === 'compact' ? Math.max(side === 'l' ? 160 : 190, Math.min(side === 'l' ? 300 : 520, Math.min(v, side === 'l' ? window.innerWidth * 0.34 : window.innerWidth - 120))) : Math.max(side === 'l' ? 200 : 240, Math.min(side === 'l' ? 460 : 720, Math.min(v, window.innerWidth - 160)));
 /** phone: how tall the bottom docks are, so the camera buttons can sit above them */
 function updateBh() { const h = isDesk() ? 0 : (RAIL.off ? 0 : 62) + (panel.classList.contains('hidden') ? 0 : panel.offsetHeight + 8); root.style.setProperty('--bh', h + 'px'); }
 function syncPanels() {
@@ -5879,10 +5885,11 @@ const hudFloating = el => root.dataset.lay !== 'phone' || el.classList.contains(
 function hudApply(el, key) {
   const p = HUD.pos[key];
   if (p && hudFloating(el)) {
-    const w = el.offsetWidth || 200, h = el.offsetHeight || 40;
-    const x = Math.max(4, Math.min(p.x, window.innerWidth - Math.min(w, 80) - 4)), y = Math.max(4, Math.min(p.y, window.innerHeight - 36));
-    el.style.left = x + 'px'; el.style.top = y + 'px'; el.classList.add('moved');
-  } else { el.style.left = el.style.top = ''; el.classList.remove('moved'); }
+    const w = el.offsetWidth || 200, h = el.offsetHeight || 40, isPanel = el.classList.contains('panel');
+    const rs = !isPanel ? 0 : (key === 'right' ? ($('rail').hidden || root.dataset.lay === 'phone' ? 10 : (RAIL.off ? 44 : 68)) : 8);   // side panels never slide under the menu rail
+    const x = isPanel ? Math.max(4, Math.min(p.x, window.innerWidth - w - rs)) : Math.max(4, Math.min(p.x, window.innerWidth - Math.min(w, 80) - 4)), y = Math.max(4, Math.min(p.y, window.innerHeight - 36));
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.classList.add('moved'); if (isPanel) el.style.maxHeight = Math.max(120, window.innerHeight - y - 8) + 'px';
+  } else { el.style.left = el.style.top = ''; el.style.maxHeight = ''; el.classList.remove('moved'); }
   el.classList.toggle('min', !!HUD.min[key]);
 }
 function showSnap(sn) {
@@ -5943,6 +5950,54 @@ hudPanel($('lgPanel'), 'lights', 'Lights', () => { lgDismissed = true; syncLgPan
 hudBar($('statBar'), 'stat'); hudBar($('camDock'), 'cam');
 const hudAll = () => { [['panel', 'right'], ['lgPanel', 'lights'], ['statBar', 'stat'], ['camDock', 'cam']].forEach(([id, k]) => hudApply($(id), k)); };
 window.addEventListener('resize', () => setTimeout(hudAll, 80)); window.addEventListener('orientationchange', () => setTimeout(hudAll, 200));
+
+/* ---------- v9.4: panel sizing — portrait sheet slides up/down, side panels widen from their edges ---------- */
+const SHEET = { h: 0, last: 0, PEEK: 60 }; try { SHEET.h = +localStorage.getItem('panel.sheet') || 0; } catch {}
+const sheetMax = () => Math.max(160, Math.round(window.innerHeight * 0.82 - 70));
+function sheetApply() {
+  const ph = root.dataset.lay === 'phone';
+  if (!ph || !SHEET.h) panel.style.removeProperty('--sheet'); else panel.style.setProperty('--sheet', Math.max(SHEET.PEEK, Math.min(SHEET.h, sheetMax())) + 'px');
+  updateBh(); needsRender = true;
+}
+(() => {
+  const grip = panel.querySelector(':scope > .grip'), head = panel.querySelector(':scope > .phead'); let d = null;
+  const save = () => { try { localStorage.setItem('panel.sheet', String(SHEET.h || 0)); } catch {} };
+  [grip, head].forEach(g => {
+    if (!g) return;
+    g.addEventListener('pointerdown', e => { if (root.dataset.lay !== 'phone' || e.button > 0 || (e.target.closest('button') && e.target !== grip)) return; d = { y0: e.clientY, h0: panel.offsetHeight, moved: false }; try { g.setPointerCapture(e.pointerId); } catch {} });
+    g.addEventListener('pointermove', e => { if (!d) return; const dy = d.y0 - e.clientY; if (!d.moved && Math.abs(dy) < 5) return; d.moved = true; SHEET.h = Math.max(SHEET.PEEK, Math.min(sheetMax(), d.h0 + dy)); sheetApply(); });
+    const end = () => { const was = d; d = null; if (!was) return;
+      if (was.moved) { if (SHEET.h < 100) { SHEET.h = SHEET.PEEK; } else SHEET.last = SHEET.h; sheetApply(); save(); }
+      else if (g === grip) { const h = panel.offsetHeight; if (h <= SHEET.PEEK + 6) SHEET.h = SHEET.last || Math.round(innerHeight * 0.4); else { SHEET.last = h; SHEET.h = SHEET.PEEK; } sheetApply(); save(); } };   // tap the handle: peek ⇄ open
+    g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  });
+  $('grip').onclick = () => { if (root.dataset.lay !== 'phone') setPanel(false); };
+  window.addEventListener('resize', () => setTimeout(sheetApply, 90)); sheetApply();
+})();
+(() => {
+  const mk = side => { const e = document.createElement('i'); e.className = 'pedge'; e.title = 'Drag to change the width · double-click to reset'; document.body.append(e); return e; };
+  const L = mk('l'), R = mk('r'), save = () => { userW = true; try { localStorage.setItem('panel.w2', JSON.stringify(PW)); } catch {} };
+  const place = () => {
+    const open = !panel.classList.contains('hidden') && root.dataset.lay !== 'phone' && !panel.classList.contains('min'), r = panel.getBoundingClientRect(), moved = panel.classList.contains('moved');
+    [[L, r.left - 6, true], [R, r.right - 6, moved]].forEach(([e, x, on]) => { e.classList.toggle('on', open && on); if (open) { e.style.left = x + 'px'; e.style.top = (r.top + 10) + 'px'; e.style.height = Math.max(20, r.height - 20) + 'px'; } });
+  };
+  const drag = (e0, side, ev) => {
+    if (ev.button > 0) return; ev.preventDefault(); const el = side === 'l' ? L : R; try { el.setPointerCapture(ev.pointerId); } catch {}
+    const x0 = ev.clientX, r0 = panel.getBoundingClientRect(), w0 = PW.r, moved = panel.classList.contains('moved'); document.body.classList.add('rzing'); el.classList.add('drag');
+    const mv = m => {
+      const dx = m.clientX - x0; const nw = clampW(side === 'l' ? w0 - dx : w0 + dx, 'r'); PW.r = nw;
+      if (moved && side === 'l') { const x = Math.max(4, r0.right - nw); HUD.pos.right = { x, y: (HUD.pos.right || { y: r0.top }).y }; }
+      syncPanels(); try { hudApply(panel, 'right'); } catch {} place();
+    };
+    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); document.body.classList.remove('rzing'); el.classList.remove('drag'); save(); if (moved) hudSave(); place(); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  };
+  L.addEventListener('pointerdown', ev => drag(L, 'l', ev)); R.addEventListener('pointerdown', ev => drag(R, 'r', ev));
+  [L, R].forEach(e => e.addEventListener('dblclick', () => { PW.r = PWD()[0]; syncPanels(); try { hudApply(panel, 'right'); } catch {} save(); place(); }));
+  if (window.ResizeObserver) new ResizeObserver(place).observe(panel);
+  if (typeof MutationObserver === 'function') new MutationObserver(place).observe(panel, { attributes: true, attributeFilter: ['class', 'style'] });
+  window.addEventListener('resize', () => setTimeout(place, 100)); place();
+})();
 // the view gets out of the way while you orbit it
 (() => { const c = renderer.domElement, on = () => root.classList.add('orbiting'), off = () => root.classList.remove('orbiting'); c.addEventListener('pointerdown', on); window.addEventListener('pointerup', off); window.addEventListener('pointercancel', off); })();
 
@@ -5964,10 +6019,15 @@ function railSync() {
   if (act) { ind.style.width = act.offsetWidth + 'px'; ind.style.height = act.offsetHeight + 'px'; ind.style.transform = `translate(${act.offsetLeft}px,${act.offsetTop}px)`; ind.style.opacity = 1; } else ind.style.opacity = 0;
   const t = panel.querySelector('.ptt'); if (t) t.textContent = SEC_LABEL[cur] || 'Controls';
   $('railShow').hidden = !RAIL.off || $('rail').hidden;
+  { const s = $('railShow'), t = RAIL.tab, ph = root.dataset.lay === 'phone';   // the open-menu tab appears exactly where the hide arrow was, so the pointer does not have to travel
+    if (RAIL.off && t && t.lay === root.dataset.lay) { const w = ph ? 76 : 30, h = ph ? 28 : 76, l = Math.max(2, Math.min(innerWidth - w - 2, t.cx - w / 2)), tp = Math.max(2, Math.min(innerHeight - h - 2, t.cy - h / 2));
+      [['left', l + 'px'], ['top', tp + 'px'], ['right', 'auto'], ['bottom', 'auto'], ['border-radius', '16px']].forEach(([k, v]) => s.style.setProperty(k, v, 'important')); }
+    else ['left', 'top', 'right', 'bottom', 'border-radius'].forEach(k => s.style.removeProperty(k)); }
+  setTimeout(() => { try { hudAll(); } catch {} }, 0);
 }
 function railBadge(sec, n) { const e = document.querySelector('.ritem[data-sec="' + sec + '"] .rbadge'); if (e) { e.textContent = n > 99 ? '99+' : n; e.hidden = !n; } }
 document.querySelectorAll('.ritem').forEach(b => b.onclick = () => railSelect(b.dataset.sec));
-$('railHide').onclick = () => { RAIL.off = true; try { localStorage.setItem('hud.rail', 'off'); } catch {} railSync(); syncPanels(); updateBh(); };
+$('railHide').onclick = () => { { const hr = $('railHide').getBoundingClientRect(); RAIL.tab = { cx: hr.left + hr.width / 2, cy: hr.top + hr.height / 2, lay: root.dataset.lay }; } RAIL.off = true; try { localStorage.setItem('hud.rail', 'off'); } catch {} railSync(); syncPanels(); updateBh(); };
 $('railShow').onclick = () => { RAIL.off = false; try { localStorage.removeItem('hud.rail'); } catch {} railSync(); syncPanels(); updateBh(); };
 document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => setTimeout(railSync, 0)));
 $('toolsBtn').onclick = () => railSelect('work'); $('panelBtn').onclick = () => railSelect(curSec() || 'view');
@@ -6520,7 +6580,7 @@ function aiRender() {
   if ($('aiTour')) $('aiTour').onclick = aiTourStart;
   if ($('aiMul')) $('aiMul').oninput = e => { AI.sim.mul = +e.target.value; $('aiMulV').textContent = AI.sim.mul + '×'; };
   box.querySelectorAll('.aip').forEach(d => aiBindCard(d));
-  box.querySelectorAll('.aiu').forEach(d => { const n = AI.unknown[+d.dataset.i]; const go = () => { const v = d.querySelector('input').value; if (v.trim()) aiLabelNode(n, v); }; d.querySelector('button').onclick = go; d.querySelector('input').onkeydown = e => { if (e.key === 'Enter') go(); }; d.querySelector('span').onclick = () => { scn.sel = n; rebuildHighlight(); focusNode(n); }; });
+  box.querySelectorAll('.aiu[data-i]').forEach(d => { const n = AI.unknown[+d.dataset.i]; if (!n || !d.querySelector('input') || !d.querySelector('button')) return; const go = () => { const v = d.querySelector('input').value; if (v.trim()) aiLabelNode(n, v); }; d.querySelector('button').onclick = go; d.querySelector('input').onkeydown = e => { if (e.key === 'Enter') go(); }; d.querySelector('span').onclick = () => { scn.sel = n; rebuildHighlight(); focusNode(n); }; });
 }
 function aiLabelNode(n, text) {
   const t = aiNorm(text); const def = AI_PARTS.find(p => p.re.test(t)) || AI_PARTS.find(p => t.includes(p.t) || aiNorm(p.label).includes(t));

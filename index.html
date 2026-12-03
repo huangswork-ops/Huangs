@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-KmP50y/6QUNgazmbYLM6rCVgWWnSXvQPFpQLBgQT5+c=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-Uc3QlPOLqSvZtVARwg1h103G7j5ndgRkOtjkpghS1l8=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -954,6 +954,9 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   #pfHud .ps{margin-top:6px;opacity:.85;white-space:pre-line;position:relative;padding-right:18px}#pfHud .ps button{position:absolute;right:0;top:-2px}
   #pfHud button{font:inherit}#pfHud .pk{display:flex;gap:2px;margin-left:6px}#pfHud .pk button,#pfHud .ps button{width:20px;height:20px;padding:0;line-height:1;border-radius:6px;background:rgba(255,255,255,.07);color:inherit;border:1px solid var(--line);cursor:pointer}
   #pfHud .ph{touch-action:none}#pfHud{transform-origin:left bottom;z-index:40}
+  #pfHud:not(.open){width:auto;min-width:0}#pfHud:not(.open) .ph{padding:5px 11px}#pfHud:not(.open) .ph b,#pfHud:not(.open) .ph i,#pfHud:not(.open) .pk,#pfHud:not(.open) .pz{display:none}#pfHud:not(.open) .ph .fp{margin-left:0}
+  #pfHud .pz{position:absolute;display:block;z-index:2;touch-action:none}#pfHud .pzr{top:8px;bottom:8px;right:-5px;width:10px;cursor:ew-resize}#pfHud .pzb{left:8px;right:8px;bottom:-5px;height:10px;cursor:ns-resize}#pfHud .pzc{right:-6px;bottom:-6px;width:14px;height:14px;cursor:nwse-resize}
+  #pfHud .pzr::after,#pfHud .pzb::after{content:"";position:absolute;border-radius:2px;background:var(--accent);opacity:0;transition:opacity .15s}#pfHud .pzr::after{left:4px;top:0;bottom:0;width:2px}#pfHud .pzb::after{top:4px;left:0;right:0;height:2px}#pfHud .pz:hover::after,#pfHud .pz.drag::after{opacity:.75}
   #pfHud.good .fp{color:#6ee7a0}#pfHud.mid .fp{color:#fbbf24}#pfHud.bad .fp{color:#f87171}
   #optBar{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;min-width:200px;padding:8px 14px;border-radius:12px;background:rgba(18,24,34,.92);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;box-shadow:0 6px 24px rgba(0,0,0,.4)}#optBar[hidden]{display:none}#optBar i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#optBar b{display:block;height:100%;width:0;background:#4b9bff;transition:width .2s}
   #optShot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0f1115;z-index:6;display:none}#optShot.on{display:block}#optShotCap{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:7;padding:6px 12px;border-radius:10px;background:rgba(18,24,34,.9);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;display:none;pointer-events:none}#optShotCap.on{display:block}
@@ -1032,7 +1035,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   </button>
 </div>
 
-<div id="pfHud" aria-label="Performance"><div class="ph" id="pfHudHead"><b>Perf</b><i id="pfHudSub">–</i><span class="fp" id="pfHudFps">– fps</span><span class="pk"><button id="pfHudSm" title="Smaller" aria-label="Smaller">−</button><button id="pfHudLg" title="Larger" aria-label="Larger">+</button><button id="pfHudX" title="Close (bring back in Tools → Performance)" aria-label="Close">×</button></span></div><div class="pb"><canvas id="pfHudGraph" width="440" height="76"></canvas><div id="pfHudRows"></div><div class="pbt"><button id="pfHudCopy">Copy numbers</button><button id="pfHudProbe">Test shadow cost</button></div><div class="ps" id="pfHudMsgBox" hidden><button id="pfHudMsgX" title="Close" aria-label="Close message">×</button><span id="pfHudMsg"></span></div></div></div>
+<div id="pfHud" aria-label="Performance"><div class="ph" id="pfHudHead"><b>Perf</b><i id="pfHudSub">–</i><span class="fp" id="pfHudFps">– fps</span><span class="pk"><button id="pfHudX" title="Close (turn it back on in Tools → Performance)" aria-label="Close">×</button></span></div><div class="pb"><canvas id="pfHudGraph" width="440" height="76"></canvas><div id="pfHudRows"></div><div class="pbt"><button id="pfHudCopy">Copy numbers</button><button id="pfHudProbe">Test shadow cost</button></div><div class="ps" id="pfHudMsgBox" hidden><button id="pfHudMsgX" title="Close" aria-label="Close message">×</button><span id="pfHudMsg"></span></div></div><i class="pz pzr" id="pzR" title="Drag to resize · double-click to reset"></i><i class="pz pzb" id="pzB" title="Drag to resize · double-click to reset"></i><i class="pz pzc" id="pzC" title="Drag to resize · double-click to reset"></i></div>
 <button class="gear" id="gearBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <div class="camdock" id="camDock" hidden>
   <div class="views">
@@ -1201,7 +1204,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
     <div class="row lgrow"><label for="pfKeep">Keep</label><input type="range" id="pfKeep" min="10" max="30" step="1" value="15"><span class="lgv" id="pfKeepV">15%</span></div>
     <div class="row"><button class="btn" id="pfReopt">Re-optimize</button></div>
     <div class="row"><label for="pfAdapt">Adaptive resolution while moving</label><span class="sw2"><input type="checkbox" id="pfAdapt" checked><i></i></span></div>
-    <div class="row"><label for="pfHudOn">Show performance panel (bottom left)</label><span class="sw2"><input type="checkbox" id="pfHudOn" checked><i></i></span></div>
+    <div class="row"><label for="pfHudOn">Performance view panel (live fps and stats)</label><span class="sw2"><input type="checkbox" id="pfHudOn" checked><i></i></span></div>
     <div class="row"><label for="pfShQ">Shadow quality</label><select id="pfShQ"><option value="auto">Auto</option><option value="soft">Soft (nicest)</option><option value="fast">Fast</option></select></div>
     <div class="row"><label for="pfShEvery">Redraw shadows every frame (slower)</label><span class="sw2"><input type="checkbox" id="pfShEvery"><i></i></span></div>
     <p class="hint" id="pfInfo" style="white-space:pre-line"></p>
@@ -5796,8 +5799,25 @@ $('pfHudHead').addEventListener('pointerdown', e => { if (e.target.closest('.pk'
 $('pfHudHead').addEventListener('pointermove', e => { if (!pfDrag) return; if (!pfDrag.moved && Math.hypot(e.clientX - pfDrag.x0, e.clientY - pfDrag.y0) < 5) return; pfDrag.moved = true; hudPos.x = e.clientX - pfDrag.dx; hudPos.y = e.clientY - pfDrag.dy; hudPlace(); });
 $('pfHudHead').addEventListener('pointerup', () => { const d = pfDrag; pfDrag = null; if (!d) return; if (d.moved) hudPosSave(); else { HUDP.open = !HUDP.open; $('pfHud').classList.toggle('open', HUDP.open); pfHudDraw(true); } });
 $('pfHudHead').addEventListener('pointercancel', () => { pfDrag = null; });
-$('pfHudSm').onclick = () => { hudPos.z = Math.max(0.7, +(hudPos.z - 0.1).toFixed(2)); hudPlace(); hudPosSave(); };
-$('pfHudLg').onclick = () => { hudPos.z = Math.min(1.5, +(hudPos.z + 0.1).toFixed(2)); hudPlace(); hudPosSave(); };
+// scale from the edges (right edge, bottom edge, corner), like the side panels; double-click an edge to reset
+let pzDrag = null;
+['pzR', 'pzB', 'pzC'].forEach(id => {
+  const hd = $(id);
+  hd.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); const el = $('pfHud'), r = el.getBoundingClientRect();
+    if (hudPos.x == null) { hudPos.x = r.left; hudPos.y = r.top; }
+    pzDrag = { id, l: r.left, t: r.top, bw: el.offsetWidth, bh: el.offsetHeight }; hd.classList.add('drag'); hudPlace();
+    try { hd.setPointerCapture(e.pointerId); } catch {}
+  });
+  hd.addEventListener('pointermove', e => {
+    if (!pzDrag || pzDrag.id !== id) return;
+    const zx = (e.clientX - pzDrag.l) / pzDrag.bw, zy = (e.clientY - pzDrag.t) / pzDrag.bh;
+    hudPos.z = Math.max(0.7, Math.min(1.6, +(id === 'pzR' ? zx : id === 'pzB' ? zy : Math.max(zx, zy)).toFixed(2))); hudPlace();
+  });
+  const end = () => { if (!pzDrag) return; pzDrag = null; hd.classList.remove('drag'); hudPosSave(); };
+  hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end);
+  hd.addEventListener('dblclick', () => { hudPos.z = 1; hudPlace(); hudPosSave(); });
+});
 $('pfHudX').onclick = () => { HUDP.on = false; $('pfHud').hidden = true; $('pfHudOn').checked = false; hudPSave(); toast('Performance panel hidden. Turn it back on in Tools → Performance.', 'ok', 3500); };
 function pfHudData() {
   const gl = renderer.getContext(), inf = renderer.info, cv = renderer.domElement, lights = rig.on ? rig.lights.filter(l => l.on) : [];

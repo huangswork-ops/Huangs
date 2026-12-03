@@ -4,6 +4,14 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v9.9 — Take-off sequence and always-visible Details
+- Details (every piece) now stays under the player while an animation runs: Speed, Strength, Timing and the new Tilt sliders apply live; Action and Axis are locked until you press Edit.
+- New heli movement "Take-off (spool up, lift off, fly away)" (also picked automatically when the Animation box says take off / lift off / launch / fly away). Libi lays out a small Maya-style timeline of clips: Rotors spool up (0–6 s, rotor speed eases from 0 to full, angle integrated so it never jumps), Lift off (5–10 s), Hover (10–13 s), Fly forward and climb (13–21 s, nose pitches down 9°), then loops back to the ground.
+- Timeline panel: bar per clip with editable start/end seconds, a moving playhead, a scrubber to inspect any moment, live readout (rotor % speed, height), sliders for rise height, fly distance, climb and nose-down angle. Saved with the animated copy.
+- Checked on the real Apache: rotors 0%→26%→74%→100% at t=0/2/4/6 s; height 0 → 35% of model size at hover; 9° nose-down and forward travel while climbing away.
+- Known: camera does not follow the helicopter yet; the 6 simulation passes test the rotors only, not the body flight path.
+- Perf: body motion is one transform per frame; no extra cost beyond the rotors.
+
 ## v9.8 — Helicopter recipe, rebuilt animated copy, texture drop fix
 - Textures: dropping images anywhere on the viewer (after a model is open) now opens the Material section and the Smart texture import; before, a drop on the 3D view was treated as a model import. Unidentifiable grey maps now default to Base Color (was Roughness/AO), flagged "check".
 - Helicopters (AH-64, Black Hawk, Chinook…): in a combined mesh Libi finds the main rotor (flat blade disc around the mast) and the tail rotor (sideways blade set at the tail) by shape, and splits them from the airframe. The airframe is held still, so no bobbing and no breaking apart; rotors turn at slowed realistic ratios (main 150 rpm, tail 300 rpm, main counter-clockwise from above). Movement list: turning / starting up (spool-up).

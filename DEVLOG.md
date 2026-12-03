@@ -2,6 +2,8 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
+
 ## v9.1 — Performance panel, cheaper shadows
 - New panel, bottom left (collapsed by default, header shows fps): fps and frame time, worst frame (3 s), CPU draw time, model triangles and which version is showing, triangles drawn including shadow passes, draw calls, geometries/textures in memory, resolution and pixel ratio, antialiasing samples, lights, shadow casters with map sizes, shadow type, shadow redraws per second, camera distance in model sizes. "Copy numbers" copies one block to paste to me; "Test shadow cost" times a frame with and without shadows using a forced GPU sync. Tools → Performance can hide the panel.
 - Shadows were redrawn on every frame, including while only the camera moved (3 shadow lights = 6 draw calls instead of 3, plus the whole model drawn again for each). Now they redraw only when something changes (lights, model, material, animation, view switch). Option "Redraw shadows every frame" restores the old behaviour.

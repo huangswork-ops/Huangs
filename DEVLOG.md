@@ -11,6 +11,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - Libi runs 6 simulations (pivot candidates, full cycle poses, escape check) with a progress view and ✕ cancel before returning to the viewer.
 - "Save as new model" stores the rebuilt animated copy as a new library item "<name> (animated)"; the original is kept. Animation settings are restored when the copy is opened.
 - Tested on a synthetic combined-mesh helicopter: both rotors found, 6/6 simulations, copy saved, drop on canvas opens Smart import. Not tested on the real Apache file.
+- Follow-up fix (real Apache with separate Top/Back Propeller meshes): each rotor-named mesh is now one rigid piece (it was cut into welded parts that each spun on their own, which pulled the tail rotor apart), and the spin axis comes from the blades' own plane (outer blade surfaces), so a tilted rotor spins about its real axis. Landing wheels are no longer spun on helicopters. Measured on the real model: main rotor plane 2° off vertical, tail rotor axis sideways, 6/6 simulations.
 - Perf: the splitter runs once on Analyze; playback is two quaternion updates per frame; no change to idle cost.
 
 ## v9.7 — Real-life recipes, phase 1: plants bend, the ground stays still

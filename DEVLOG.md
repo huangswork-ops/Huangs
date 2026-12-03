@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v8.9 — Performance: smart detail, adaptive resolution, device profiles
+- Tools → Performance: Auto / Light / Balanced / Quality profile, Smart detail switch, Adaptive resolution switch, live readout (device, fps, triangles drawn vs total).
+- Smart detail: heavy meshes in heavy models get simplified copies (kept real vertices, so textures and materials are unchanged) used only when the mesh is tiny on screen. Measured on the sample knot: up close identical (0 pixels differ); at distance under 0.5% of the model's pixels differ.
+- Originals are restored after every render, so picking, measuring, export, editing and Libi AI are unaffected.
+- Adaptive resolution while moving on slow devices; antialiasing off and pixel ratio capped on low-tier devices; shadow maps capped on Light.
+- New docs/PERFORMANCE.md: rules and checklist applied to every future update.
+- Perf: tested on the 23k-triangle sample with thresholds lowered; not yet tested on a multi-million-triangle model or on a real low-end phone.
+
 ## v8.8 — Libi AI: pan / sweep animation
 - New motion "pan": swings left and right around an axis and pauses at each end (security camera / optic, searchlight, scanner). Angle and cycle sliders; axis selectable.
 - New part types: Camera / optic, Radar / antenna (continuous scan), Pendulum (swings from its top). New category: Security camera.

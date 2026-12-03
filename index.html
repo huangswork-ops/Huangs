@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-RMOHEfAEXdgLEiFrYaPXzoAEll+89Oh6ZHGarj+wnQE=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-pI4NSjM8URgRvO8rNs6oI5emU+Y7lFeJngjy3hX8eP0=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6406,14 +6406,21 @@ function lsDiscAxis(m) {
     const w = e1.subVectors(b, a).cross(e2.subVectors(c, a)).length() * 0.5; if (!(w > 0)) continue;
     const q = a.clone().add(b).add(c).multiplyScalar(1 / 3); pts.push(q); ws.push(w); W += w; mu.addScaledVector(q, w);
   }
-  if (!(W > 0) || pts.length < 4) return null; mu.multiplyScalar(1 / W);
-  const C = [0, 0, 0, 0, 0, 0]; pts.forEach((q, i) => { const x = q.x - mu.x, y = q.y - mu.y, z = q.z - mu.z, w = ws[i]; C[0] += w * x * x; C[1] += w * x * y; C[2] += w * x * z; C[3] += w * y * y; C[4] += w * y * z; C[5] += w * z * z; });
-  const mul = (v, k) => new THREE.Vector3(C[0] * v.x + C[1] * v.y + C[2] * v.z, C[1] * v.x + C[3] * v.y + C[4] * v.z, C[2] * v.x + C[4] * v.y + C[5] * v.z);
-  const pw = (v, ex) => { v = v.clone(); for (let k = 0; k < 40; k++) { if (ex) v.addScaledVector(ex, -v.dot(ex)); v = mul(v); const l = v.length(); if (!(l > 0)) return [v, 0]; v.multiplyScalar(1 / l); } if (ex) v.addScaledVector(ex, -v.dot(ex)).normalize(); return [v, mul(v).length()]; };
-  const [v1, l1] = pw(new THREE.Vector3(0.577, 0.6, 0.55)), [v2, l2] = pw(new THREE.Vector3(-0.3, 0.9, 0.2).cross(v1).add(new THREE.Vector3(0.01, 0.02, 0.03)), v1);
-  const ax = v1.clone().cross(v2).normalize(), l3 = Math.abs(mul(ax).dot(ax));
-  const flat = l2 > 0 && Math.sqrt(l3 / l2) < 0.55;
-  return { ax, piv: mu, flat };
+  if (!(W > 0) || pts.length < 4) return null;
+  let ax = null, flat = false, cx = mu.clone().multiplyScalar(1 / W), use = pts.map((q, i) => i);
+  for (let pass = 0; pass < 2; pass++) {
+    let w0 = 0; const m0 = new THREE.Vector3(); use.forEach(i => { w0 += ws[i]; m0.addScaledVector(pts[i], ws[i]); }); if (!(w0 > 0) || use.length < 4) break; m0.multiplyScalar(1 / w0); cx = m0;
+    const C = [0, 0, 0, 0, 0, 0]; use.forEach(i => { const q = pts[i], x = q.x - cx.x, y = q.y - cx.y, z = q.z - cx.z, w = ws[i]; C[0] += w * x * x; C[1] += w * x * y; C[2] += w * x * z; C[3] += w * y * y; C[4] += w * y * z; C[5] += w * z * z; });
+    const mul = v => new THREE.Vector3(C[0] * v.x + C[1] * v.y + C[2] * v.z, C[1] * v.x + C[3] * v.y + C[4] * v.z, C[2] * v.x + C[4] * v.y + C[5] * v.z);
+    const pw = (v, ex) => { v = v.clone(); for (let k = 0; k < 40; k++) { if (ex) v.addScaledVector(ex, -v.dot(ex)); v = mul(v); const l = v.length(); if (!(l > 0)) return [v, 0]; v.multiplyScalar(1 / l); } if (ex) v.addScaledVector(ex, -v.dot(ex)).normalize(); return [v, mul(v).length()]; };
+    const [v1] = pw(new THREE.Vector3(0.577, 0.6, 0.55)), [v2, l2] = pw(new THREE.Vector3(-0.3, 0.9, 0.2).cross(v1).add(new THREE.Vector3(0.01, 0.02, 0.03)), v1);
+    ax = v1.clone().cross(v2).normalize(); const l3 = Math.abs(mul(ax).dot(ax)); flat = l2 > 0 && Math.sqrt(l3 / l2) < 0.55;
+    if (pass === 0) { // keep only the outer blade surfaces, so hub and mast do not tilt the fit
+      let rmax = 0; const rr = pts.map(q => { const d = q.clone().sub(cx); d.addScaledVector(ax, -d.dot(ax)); const r = d.length(); if (r > rmax) rmax = r; return r; });
+      use = pts.map((q, i) => i).filter(i => rr[i] > 0.3 * rmax); }
+  }
+  if (!ax) return null; const mu2 = cx;
+  return { ax, piv: mu2, flat };
 }
 async function lsAnalyze() {
   if (!currentModel) return; lsReset(false); LST.cancel = false; LST.st = 'busy'; LST.note = 'Looking at the model…'; lsRender();

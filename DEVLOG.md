@@ -4,6 +4,13 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v10.1 — Animation transport bar, play without Libi AI, camera smoothness
+- Sim → Animations: Play now works without turning Libi AI on. A floating transport bar appears over the 3D view only while the Animations section is open and an animation is ready: time slider (coloured by step), current time and step name, Reset, −1 s, Play/Pause, +1 s, Loop on/off, speed 0.25×–2×, Stop. Scrubbing pauses time while you drag; with Loop off it stops at the end.
+- Camera blur / fps spike fix: the governor used to drop render resolution when you started moving the camera and restore it 0.26 s after you stopped — each change re-allocated the canvas (hitch) and blurred the model while moving. Adaptive resolution is now OFF by default (old saved setting is ignored once; Tools → Performance → still has the switch, labelled “can blur”). The governor now relieves load with Fast shadows → one shadow light → no shadows, never resolution.
+- Shadow maps refresh every other frame while an animation plays and fps is under 45 (was every frame).
+- Diagnostics at v10.1: syntax + startup OK; element-id audit (runtime-created ids only); all 10 library assets open with no errors (incl. 480k-triangle sphere and tree); phone layout 375×812 no horizontal scroll, bar fits; transport bar behaviours; camera orbit measured at constant pixel ratio. Test browser renders in software (~30 fps cap), so absolute fps numbers there are not a real GPU's.
+- Perf: render-call CPU cost measured ≈0.3 ms/frame on the 96k-triangle Apache; the remaining frame time is GPU/rasterising (shadows ≈ 9 ms of 41 ms in the test browser).
+
 ## v10.0 — Text becomes a sequence, saved Animations, exact model merged
 - Tell Libi what you need: the Animation box now drives the plan. Libi reads the text for the kind of model (helicopter, vehicle, animal, plant) and, for helicopters, proposes a step sequence (e.g. “take off, hover, then land” → Rotors spool up → Lift off → Hover → Descend and land). Each step shows a duration you can edit or remove before pressing Generate; a chip says what Libi read. Unrecognised text falls back to the Movement list. Vocabulary is per kind (LS_SEQ_VOCAB) so cars and animals can be added the same way.
 - Steps are general: spool up / spool down / rotors turning (rotor track) and lift off / hover / fly forward and climb / descend and land (body track). The two tracks overlap like Maya tracks. The timeline panel can add and remove steps.

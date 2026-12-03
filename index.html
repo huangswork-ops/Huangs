@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-UYHsDNWYsN3Jjv6HlbWhIsX0/wXtxBO2tf+rxwgz6Nk=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-QN0Ed+h7ldxo4X3GliPJxxObiWKPAECSVL3aT1fvGk8=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5551,7 +5551,7 @@ async function perfOptStart(list, total) {
   perfDetailUI();
   let cache = null; try { if (aid) cache = await db.get('extras', aid); } catch {}
   if (gen !== LOD.gen) return;
-  if (cache && cache.ver === 2 && cache.keep === PERF.keep && cache.meshes && cache.meshes.length === list.length && cache.meshes.every((c, i) => c.pc === list[i].orig.attributes.position.count && c.ic === (list[i].orig.index ? list[i].orig.index.count : 0))) {
+  if (cache && cache.ver === 3 && cache.keep === PERF.keep && cache.meshes && cache.meshes.length === list.length && cache.meshes.every((c, i) => c.pc === list[i].orig.attributes.position.count && c.ic === (list[i].orig.index ? list[i].orig.index.count : 0))) {
     list.forEach((e, i) => { const c = cache.meshes[i]; if (!c.attrs) return; const g = new THREE.BufferGeometry(); c.attrs.forEach(([nm, arr, isz, nz]) => g.setAttribute(nm, new THREE.BufferAttribute(arr, isz, nz))); g.setIndex(new THREE.BufferAttribute(c.index, 1)); (c.groups || []).forEach(q => g.addGroup(q.start, q.count, q.materialIndex)); g.computeBoundingBox(); g.computeBoundingSphere(); e.geo = g; });
     try { const sr = currentAsset && await db.get('extras', 'optshot:' + currentAsset.id); if (sr && sr.shot) perfShotLoad(sr); } catch {}
     perfOptDone(true); return;
@@ -5582,7 +5582,7 @@ function perfOptDone(fromCache) {
   if (!OPT.entries.length) { OPT.state = 'none'; perfDetailUI(); perfAfterShowLod(); return; }
   perfSetView(PERF.view === 'orig' ? 'orig' : 'opt', true);
   toast(`Optimized: ${Math.round(PERF.total).toLocaleString('en-US')} → ${Math.round(OPT.shown).toLocaleString('en-US')} triangles${fromCache ? ' (loaded from library)' : ''}.`, 'ok', 4200);
-  const aid = optKey(); if (aid && !fromCache) { const gl = LOD.gen; setTimeout(async () => { if (gl !== LOD.gen) return; try { const sid = currentAsset.id; await db.put('extras', { id: aid, ver: 2, keep: PERF.keep, meshes: perfOptPack() }); if (OPT.shotBlob) { const rec = { id: 'optshot:' + sid, shot: await OPT.shotBlob.arrayBuffer(), type: 'image/jpeg', origTris: OPT.origTris, origSize: OPT.origSize, replaced: false }; await db.put('extras', rec); OPT.rec = rec; } } catch (e) { logErr('opt cache', e); } }, 300); }
+  const aid = optKey(); if (aid && !fromCache) { const gl = LOD.gen; setTimeout(async () => { if (gl !== LOD.gen) return; try { const sid = currentAsset.id; await db.put('extras', { id: aid, ver: 3, keep: PERF.keep, meshes: perfOptPack() }); if (OPT.shotBlob) { const rec = { id: 'optshot:' + sid, shot: await OPT.shotBlob.arrayBuffer(), type: 'image/jpeg', origTris: OPT.origTris, origSize: OPT.origSize, replaced: false }; await db.put('extras', rec); OPT.rec = rec; } } catch (e) { logErr('opt cache', e); } }, 300); }
 }
 function perfOptPack() {
   const byMesh = new Map(OPT.entries.map(e => [e.mesh, e])); const out = [];

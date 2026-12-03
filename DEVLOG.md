@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v9.3 — Performance view panel: fps pill, scales from its edges
+- The panel is a free-floating window on its own (not part of Tools). Default: a small pill showing only the fps ("idle" when nothing is being drawn); click it to expand to the full stats, click the header to collapse again.
+- Scale it by dragging its right edge, bottom edge or corner (like the side panels); double-click an edge to reset. Drag the header to move it. Size and position are remembered.
+- Tools → Performance has the "Performance view panel" switch to show or hide it; × inside the expanded panel does the same. On by default, minimised.
+- Tested: pill size, expand, corner scaling and storing, with synthetic pointer events in the test browser; not tested on touch.
+
 ## v9.2 — Frame-time governor (50 fps target), no blink on resolution change, movable panel
 - Reported: golden-hour lighting dropped a 2.67M-triangle tree (540k shown) to 31 fps; the model briefly vanished and reappeared; the stats panel was covered by the lighting panels.
 - Governor: while you move the camera it aims for about 50 fps (or 1.25x the screen's own refresh period, so a 30 Hz or battery-saver screen is not fought). When frames run slow it steps down, cheapest-looking first: Fast shadows, then lower resolution (floor 50%, was 60-75%), then only the strongest light casts shadows, then shadows off. Each step toasts once. The ladder resets when you open a model or change Shadow quality. If Shadow quality is set to Soft, the shadow steps are skipped (resolution still adapts).

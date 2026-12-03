@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-Uc3QlPOLqSvZtVARwg1h103G7j5ndgRkOtjkpghS1l8=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-DlrGrjU3ZzBALMVKRFWvyWtA8+3oefrwma8/Uxptlp4=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="9.2">
+<meta name="release" content="9.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -5838,7 +5838,7 @@ function pfHudText(d) {
 }
 function pfHudDraw(force) {
   const el = $('pfHud'); if (el.hidden || currentView !== 'viewer') return;
-  const d = pfHudData(); $('pfHudFps').textContent = (d.fps || '–') + ' fps'; $('pfHudSub').textContent = d.casters !== 'none' ? 'shadows' : d.lights ? 'lights' : '';
+  const d = pfHudData(); $('pfHudFps').textContent = d.fps ? d.fps + ' fps' : 'idle'; $('pfHudSub').textContent = d.casters !== 'none' ? 'shadows' : d.lights ? 'lights' : '';
   el.classList.toggle('good', d.fps >= 50); el.classList.toggle('mid', d.fps > 0 && d.fps < 50 && d.fps >= 28); el.classList.toggle('bad', d.fps > 0 && d.fps < 28);
   if (!HUDP.open) return;
   const rows = [['Frame', `${d.fps} fps · ${d.ms.toFixed(1)} ms`], ['Worst (3 s)', d.worst.toFixed(0) + ' ms'], ['Screen refresh', Math.round(d.hz) + ' Hz'], ['CPU draw', d.cpu.toFixed(1) + ' ms'],

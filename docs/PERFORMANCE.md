@@ -7,6 +7,7 @@ Goal: run smoothly on weak devices, never remove or break a function, and never 
 - **Profiles** (Tools → Performance): Auto, Light, Balanced, Quality. Auto follows the device tier.
 - **Smart detail (LOD)**: for models above a triangle threshold, meshes above a per-mesh threshold get simplified copies (vertex clustering that keeps real vertices, so UVs / normals / material groups stay exact). A copy is used only when the mesh is so small on screen that triangles would be ~1.6 px or less. Up close the original is always used. The original geometry is put back after every render, so picking, measuring, export, edits and the AI tools never see a copy. Skinned, instanced and morph-target meshes are never simplified.
 - **Adaptive resolution**: if frames take too long while moving, resolution steps down (never below the profile minimum) and snaps back to full sharpness when you stop.
+- **Optimized copy (v9.0)**: big models (>300k triangles, 150k on Light) get a whole-model low-poly copy (~15%, adjustable 10–30%) built right after import and cached in the library (`extras` store, id `opt:<assetId>`). View → Model detail toggles Original / Optimized. Export always uses the original.
 - Rendering is on demand (only when something changed).
 
 ## Checklist for each new feature

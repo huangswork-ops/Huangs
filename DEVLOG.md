@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v9.0 — Optimize big models on import, Original / Optimized toggle
+- Models above ~300k triangles (150k on Light) get an optimized low-poly copy built right after import, with a progress bar. It keeps about 15% of the triangles (slider 10–30%), uses the real vertices so UVs, normals and textures are unchanged, and switches on automatically when ready.
+- View tab: Model detail → Original / Optimized, with triangle counts. The status bar shows the shown version's face count.
+- Export, picking, measuring and Libi AI always use the original geometry (the copy is only swapped in while drawing).
+- The optimized copy is stored in the library next to the asset and reloaded instantly next time; deleting the asset deletes it. Tools → Performance: on/off switch, Keep slider, Re-optimize.
+- Smart distance detail (8.9) still runs in Original mode.
+- Perf: generated 1,000,000-triangle test mesh optimized to 157,300 (15.7%) in under a second with zero differing pixels vs the original at several distances; sample asset cache save/reload verified. Not yet tested with a real 128 MB file or on a low-end phone. Known limit: edge/vertex overlays are built from the original, so they follow the original surface, not the optimized one.
+
 ## v8.9 — Performance: smart detail, adaptive resolution, device profiles
 - Tools → Performance: Auto / Light / Balanced / Quality profile, Smart detail switch, Adaptive resolution switch, live readout (device, fps, triangles drawn vs total).
 - Smart detail: heavy meshes in heavy models get simplified copies (kept real vertices, so textures and materials are unchanged) used only when the mesh is tiny on screen. Measured on the sample knot: up close identical (0 pixels differ); at distance under 0.5% of the model's pixels differ.

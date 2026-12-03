@@ -11,4 +11,4 @@ Run after every **major** update, or after every **5 updates** since the last ru
 6. Install/update: manifest + sw.js reachable, service worker registers, `/app/` page loads, update banner logic.
 7. Record findings and fixes in DEVLOG; report honestly, including anything untestable here (real touch, real devices).
 
-**Updates since last full diagnostics: 0** (full diagnostics run at v8.9: syntax, startup, element ids, live LOD + mode tests) (full diagnostics run at v8.5: syntax, startup, element ids, live dependency-viewer test) (reset at v4.1; bump by 1 per update, run at 5)
+**Updates since last full diagnostics: 1** (full diagnostics run at v8.9: syntax, startup, element ids, live LOD + mode tests) (full diagnostics run at v8.5: syntax, startup, element ids, live dependency-viewer test) (reset at v4.1; bump by 1 per update, run at 5)

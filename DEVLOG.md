@@ -4,6 +4,14 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v9.5 — Auto-open imports, hide light icons, sticky presets, custom + AI-advised lighting
+- A model you import or drag in now opens straight away (several files: the last one opens); it is still added to the library.
+- Lights: new "Icons" button (and "Hide light icons" switch) hides every light helper in the view — the markers, the big rect-light card, the direction cones and the move/rotate gizmo. The lights keep working with all their settings. Right-click a light in the 3D view (a faint ring shows where a hidden light is when the pointer is near) or in the Lights list: Edit properties, Turn on/off, Duplicate, Show/Hide icons, Delete.
+- Presets: the list stays open until you click the Presets button again, so you can switch presets freely (state remembered). Under Stylised there are two new groups: Custom presets (save the current lights under a name, apply, rename, delete) and AI advised.
+- AI advised: choose what the model is used for and the mood; Libi looks at the model (glossy, tall, wide, phone or desktop) and shows a plan of lights. Comment on it ("warmer", "less rim", "no shadows", "brighter key"), see the updated plan, then apply. Rule-based and local, no network.
+- Tested live: sticky list across presets, saving/naming a custom preset, AI plan → comment → apply, right-click menu from the list and the 3D view, hidden icons/gizmo, auto-open on import. Load test: 240k-triangle model with 16 lights (9 shadow casters) — 27 fps vs 22 fps with the studio light in a browser that caps near 25–30 fps; the governor moved shadows to Fast on its own and nothing regressed. Not tested on touch (no right-click on phones yet: use the list row's Edit by tapping it).
+- Perf: the hover ring only runs while icons are hidden and the pointer moves (one projection per light per frame, at most 16).
+
 ## v9.4 — Libi AI fixes, Libi Studio, panel layout
 - Fixed: turning Libi AI on threw "Cannot set properties of null (setting 'onclick')" (a row without its input/button was bound). Fixed: "Look up" said "Failed to fetch" because the page's security policy blocked Wikipedia/Wiktionary/Wikidata — now allowed (connect-src only).
 - Libi Studio (Sim → Libi AI): studies the model (meshes, shape, what each piece is/where it sits), cuts single meshes into separate pieces by their loose parts (same vertices and material, so the look is identical), and proposes a plan with nine simple motions (spin, bob, sway, pulse, wobble, orbit, flap, swing, hover). You can change any row, comment in words ("slower", "no pulsing", "make the top piece sway", "only the small pieces", "more pieces"), see the updated plan with changed rows highlighted, then confirm. ✕ at the top cancels. Remove restores the original meshes.

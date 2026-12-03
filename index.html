@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-iKOOzE2oRn7LGE6UEzsufal6A9miBZTsWpAv3+e2EnU=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-HPgZ6iavoaKV6o7Ouba1d7Wy3j4GJnXfG8P68x734xA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -941,6 +941,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
 .dgprops .row label{flex:0 0 auto;font-size:13px;color:var(--muted)}.dgprops select,.dgprops input[type=number]{background:#11141a;color:var(--text);border:1px solid #343b49;border-radius:7px;padding:5px 8px;font:inherit;min-width:0}
 .dgprops .two{display:flex;gap:6px}.dgprops .two input{width:68px!important}.dgprops input[type=color]{width:46px;height:30px;padding:0;border:1px solid #343b49;border-radius:7px;background:none}
   .aip-m{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 4px;font-size:12px}.aipm{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 4px 3px 8px;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.aipm button{border:0;background:none;color:#9aa6b8;cursor:pointer;padding:0 4px}
+  #optBar{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;min-width:200px;padding:8px 14px;border-radius:12px;background:rgba(18,24,34,.92);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;box-shadow:0 6px 24px rgba(0,0,0,.4)}#optBar[hidden]{display:none}#optBar i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#optBar b{display:block;height:100%;width:0;background:#4b9bff;transition:width .2s}
 </style>
 </head>
 <body class="in-lib">
@@ -1069,6 +1070,11 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   <h3>Model</h3>
   <div class="stgrid" id="stats"><p class="hint" style="grid-column:1/-1">Nothing loaded</p></div>
   <div class="tstrip" id="tstrip"></div>
+  <div id="optBar" hidden><span id="optTxt"></span><i><b id="optFill"></b></i></div>
+  <div id="pfDetailBox" hidden>
+    <div class="row"><label>Model detail</label><span class="seg" id="pfDetail"><button data-v="orig">Original</button><button data-v="opt">Optimized</button></span></div>
+    <p class="hint" id="pfDetailInfo"></p>
+  </div>
       <div id="animBox" hidden>
     <h3>Animation</h3>
     <div class="row"><select id="clip" style="max-width:100%;flex:1"></select>
@@ -1174,6 +1180,9 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   <details class="grp" data-g="perf"><summary>Performance</summary>
     <div class="row"><label for="pfMode">Profile</label><select id="pfMode"><option value="auto">Auto (this device)</option><option value="light">Light</option><option value="balanced">Balanced</option><option value="quality">Quality</option></select></div>
     <div class="row"><label for="pfLod">Smart detail (simplify distant heavy meshes)</label><span class="sw2"><input type="checkbox" id="pfLod" checked><i></i></span></div>
+    <div class="row"><label for="pfOpt">Optimize big models on import</label><span class="sw2"><input type="checkbox" id="pfOpt" checked><i></i></span></div>
+    <div class="row lgrow"><label for="pfKeep">Keep</label><input type="range" id="pfKeep" min="10" max="30" step="1" value="15"><span class="lgv" id="pfKeepV">15%</span></div>
+    <div class="row"><button class="btn" id="pfReopt">Re-optimize</button></div>
     <div class="row"><label for="pfAdapt">Adaptive resolution while moving</label><span class="sw2"><input type="checkbox" id="pfAdapt" checked><i></i></span></div>
     <p class="hint" id="pfInfo" style="white-space:pre-line"></p>
     <p class="hint">Up close the original model is always used. Picking, measuring, export and editing never touch the simplified copies.</p>
@@ -1249,9 +1258,9 @@ const stage = $('stage');
 
 /* ---------- v8.9: performance (device tier, modes) ---------- */
 const PF_MODES = {
-  light:    { cap: 1,   lodTotal: 60000,  lodMesh: 4000,  detail: 0.6, minScale: 0.5,  shadow: 2048 },
-  balanced: { cap: 1.5, lodTotal: 200000, lodMesh: 8000,  detail: 1,   minScale: 0.6,  shadow: 4096 },
-  quality:  { cap: 2,   lodTotal: 400000, lodMesh: 12000, detail: 1.6, minScale: 0.75, shadow: 4096 },
+  light:    { cap: 1,   optTotal: 150000, lodTotal: 60000,  lodMesh: 4000,  detail: 0.6, minScale: 0.5,  shadow: 2048 },
+  balanced: { cap: 1.5, optTotal: 300000, lodTotal: 200000, lodMesh: 8000,  detail: 1,   minScale: 0.6,  shadow: 4096 },
+  quality:  { cap: 2,   optTotal: 300000, lodTotal: 400000, lodMesh: 12000, detail: 1.6, minScale: 0.75, shadow: 4096 },
 };
 function perfDetect() {
   const n = navigator, mem = n.deviceMemory || 4, cores = n.hardwareConcurrency || 4;
@@ -1264,9 +1273,9 @@ function perfDetect() {
   else if (!mobile && mem >= 8 && cores >= 8) tier = 'high';
   return { tier, gpu, mem, cores, mobile };
 }
-const PERF = Object.assign(perfDetect(), { mode: 'auto', lod: true, adapt: true, scale: 1, fps: 0, drawn: 0, total: 0, simplified: 0 });
-try { const sv = JSON.parse(localStorage.getItem('perf.set') || '{}') || {}; if (['auto', 'light', 'balanced', 'quality'].includes(sv.mode)) PERF.mode = sv.mode; if (sv.lod === false) PERF.lod = false; if (sv.adapt === false) PERF.adapt = false; } catch {}
-const perfSave = () => { try { localStorage.setItem('perf.set', JSON.stringify({ mode: PERF.mode, lod: PERF.lod, adapt: PERF.adapt })); } catch {} };
+const PERF = Object.assign(perfDetect(), { mode: 'auto', lod: true, adapt: true, opt: true, keep: 0.15, view: 'opt', scale: 1, fps: 0, drawn: 0, total: 0, simplified: 0 });
+try { const sv = JSON.parse(localStorage.getItem('perf.set') || '{}') || {}; if (['auto', 'light', 'balanced', 'quality'].includes(sv.mode)) PERF.mode = sv.mode; if (sv.lod === false) PERF.lod = false; if (sv.adapt === false) PERF.adapt = false; if (sv.opt === false) PERF.opt = false; if (sv.keep >= 0.1 && sv.keep <= 0.3) PERF.keep = sv.keep; } catch {}
+const perfSave = () => { try { localStorage.setItem('perf.set', JSON.stringify({ mode: PERF.mode, lod: PERF.lod, adapt: PERF.adapt, opt: PERF.opt, keep: PERF.keep })); } catch {} };
 const perfParams = () => PF_MODES[PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode];
 
 /* ---------- renderer / scene ---------- */
@@ -1811,7 +1820,7 @@ function renderStats() {
   const dl = $('stats'); dl.textContent = '';
   $('statBar').hidden = $('camDock').hidden = !curStats; $('rail').hidden = !curStats; $('railShow').hidden = !curStats || !RAIL.off; if (typeof railSync === 'function') railSync();
   if (!curStats) return;
-  $('sbF').textContent = faceN(curStats.st.tris).toLocaleString('en-US'); $('sbE').textContent = faceN(curStats.st.tris).toLocaleString('en-US'); $('sbV').textContent = Number(curStats.st.verts).toLocaleString('en-US');
+  const shownT = perfShowing() ? OPT.shown : curStats.st.tris; $('sbF').textContent = faceN(shownT).toLocaleString('en-US'); $('sbE').textContent = faceN(shownT).toLocaleString('en-US'); $('sbV').textContent = Number(curStats.st.verts).toLocaleString('en-US');
   const { name, bytes, st, size } = curStats;
   const disp = dispUnit;
   const dim = v => `${fmtLen(v * UNIT_M[curUnit()] / UNIT_M[disp])} ${disp}`;
@@ -3256,7 +3265,7 @@ async function deleteAsset(a) {
   const ok = await confirmBox('Delete asset?',
     `“${a.name}” will be permanently removed from the library, including its stored file(s), metadata, thumbnails and cached information. This cannot be undone.`, 'Delete', true);
   if (!ok) return;
-  try { await db.delMany([['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id]]); }
+  try { await db.delMany([['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id]]); }
   catch (e) { toast('Delete failed: ' + e.message); return; }
   lib.assets = lib.assets.filter(x => x.id !== a.id);
   const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u));
@@ -3670,7 +3679,7 @@ async function bulkDelete(list) {
   try {
     for (let i = 0; i < list.length; i += 25) {
       const part = list.slice(i, i + 25);
-      await db.delMany(part.flatMap(a => [['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id]]));
+      await db.delMany(part.flatMap(a => [['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id]]));
       part.forEach(a => { const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u)); thumbURLs.delete(a.id); newIds.delete(a.id); lib.sel.delete(a.id); });
     }
     const gone = new Set(list.map(a => a.id)); lib.assets = lib.assets.filter(a => !gone.has(a.id));
@@ -5379,25 +5388,33 @@ initLightingUI();
    Only while a mesh is so small on screen that its triangles are about a pixel or less does a copy replace the original; up close,
    the original is always used. The original geometry is restored after every render so picking, measuring, export and edits never see a copy. */
 const LOD = { entries: [], queue: [], timer: 0, swapped: [], gen: 0 };
+const OPT = { entries: [], state: 'none', done: 0, total: 0, shown: 0, timer: 0 };
 function perfReset() {
-  LOD.gen++; clearTimeout(LOD.timer); LOD.queue.length = 0; LOD.swapped.length = 0;
+  LOD.gen++; clearTimeout(LOD.timer); clearTimeout(OPT.timer); LOD.queue.length = 0; LOD.swapped.length = 0; LOD.started = false;
   LOD.entries.forEach(e => e.lv.forEach(l => l.geo.dispose())); LOD.entries.length = 0; PERF.simplified = 0; PERF.total = 0; PERF.drawn = 0;
+  OPT.entries.forEach(e => { if (e.geo) e.geo.dispose(); }); OPT.entries.length = 0; OPT.state = 'none'; OPT.done = OPT.total = OPT.shown = 0; perfBar(); perfDetailUI();
 }
 const lodTris = g => (g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3;
+const lodOk = m => m.isMesh && !isOv(m) && m.geometry && m.geometry.attributes.position && !m.isSkinnedMesh && !m.isInstancedMesh && !(m.geometry.morphAttributes && Object.keys(m.geometry.morphAttributes).length);
+function perfBar(txt, frac) { const b = $('optBar'); if (!b) return; if (txt == null) { b.hidden = true; return; } b.hidden = false; $('optTxt').textContent = txt; $('optFill').style.width = Math.round(100 * (frac || 0)) + '%'; }
 function perfAfterShow(model) {
-  if (!PERF.lod || !model) return;
-  const P = perfParams(); let total = 0; const cand = [];
+  if (!model) return;
+  const P = perfParams(); let total = 0; const cand = [], optc = [];
   model.traverse(m => {
     if (!m.isMesh || isOv(m) || !m.geometry || !m.geometry.attributes.position) return;
     const t = lodTris(m.geometry); total += t;
-    if (m.isSkinnedMesh || m.isInstancedMesh || (m.geometry.morphAttributes && Object.keys(m.geometry.morphAttributes).length) || t < P.lodMesh) return;
-    cand.push({ mesh: m, orig: m.geometry, tris: t });
+    if (!lodOk(m)) return;
+    if (t >= 150) optc.push({ mesh: m, orig: m.geometry, tris: t, geo: null });
+    if (t >= P.lodMesh) cand.push({ mesh: m, orig: m.geometry, tris: t });
   });
   PERF.total = total;
-  if (total < P.lodTotal || !cand.length) return;
+  if (PERF.opt && total >= P.optTotal && optc.length) { perfOptStart(optc, total); return; }
+  if (PERF.lod && total >= P.lodTotal && cand.length) lodStart(cand);
+}
+function lodStart(cand) {
+  if (LOD.started || !PERF.lod) return; LOD.started = true; const gen = LOD.gen;
   cand.sort((a, b) => b.tris - a.tris);
-  const gen = LOD.gen;
-  cand.forEach(c => { c.lv = []; c.cur = null; c.ratios = [0.12, 0.035]; LOD.entries.push(c); c.ratios.forEach(r => LOD.queue.push({ e: c, r })); });
+  cand.forEach(c => { c.lv = []; c.cur = null; LOD.entries.push(c); [0.12, 0.035].forEach(r => LOD.queue.push({ e: c, r })); });
   LOD.queue.sort((a, b) => a.r - b.r || b.e.tris - a.e.tris);
   const pump = () => {
     if (gen !== LOD.gen) return;
@@ -5411,6 +5428,56 @@ function perfAfterShow(model) {
   };
   LOD.timer = setTimeout(pump, 400);
 }
+/* ---- optimized copy of the whole model, built the moment a big model is imported ---- */
+const optKey = () => (currentAsset && currentAsset.id) ? 'opt:' + currentAsset.id : null;
+async function perfOptStart(list, total) {
+  const gen = LOD.gen, aid = optKey(); OPT.all = list; OPT.entries = list; OPT.total = list.reduce((a, e) => a + e.tris, 0); OPT.done = 0; OPT.state = 'building'; PERF.total = total;
+  let cache = null; try { if (aid) cache = await db.get('extras', aid); } catch {}
+  if (gen !== LOD.gen) return;
+  if (cache && cache.keep === PERF.keep && cache.meshes && cache.meshes.length === list.length && cache.meshes.every((c, i) => c.pc === list[i].orig.attributes.position.count && c.ic === (list[i].orig.index ? list[i].orig.index.count : 0))) {
+    list.forEach((e, i) => { const c = cache.meshes[i]; if (!c.attrs) return; const g = new THREE.BufferGeometry(); c.attrs.forEach(([n, arr, isz, nz]) => g.setAttribute(n, new THREE.BufferAttribute(arr, isz, nz))); g.setIndex(new THREE.BufferAttribute(c.index, 1)); (c.groups || []).forEach(q => g.addGroup(q.start, q.count, q.materialIndex)); g.boundingBox = e.orig.boundingBox ? e.orig.boundingBox.clone() : null; e.orig.computeBoundingSphere(); g.boundingSphere = e.orig.boundingSphere.clone(); e.geo = g; });
+    perfOptDone(true); return;
+  }
+  const jobs = list.slice().sort((a, b) => b.tris - a.tris); let cur = null;
+  const pump = () => {
+    if (gen !== LOD.gen) return;
+    if (!cur) { const e = jobs.shift(); if (!e) { perfOptDone(false); return; } cur = { e, it: lodBuild(e.orig, PERF.keep) }; }
+    const t0 = performance.now(); let r; const slice = PERF.interacting ? 3 : 12;
+    while (performance.now() - t0 < slice) { r = cur.it.next(); if (r.done) break; }
+    if (r && r.done) { const e = cur.e; if (r.value && e.mesh.geometry === e.orig) e.geo = r.value; else if (r.value) r.value.dispose(); OPT.done += e.tris; cur = null; }
+    perfBar('Optimizing model… ' + Math.round(100 * OPT.done / Math.max(1, OPT.total)) + '%', OPT.done / Math.max(1, OPT.total));
+    OPT.timer = setTimeout(pump, PERF.interacting ? 60 : 2);
+  };
+  perfBar('Optimizing model… 0%', 0); OPT.timer = setTimeout(pump, 120);
+}
+function perfOptDone(fromCache) {
+  OPT.state = 'ready'; OPT.entries = OPT.entries.filter(e => e.geo || (e.orig && false)); OPT.shown = OPT.entries.reduce((a, e) => a + lodTris(e.geo), 0);
+  const restOrig = PERF.total - OPT.entries.reduce((a, e) => a + e.tris, 0); OPT.shown += restOrig;
+  perfBar(); perfDetailUI();
+  if (!OPT.entries.length) { OPT.state = 'none'; perfAfterShowLod(); return; }
+  if (PERF.view !== 'opt') perfSetView('orig', true); else perfSetView('opt', true);
+  toast(`Optimized: ${Math.round(PERF.total).toLocaleString('en-US')} → ${Math.round(OPT.shown).toLocaleString('en-US')} triangles${fromCache ? ' (loaded from library)' : ''}.`, 'ok', 4200);
+  const aid = optKey(); if (aid && !fromCache) { const gl = LOD.gen; setTimeout(() => { if (gl !== LOD.gen) return; try { db.put('extras', { id: aid, keep: PERF.keep, meshes: OPT.entries.length === undefined ? [] : perfOptPack() }); } catch (e) { logErr('opt cache', e); } }, 300); }
+}
+function perfOptPack() {
+  const byMesh = new Map(OPT.entries.map(e => [e.mesh, e])); const out = [];
+  OPT.all.forEach(e0 => { const e = byMesh.get(e0.mesh); if (!e || !e.geo) { out.push({ pc: e0.orig.attributes.position.count, ic: e0.orig.index ? e0.orig.index.count : 0 }); return; }
+    out.push({ pc: e0.orig.attributes.position.count, ic: e0.orig.index ? e0.orig.index.count : 0, attrs: Object.entries(e.geo.attributes).map(([n, a]) => [n, a.array, a.itemSize, a.normalized]), index: e.geo.index.array, groups: e.geo.groups.map(g => ({ start: g.start, count: g.count, materialIndex: g.materialIndex })) }); });
+  return out;
+}
+function perfAfterShowLod() { const P = perfParams(); const cand = []; currentModel && currentModel.traverse(m => { if (lodOk(m) && lodTris(m.geometry) >= P.lodMesh) cand.push({ mesh: m, orig: m.geometry, tris: lodTris(m.geometry) }); }); if (PERF.lod && PERF.total >= P.lodTotal && cand.length) lodStart(cand); }
+function perfSetView(v, quiet) {
+  PERF.view = v;
+  if (v === 'orig' && OPT.state === 'ready' && !LOD.started) perfAfterShowLod();
+  needsRender = true; perfDetailUI(); if (typeof renderStats === 'function' && curStats) renderStats();
+}
+const perfShowing = () => OPT.state === 'ready' && PERF.view === 'opt';
+function perfDetailUI() {
+  const box = $('pfDetailBox'); if (!box) return;
+  box.hidden = !(OPT.state === 'building' || OPT.state === 'ready');
+  const act = perfShowing() ? 'opt' : 'orig'; box.querySelectorAll('#pfDetail button').forEach(b => { b.classList.toggle('on', b.dataset.v === act); b.disabled = b.dataset.v === 'opt' && OPT.state !== 'ready'; });
+  $('pfDetailInfo').textContent = OPT.state === 'building' ? 'Optimizing… the original is shown until the optimized version is ready.' : `Original ${Math.round(PERF.total).toLocaleString('en-US')} triangles · Optimized ${Math.round(OPT.shown).toLocaleString('en-US')} (${Math.round(100 * OPT.shown / Math.max(1, PERF.total))}%). Export always uses the original.`;
+}
 function* lodBuild(geo, ratio) {
   const pos = geo.attributes.position, nrm = geo.attributes.normal, idx = geo.index, n = pos.count;
   if (!geo.boundingBox) geo.computeBoundingBox(); if (!geo.boundingSphere) geo.computeBoundingSphere();
@@ -5420,7 +5487,7 @@ function* lodBuild(geo, ratio) {
   const nb = new Uint8Array(n); if (nrm) for (let i = 0; i < n; i++) { nb[i] = (nrm.getX(i) > 0 ? 1 : 0) | (nrm.getY(i) > 0 ? 2 : 0) | (nrm.getZ(i) > 0 ? 4 : 0); if ((i & 16383) === 16383) yield; }
   const tri = idx ? (k => idx.getX(k)) : (k => k), T = tris | 0;
   let cell = diag / Math.sqrt(Math.max(4, target * 0.6)), cl = new Int32Array(n), reps = [];
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 3; pass++) {
     const mp = new Map(); reps = []; const inv = 1 / cell, ox = bb.min.x, oy = bb.min.y, oz = bb.min.z;
     for (let i = 0; i < n; i++) {
       const key = (((Math.min(4095, ((px[i] - ox) * inv) | 0) * 4096 + Math.min(4095, ((py[i] - oy) * inv) | 0)) * 4096 + Math.min(4095, ((pz[i] - oz) * inv) | 0)) * 8) + nb[i];
@@ -5428,8 +5495,13 @@ function* lodBuild(geo, ratio) {
       if ((i & 16383) === 16383) yield;
     }
     let keep = 0; for (let t = 0; t < T; t++) { const a = cl[tri(t * 3)], b = cl[tri(t * 3 + 1)], c = cl[tri(t * 3 + 2)]; if (a !== b && b !== c && a !== c) keep++; if ((t & 32767) === 32767) yield; }
-    if (pass === 0) { if (keep < 4) return null; cell *= Math.sqrt(Math.max(0.25, Math.min(4, keep / target))); } else if (keep < 4 || keep > tris * 0.9) return null;
+    if (keep < 4) { if (pass === 2) return null; cell *= 0.7; continue; }
+    const q = keep / target;
+    if (pass < 2 && (q > 1.12 || q < 0.88)) { cell *= Math.sqrt(Math.max(0.25, Math.min(4, q))); continue; }
+    if (keep > tris * 0.9) return null;
+    break;
   }
+  if (!reps.length) return null;
   const out = new THREE.BufferGeometry(), R = reps.length;
   for (const name of Object.keys(geo.attributes)) {
     const at = geo.attributes[name], isz = at.itemSize, Ctor = (at.array && at.array.constructor) || Float32Array, arr = new Ctor(R * isz);
@@ -5451,6 +5523,7 @@ function* lodBuild(geo, ratio) {
 }
 const _pfv = new THREE.Vector3(), _pfs = new THREE.Sphere();
 function perfSwapIn() {
+  if (perfShowing()) { let drawn = PERF.total; for (const e of OPT.entries) { const m = e.mesh; if (!e.geo || m.geometry !== e.orig) continue; m.geometry = e.geo; LOD.swapped.push(e); } PERF.drawn = OPT.shown; return; }
   if (!LOD.entries.length || !PERF.lod) return;
   const P = perfParams(), H = renderer.domElement.height || 600, k = H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   const boost = PERF.scale < 0.99 ? 0.6 : 1, perTri = 1.6 / (P.detail * boost);   // pixels per triangle we are willing to leave unrendered
@@ -5492,14 +5565,21 @@ function perfFrame(rendered) {
 }
 function perfSetMode(m) { PERF.mode = m; PERF.scale = 1; perfSave(); perfApplyRatio(); perfRebuild(); perfUI(); }
 function perfRebuild() { const m = currentModel; perfReset(); if (m) perfAfterShow(m); needsRender = true; }
+function perfReopt() { const aid = optKey(); if (aid) { try { db.delMany([['extras', aid]]); } catch {} } perfRebuild(); }
 function perfUI() {
   const el = $('pfInfo'); if (!el) return;
   const P = perfParams(), nm = PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode;
-  el.textContent = `Device: ${PERF.tier}${PERF.gpu ? ' · ' + PERF.gpu.replace(/ANGLE \(|\)$/g, '').slice(0, 44) : ''}\nProfile: ${nm} · max resolution ${P.cap}× · ${PERF.fps ? PERF.fps + ' fps' : 'idle'}${PERF.scale < 1 ? ' · scaled ' + Math.round(PERF.scale * 100) + '%' : ''}\n` + (PERF.total ? `Triangles: ${Math.round(PERF.drawn || PERF.total).toLocaleString('en-US')} drawn of ${Math.round(PERF.total).toLocaleString('en-US')} · ${PERF.simplified} meshes with simplified distant copies` : 'Model is light — nothing needs simplifying.');
+  el.textContent = `Device: ${PERF.tier}${PERF.gpu ? ' · ' + PERF.gpu.replace(/ANGLE \(|\)$/g, '').slice(0, 44) : ''}\nProfile: ${nm} · max resolution ${P.cap}× · ${PERF.fps ? PERF.fps + ' fps' : 'idle'}${PERF.scale < 1 ? ' · scaled ' + Math.round(PERF.scale * 100) + '%' : ''}\n` + (OPT.state === 'ready' ? `Showing ${PERF.view === 'opt' ? 'optimized' : 'original'} model · ${Math.round(PERF.view === 'opt' ? OPT.shown : PERF.total).toLocaleString('en-US')} triangles` : PERF.total ? `Triangles: ${Math.round(PERF.drawn || PERF.total).toLocaleString('en-US')} drawn of ${Math.round(PERF.total).toLocaleString('en-US')} · ${PERF.simplified} meshes with simplified distant copies` : 'Model is light — nothing needs simplifying.');
 }
 $('pfMode').value = PERF.mode; $('pfLod').checked = PERF.lod; $('pfAdapt').checked = PERF.adapt;
 $('pfMode').onchange = e => perfSetMode(e.target.value);
 $('pfLod').onchange = e => { PERF.lod = e.target.checked; perfSave(); perfRebuild(); perfUI(); };
+$('pfOpt').checked = PERF.opt; $('pfKeep').value = Math.round(PERF.keep * 100); $('pfKeepV').textContent = Math.round(PERF.keep * 100) + '%';
+$('pfOpt').onchange = e => { PERF.opt = e.target.checked; perfSave(); perfRebuild(); };
+$('pfKeep').oninput = e => { $('pfKeepV').textContent = e.target.value + '%'; };
+$('pfKeep').onchange = e => { PERF.keep = +e.target.value / 100; perfSave(); perfRebuild(); };
+$('pfReopt').onclick = () => perfReopt();
+document.querySelectorAll('#pfDetail button').forEach(b => { b.onclick = () => { if (!b.disabled) perfSetView(b.dataset.v); }; });
 $('pfAdapt').onchange = e => { PERF.adapt = e.target.checked; perfSave(); if (!PERF.adapt) { PERF.scale = 1; perfApplyRatio(); } };
 typeof setInterval === 'function' && setInterval(() => { if (!$('tab-work').classList.contains('on') && !$('tab-work').offsetParent) return; perfUI(); }, 1000);
 
@@ -5523,7 +5603,7 @@ function tick() {
 tick();
 
 // expose for quick debugging
-window.__viewer = { scene, camera, controls, importFiles, openAsset, lib, perf: { PERF, LOD, PF_MODES, rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { scene, camera, controls, importFiles, openAsset, lib, perf: { PERF, LOD, OPT, PF_MODES, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

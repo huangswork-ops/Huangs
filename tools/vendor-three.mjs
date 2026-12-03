@@ -15,3 +15,11 @@ while (q.length) { const f = q.pop(); if (seen.has(f)) continue; seen.add(f);
   } }
 for (const f of [...seen, ...extra]) { const d = path.join(OUT, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(SRC, f), d); }
 console.log([...seen].length + extra.length, 'files');
+// Worker copies: module workers can't use the page's import map, so these loaders get their 'three' import pointed at three.core.js.
+const WL = new URL('../workers/loaders', import.meta.url).pathname; fs.mkdirSync(WL, { recursive: true });
+for (const f of ['loaders/OBJLoader.js', 'loaders/STLLoader.js', 'loaders/PLYLoader.js', 'utils/BufferGeometryUtils.js']) {
+  const src = fs.readFileSync(path.join(OUT, 'examples/jsm', f), 'utf8'), out = src.replace(/\} from 'three';/, "} from '../../vendor/three/build/three.core.js';");
+  if (out === src) throw new Error('could not rewrite the three import in ' + f);
+  fs.writeFileSync(path.join(WL, path.basename(f)), out);
+}
+console.log('worker loaders written');

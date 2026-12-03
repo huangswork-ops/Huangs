@@ -4,6 +4,13 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v10.4 — Main-thread work moved to workers
+- OBJ, STL and PLY files over 1.5 MB are parsed in a module worker (`workers/parse.js`, using worker copies of the r187 loaders in `workers/loaders/`). MTL materials are applied on the page the same way OBJLoader does. Checked on 4–6 MB test files (130k triangles): same triangle counts, sizes and MTL colours as before. Smaller files and browsers without module workers use the in-page loaders.
+- The model optimizer (merge vertices, meshoptimizer simplification, leaf thinning) runs in a module worker (`workers/opt.js` → `workers/opt-core.js`). The code moved out of index.html unchanged apart from material flags being precomputed on the page. Output checked bit-for-bit against v10.3 (same hash, triangles, vertices, groups) at both LOD levels; the page went from a 651 ms freeze to none. The page imports the same core as a fallback.
+- Thumbnails: the four views render into one 2×2 canvas with a single resize and GPU read-back (was four of each). Images are pixel-identical to before.
+- Result in the test browser (software GL) importing a 4.3 MB OBJ: longest freeze 478 → 175 ms. What remains is drawing the model itself (thumbnails and first frames), which only a real GPU makes cheaper.
+- Still on the main thread: glTF, FBX, DAE and 3MF parsing (their loaders build textures and materials, which need the page).
+
 ## v10.3 — Libi analysis in a web worker
 - Splitting a mesh into its connected pieces (the slowest step of Libi's analysis on big models) now runs in a web worker (`workers/geo.js`) for meshes over 20k vertices. Same algorithm, same result (checked piece-by-piece against the old code on a 361k-triangle, 60-piece test mesh); the page had no long task while it ran (was ~105 ms blocked on that mesh). Falls back to the old in-page code if workers are unavailable.
 - Still on the main thread: file parsing by the three.js loaders (they need the page's DOM/GL objects), the helicopter rotor fitting, and the optimizer.

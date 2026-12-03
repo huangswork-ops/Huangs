@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-yeFBYOl9SLOODCj40/khLjxED06ZBHLlFhr2dIVQwUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-uPyuNcIvn4cBxxn5WVCqGklYkVA08P4pojNDeyjm9WI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -1322,7 +1322,7 @@ const perfParams = () => PF_MODES[PERF.mode === 'auto' ? (PERF.tier === 'low' ? 
 /* ---------- renderer / scene ---------- */
 /* WebGPU when the browser has it (Settings → Performance → Graphics engine can force WebGL); the classic WebGL renderer otherwise.
    Features WebGPU can't run as-is (shader patches, SSAO, thick lines, rect lights, big points) have WebGPU versions further down (search IS_GPU). */
-const GPU_DEFAULT = 'auto';   // WebGPU when available (verified on Intel UHD / Direct3D 12 via Chrome); ?engine=webgl or Settings forces WebGL
+const GPU_DEFAULT = 'auto';   // WebGPU when available (verified on an Intel UHD GPU in Chrome); ?engine=webgl or Settings forces WebGL
 const GPU = { want: (() => { const q = new URLSearchParams(location.search).get('engine'); if (q === 'webgpu') return 'auto'; if (q === 'webgl') return 'webgl'; try { return localStorage.getItem('render.api') || GPU_DEFAULT; } catch { return GPU_DEFAULT; } })(), mod: null, tsl: null, why: '' };
 async function makeRenderer() {
   const opts = { antialias: PERF.tier !== 'low', alpha: true, powerPreference: 'high-performance' };

@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v9.1 — Performance panel, cheaper shadows
+- New panel, bottom left (collapsed by default, header shows fps): fps and frame time, worst frame (3 s), CPU draw time, model triangles and which version is showing, triangles drawn including shadow passes, draw calls, geometries/textures in memory, resolution and pixel ratio, antialiasing samples, lights, shadow casters with map sizes, shadow type, shadow redraws per second, camera distance in model sizes. "Copy numbers" copies one block to paste to me; "Test shadow cost" times a frame with and without shadows using a forced GPU sync. Tools → Performance can hide the panel.
+- Shadows were redrawn on every frame, including while only the camera moved (3 shadow lights = 6 draw calls instead of 3, plus the whole model drawn again for each). Now they redraw only when something changes (lights, model, material, animation, view switch). Option "Redraw shadows every frame" restores the old behaviour.
+- Shadow quality: Auto / Soft / Fast. Fast uses a hard-edged shadow filter that is much cheaper per pixel; Auto starts on Soft (Fast on Light devices) and switches to Fast once if frames stay slow with shadows on; point light shadow map halves in Fast.
+- Adaptive resolution reacts a little earlier (about 41 fps instead of 37).
+- Perf, measured here on a software-ish GPU with a 485k-triangle tree (optimized view 73k), 3 shadow lights: far view 37.5 ms per frame with redraw-every-frame, 18.5 ms on-change. Close view 47.4 ms vs 29.7 ms. Close view with Soft shadows 29 ms vs Fast 12.3 ms (no shadows 7-9 ms). Numbers are for this machine only; ratios are what to look at.
+- Not tested: real phone / real GPU, effect of Fast shadows on very large scenes, and whether the closer-up slowdown on the real 128 MB tree is fill-rate (overdraw of leaves) as in this test.
+
 ## v9.0 — Tree-aware optimizer on import, Original / Optimized toggle, delete original
 - Reworked after feedback that the first optimizer stretched textures and lost the look. Research (games: LODs, alpha-cutout leaf cards, billboard clouds/impostors; Simplygon notes that plain decimation makes foliage sparse) shaped the method.
 - Models above ~300k triangles (150k on Light) get an optimized copy built right after import, with a progress bar. Uses meshoptimizer attribute-aware simplification (UV seams respected, real vertices only, so textures stay unstretched). Solid parts (trunk, branches) are simplified normally. Leaf-like parts (many tiny disconnected pieces, alpha-cutout materials) have each leaf simplified, then a share of leaves is thinned and the kept ones are enlarged slightly so the canopy keeps its density. About 15% of triangles kept (slider 10–30%).

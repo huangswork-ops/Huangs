@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-HPgZ6iavoaKV6o7Ouba1d7Wy3j4GJnXfG8P68x734xA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-Ncajq92q1KuIiJ48vPF0Zvh2B7F9hFmRTbt5nb0XUmI=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -942,6 +942,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
 .dgprops .two{display:flex;gap:6px}.dgprops .two input{width:68px!important}.dgprops input[type=color]{width:46px;height:30px;padding:0;border:1px solid #343b49;border-radius:7px;background:none}
   .aip-m{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 4px;font-size:12px}.aipm{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 4px 3px 8px;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.aipm button{border:0;background:none;color:#9aa6b8;cursor:pointer;padding:0 4px}
   #optBar{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;min-width:200px;padding:8px 14px;border-radius:12px;background:rgba(18,24,34,.92);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;box-shadow:0 6px 24px rgba(0,0,0,.4)}#optBar[hidden]{display:none}#optBar i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#optBar b{display:block;height:100%;width:0;background:#4b9bff;transition:width .2s}
+  #optShot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0f1115;z-index:6;display:none}#optShot.on{display:block}#optShotCap{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:7;padding:6px 12px;border-radius:10px;background:rgba(18,24,34,.9);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;display:none;pointer-events:none}#optShotCap.on{display:block}
 </style>
 </head>
 <body class="in-lib">
@@ -1074,6 +1075,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   <div id="pfDetailBox" hidden>
     <div class="row"><label>Model detail</label><span class="seg" id="pfDetail"><button data-v="orig">Original</button><button data-v="opt">Optimized</button></span></div>
     <p class="hint" id="pfDetailInfo"></p>
+    <div class="row"><button class="btn" id="pfFree" hidden>Delete original, keep only optimized…</button></div>
   </div>
       <div id="animBox" hidden>
     <h3>Animation</h3>
@@ -3265,7 +3267,7 @@ async function deleteAsset(a) {
   const ok = await confirmBox('Delete asset?',
     `“${a.name}” will be permanently removed from the library, including its stored file(s), metadata, thumbnails and cached information. This cannot be undone.`, 'Delete', true);
   if (!ok) return;
-  try { await db.delMany([['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id]]); }
+  try { await db.delMany([['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id], ['extras', 'optshot:' + a.id]]); }
   catch (e) { toast('Delete failed: ' + e.message); return; }
   lib.assets = lib.assets.filter(x => x.id !== a.id);
   const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u));
@@ -3679,7 +3681,7 @@ async function bulkDelete(list) {
   try {
     for (let i = 0; i < list.length; i += 25) {
       const part = list.slice(i, i + 25);
-      await db.delMany(part.flatMap(a => [['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id]]));
+      await db.delMany(part.flatMap(a => [['assets', a.id], ['blobs', a.id], ['thumbs', a.id], ['extras', a.id], ['extras', 'opt:' + a.id], ['extras', 'optshot:' + a.id]]));
       part.forEach(a => { const t = thumbURLs.get(a.id); if (t) Object.values(t).forEach(u => URL.revokeObjectURL(u)); thumbURLs.delete(a.id); newIds.delete(a.id); lib.sel.delete(a.id); });
     }
     const gone = new Set(list.map(a => a.id)); lib.assets = lib.assets.filter(a => !gone.has(a.id));
@@ -5388,17 +5390,18 @@ initLightingUI();
    Only while a mesh is so small on screen that its triangles are about a pixel or less does a copy replace the original; up close,
    the original is always used. The original geometry is restored after every render so picking, measuring, export and edits never see a copy. */
 const LOD = { entries: [], queue: [], timer: 0, swapped: [], gen: 0 };
-const OPT = { entries: [], state: 'none', done: 0, total: 0, shown: 0, timer: 0 };
+const OPT = { entries: [], all: [], rec: null, shotBlob: null, shotUrl: '', origSize: 0, origTris: 0, state: 'none', done: 0, total: 0, shown: 0, timer: 0 };
 function perfReset() {
   LOD.gen++; clearTimeout(LOD.timer); clearTimeout(OPT.timer); LOD.queue.length = 0; LOD.swapped.length = 0; LOD.started = false;
   LOD.entries.forEach(e => e.lv.forEach(l => l.geo.dispose())); LOD.entries.length = 0; PERF.simplified = 0; PERF.total = 0; PERF.drawn = 0;
-  OPT.entries.forEach(e => { if (e.geo) e.geo.dispose(); }); OPT.entries.length = 0; OPT.state = 'none'; OPT.done = OPT.total = OPT.shown = 0; perfBar(); perfDetailUI();
+  if (OPT.shotUrl) { try { URL.revokeObjectURL(OPT.shotUrl); } catch {} OPT.shotUrl = ''; } OPT.entries.forEach(e => { if (e.geo) e.geo.dispose(); }); OPT.entries = []; OPT.rec = null; OPT.shotBlob = null; OPT.state = 'none'; OPT.done = OPT.total = OPT.shown = 0; perfBar(); perfDetailUI();
 }
 const lodTris = g => (g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3;
 const lodOk = m => m.isMesh && !isOv(m) && m.geometry && m.geometry.attributes.position && !m.isSkinnedMesh && !m.isInstancedMesh && !(m.geometry.morphAttributes && Object.keys(m.geometry.morphAttributes).length);
 function perfBar(txt, frac) { const b = $('optBar'); if (!b) return; if (txt == null) { b.hidden = true; return; } b.hidden = false; $('optTxt').textContent = txt; $('optFill').style.width = Math.round(100 * (frac || 0)) + '%'; }
 function perfAfterShow(model) {
   if (!model) return;
+  const gen = LOD.gen, aid = optKey();
   const P = perfParams(); let total = 0; const cand = [], optc = [];
   model.traverse(m => {
     if (!m.isMesh || isOv(m) || !m.geometry || !m.geometry.attributes.position) return;
@@ -5408,56 +5411,161 @@ function perfAfterShow(model) {
     if (t >= P.lodMesh) cand.push({ mesh: m, orig: m.geometry, tris: t });
   });
   PERF.total = total;
-  if (PERF.opt && total >= P.optTotal && optc.length) { perfOptStart(optc, total); return; }
-  if (PERF.lod && total >= P.lodTotal && cand.length) lodStart(cand);
+  (async () => {
+    let rec = null; try { if (aid) rec = await db.get('extras', 'optshot:' + currentAsset.id); } catch {}
+    if (gen !== LOD.gen) return;
+    if (rec && rec.replaced && rec.shot) { perfShotLoad(rec); OPT.state = 'replaced'; perfDetailUI(); return; }
+    if (PERF.opt && total >= P.optTotal && optc.length) { perfOptStart(optc, total); return; }
+    if (PERF.lod && total >= P.lodTotal && cand.length) lodStart(cand);
+  })();
+}
+/* ---- engine: meshoptimizer (attribute-aware edge collapse, keeps UV seams) loaded on demand ---- */
+const pfTick = () => new Promise(r => setTimeout(r, 0));
+let PF_ENGINE;
+async function perfEngine() {
+  if (PF_ENGINE !== undefined) return PF_ENGINE;
+  try { const m = await import('https://cdn.jsdelivr.net/npm/meshoptimizer@1.3.0/meshopt_simplifier.js'); await m.MeshoptSimplifier.ready; PF_ENGINE = m.MeshoptSimplifier.supported ? m.MeshoptSimplifier : null; }
+  catch (e) { logErr('optimizer engine', e); PF_ENGINE = null; }
+  return PF_ENGINE;
+}
+const LEAFY_NAME = /leaf|leaves|foliage|needle|frond|grass|plant|petal|flower|bush|shrub|fern|vine|ivy|canopy|twig/i;
+/** Optimized copy of one geometry. Foliage-like parts (alpha-cutout / many tiny pieces) are thinned out piece by piece and the kept
+    pieces are scaled up a little, so every leaf keeps its own UVs and alpha. Solid parts (trunk, branches, everything else) are reduced
+    with attribute-aware edge collapse. Result vertices are always real source vertices, so textures are never mixed or stretched. */
+async function optBuild(src, mats, keep, prog) {
+  const M = await perfEngine(); if (!M) return null;
+  const BU = await import('three/addons/utils/BufferGeometryUtils.js');
+  let geo = src, tmp = null;
+  if (!geo.index) { tmp = BU.mergeVertices(geo); tmp.groups = (geo.groups || []).map(g => ({ start: g.start, count: g.count, materialIndex: g.materialIndex })); geo = tmp; await pfTick(); }
+  const pa = geo.attributes.position, n = pa.count, P = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { P[i * 3] = pa.getX(i); P[i * 3 + 1] = pa.getY(i); P[i * 3 + 2] = pa.getZ(i); }
+  const ia = geo.index.array, idx = ia instanceof Uint32Array ? ia : Uint32Array.from(ia);
+  const remap = M.generatePositionRemap(P, 3); await pfTick();
+  const groups = geo.groups && geo.groups.length ? geo.groups : [{ start: 0, count: idx.length, materialIndex: 0 }];
+  const nm = geo.attributes.normal, uv = geo.attributes.uv; let A = null;
+  const outIdx = [], outGroups = []; const stat = { leaf: 0, solid: 0 };
+  for (let gi = 0; gi < groups.length; gi++) {
+    const g = groups[gi], t0 = (g.start / 3) | 0, T = Math.min((idx.length / 3) | 0, t0 + ((g.count / 3) | 0)) - t0, mat = mats[g.materialIndex] || mats[0];
+    if (prog) prog((gi + 0.05) / groups.length, 'Analysing…');
+    let res = null;
+    if (T < 120) res = idx.slice(t0 * 3, (t0 + T) * 3);
+    else {
+      const parent = new Int32Array(n); for (let i = 0; i < n; i++) parent[i] = i;
+      const find = a => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
+      for (let t = t0; t < t0 + T; t++) { const a = find(remap[idx[t * 3]]), b = find(remap[idx[t * 3 + 1]]), c = find(remap[idx[t * 3 + 2]]); if (a !== b) parent[b] = a; const r2 = find(a); const c2 = find(remap[idx[t * 3 + 2]]); if (r2 !== c2) parent[c2] = r2; }
+      let comps = 0; const seen = new Uint8Array(n); for (let t = t0; t < t0 + T; t++) { const r = find(remap[idx[t * 3]]); if (!seen[r]) { seen[r] = 1; comps++; } }
+      const mean = T / Math.max(1, comps);
+      const alphaish = !!mat && (mat.alphaTest > 0 || mat.transparent || !!mat.alphaMap || (mat.map && mat.map.format === THREE.RGBAFormat && mat.side === THREE.DoubleSide) || LEAFY_NAME.test(mat.name || ''));
+      const leafy = (alphaish && comps >= 20 && mean <= 200) || (comps >= 300 && mean <= 24);
+      await pfTick();
+      if (leafy) {
+        const frac = keep, kept = []; let aTot = 0, aKept = 0;
+        const triArea = t => { const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3; const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; return 0.5 * Math.sqrt(x * x + y * y + z * z); };
+        const sel = r => (Math.imul(r + 1, 2654435761) >>> 0) / 4294967296 < frac;
+        const cx = new Float32Array(n), cy = new Float32Array(n), cz = new Float32Array(n), cn = new Uint32Array(n);
+        for (let t = t0; t < t0 + T; t++) { const r = find(remap[idx[t * 3]]), ar = triArea(t); aTot += ar; if (!sel(r)) continue; aKept += ar; kept.push(t, r); for (let k = 0; k < 3; k++) { const v = idx[t * 3 + k] * 3; cx[r] += P[v]; cy[r] += P[v + 1]; cz[r] += P[v + 2]; cn[r]++; } }
+        if (!kept.length) { res = idx.slice(t0 * 3, (t0 + T) * 3); }
+        else {
+          const s = Math.min(1.9, Math.max(1, Math.sqrt(aTot / Math.max(1e-12, aKept)))), done = new Uint8Array(n); res = new Uint32Array(kept.length / 2 * 3);
+          for (let q = 0, o = 0; q < kept.length; q += 2, o += 3) { const t = kept[q], r = kept[q + 1], k0 = cn[r] || 1, ox = cx[r] / k0, oy = cy[r] / k0, oz = cz[r] / k0; for (let k = 0; k < 3; k++) { const vi = idx[t * 3 + k]; res[o + k] = vi; if (!done[vi]) { done[vi] = 1; const v = vi * 3; P[v] = ox + s * (P[v] - ox); P[v + 1] = oy + s * (P[v + 1] - oy); P[v + 2] = oz + s * (P[v + 2] - oz); } } }
+          stat.leaf += T;
+        }
+      } else {
+        if (!A) { A = new Float32Array(n * 5); for (let i = 0; i < n; i++) { if (nm) { A[i * 5] = nm.getX(i); A[i * 5 + 1] = nm.getY(i); A[i * 5 + 2] = nm.getZ(i); } if (uv) { A[i * 5 + 3] = uv.getX(i); A[i * 5 + 4] = uv.getY(i); } } }
+        const sub = idx.slice(t0 * 3, (t0 + T) * 3), target = Math.max(12, Math.floor(T * keep)) * 3, sc = M.getScale(P, 3) || 1;
+        if (prog) prog((gi + 0.4) / groups.length, 'Simplifying…'); await pfTick();
+        const out = M.simplifyWithAttributes(sub, P, 3, A, 5, [0.5, 0.5, 0.5, 1, 1], null, target, 0.02 * sc, ['Sparse', 'ErrorAbsolute']);
+        res = out[0] && out[0].length >= 12 && out[0].length < sub.length ? out[0] : sub; stat.solid += T;
+      }
+    }
+    outGroups.push({ start: outIdx.length ? 0 : 0, parts: res, mi: g.materialIndex }); outIdx.push(res);
+    if (prog) prog((gi + 1) / groups.length, '');
+    await pfTick();
+  }
+  // compact: keep only vertices that are still used
+  const used = new Int32Array(n).fill(-1); let R = 0;
+  for (const r of outIdx) for (let i = 0; i < r.length; i++) if (used[r[i]] < 0) used[r[i]] = R++;
+  if (!R) return null;
+  const out = new THREE.BufferGeometry();
+  for (const name of Object.keys(geo.attributes)) {
+    const at = geo.attributes[name], isz = at.itemSize, Ctor = (at.array && at.array.constructor) || Float32Array, arr = new Ctor(R * isz);
+    for (let v = 0; v < n; v++) { const w = used[v]; if (w < 0) continue; if (name === 'position') { arr[w * 3] = P[v * 3]; arr[w * 3 + 1] = P[v * 3 + 1]; arr[w * 3 + 2] = P[v * 3 + 2]; } else { arr[w * isz] = at.getX(v); if (isz > 1) arr[w * isz + 1] = at.getY(v); if (isz > 2) arr[w * isz + 2] = at.getZ(v); if (isz > 3) arr[w * isz + 3] = at.getW(v); } }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, isz, at.normalized));
+  }
+  let total = 0; outIdx.forEach(r => { total += r.length; });
+  const fin = R > 65535 ? new Uint32Array(total) : new Uint16Array(total); let o = 0;
+  const hasGroups = geo.groups && geo.groups.length;
+  outIdx.forEach((r, gi) => { const s0 = o; for (let i = 0; i < r.length; i++) fin[o++] = used[r[i]]; if (hasGroups) out.addGroup(s0, r.length, groups[gi].materialIndex); });
+  out.setIndex(new THREE.BufferAttribute(fin, 1));
+  out.computeBoundingBox(); out.computeBoundingSphere(); if (tmp) tmp.dispose();
+  out.userData.optStat = stat; return out;
 }
 function lodStart(cand) {
   if (LOD.started || !PERF.lod) return; LOD.started = true; const gen = LOD.gen;
   cand.sort((a, b) => b.tris - a.tris);
-  cand.forEach(c => { c.lv = []; c.cur = null; LOD.entries.push(c); [0.12, 0.035].forEach(r => LOD.queue.push({ e: c, r })); });
-  LOD.queue.sort((a, b) => a.r - b.r || b.e.tris - a.e.tris);
-  const pump = () => {
-    if (gen !== LOD.gen) return;
-    const job = LOD.queue.shift(); if (!job) return;
-    if (!job.it) job.it = lodBuild(job.e.orig, job.r);
-    const t0 = performance.now(); let r;
-    while (performance.now() - t0 < 6) { r = job.it.next(); if (r.done) break; }
-    if (r && r.done) { if (r.value && job.e.orig === job.e.mesh.geometry) { job.e.lv.push({ geo: r.value, tris: lodTris(r.value), r: job.r }); job.e.lv.sort((a, b) => b.tris - a.tris); PERF.simplified = LOD.entries.filter(e => e.lv.length).length; needsRender = true; } else if (r.value) r.value.dispose(); }
-    else LOD.queue.unshift(job);
-    LOD.timer = setTimeout(pump, PERF.interacting ? 140 : 4);
-  };
-  LOD.timer = setTimeout(pump, 400);
+  cand.forEach(c => { c.lv = []; c.cur = null; LOD.entries.push(c); [0.35, 0.12].forEach(r => LOD.queue.push({ e: c, r })); });
+  LOD.queue.sort((a, b) => b.r - a.r || b.e.tris - a.e.tris);
+  (async () => {
+    await new Promise(r => setTimeout(r, 400));
+    while (gen === LOD.gen && LOD.queue.length) {
+      const job = LOD.queue.shift(); if (PERF.interacting) { LOD.queue.push(job); await new Promise(r => setTimeout(r, 300)); continue; }
+      const m = job.e.mesh, mats = Array.isArray(m.material) ? m.material : [m.material];
+      let g = null; try { g = await optBuild(job.e.orig, mats, job.r); } catch (e) { logErr('lod build', e); }
+      if (gen !== LOD.gen) { if (g) g.dispose(); return; }
+      if (g && job.e.orig === m.geometry) { job.e.lv.push({ geo: g, tris: lodTris(g), r: job.r }); job.e.lv.sort((a, b) => b.tris - a.tris); PERF.simplified = LOD.entries.filter(e => e.lv.length).length; needsRender = true; } else if (g) g.dispose();
+      await new Promise(r => setTimeout(r, 30));
+    }
+  })();
 }
 /* ---- optimized copy of the whole model, built the moment a big model is imported ---- */
 const optKey = () => (currentAsset && currentAsset.id) ? 'opt:' + currentAsset.id : null;
+function perfShotLoad(rec) { try { if (OPT.shotUrl) URL.revokeObjectURL(OPT.shotUrl); const b = new Blob([rec.shot], { type: rec.type || 'image/jpeg' }); OPT.shotUrl = URL.createObjectURL(b); OPT.rec = rec; } catch (e) { logErr('shot load', e); } }
+async function perfShot() {
+  try {
+    const cw = stage.clientWidth || window.innerWidth, ch = stage.clientHeight || window.innerHeight, long = 1280;
+    const W = cw >= ch ? long : Math.round(long * cw / ch), H = cw >= ch ? Math.round(long * ch / cw) : long;
+    const gV = grid && grid.visible, aV = axes && axes.visible; if (grid) grid.visible = false; if (axes) axes.visible = false;
+    let c; try { c = offscreen(W, H, () => drawScene()); } finally { if (grid) grid.visible = gV; if (axes) axes.visible = aV; }
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+  } catch (e) { logErr('shot', e); return null; }
+}
 async function perfOptStart(list, total) {
-  const gen = LOD.gen, aid = optKey(); OPT.all = list; OPT.entries = list; OPT.total = list.reduce((a, e) => a + e.tris, 0); OPT.done = 0; OPT.state = 'building'; PERF.total = total;
+  const gen = LOD.gen, aid = optKey(); OPT.all = list; OPT.entries = list; OPT.total = list.reduce((a, e) => a + e.tris, 0); OPT.done = 0; OPT.state = 'building'; PERF.total = total; PERF.view = 'opt'; OPT.origSize = currentAsset ? currentAsset.size : 0; OPT.origTris = total;
+  perfDetailUI();
   let cache = null; try { if (aid) cache = await db.get('extras', aid); } catch {}
   if (gen !== LOD.gen) return;
-  if (cache && cache.keep === PERF.keep && cache.meshes && cache.meshes.length === list.length && cache.meshes.every((c, i) => c.pc === list[i].orig.attributes.position.count && c.ic === (list[i].orig.index ? list[i].orig.index.count : 0))) {
-    list.forEach((e, i) => { const c = cache.meshes[i]; if (!c.attrs) return; const g = new THREE.BufferGeometry(); c.attrs.forEach(([n, arr, isz, nz]) => g.setAttribute(n, new THREE.BufferAttribute(arr, isz, nz))); g.setIndex(new THREE.BufferAttribute(c.index, 1)); (c.groups || []).forEach(q => g.addGroup(q.start, q.count, q.materialIndex)); g.boundingBox = e.orig.boundingBox ? e.orig.boundingBox.clone() : null; e.orig.computeBoundingSphere(); g.boundingSphere = e.orig.boundingSphere.clone(); e.geo = g; });
+  if (cache && cache.ver === 2 && cache.keep === PERF.keep && cache.meshes && cache.meshes.length === list.length && cache.meshes.every((c, i) => c.pc === list[i].orig.attributes.position.count && c.ic === (list[i].orig.index ? list[i].orig.index.count : 0))) {
+    list.forEach((e, i) => { const c = cache.meshes[i]; if (!c.attrs) return; const g = new THREE.BufferGeometry(); c.attrs.forEach(([nm, arr, isz, nz]) => g.setAttribute(nm, new THREE.BufferAttribute(arr, isz, nz))); g.setIndex(new THREE.BufferAttribute(c.index, 1)); (c.groups || []).forEach(q => g.addGroup(q.start, q.count, q.materialIndex)); g.computeBoundingBox(); g.computeBoundingSphere(); e.geo = g; });
+    try { const sr = currentAsset && await db.get('extras', 'optshot:' + currentAsset.id); if (sr && sr.shot) perfShotLoad(sr); } catch {}
     perfOptDone(true); return;
   }
-  const jobs = list.slice().sort((a, b) => b.tris - a.tris); let cur = null;
-  const pump = () => {
+  perfBar('Preparing optimizer…', 0);
+  const eng = await perfEngine(); if (gen !== LOD.gen) return;
+  if (!eng) { OPT.state = 'none'; perfBar(); perfDetailUI(); toast('The optimizer could not load (it needs internet the first time). Showing the original.', 'err', 5000); perfAfterShowLod(); return; }
+  await new Promise(r => setTimeout(r, 600)); if (gen !== LOD.gen) return;
+  const shot = await perfShot(); if (gen !== LOD.gen) return;
+  if (shot) { OPT.shotBlob = shot; try { if (OPT.shotUrl) URL.revokeObjectURL(OPT.shotUrl); OPT.shotUrl = URL.createObjectURL(shot); } catch {} }
+  const jobs = list.slice().sort((a, b) => b.tris - a.tris);
+  for (const e of jobs) {
     if (gen !== LOD.gen) return;
-    if (!cur) { const e = jobs.shift(); if (!e) { perfOptDone(false); return; } cur = { e, it: lodBuild(e.orig, PERF.keep) }; }
-    const t0 = performance.now(); let r; const slice = PERF.interacting ? 3 : 12;
-    while (performance.now() - t0 < slice) { r = cur.it.next(); if (r.done) break; }
-    if (r && r.done) { const e = cur.e; if (r.value && e.mesh.geometry === e.orig) e.geo = r.value; else if (r.value) r.value.dispose(); OPT.done += e.tris; cur = null; }
-    perfBar('Optimizing model… ' + Math.round(100 * OPT.done / Math.max(1, OPT.total)) + '%', OPT.done / Math.max(1, OPT.total));
-    OPT.timer = setTimeout(pump, PERF.interacting ? 60 : 2);
-  };
-  perfBar('Optimizing model… 0%', 0); OPT.timer = setTimeout(pump, 120);
+    const m = e.mesh, mats = Array.isArray(m.material) ? m.material : [m.material], base = OPT.done;
+    let g = null;
+    try { g = await optBuild(e.orig, mats, PERF.keep, (f, lbl) => perfBar('Optimizing model… ' + Math.round(100 * (base + e.tris * f) / Math.max(1, OPT.total)) + '%' + (lbl ? ' · ' + lbl : ''), (base + e.tris * f) / Math.max(1, OPT.total))); }
+    catch (er) { logErr('optBuild ' + m.name, er); }
+    if (gen !== LOD.gen) { if (g) g.dispose(); return; }
+    if (g && m.geometry === e.orig) e.geo = g; else if (g) g.dispose();
+    OPT.done += e.tris; await pfTick();
+  }
+  perfOptDone(false);
 }
 function perfOptDone(fromCache) {
-  OPT.state = 'ready'; OPT.entries = OPT.entries.filter(e => e.geo || (e.orig && false)); OPT.shown = OPT.entries.reduce((a, e) => a + lodTris(e.geo), 0);
-  const restOrig = PERF.total - OPT.entries.reduce((a, e) => a + e.tris, 0); OPT.shown += restOrig;
-  perfBar(); perfDetailUI();
-  if (!OPT.entries.length) { OPT.state = 'none'; perfAfterShowLod(); return; }
-  if (PERF.view !== 'opt') perfSetView('orig', true); else perfSetView('opt', true);
+  OPT.state = 'ready'; OPT.entries = OPT.entries.filter(e => e.geo); OPT.shown = OPT.entries.reduce((a, e) => a + lodTris(e.geo), 0);
+  OPT.shown += PERF.total - OPT.entries.reduce((a, e) => a + e.tris, 0);
+  perfBar(); 
+  if (!OPT.entries.length) { OPT.state = 'none'; perfDetailUI(); perfAfterShowLod(); return; }
+  perfSetView(PERF.view === 'orig' ? 'orig' : 'opt', true);
   toast(`Optimized: ${Math.round(PERF.total).toLocaleString('en-US')} → ${Math.round(OPT.shown).toLocaleString('en-US')} triangles${fromCache ? ' (loaded from library)' : ''}.`, 'ok', 4200);
-  const aid = optKey(); if (aid && !fromCache) { const gl = LOD.gen; setTimeout(() => { if (gl !== LOD.gen) return; try { db.put('extras', { id: aid, keep: PERF.keep, meshes: OPT.entries.length === undefined ? [] : perfOptPack() }); } catch (e) { logErr('opt cache', e); } }, 300); }
+  const aid = optKey(); if (aid && !fromCache) { const gl = LOD.gen; setTimeout(async () => { if (gl !== LOD.gen) return; try { const sid = currentAsset.id; await db.put('extras', { id: aid, ver: 2, keep: PERF.keep, meshes: perfOptPack() }); if (OPT.shotBlob) { const rec = { id: 'optshot:' + sid, shot: await OPT.shotBlob.arrayBuffer(), type: 'image/jpeg', origTris: OPT.origTris, origSize: OPT.origSize, replaced: false }; await db.put('extras', rec); OPT.rec = rec; } } catch (e) { logErr('opt cache', e); } }, 300); }
 }
 function perfOptPack() {
   const byMesh = new Map(OPT.entries.map(e => [e.mesh, e])); const out = [];
@@ -5466,7 +5574,7 @@ function perfOptPack() {
   return out;
 }
 function perfAfterShowLod() { const P = perfParams(); const cand = []; currentModel && currentModel.traverse(m => { if (lodOk(m) && lodTris(m.geometry) >= P.lodMesh) cand.push({ mesh: m, orig: m.geometry, tris: lodTris(m.geometry) }); }); if (PERF.lod && PERF.total >= P.lodTotal && cand.length) lodStart(cand); }
-function perfSetView(v, quiet) {
+function perfSetView(v) {
   PERF.view = v;
   if (v === 'orig' && OPT.state === 'ready' && !LOD.started) perfAfterShowLod();
   needsRender = true; perfDetailUI(); if (typeof renderStats === 'function' && curStats) renderStats();
@@ -5474,52 +5582,49 @@ function perfSetView(v, quiet) {
 const perfShowing = () => OPT.state === 'ready' && PERF.view === 'opt';
 function perfDetailUI() {
   const box = $('pfDetailBox'); if (!box) return;
-  box.hidden = !(OPT.state === 'building' || OPT.state === 'ready');
-  const act = perfShowing() ? 'opt' : 'orig'; box.querySelectorAll('#pfDetail button').forEach(b => { b.classList.toggle('on', b.dataset.v === act); b.disabled = b.dataset.v === 'opt' && OPT.state !== 'ready'; });
-  $('pfDetailInfo').textContent = OPT.state === 'building' ? 'Optimizing… the original is shown until the optimized version is ready.' : `Original ${Math.round(PERF.total).toLocaleString('en-US')} triangles · Optimized ${Math.round(OPT.shown).toLocaleString('en-US')} (${Math.round(100 * OPT.shown / Math.max(1, PERF.total))}%). Export always uses the original.`;
+  const st = OPT.state; box.hidden = !(st === 'building' || st === 'ready' || st === 'replaced');
+  const act = (st === 'ready' && PERF.view === 'opt') || (st === 'replaced' && PERF.view !== 'orig') ? 'opt' : 'orig';
+  box.querySelectorAll('#pfDetail button').forEach(b => { b.classList.toggle('on', b.dataset.v === act); b.disabled = b.dataset.v === 'opt' && st === 'building'; b.disabled = b.disabled || (b.dataset.v === 'orig' && st === 'replaced' && !OPT.shotUrl); });
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  $('pfDetailInfo').textContent = st === 'building' ? 'Optimizing… the original is shown until the optimized version is ready.'
+    : st === 'replaced' ? `The original was deleted to save space${OPT.rec && OPT.rec.origSize ? ' (' + fmtBytes(OPT.rec.origSize) + ' freed)' : ''}. “Original” shows the screenshot taken before deleting${OPT.rec && OPT.rec.origTris ? ' (' + fmt(OPT.rec.origTris) + ' triangles)' : ''}.`
+    : `Original ${fmt(PERF.total)} triangles · Optimized ${fmt(OPT.shown)} (${Math.round(100 * OPT.shown / Math.max(1, PERF.total))}%). Exports use the original until you delete it.`;
+  const fr = $('pfFree'); if (fr) fr.hidden = !(st === 'ready' && currentAsset);
+  let im = $('optShot'); if (!im) { im = document.createElement('img'); im.id = 'optShot'; im.alt = 'Original (screenshot)'; stage.appendChild(im); const cap = document.createElement('div'); cap.id = 'optShotCap'; cap.textContent = 'Original — screenshot taken before it was deleted'; stage.appendChild(cap); }
+  const showShot = st === 'replaced' && PERF.view === 'orig' && !!OPT.shotUrl; if (showShot && im.dataset.u !== OPT.shotUrl) { im.src = OPT.shotUrl; im.dataset.u = OPT.shotUrl; }
+  im.classList.toggle('on', showShot); $('optShotCap').classList.toggle('on', showShot);
 }
-function* lodBuild(geo, ratio) {
-  const pos = geo.attributes.position, nrm = geo.attributes.normal, idx = geo.index, n = pos.count;
-  if (!geo.boundingBox) geo.computeBoundingBox(); if (!geo.boundingSphere) geo.computeBoundingSphere();
-  const bb = geo.boundingBox, diag = Math.max(1e-9, bb.min.distanceTo(bb.max)), tris = lodTris(geo), target = Math.max(8, Math.floor(tris * ratio));
-  const px = new Float32Array(n), py = new Float32Array(n), pz = new Float32Array(n);
-  for (let i = 0; i < n; i++) { px[i] = pos.getX(i); py[i] = pos.getY(i); pz[i] = pos.getZ(i); if ((i & 16383) === 16383) yield; }
-  const nb = new Uint8Array(n); if (nrm) for (let i = 0; i < n; i++) { nb[i] = (nrm.getX(i) > 0 ? 1 : 0) | (nrm.getY(i) > 0 ? 2 : 0) | (nrm.getZ(i) > 0 ? 4 : 0); if ((i & 16383) === 16383) yield; }
-  const tri = idx ? (k => idx.getX(k)) : (k => k), T = tris | 0;
-  let cell = diag / Math.sqrt(Math.max(4, target * 0.6)), cl = new Int32Array(n), reps = [];
-  for (let pass = 0; pass < 3; pass++) {
-    const mp = new Map(); reps = []; const inv = 1 / cell, ox = bb.min.x, oy = bb.min.y, oz = bb.min.z;
-    for (let i = 0; i < n; i++) {
-      const key = (((Math.min(4095, ((px[i] - ox) * inv) | 0) * 4096 + Math.min(4095, ((py[i] - oy) * inv) | 0)) * 4096 + Math.min(4095, ((pz[i] - oz) * inv) | 0)) * 8) + nb[i];
-      let c = mp.get(key); if (c === undefined) { c = reps.length; reps.push(i); mp.set(key, c); } cl[i] = c;
-      if ((i & 16383) === 16383) yield;
-    }
-    let keep = 0; for (let t = 0; t < T; t++) { const a = cl[tri(t * 3)], b = cl[tri(t * 3 + 1)], c = cl[tri(t * 3 + 2)]; if (a !== b && b !== c && a !== c) keep++; if ((t & 32767) === 32767) yield; }
-    if (keep < 4) { if (pass === 2) return null; cell *= 0.7; continue; }
-    const q = keep / target;
-    if (pass < 2 && (q > 1.12 || q < 0.88)) { cell *= Math.sqrt(Math.max(0.25, Math.min(4, q))); continue; }
-    if (keep > tris * 0.9) return null;
-    break;
+/** Replace the stored original with the optimized model (permanent). The optimized model is exported to a GLB, re-read to prove it
+    comes back intact, and only then is the original removed from the library. */
+async function perfReplace() {
+  if (OPT.state !== 'ready' || !currentAsset) return;
+  const a = currentAsset, oldSize = a.size || 0;
+  const ok = await confirmBox('Delete the original?', `This permanently removes the original (${fmtBytes(oldSize)}) from your library and keeps only the optimized model (${Math.round(OPT.shown).toLocaleString('en-US')} of ${Math.round(PERF.total).toLocaleString('en-US')} triangles). A screenshot of the original stays for the before/after toggle. Texture edits you made are baked in. Exports will then contain the optimized model. This cannot be undone.`, 'Delete original', true);
+  if (!ok) return;
+  loading(true, 'Building the optimized file…'); await nextFrame();
+  const swapped = [];
+  try {
+    OPT.entries.forEach(e => { if (e.geo && e.mesh.geometry === e.orig) { e.mesh.geometry = e.geo; swapped.push(e); } });
+    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+    const buf = await new GLTFExporter().parseAsync(currentModel, { binary: true });
+    swapped.forEach(e => { e.mesh.geometry = e.orig; });
+    loading(true, 'Checking the optimized file…'); await nextFrame();
+    const name = (a.name || 'model') + '.glb', file = new File([buf], name, { type: 'model/gltf-binary' });
+    const { obj } = await parseModel(file, []); const st = computeStats(obj); const cur = computeStats(currentModel); disposeObject(obj);
+    if (!st.meshes || Math.abs(st.tris - OPT.shown) > OPT.shown * 0.03 + 50 || st.texs.size < cur.texs.size) throw new Error(`the check did not match (triangles ${st.tris} vs ${Math.round(OPT.shown)}, textures ${st.texs.size} vs ${cur.texs.size})`);
+    loading(true, 'Replacing the original…'); await nextFrame();
+    const shotRec = { id: 'optshot:' + a.id, shot: OPT.shotBlob ? await OPT.shotBlob.arrayBuffer() : (OPT.rec && OPT.rec.shot) || null, type: 'image/jpeg', origTris: OPT.origTris || PERF.total, origSize: oldSize, replaced: true };
+    if (!shotRec.shot) throw new Error('no screenshot of the original was captured');
+    await db.putMany([['blobs', { id: a.id, files: [{ name, type: 'model/gltf-binary', data: buf }] }], ['extras', shotRec], ['extras', { id: a.id, items: [] }]]);
+    await db.delMany([['extras', 'opt:' + a.id], ['extras', 'optshot:' + a.id]]);
+    const rec = lib.assets.find(x => x.id === a.id) || a; Object.assign(rec, { ext: 'glb', mainName: name, size: buf.byteLength, fileCount: 1, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, missing: [] });
+    await db.put('assets', rec);
+    toast(`Done — the library now holds only the optimized model (${fmtBytes(buf.byteLength)} instead of ${fmtBytes(oldSize)}).`, 'ok', 5000);
+    loading(false); await openAsset(a.id);
+  } catch (e) {
+    swapped.forEach(x => { x.mesh.geometry = x.orig; });
+    logErr('replace original', e); loading(false); toast('The original was NOT deleted: ' + (e && e.message ? e.message : e), 'err', 7000);
   }
-  if (!reps.length) return null;
-  const out = new THREE.BufferGeometry(), R = reps.length;
-  for (const name of Object.keys(geo.attributes)) {
-    const at = geo.attributes[name], isz = at.itemSize, Ctor = (at.array && at.array.constructor) || Float32Array, arr = new Ctor(R * isz);
-    for (let r = 0; r < R; r++) { const v = reps[r]; arr[r * isz] = at.getX(v); if (isz > 1) arr[r * isz + 1] = at.getY(v); if (isz > 2) arr[r * isz + 2] = at.getZ(v); if (isz > 3) arr[r * isz + 3] = at.getW(v); if ((r & 16383) === 16383) yield; }
-    out.setAttribute(name, new THREE.BufferAttribute(arr, isz, at.normalized));
-  }
-  const groups = geo.groups && geo.groups.length ? geo.groups : [{ start: 0, count: T * 3, materialIndex: 0 }], ind = [];
-  const ng = [];
-  for (const g of groups) {
-    const s0 = ind.length;
-    const a0 = (g.start / 3) | 0, a1 = Math.min(T, a0 + ((g.count / 3) | 0));
-    for (let t = a0; t < a1; t++) { const a = cl[tri(t * 3)], b = cl[tri(t * 3 + 1)], c = cl[tri(t * 3 + 2)]; if (a !== b && b !== c && a !== c) ind.push(a, b, c); if ((t & 32767) === 32767) yield; }
-    if (ind.length > s0) ng.push({ start: s0, count: ind.length - s0, materialIndex: g.materialIndex });
-  }
-  out.setIndex(new THREE.BufferAttribute(R > 65535 ? new Uint32Array(ind) : new Uint16Array(ind), 1));
-  if (geo.groups && geo.groups.length) ng.forEach(g => out.addGroup(g.start, g.count, g.materialIndex));
-  out.boundingBox = geo.boundingBox.clone(); out.boundingSphere = geo.boundingSphere.clone();
-  return out;
 }
 const _pfv = new THREE.Vector3(), _pfs = new THREE.Sphere();
 function perfSwapIn() {
@@ -5579,6 +5684,7 @@ $('pfOpt').onchange = e => { PERF.opt = e.target.checked; perfSave(); perfRebuil
 $('pfKeep').oninput = e => { $('pfKeepV').textContent = e.target.value + '%'; };
 $('pfKeep').onchange = e => { PERF.keep = +e.target.value / 100; perfSave(); perfRebuild(); };
 $('pfReopt').onclick = () => perfReopt();
+$('pfFree').onclick = () => perfReplace();
 document.querySelectorAll('#pfDetail button').forEach(b => { b.onclick = () => { if (!b.disabled) perfSetView(b.dataset.v); }; });
 $('pfAdapt').onchange = e => { PERF.adapt = e.target.checked; perfSave(); if (!PERF.adapt) { PERF.scale = 1; perfApplyRatio(); } };
 typeof setInterval === 'function' && setInterval(() => { if (!$('tab-work').classList.contains('on') && !$('tab-work').offsetParent) return; perfUI(); }, 1000);

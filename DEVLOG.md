@@ -4,6 +4,14 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v10.0 — Text becomes a sequence, saved Animations, exact model merged
+- Tell Libi what you need: the Animation box now drives the plan. Libi reads the text for the kind of model (helicopter, vehicle, animal, plant) and, for helicopters, proposes a step sequence (e.g. “take off, hover, then land” → Rotors spool up → Lift off → Hover → Descend and land). Each step shows a duration you can edit or remove before pressing Generate; a chip says what Libi read. Unrecognised text falls back to the Movement list. Vocabulary is per kind (LS_SEQ_VOCAB) so cars and animals can be added the same way.
+- Steps are general: spool up / spool down / rotors turning (rotor track) and lift off / hover / fly forward and climb / descend and land (body track). The two tracks overlap like Maya tracks. The timeline panel can add and remove steps.
+- The separate “What exact model is this?” pop-up is gone. “Exact model” is now an optional field in the same form (empty = skip); the Wikipedia text and the text also feed the category detection.
+- “Save as new model” and its rebuilt-copy export are removed. New “Save animation” stores the animation (steps, timings, per-part settings, rise/fly sliders) under a name in Sim → Animations (below Libi AI): Play, Rename, Delete. Saved in this browser (localStorage), matched to parts by role (main/tail rotor) or name, so it plays on any model of the same kind. Previously saved “(animated)” library items still restore their old animation.
+- Tested on the real Apache: phrases → steps; exact model fetched Wikipedia text; Generate → 4-step timeline; Save animation → list entry → Play re-created the same sequence on the model.
+- Perf: nothing runs per frame beyond the existing sequence evaluation (two small loops over the steps).
+
 ## v9.9 — Take-off sequence and always-visible Details
 - Details (every piece) now stays under the player while an animation runs: Speed, Strength, Timing and the new Tilt sliders apply live; Action and Axis are locked until you press Edit.
 - New heli movement "Take-off (spool up, lift off, fly away)" (also picked automatically when the Animation box says take off / lift off / launch / fly away). Libi lays out a small Maya-style timeline of clips: Rotors spool up (0–6 s, rotor speed eases from 0 to full, angle integrated so it never jumps), Lift off (5–10 s), Hover (10–13 s), Fly forward and climb (13–21 s, nose pitches down 9°), then loops back to the ground.

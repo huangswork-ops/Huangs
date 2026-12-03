@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-5U7D/LCrCpU9E0gFPlP1JbyleM60Nz+W+3NoJBllL5k=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-oIM3RECi/Xzx/oO9J79k30G/hy9wK/u9L5goJIPjfMs=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="9.9">
+<meta name="release" content="10.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -6658,8 +6658,9 @@ const LS_SEQ_KIND_NAME = { heli: 'Helicopter', vehicle: 'Vehicle', animal: 'Anim
 function lsParseSeq(text, kind) {
   const voc = LS_SEQ_VOCAB[kind], t = ' ' + String(text || '').toLowerCase() + ' '; if (!voc || !t.trim()) return null;
   const hits = []; voc.forEach(([re, st]) => { const m = re.exec(t); if (m) hits.push({ at: m.index, st }); }); if (!hits.length) return null;
+  if (hits.length > 1) hits.forEach(h => { if (h.st.length === 4) h.st = ['spoolup', 'rise']; });   /* “take off” alone is the whole take-off; with other steps named it is just spool-up and lift-off */
   hits.sort((a, b) => a.at - b.at); let st = []; hits.forEach(h => h.st.forEach(x => { if (!st.includes(x)) st.push(x); }));
-  if (st.some(x => x === 'rise' || x === 'fly') && !st.includes('spoolup') && !/already|mid.?air|in flight|rotors? (are )?(spinning|turning)/.test(t)) st.unshift('spoolup');
+  if (st.some(x => x === 'rise' || x === 'fly') && !st.includes('spoolup') && !/already|mid.?air|in flight|rotors? (are )?(spinning|turning)/.test(t)) { st.unshift('spoolup'); if (st.includes('fly') && !st.includes('rise') && !st.includes('hover')) st.splice(st.indexOf('fly'), 0, 'rise'); }
   if (st.includes('spoolup')) st = ['spoolup'].concat(st.filter(x => x !== 'spoolup')); if (st.includes('spooldown')) st = st.filter(x => x !== 'spooldown').concat('spooldown');
   return st.map(type => ({ type, dur: LS_STEP[type].dur }));
 }

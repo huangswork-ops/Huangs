@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-MEg+MXEhhpfTBVIMEtCRmqsUjW5a82xvUuDaJsmwcRA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-4qMYLDeG9Ln/UKE/dqRZX/4vmBb2XeMdPldxZi6PvjM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -4319,7 +4319,7 @@ function setAO(on) {
 }
 function tuneAO() {
   const sz = Math.max(home.size, 1e-6), range = Math.max(camera.far - camera.near, 1e-6);
-  if (IS_GPU) { ao.pass.radius.value = sz * 0.12; return; }
+  if (IS_GPU) { const k = ao.k || (ao.k = { r: 0.35, i: 2.5, b: 0.003 }); ao.pass.radius.value = sz * k.r; ao.pass.intensity.value = k.i; ao.pass.bias.value = sz * k.b; return; }   // scaled like the WebGL SSAO kernel
   ao.pass.kernelRadius = sz * 0.35; ao.pass.minDistance = sz * 0.0002 / range; ao.pass.maxDistance = sz * 0.5 / range;
 }
 
@@ -6114,7 +6114,7 @@ $('pfHudProbe').onclick = async () => {
   const say = () => { note.textContent = 'Now using ' + (IS_GPU ? 'WebGPU' : 'WebGL' + (GPU.why && GPU.want !== 'webgl' ? ' (' + GPU.why + ')' : '')) + '.' + ((sel.value === 'webgl') !== (GPU.want === 'webgl') ? ' Reload the page to switch.' : ''); };
   sel.onchange = () => { try { localStorage.setItem('render.api', sel.value); } catch {} say(); toast('Graphics engine changes after a reload.', 'ok', 4000); }; say(); }
 // expose for quick debugging
-window.__viewer = { gpu: () => ({ IS_GPU, why: GPU.why }), setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { gpu: () => ({ IS_GPU, why: GPU.why }), ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

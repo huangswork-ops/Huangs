@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-TbIc7XLAPwfNeyPUgh0ddRf27BEps+cbkGRt0Ipbxts=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-IH01l/UoGQuGlUtSnC9i8rjh4MaXESNrVSFES4kXFxs=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.6">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5921,7 +5921,7 @@ function aiPickMount(box) {
   d.querySelector('#aiPickNo').onclick = () => { if (!scn.sel) toast('Click a mesh in the 3D view or the outliner first.', 'info', 3000); else aiExclude(scn.sel); };
   d.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => aiInclude(aiNodeKey(AI.excluded[+b.dataset.inc])));
 }
-setInterval(() => { const e = $('aiSelName'); if (e) { const n = scn.sel; const t = n ? 'Selected: ' + (n.name || '(unnamed)') : '(nothing selected)'; if (e.textContent !== t) e.textContent = t; } }, 400);
+typeof setInterval === 'function' && setInterval(() => { const e = $('aiSelName'); if (e) { const n = scn.sel; const t = n ? 'Selected: ' + (n.name || '(unnamed)') : '(nothing selected)'; if (e.textContent !== t) e.textContent = t; } }, 400);
 
 /* ---- window to ask the person a question ---- */
 function aiModal(o) {

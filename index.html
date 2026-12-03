@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-MvsUgFAOCCyfnkSroaQQ5TiIIksc9Ifelcl0aZwcBos='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-6MWbVaJY9EHefKU1Epz0nMSWrpMaW9ipj110ytmW7fQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -24,6 +24,13 @@
   "three/addons/": "./vendor/three/examples/jsm/"
 } }
 </script>
+<!-- start every three.js download at once instead of one after another (the browser only finds three.core.js after parsing three.module.js,
+     and the WebGPU build only after the app code starts) -->
+<link rel="modulepreload" href="./vendor/three/build/three.module.js">
+<link rel="modulepreload" href="./vendor/three/build/three.core.js">
+<link rel="modulepreload" href="./vendor/three/examples/jsm/controls/OrbitControls.js">
+<link rel="modulepreload" href="./vendor/three/examples/jsm/environments/RoomEnvironment.js">
+<script>try { if (navigator.gpu && localStorage.getItem('render.api') !== 'webgl' && !/[?&]engine=webgl/.test(location.search)) for (const f of ['three.webgpu.js', 'three.tsl.js']) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = './vendor/three/build/' + f; document.head.appendChild(l); } } catch (e) {}</script>
 <style>
   :root{
     --bg:#0f1115; --panel:rgba(22,25,31,.92); --line:rgba(255,255,255,.09);
@@ -1339,7 +1346,9 @@ async function makeRenderer() {
   }
   return new THREE.WebGLRenderer(opts);
 }
+performance.mark('libi-pre-renderer');
 const renderer = await makeRenderer(), IS_GPU = !!GPU.mod;
+performance.mark('libi-renderer');
 console.info('[renderer]', IS_GPU ? 'WebGPU' : 'WebGL' + (GPU.why ? ' — ' + GPU.why : ''));
 /* capability helpers that work on both engines */
 function gpuCaps() {
@@ -1360,6 +1369,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#0f1115');
 const pmrem = new (IS_GPU ? GPU.mod.PMREMGenerator : THREE.PMREMGenerator)(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+performance.mark('libi-env');
 
 const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
 camera.position.set(3, 2.5, 4);
@@ -4635,7 +4645,7 @@ $('diagBtn').onclick = () => {
     'three r' + THREE.REVISION, navigator.userAgent,
     'IndexedDB: ' + (idb ? 'open' : 'NOT available') + ', persistent writes: ' + persistent + (persistent ? '' : ' — ' + storageWarn),
     'Graphics engine: ' + (IS_GPU ? 'WebGPU' : 'WebGL 2' + (GPU.why ? ' (' + GPU.why + ')' : '')) + ', max texture: ' + cp.maxTex + ', max render size: ' + cp.maxView,
-    (() => { try { const st = performance.getEntriesByName('libi-module-start')[0], rd = performance.getEntriesByName('libi-ready')[0]; return 'Startup: page ' + Math.round(st.startTime) + ' ms → app ready ' + Math.round(rd.startTime) + ' ms (app code ' + Math.round(rd.startTime - st.startTime) + ' ms)'; } catch { return 'Startup: not measured'; } })(),
+    (() => { try { const st = performance.getEntriesByName('libi-module-start')[0], rd = performance.getEntriesByName('libi-ready')[0]; const m = n => { const e = performance.getEntriesByName(n)[0]; return e ? Math.round(e.startTime) : '?'; }; return 'Startup: page ' + Math.round(st.startTime) + ' ms → app ready ' + Math.round(rd.startTime) + ' ms (renderer ready ' + m('libi-renderer') + ', environment ' + m('libi-env') + ')'; } catch { return 'Startup: not measured'; } })(),
     'downloads capability: ' + (downloads ? 'available' : 'not available (PNG will open in a preview instead)'),
     'assets: ' + lib.assets.length + ', collections: ' + lib.cols.length,
     '--- errors (' + errLog.length + ') ---', ...errLog,

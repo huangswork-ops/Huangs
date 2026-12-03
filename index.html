@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-2s7wVTFjWs2XcerlBRhYWpRCviFQ4l6E0QfrHWlDNvA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-Vj7459+UrYx3tsUY4n9/d6AwMKGnZ9gHV+lyB1x8Mlw=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5461,9 +5461,11 @@ async function optBuild(src, mats, keep, prog) {
       if (leafy) {
         const sc = M.getScale(P, 3) || 1; let sub = idx.slice(t0 * 3, (t0 + T) * 3);
         if (!A) { A = new Float32Array(n * 5); for (let i = 0; i < n; i++) { if (nm) { A[i * 5] = nm.getX(i); A[i * 5 + 1] = nm.getY(i); A[i * 5 + 2] = nm.getZ(i); } if (uv) { A[i * 5 + 3] = uv.getX(i); A[i * 5 + 4] = uv.getY(i); } } }
-        if (mean > 3) {   // leaves modelled with many triangles: first drop interior triangles per leaf, keeping each outline
+        if (mean > 3) {   // leaves modelled with many triangles: simplify every leaf (within ~15% of its own size) before dropping any
           if (prog) prog((gi + 0.3) / groups.length, 'Simplifying leaves…'); await pfTick();
-          try { const out = M.simplifyWithAttributes(sub, P, 3, A, 5, [0.5, 0.5, 0.5, 1, 1], null, Math.max(12, Math.floor(T * keep)) * 3, 0.006 * sc, ['Sparse', 'ErrorAbsolute', 'LockBorder']); if (out[0] && out[0].length >= 12 && out[0].length < sub.length) sub = out[0]; } catch (e) { logErr('leaf simplify', e); }
+          let areaAll = 0; for (let t = t0; t < t0 + T; t++) { const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3; const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; areaAll += 0.5 * Math.sqrt(x * x + y * y + z * z); }
+          const leafSize = Math.sqrt(areaAll / Math.max(1, comps));
+          try { const out = M.simplifyWithAttributes(sub, P, 3, A, 5, [0.5, 0.5, 0.5, 1, 1], null, Math.max(12, Math.floor(T * keep)) * 3, 0.15 * leafSize, ['Sparse', 'ErrorAbsolute']); if (out[0] && out[0].length >= 12 && out[0].length < sub.length) sub = out[0]; } catch (e) { logErr('leaf simplify', e); }
         }
         const Tl = sub.length / 3, frac = Math.min(1, (T * keep) / Math.max(1, Tl)), kept = []; let aTot = 0, aKept = 0;
         const triArea = t => { const a = sub[t * 3] * 3, b = sub[t * 3 + 1] * 3, c = sub[t * 3 + 2] * 3; const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; return 0.5 * Math.sqrt(x * x + y * y + z * z); };

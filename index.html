@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-QN0Ed+h7ldxo4X3GliPJxxObiWKPAECSVL3aT1fvGk8=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-bZcCtJrB65Jufk3pQGI6vIaQwvkglkpnEhJshGLCShk=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -941,6 +941,18 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
 .dgprops .row label{flex:0 0 auto;font-size:13px;color:var(--muted)}.dgprops select,.dgprops input[type=number]{background:#11141a;color:var(--text);border:1px solid #343b49;border-radius:7px;padding:5px 8px;font:inherit;min-width:0}
 .dgprops .two{display:flex;gap:6px}.dgprops .two input{width:68px!important}.dgprops input[type=color]{width:46px;height:30px;padding:0;border:1px solid #343b49;border-radius:7px;background:none}
   .aip-m{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 4px;font-size:12px}.aipm{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 4px 3px 8px;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.aipm button{border:0;background:none;color:#9aa6b8;cursor:pointer;padding:0 4px}
+
+  #pfHud{position:fixed;left:12px;bottom:50px;z-index:6;width:236px;max-width:calc(100vw - 24px);border-radius:12px;background:rgba(14,17,22,.88);border:1px solid var(--line);color:var(--text);font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #pfHud[hidden],body.in-lib #pfHud{display:none}
+  #pfHud .ph{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;user-select:none;touch-action:manipulation}
+  #pfHud .ph b{font-weight:600}#pfHud .ph .fp{margin-left:auto;font-weight:700}#pfHud .ph i{font-style:normal;opacity:.6}
+  #pfHud .pb{display:none;padding:2px 10px 9px;border-top:1px solid var(--line)}#pfHud.open .pb{display:block}
+  #pfHud canvas{width:100%;height:38px;display:block;margin:6px 0 4px;background:rgba(255,255,255,.04);border-radius:6px}
+  #pfHud .pr{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}#pfHud .pr span:first-child{opacity:.6}
+  #pfHud .pg{margin-top:5px;padding-top:4px;border-top:1px dashed var(--line)}
+  #pfHud .pbt{display:flex;gap:6px;margin-top:8px}#pfHud .pbt button{flex:1;padding:5px 6px;font:inherit;border-radius:8px;background:rgba(255,255,255,.07);color:inherit;border:1px solid var(--line);cursor:pointer}
+  #pfHud .ps{margin-top:6px;opacity:.85;white-space:pre-line}
+  #pfHud.good .fp{color:#6ee7a0}#pfHud.mid .fp{color:#fbbf24}#pfHud.bad .fp{color:#f87171}
   #optBar{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;min-width:200px;padding:8px 14px;border-radius:12px;background:rgba(18,24,34,.92);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;box-shadow:0 6px 24px rgba(0,0,0,.4)}#optBar[hidden]{display:none}#optBar i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#optBar b{display:block;height:100%;width:0;background:#4b9bff;transition:width .2s}
   #optShot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0f1115;z-index:6;display:none}#optShot.on{display:block}#optShotCap{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:7;padding:6px 12px;border-radius:10px;background:rgba(18,24,34,.9);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;display:none;pointer-events:none}#optShotCap.on{display:block}
 </style>
@@ -1018,6 +1030,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   </button>
 </div>
 
+<div id="pfHud" aria-label="Performance"><div class="ph" id="pfHudHead"><b>Perf</b><i id="pfHudSub">–</i><span class="fp" id="pfHudFps">– fps</span></div><div class="pb"><canvas id="pfHudGraph" width="440" height="76"></canvas><div id="pfHudRows"></div><div class="pbt"><button id="pfHudCopy">Copy numbers</button><button id="pfHudProbe">Test shadow cost</button></div><div class="ps" id="pfHudMsg"></div></div></div>
 <button class="gear" id="gearBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <div class="camdock" id="camDock" hidden>
   <div class="views">
@@ -1186,6 +1199,8 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
     <div class="row lgrow"><label for="pfKeep">Keep</label><input type="range" id="pfKeep" min="10" max="30" step="1" value="15"><span class="lgv" id="pfKeepV">15%</span></div>
     <div class="row"><button class="btn" id="pfReopt">Re-optimize</button></div>
     <div class="row"><label for="pfAdapt">Adaptive resolution while moving</label><span class="sw2"><input type="checkbox" id="pfAdapt" checked><i></i></span></div>
+    <div class="row"><label for="pfHudOn">Show performance panel (bottom left)</label><span class="sw2"><input type="checkbox" id="pfHudOn" checked><i></i></span></div>
+    <div class="row"><label for="pfShEvery">Redraw shadows every frame (slower)</label><span class="sw2"><input type="checkbox" id="pfShEvery"><i></i></span></div>
     <p class="hint" id="pfInfo" style="white-space:pre-line"></p>
     <p class="hint">Up close the original model is always used. Picking, measuring, export and editing never touch the simplified copies.</p>
   </details>
@@ -1275,7 +1290,8 @@ function perfDetect() {
   else if (!mobile && mem >= 8 && cores >= 8) tier = 'high';
   return { tier, gpu, mem, cores, mobile };
 }
-const PERF = Object.assign(perfDetect(), { mode: 'auto', lod: true, adapt: true, opt: true, keep: 0.15, view: 'opt', scale: 1, fps: 0, drawn: 0, total: 0, simplified: 0 });
+const HUDP = { open: false, on: true, hist: new Float32Array(90), hn: 0, snap: '', probing: false };
+const PERF = Object.assign(perfDetect(), { mode: 'auto', lod: true, adapt: true, opt: true, keep: 0.15, view: 'opt', scale: 1, fps: 0, drawn: 0, total: 0, simplified: 0, cpuMs: 0 });
 try { const sv = JSON.parse(localStorage.getItem('perf.set') || '{}') || {}; if (['auto', 'light', 'balanced', 'quality'].includes(sv.mode)) PERF.mode = sv.mode; if (sv.lod === false) PERF.lod = false; if (sv.adapt === false) PERF.adapt = false; if (sv.opt === false) PERF.opt = false; if (sv.keep >= 0.1 && sv.keep <= 0.3) PERF.keep = sv.keep; } catch {}
 const perfSave = () => { try { localStorage.setItem('perf.set', JSON.stringify({ mode: PERF.mode, lod: PERF.lod, adapt: PERF.adapt, opt: PERF.opt, keep: PERF.keep })); } catch {} };
 const perfParams = () => PF_MODES[PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode];
@@ -1311,7 +1327,7 @@ renderer.domElement.addEventListener('mousedown', e => { if (e.button === 1) e.p
 const holder = new THREE.Group(); scene.add(holder);
 let grid = null, axes = null;
 const clock = new THREE.Clock();
-let needsRender = true;
+let needsRender = true, shDirty = true;
 let home = { pos: new THREE.Vector3(3,2.5,4), target: new THREE.Vector3(), dist: 6, size: 2 };
 let mixer = null, clips = [], action = null, playing = true;
 let currentModel = null, hasPoints = false;
@@ -1325,7 +1341,7 @@ function resize() {
   renderer.setSize(w, h, false); if (ao.composer) ao.composer.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   if (typeof updateLineRes === 'function') updateLineRes();
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 new ResizeObserver(resize).observe(stage);
 window.addEventListener('resize', resize);
@@ -1396,7 +1412,7 @@ function frame(obj) {
   controls.minDistance = dist * 0.02; controls.maxDistance = dist * 30;
   camera.position.copy(home.pos); controls.target.copy(target); controls.update();
   rebuildHelpers(radius * 2);
-  needsRender = true;
+  needsRender = shDirty = true;
   return size;
 }
 
@@ -1685,7 +1701,7 @@ function offscreen(W, H, draw) {
     return c;
   } finally {
     renderer.toneMappingExposure = expo; aoSuspend = aoS;
-    renderer.setPixelRatio(pr); renderer.setSize(cw, ch, false); needsRender = true;
+    renderer.setPixelRatio(pr); renderer.setSize(cw, ch, false); needsRender = shDirty = true;
   }
 }
 const canvasBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
@@ -1781,6 +1797,7 @@ async function importFiles(fileList) {
 /* ---------- show a model ---------- */
 let currentAsset = null;
 function show(obj, anims, name, bytes, asset = null) {
+  shDirty = true;
   perfReset();
   if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); }
   if (mixer) { mixer.stopAllAction(); mixer = null; }
@@ -1810,7 +1827,7 @@ function show(obj, anims, name, bytes, asset = null) {
     [...$('clip').options].forEach((o, i) => o.textContent = clips[i].name || ('Clip ' + (i + 1)));
     playClip(0);
   }
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 /* statistics + unit display */
 const UNIT_M = { mm: 0.001, cm: 0.01, m: 1 };
@@ -1854,7 +1871,7 @@ function clearViewer() {
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   currentAsset = null; clips = []; $('animBox').hidden = true;
   curStats = null; $('stats').textContent = ''; $('statBar').hidden = $('camDock').hidden = true; $('tstrip').textContent = ''; renderInfo(); $('subtitle').textContent = 'No model loaded';
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 
 function playClip(i) {
@@ -1877,7 +1894,7 @@ function applyShading() {
   const v = $('shading').value;
   scene.overrideMaterial = (wireOn() && !hasPoints) ? wireMat : v === 'clay' ? clay : v === 'normal' ? normalMat : v === 'matcap' ? matcapMat : null;
   if (typeof rig !== 'undefined') { updateCatcher(); renderLighting(); }
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 function applyWire() {            // wireframe renders every model in one selectable colour (topology inspection)
   if (typeof topoOptsVisibility === 'function') topoOptsVisibility();
@@ -1885,18 +1902,18 @@ function applyWire() {            // wireframe renders every model in one select
 }
 $('shading').onchange = applyShading;
 $('wire').onchange = applyWire;
-$('grid').onchange = () => { if (grid) grid.visible = $('grid').checked; needsRender = true; };
-$('axes').onchange = () => { if (axes) axes.visible = $('axes').checked; needsRender = true; };
-$('rotate').onchange = () => { controls.autoRotate = $('rotate').checked; needsRender = true; };
-$('rotSpeed').oninput = e => { controls.autoRotateSpeed = +e.target.value; needsRender = true; };
-$('expo').oninput = e => { renderer.toneMappingExposure = +e.target.value; needsRender = true; };
+$('grid').onchange = () => { if (grid) grid.visible = $('grid').checked; needsRender = shDirty = true; };
+$('axes').onchange = () => { if (axes) axes.visible = $('axes').checked; needsRender = shDirty = true; };
+$('rotate').onchange = () => { controls.autoRotate = $('rotate').checked; needsRender = shDirty = true; };
+$('rotSpeed').oninput = e => { controls.autoRotateSpeed = +e.target.value; needsRender = shDirty = true; };
+$('expo').oninput = e => { renderer.toneMappingExposure = +e.target.value; needsRender = shDirty = true; };
 function setBg(c) {
   scene.background.set(c);
   if (grid) { const [c1, c2] = gridColors(); grid.material.dispose(); const g2 = new THREE.GridHelper(1, 20, c1, c2);
     scene.remove(grid); grid.geometry.dispose(); grid = g2;
     const sz = home.size; const span = Math.pow(10, Math.ceil(Math.log10(sz * 2.2))); const extent = span >= sz * 4 ? span / 2 : span;
     grid.scale.setScalar(extent); grid.material.transparent = true; grid.material.opacity = 0.6; grid.visible = $('grid').checked; scene.add(grid); }
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 
 $('clip').onchange = e => playClip(+e.target.value);
@@ -1911,9 +1928,15 @@ const hasOv = () => ov.hl.length + ov.edges.length + ov.verts.length + ov.meas.l
 const resetOverlays = () => { ov.hl.length = 0; ov.edges.length = 0; ov.verts.length = 0; };
 function clearOv(list) {
   list.splice(0).forEach(o => { if (o.parent) o.parent.remove(o); if (o.userData.own && o.geometry) o.geometry.dispose(); });
-  needsRender = true;
+  needsRender = shDirty = true;
 }
-function drawScene() { perfSwapIn(); try { drawScene0(); } finally { perfSwapOut(); } }
+renderer.shadowMap.autoUpdate = false; renderer.info.autoReset = false;
+const SHD = { n: 0, last: 0, rate: 0, t: 0, every: false };   // shadow maps are redrawn only when something changed (not when only the camera moved)
+function drawScene() {
+  renderer.info.reset();
+  if (shDirty || SHD.every) { renderer.shadowMap.needsUpdate = true; SHD.n++; } shDirty = false;
+  perfSwapIn(); try { drawScene0(); } finally { perfSwapOut(); }
+}
 function drawScene0() {
   camera.layers.set(0);
   if (ao.on && ao.composer && !aoSuspend) { const om0 = scene.overrideMaterial; tuneAO(); try { ao.composer.render(); } finally { scene.overrideMaterial = om0; } }   // SSAOPass clears the override material
@@ -1999,7 +2022,7 @@ function rebuildHighlight() {
   const selM = inspect.multi;
   if (selM.size) { const ms = new Set(); inspect.mats.forEach(x => { if (selM.has(x.mat)) x.meshes.forEach(c => ms.add(c)); }); ms.forEach(c => hlOverlay(c, selM)); }
   else if (scn && scn.sel) nodeMeshes(scn.sel).forEach(c => hlOverlay(c, null));
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 
 function matDetails(m) {
@@ -2512,7 +2535,7 @@ function renderScene() {
       h('span', { class: 'tname', text: nodeName(o), title: nodeName(o) + (o.isMesh ? ' (mesh)' : '') }),
       h('span', { class: 'tcnt', text: info.tris ? fmtN(faceN(info.tris)) : '' }),
       h('button', { class: 'tbtn' + (scn.iso && scn.iso.node === o ? ' on' : ''), title: 'Isolate — show only this', onclick: e => { e.stopPropagation(); toggleIsolate(o); } }),
-      h('button', { class: 'tbtn' + (o.visible ? '' : ' on'), title: o.visible ? 'Hide' : 'Show', onclick: e => { e.stopPropagation(); o.visible = !o.visible; needsRender = true; renderScene(); } }));
+      h('button', { class: 'tbtn' + (o.visible ? '' : ' on'), title: o.visible ? 'Hide' : 'Show', onclick: e => { e.stopPropagation(); o.visible = !o.visible; needsRender = shDirty = true; renderScene(); } }));
     row.children[row.children.length - 2].innerHTML = ICON_ISO;
     row.children[row.children.length - 1].innerHTML = o.visible ? ICON_EYE : ICON_EYE_OFF;
     host.append(row);
@@ -2558,16 +2581,16 @@ function focusNode(o) {
   const dir = camera.position.clone().sub(controls.target); if (dir.lengthSq() < 1e-12) dir.set(1, 0.7, 1);
   flyTo(c.clone().add(dir.normalize().multiplyScalar(dist)), c);
 }
-function exitIsolate() { if (!scn.iso) return; scn.iso.prev.forEach((v, d) => { d.visible = v; }); scn.iso = null; needsRender = true; }
+function exitIsolate() { if (!scn.iso) return; scn.iso.prev.forEach((v, d) => { d.visible = v; }); scn.iso = null; needsRender = shDirty = true; }
 function toggleIsolate(o) {
   if (scn.iso && scn.iso.node === o) { exitIsolate(); renderScene(); return; }
   exitIsolate();
   const keep = new Set(); for (let p = o; p; p = p.parent) keep.add(p); o.traverse(d => keep.add(d));
   const prev = new Map();
   currentModel.traverse(d => { if (isOv(d)) return; prev.set(d, d.visible); d.visible = keep.has(d); });
-  scn.iso = { node: o, prev }; needsRender = true; renderScene();
+  scn.iso = { node: o, prev }; needsRender = shDirty = true; renderScene();
 }
-function showAllNodes() { exitIsolate(); if (currentModel) currentModel.traverse(c => { c.visible = true; }); needsRender = true; renderScene(); }
+function showAllNodes() { exitIsolate(); if (currentModel) currentModel.traverse(c => { c.visible = true; }); needsRender = shDirty = true; renderScene(); }
 /** Run fn with every node visible (thumbnails always show the whole asset), then restore. */
 function withAllVisible(fn) {
   const hid = []; if (currentModel) currentModel.traverse(c => { if (!c.visible && !isOv(c)) { hid.push(c); c.visible = true; } });
@@ -2670,7 +2693,7 @@ function syncOvStyle() {
   edgeMatThin.color.set(edgCP.get()); edgeMatThin.depthTest = true; edgeMatSoft.depthTest = true;
   if (edgeMatThick) { edgeMatThick.color.set(edgCP.get()); edgeMatThick.depthTest = true; updateLineRes(); }
   $('vtxSizeV').textContent = vtxMat.size; $('edgThickV').textContent = $('edgThick').value; $('edgAngleV').textContent = +$('edgAngle').value === 0 ? 'All' : $('edgAngle').value + '°';
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 /* push the shaded surface back a hair so overlays do not z-fight with it */
 function setSurfaceOffset() {
@@ -2685,7 +2708,7 @@ function setSurfaceOffset() {
       m.polygonOffset = on ? true : o.on; m.polygonOffsetFactor = on ? 1.5 : o.f; m.polygonOffsetUnits = on ? 1.5 : o.u;
     });
   });
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 function applySurface() {
   if (!currentModel) return;
@@ -2698,7 +2721,7 @@ function applySurface() {
       m.visible = on ? m.userData._vis : false;
     });
   });
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 function applyVerts() {
   clearOv(ov.verts);
@@ -2829,7 +2852,7 @@ async function exportPNG() {
       }
     } else openImage(URL.createObjectURL(blob), name + ' — long-press or right-click the image to save it');
   } catch (err) { console.error(err); toast('Screenshot failed: ' + (err && err.message ? err.message : err) + ' Try a lower resolution.'); }
-  finally { $('shotBtn').disabled = false; needsRender = true; }
+  finally { $('shotBtn').disabled = false; needsRender = shDirty = true; }
 }
 $('shotBtn').onclick = exportPNG;
 
@@ -2933,7 +2956,7 @@ function refreshAfterImport() {
   curMat = inspect.mats.map(x => x.mat);
   applySurface(); setSurfaceOffset(); applyShading(); reapplyPreset();
   if (curStats) { curStats.st = computeStats(currentModel); renderStats(); }
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 async function restoreExtras(a) {
   extrasItems = [];
@@ -3006,7 +3029,7 @@ async function regenThumbs(quiet) {
   unapplyPreset();                                   // thumbnails show the real materials, not the current render preset
   try { canv = withAllVisible(() => makeThumbs(model)); }
   catch (err) { logErr('regenThumbs', err); return; }
-  finally { mats.forEach(m => { m.visible = vis.get(m); }); if (parent) parent.add(model); reapplyPreset(); needsRender = true; }
+  finally { mats.forEach(m => { m.visible = vis.get(m); }); if (parent) parent.add(model); reapplyPreset(); needsRender = shDirty = true; }
   const rec = { id: a.id };
   for (const k of VIEW_KEYS) { const b = await canvasBlob(canv[k], 'image/webp', 0.85); if (b) rec[k] = { type: b.type, data: await b.arrayBuffer() }; }
   try { await db.put('thumbs', rec); } catch (err) { logErr('regenThumbs save', err); }
@@ -3133,7 +3156,7 @@ let currentView = 'lib';
 function showView(v) {
   currentView = v;
   document.body.classList.toggle('in-lib', v === 'lib');
-  if (v === 'viewer') { resize(); needsRender = true; if (location.hash !== '#viewer') location.hash = 'viewer'; }
+  if (v === 'viewer') { resize(); needsRender = shDirty = true; if (location.hash !== '#viewer') location.hash = 'viewer'; }
   else if (location.hash === '#viewer') location.hash = 'library';
 }
 window.addEventListener('hashchange', () => {
@@ -4076,7 +4099,7 @@ function unapplyPreset() {
 }
 /** Textured = matte (no metal / shine) so the base-colour texture reads clearly. Unlit = colour output as emissive, lighting contributes nothing. */
 function applyPresetMats(kind) {
-  unapplyPreset(); if (kind !== 'textured' && kind !== 'unlit') { needsRender = true; return; }
+  unapplyPreset(); if (kind !== 'textured' && kind !== 'unlit') { needsRender = shDirty = true; return; }
   eachMat(m => {
     if (!m.isMeshStandardMaterial) return;
     const s = { roughness: m.roughness, metalness: m.metalness, envMapIntensity: m.envMapIntensity };
@@ -4086,7 +4109,7 @@ function applyPresetMats(kind) {
     }
     m.metalness = 0; m.roughness = 1; presetSaved.set(m, s); m.needsUpdate = true;
   });
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 const reapplyPreset = () => applyPresetMats((PRESETS[curPreset] || {}).mat || null);
 function setPreset(name) {
@@ -4114,8 +4137,8 @@ function ensureAO() {
   })();
 }
 function setAO(on) {
-  ao.on = on; needsRender = true; if (!on) return;
-  ensureAO().then(ok => { if (!ok) { ao.on = false; toast('Ambient occlusion could not load — showing Clay instead.', 'err'); } needsRender = true; });
+  ao.on = on; needsRender = shDirty = true; if (!on) return;
+  ensureAO().then(ok => { if (!ok) { ao.on = false; toast('Ambient occlusion could not load — showing Clay instead.', 'err'); } needsRender = shDirty = true; });
 }
 function tuneAO() {
   const sz = Math.max(home.size, 1e-6), range = Math.max(camera.far - camera.near, 1e-6);
@@ -4523,13 +4546,13 @@ function applyViewShift() {
   const sh = 0;   // the canvas itself now ends where the panels begin (see #stage rules), so no view offset is needed
   const w = renderer.domElement.clientWidth || window.innerWidth, hh = renderer.domElement.clientHeight || window.innerHeight;
   if (sh > 0 && hh > 0) camera.setViewOffset(w, hh, 0, Math.round(Math.min(sh, hh * 0.7) / 2), w, hh); else camera.clearViewOffset();
-  camera.updateProjectionMatrix(); needsRender = true;
+  camera.updateProjectionMatrix(); needsRender = shDirty = true;
 }
 if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(() => { const lgp = $('lgPanel'); root.style.setProperty('--lh', ((lgp && !lgp.classList.contains('hidden')) ? lgp : lpanel).offsetHeight + 'px'); updateBh(); applyViewShift(); })); ro.observe(lpanel); ro.observe(panel); if ($('lgPanel')) ro.observe($('lgPanel')); }
 function setLay() {
   const m = layMode(), old = root.dataset.lay; if (m === old) return; root.dataset.lay = m;
   if (!userW) { const d = PWD(); PW.r = d[0]; PW.l = d[1]; }
-  syncPanels(); applyViewShift(); if (typeof syncLgPanel === 'function') syncLgPanel(); if (typeof railSync === 'function') railSync(); needsRender = true;
+  syncPanels(); applyViewShift(); if (typeof syncLgPanel === 'function') syncLgPanel(); if (typeof railSync === 'function') railSync(); needsRender = shDirty = true;
 }
 window.addEventListener('resize', () => { setLay(); setTimeout(() => { updateBh(); applyViewShift(); }, 50); });
 window.addEventListener('orientationchange', () => setTimeout(setLay, 120));
@@ -4668,7 +4691,7 @@ function renderHealth() {
 /* HTML labels (measure results, pin markers, reference caption) follow 3D points */
 const labelsEl = h('div', { class: 'labels' }); stage.appendChild(labelsEl);
 const _lv = new THREE.Vector3(), _pv = new THREE.Vector3(), _nv = new THREE.Vector3(), _dv = new THREE.Vector3();
-function addLabel(cls, text, get, hide) { const el = h('div', { class: cls, text }); labelsEl.append(el); const L = { el, get, hide }; lbls.push(L); needsRender = true; return L; }
+function addLabel(cls, text, get, hide) { const el = h('div', { class: cls, text }); labelsEl.append(el); const L = { el, get, hide }; lbls.push(L); needsRender = shDirty = true; return L; }
 function dropLabel(L) { const i = lbls.indexOf(L); if (i >= 0) lbls.splice(i, 1); L.el.remove(); }
 function updateLabels() {
   if (!lbls.length) return;
@@ -4710,7 +4733,7 @@ function buildRef(kind) {
 function clearRef() {
   if (refLbl) { dropLabel(refLbl); refLbl = null; }
   if (refObj) { refObj.traverse(o => { if (o.geometry) o.geometry.dispose(); }); scene.remove(refObj); const i = ov.meas.indexOf(refObj); if (i >= 0) ov.meas.splice(i, 1); refObj = null; }
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 function setRef(kind) {
   clearRef(); if (!kind || !currentModel || !curStats || !REF_LABEL[kind]) return;
@@ -4723,7 +4746,7 @@ function setRef(kind) {
 $('refSel').onchange = e => setRef(e.target.value);
 
 /* measure tool */
-function removePend() { if (pendMk) { scene.remove(pendMk); pendMk.geometry.dispose(); const i = ov.meas.indexOf(pendMk); if (i >= 0) ov.meas.splice(i, 1); pendMk = null; } pendA = null; needsRender = true; }
+function removePend() { if (pendMk) { scene.remove(pendMk); pendMk.geometry.dispose(); const i = ov.meas.indexOf(pendMk); if (i >= 0) ov.meas.splice(i, 1); pendMk = null; } pendA = null; needsRender = shDirty = true; }
 function mkMeasure(a, b) {
   const line = markOv(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), measLineMat), true);
   const pts = markOv(new THREE.Points(new THREE.BufferGeometry().setFromPoints([a, b]), measPtMat), true);
@@ -4733,7 +4756,7 @@ function mkMeasure(a, b) {
 }
 function removeMeasure(m) {
   m.objs.forEach(o => { scene.remove(o); o.geometry.dispose(); const i = ov.meas.indexOf(o); if (i >= 0) ov.meas.splice(i, 1); });
-  dropLabel(m.L); const i = meas.indexOf(m); if (i >= 0) meas.splice(i, 1); renderToolLists(); needsRender = true;
+  dropLabel(m.L); const i = meas.indexOf(m); if (i >= 0) meas.splice(i, 1); renderToolLists(); needsRender = shDirty = true;
 }
 
 /* 3D pins: notes stored on the asset in model-local coordinates */
@@ -4767,9 +4790,9 @@ function startPinDrag(e, pin, L) {
     const inv = new THREE.Matrix4().copy(currentModel.matrixWorld).invert();
     pin.p = currentModel.worldToLocal(hit.point.clone()).toArray().map(x => +x.toFixed(5));
     if (hit.face) pin.n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(inv).toArray().map(x => +x.toFixed(3));
-    needsRender = true;
+    needsRender = shDirty = true;
   };
-  const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); L.el.classList.remove('drag'); if (moved) { L.el._moved = true; pinDragUntil = performance.now() + 400; savePins(); needsRender = true; } };
+  const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); L.el.classList.remove('drag'); if (moved) { L.el._moved = true; pinDragUntil = performance.now() + 400; savePins(); needsRender = shDirty = true; } };
   window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
 }
 function togglePinLock(pin) { pin.k = !pin.k; savePins(); rebuildPins(); }
@@ -4822,7 +4845,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   const hit = pickModel(e); if (!hit) { toast('Click on the model.', 'info', 1500); return; }
   if (toolMode === 'measure') {
     const p = hit.point.clone();
-    if (!pendA) { pendA = p; pendMk = markOv(new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]), measPtMat), true); pendMk.renderOrder = 999; scene.add(pendMk); ov.meas.push(pendMk); needsRender = true; }
+    if (!pendA) { pendA = p; pendMk = markOv(new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]), measPtMat), true); pendMk.renderOrder = 999; scene.add(pendMk); ov.meas.push(pendMk); needsRender = shDirty = true; }
     else { const a = pendA; removePend(); mkMeasure(a, p); }
   } else {
     if (!currentAsset) { toast('Pins are saved with library assets — open one from the library.', 'info', 3500); return; }
@@ -4910,7 +4933,7 @@ function clearCompare(refit) {
   if (cmp) { cmp.labels.forEach(dropLabel); scene.remove(cmp.grp); disposeObject(cmp.grp); cmp = null; }
   const box = $('cmpBox'); if (box) box.textContent = '';
   if (refit && currentModel) { frame(currentModel); }
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 function fillCmpSel() {
   const sel = $('cmpSel'); sel.textContent = ''; sel.append(h('option', { value: '' }, 'None'));
@@ -4951,7 +4974,7 @@ async function loadCompare(id) {
     home = { pos, target: ctr, dist, size: r * 2 }; camera.near = dist / 200; camera.far = dist * 200; camera.updateProjectionMatrix(); controls.minDistance = dist * 0.02; controls.maxDistance = dist * 30;
     rebuildHelpers(r * 2); flyTo(pos, ctr); renderCmpTable(A, b); applyShading(); reapplyPreset();
   } catch (err) { logErr('compare', err); toast('Could not load that asset for comparison.', 'err'); $('cmpSel').value = ''; }
-  finally { loading(false); needsRender = true; }
+  finally { loading(false); needsRender = shDirty = true; }
 }
 $('cmpSel').onchange = e => loadCompare(e.target.value);
 
@@ -5067,7 +5090,7 @@ function disposeLightObj(id) {
 var rectReady = null, rectOK = false;
 function ensureRect() {
   if (rectReady) return rectReady;
-  rectReady = import('three/addons/lights/RectAreaLightUniformsLib.js').then(m => { m.RectAreaLightUniformsLib.init(); rectOK = true; needsRender = true; }).catch(err => { logErr('rect area lights', err); toast('Rect lights could not load.', 'err'); });
+  rectReady = import('three/addons/lights/RectAreaLightUniformsLib.js').then(m => { m.RectAreaLightUniformsLib.init(); rectOK = true; needsRender = shDirty = true; }).catch(err => { logErr('rect area lights', err); toast('Rect lights could not load.', 'err'); });
   return rectReady;
 }
 function applyLight(l) {
@@ -5093,18 +5116,18 @@ function applyLight(l) {
       cam.updateProjectionMatrix();
     }
   }
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 const rigShadowsOn = () => rig.on && rig.lights.some(l => l.on && l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.shadow);
 function applyRigAll() {
   const ids = new Set(rig.lights.map(l => l.id)); [...LOBJ.keys()].forEach(id => { if (!ids.has(id)) disposeLightObj(id); });
-  rig.lights.forEach(applyLight); applyRigEnv(); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); syncLgPanel(); needsRender = true;
+  rig.lights.forEach(applyLight); applyRigEnv(); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); syncLgPanel(); needsRender = shDirty = true;
 }
 function applyRigEnv() {
   headlight.visible = !rig.on; rigGroup.visible = rig.on;
   const k = rig.on ? rig.amb : 1; scene.environment = k > 0 ? ENV_TEX : null;
   eachMat(m => { if (!('envMapIntensity' in m)) return; if (!envSaved.has(m)) envSaved.set(m, m.envMapIntensity); m.envMapIntensity = rig.on ? rig.amb : envSaved.get(m); });
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 function syncShadowFlags() {
   if (!currentModel) return; const on = rigShadowsOn();
@@ -5112,7 +5135,7 @@ function syncShadowFlags() {
 }
 function updateCatcher() {
   const g = rigGeo(); catcher.scale.setScalar(g.S * 14); catcher.position.y = g.S * 0.0004;
-  catcher.visible = !!currentModel && rigShadowsOn() && rig.ground && !scene.overrideMaterial; needsRender = true;
+  catcher.visible = !!currentModel && rigShadowsOn() && rig.ground && !scene.overrideMaterial; needsRender = shDirty = true;
 }
 /* ---- viewport markers ---- */
 const mkGroup = markOv(new THREE.Group(), true); mkGroup.name = 'lightMarkers'; scene.add(mkGroup);
@@ -5120,7 +5143,7 @@ function rebuildMarkers() {
   while (mkGroup.children.length) { const c = mkGroup.children.pop(); c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
   const show = rig.on && rig.markers && !!currentModel && lightTabActive(), i = ov.meas.indexOf(mkGroup);
   if (show && i < 0) ov.meas.push(mkGroup); else if (!show && i >= 0) ov.meas.splice(i, 1);
-  mkGroup.visible = show; if (!show) { needsRender = true; return; }
+  mkGroup.visible = show; if (!show) { needsRender = shDirty = true; return; }
   const g = rigGeo(), u = g.S * 0.04, dirs = rig.dirs;
   rig.lights.forEach(l => {
     if (l.type === 'sky' || l.type === 'ambient') return;
@@ -5150,7 +5173,7 @@ function rebuildMarkers() {
     if (sel && dirs && l.type !== 'point') { const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, pos.distanceTo(g.c))]); add(new THREE.Line(lg, line)); }
     mkGroup.add(grp);
   });
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 /* ---- move lights with a gizmo ---- */
 var tc = null, tcLoading = null, rotGizmo = false; const tcProxy = new THREE.Object3D(), rotProxy = new THREE.Object3D(); scene.add(tcProxy); scene.add(rotProxy);
@@ -5159,16 +5182,16 @@ async function ensureTC() {
   if (!tcLoading) tcLoading = import('three/addons/controls/TransformControls.js').then(({ TransformControls }) => {
     tc = new TransformControls(camera, renderer.domElement); tc.setSize(0.75); tc.setMode('translate'); tc.getRaycaster().layers.enable(1);
     tc.traverse(o => o.layers.set(1)); markOv(tc, true); tc.raycast = () => {}; scene.add(tc);
-    tc.addEventListener('dragging-changed', e => { controls.enabled = !e.value; needsRender = true; if (!e.value) saveRigSoon(tc.object === rotProxy); });
+    tc.addEventListener('dragging-changed', e => { controls.enabled = !e.value; needsRender = shDirty = true; if (!e.value) saveRigSoon(tc.object === rotProxy); });
     tc.addEventListener('objectChange', () => {
       if (tc.object === rotProxy) {
         const e = new THREE.Euler().setFromQuaternion(rotProxy.quaternion, 'YXZ'), dg = THREE.MathUtils.radToDeg, r1 = v => Math.round(v * 10) / 10;
-        rig.rot = { x: Math.max(-90, Math.min(90, r1(dg(e.x)))), y: r1(dg(e.y)), z: r1(dg(e.z)) }; rig.lights.forEach(applyLight); rebuildMarkers(); syncRotUI(); needsRender = true; return;
+        rig.rot = { x: Math.max(-90, Math.min(90, r1(dg(e.x)))), y: r1(dg(e.y)), z: r1(dg(e.z)) }; rig.lights.forEach(applyLight); rebuildMarkers(); syncRotUI(); needsRender = shDirty = true; return;
       }
       const l = rig.lights.find(x => x.id === rigSel); if (!l) return; const g = rigGeo(), v = tcProxy.position.clone().sub(g.c).applyQuaternion(rigQ().invert()), d = v.length() || 1e-6;
       l.el = Math.round(THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(v.y / d, -1, 1))) * 10) / 10; l.az = Math.round(THREE.MathUtils.radToDeg(Math.atan2(v.x, v.z)) * 10) / 10;
       if (l.type !== 'directional') l.dist = Math.round(THREE.MathUtils.clamp(d / g.S, 0.3, 8) * 100) / 100;
-      applyLight(l); rebuildMarkers(); syncEditorValues(); needsRender = true;
+      applyLight(l); rebuildMarkers(); syncEditorValues(); needsRender = shDirty = true;
     });
     return tc;
   }).catch(err => { logErr('transform controls', err); tcLoading = null; });
@@ -5178,12 +5201,12 @@ const lightTabActive = () => { const b = document.querySelector('.tabs .on'); re
 async function syncTC() {
   const l = rig.lights.find(x => x.id === rigSel), base = rig.on && !!currentModel && lightTabActive();
   const wantRot = base && rotGizmo, want = wantRot || (base && rig.move && l && l.type !== 'sky' && l.type !== 'ambient');
-  if (!want) { if (tc) { tc.detach(); const i = ov.meas.indexOf(tc); if (i >= 0) ov.meas.splice(i, 1); } needsRender = true; return; }
+  if (!want) { if (tc) { tc.detach(); const i = ov.meas.indexOf(tc); if (i >= 0) ov.meas.splice(i, 1); } needsRender = shDirty = true; return; }
   await ensureTC(); if (!tc) return;
   const g = rigGeo();
   if (wantRot) { tc.setMode('rotate'); tc.setSize(1.05); rotProxy.position.copy(g.c); rotProxy.quaternion.copy(rigQ()); rotProxy.updateMatrixWorld(true); tc.attach(rotProxy); }
   else { tc.setMode('translate'); tc.setSize(0.75); tcProxy.position.copy(lightPos(l, g)); tcProxy.updateMatrixWorld(true); tc.attach(tcProxy); }
-  if (ov.meas.indexOf(tc) < 0) ov.meas.push(tc); needsRender = true;
+  if (ov.meas.indexOf(tc) < 0) ov.meas.push(tc); needsRender = shDirty = true;
 }
 /* ---- rotate the whole rig around the model (like a rotate tool) ---- */
 function syncRotUI() {
@@ -5191,7 +5214,7 @@ function syncRotUI() {
   $('lgRotBtn').classList.toggle('on', rotGizmo);
 }
 function setRotGizmo(on) { rotGizmo = !!on && rig.on; syncRotUI(); syncTC(); rebuildMarkers(); }
-function rotateRig(k, v) { rig.rot[k] = v; rig.lights.forEach(applyLight); rebuildMarkers(); syncTC(); syncRotUI(); saveRigSoon(true); needsRender = true; }
+function rotateRig(k, v) { rig.rot[k] = v; rig.lights.forEach(applyLight); rebuildMarkers(); syncTC(); syncRotUI(); saveRigSoon(true); needsRender = shDirty = true; }
 /* click a light marker to select it; click anywhere else in the viewport to deselect */
 renderer.domElement.addEventListener('pointerup', e => {
   if (!rig.on || e.button !== 0 || !lightTabActive() || (tc && (tc.dragging || tc.axis)) || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
@@ -5247,11 +5270,11 @@ const kelvinHex = K => {
 var edInputs = {};
 function syncEditorValues() { const l = rig.lights.find(x => x.id === rigSel); if (!l) return; for (const [k, inp] of Object.entries(edInputs)) { if (inp.type === 'range' && document.activeElement !== inp) { inp.value = l[k]; if (inp._val) inp._val.textContent = inp._fmt(l[k]); } } }
 function selectLight(id) { if (id) rotGizmo = false; rigSel = id; renderLighting(); rebuildMarkers(); syncTC(); }
-function touchLight(l) { applyLight(l); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); saveRigSoon(); renderLightList(); needsRender = true; }
+function touchLight(l) { applyLight(l); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); saveRigSoon(); renderLightList(); needsRender = shDirty = true; }
 function lgSlider(l, key, label, min, max, step, fmt) {
   const val = h('span', { class: 'lgv', text: fmt(l[key]) }), inp = h('input', { type: 'range', min, max, step, value: l[key], 'aria-label': label });
   inp._val = val; inp._fmt = fmt; edInputs[key] = inp;
-  inp.oninput = () => { l[key] = +inp.value; val.textContent = fmt(l[key]); applyLight(l); if (key === 'az' || key === 'el' || key === 'dist' || key === 'angle' || key === 'w' || key === 'hgt') { rebuildMarkers(); syncTC(); } updateCatcher(); saveRigSoon(); needsRender = true; };
+  inp.oninput = () => { l[key] = +inp.value; val.textContent = fmt(l[key]); applyLight(l); if (key === 'az' || key === 'el' || key === 'dist' || key === 'angle' || key === 'w' || key === 'hgt') { rebuildMarkers(); syncTC(); } updateCatcher(); saveRigSoon(); needsRender = shDirty = true; };
   return h('div', { class: 'row lgrow' }, h('label', { text: label }), inp, val);
 }
 function lgSwitch(label, get, set, id) { const cb = h('input', { type: 'checkbox' }); cb.checked = !!get(); if (id) cb.id = id; cb.onchange = () => set(cb.checked); return h('div', { class: 'row' }, h('label', { text: label }), h('span', { class: 'sw2' }, cb, h('i'))); }
@@ -5316,7 +5339,7 @@ window.addEventListener('keydown', e => {
     if (k === 'arrowleft') l.az -= st; else if (k === 'arrowright') l.az += st; else if (k === 'arrowup') l.el += st; else if (k === 'arrowdown') l.el -= st;
     else if (l.type !== 'directional') l.dist = Math.max(0.3, Math.min(8, l.dist + (k === 'pageup' ? -ds : ds)));
     l.az = ((l.az + 540) % 360) - 180; l.el = Math.max(-89, Math.min(89, l.el));
-    applyLight(l); rebuildMarkers(); syncTC(); syncEditorValues(); saveRigSoon(); needsRender = true;
+    applyLight(l); rebuildMarkers(); syncTC(); syncEditorValues(); saveRigSoon(); needsRender = shDirty = true;
   }
 }, true);
 /* ---- separate Lights panel on the left (desktop), linked to the Lighting tab ---- */
@@ -5326,7 +5349,7 @@ function syncLgPanel() {
   const want = root.dataset.lay === 'desk' && lightTabActive() && rig.on && !!currentModel && !panel.classList.contains('hidden') && !lgDismissed, was = !lg.classList.contains('hidden');
   if (want) { if (!lpanel.classList.contains('hidden')) { lpWasOpen = true; setLPanel(false); } if (dock.parentNode !== $('lgDockHost')) $('lgDockHost').append(dock); lg.classList.remove('hidden'); }
   else { if (dock.parentNode !== $('lgDockSlot')) $('lgDockSlot').append(dock); lg.classList.add('hidden'); if (was && lpWasOpen) { lpWasOpen = false; setLPanel(true); } }
-  $('lhandle').classList.toggle('open', want || !lpanel.classList.contains('hidden')); syncPanels(); needsRender = true;
+  $('lhandle').classList.toggle('open', want || !lpanel.classList.contains('hidden')); syncPanels(); needsRender = shDirty = true;
 }
 window.addEventListener('resize', () => setTimeout(syncLgPanel, 60));
 /* ---- turntable video (WebM) ---- */
@@ -5345,7 +5368,7 @@ function recordTurntable() {
   const finish = () => {
     cancelAnimationFrame(raf); recording = false; ttRec = null; holder.rotation.y = saved.ry; camera.position.copy(saved.p0); controls.target.copy(saved.t0); controls.autoRotate = saved.auto; controls.enabled = saved.en; controls.update();
     if (grid) grid.visible = saved.grid; if (axes) axes.visible = saved.axes; ov.hl.forEach((o, i) => { o.visible = saved.hl[i] !== false; }); ov.meas.forEach((o, i) => { o.visible = saved.meas[i] !== false; });
-    $('ttBtn').disabled = false; $('ttBtn').textContent = 'Record turntable (WebM)'; $('ttCancel').hidden = true; needsRender = true;
+    $('ttBtn').disabled = false; $('ttBtn').textContent = 'Record turntable (WebM)'; $('ttCancel').hidden = true; needsRender = shDirty = true;
   };
   rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
   rec.onstop = () => { finish(); if (cancelled) { toast('Recording cancelled.', 'info', 2000); return; } const blob = new Blob(chunks, { type: 'video/webm' }); if (!blob.size) { toast('Nothing was recorded.', 'err'); return; } dlBlob(blob, `${name}_turntable_${dur}s.webm`); toast('Turntable saved (' + fmtBytes(blob.size) + ').', 'ok', 3500); };
@@ -5356,7 +5379,7 @@ function recordTurntable() {
     if (currentView !== 'viewer') { ttRec && ttRec.cancel(); return; }
     const k = Math.min((now - t0) / (dur * 1000), 1), ang = dir * Math.PI * 2 * k;
     if (cam) { camera.position.copy(controls.target).add(off.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -ang)); camera.lookAt(controls.target); } else holder.rotation.y = saved.ry + ang;
-    $('ttBtn').textContent = 'Recording… ' + Math.round(k * 100) + '%'; needsRender = true;
+    $('ttBtn').textContent = 'Recording… ' + Math.round(k * 100) + '%'; needsRender = shDirty = true;
     if (k >= 1) { setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 150); return; }
     raf = requestAnimationFrame(step);
   };
@@ -5372,7 +5395,7 @@ function initLightingUI() {
   $('lgAmb').oninput = e => { rig.amb = +e.target.value; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%'; applyRigEnv(); saveRigSoon(); };
   [['X', 'x'], ['Y', 'y'], ['Z', 'z']].forEach(([n, k]) => { $('lgRot' + n).oninput = e => rotateRig(k, +e.target.value); });
   $('lgRotBtn').onclick = () => setRotGizmo(!rotGizmo);
-  $('lgRotReset').onclick = () => { commitRig(); rig.rot = { x: 0, y: 0, z: 0 }; rig.lights.forEach(applyLight); rebuildMarkers(); syncTC(); syncRotUI(); saveRigSoon(true); commitRig(); needsRender = true; };
+  $('lgRotReset').onclick = () => { commitRig(); rig.rot = { x: 0, y: 0, z: 0 }; rig.lights.forEach(applyLight); rebuildMarkers(); syncTC(); syncRotUI(); saveRigSoon(true); commitRig(); needsRender = shDirty = true; };
   $('lgDirsBtn').onclick = () => { rig.dirs = !rig.dirs; renderLighting(); rebuildMarkers(); saveRigSoon(); };
   $('lgGround').onchange = e => { rig.ground = e.target.checked; updateCatcher(); saveRigSoon(); };
   $('lgMarkers').onchange = e => { rig.markers = e.target.checked; rebuildMarkers(); saveRigSoon(); };
@@ -5529,7 +5552,7 @@ function lodStart(cand) {
       const m = job.e.mesh, mats = Array.isArray(m.material) ? m.material : [m.material];
       let g = null; try { g = await optBuild(job.e.orig, mats, job.r); } catch (e) { logErr('lod build', e); }
       if (gen !== LOD.gen) { if (g) g.dispose(); return; }
-      if (g && job.e.orig === m.geometry) { job.e.lv.push({ geo: g, tris: lodTris(g), r: job.r }); job.e.lv.sort((a, b) => b.tris - a.tris); PERF.simplified = LOD.entries.filter(e => e.lv.length).length; needsRender = true; } else if (g) g.dispose();
+      if (g && job.e.orig === m.geometry) { job.e.lv.push({ geo: g, tris: lodTris(g), r: job.r }); job.e.lv.sort((a, b) => b.tris - a.tris); PERF.simplified = LOD.entries.filter(e => e.lv.length).length; needsRender = shDirty = true; } else if (g) g.dispose();
       await new Promise(r => setTimeout(r, 30));
     }
   })();
@@ -5594,7 +5617,7 @@ function perfAfterShowLod() { const P = perfParams(); const cand = []; currentMo
 function perfSetView(v) {
   PERF.view = v;
   if (v === 'orig' && OPT.state === 'ready' && !LOD.started) perfAfterShowLod();
-  needsRender = true; perfDetailUI(); if (typeof renderStats === 'function' && curStats) renderStats();
+  needsRender = shDirty = true; perfDetailUI(); if (typeof renderStats === 'function' && curStats) renderStats();
 }
 const perfShowing = () => OPT.state === 'ready' && PERF.view === 'opt';
 function perfDetailUI() {
@@ -5670,7 +5693,7 @@ function perfApplyRatio() {
   const pr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, perfParams().cap) * PERF.scale);
   if (Math.abs(renderer.getPixelRatio() - pr) < 0.02) return;
   renderer.setPixelRatio(pr); renderer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight, false); if (ao.composer) ao.composer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight);
-  needsRender = true;
+  needsRender = shDirty = true;
 }
 controls.addEventListener('start', () => { PERF.interacting = true; clearTimeout(pfIdle); });
 controls.addEventListener('end', () => { clearTimeout(pfIdle); pfIdle = setTimeout(() => { PERF.interacting = false; if (PERF.scale !== 1 || renderer.getPixelRatio() !== Math.min(window.devicePixelRatio || 1, perfParams().cap)) { PERF.scale = 1; perfApplyRatio(); } }, 260); });
@@ -5678,7 +5701,7 @@ function perfFrame(rendered) {
   const now = performance.now(), dt = now - pfLast; pfLast = now;
   if (!rendered || !pfRendered) { pfRendered = rendered; return; }
   pfRendered = rendered; if (dt > 200) return;
-  pfAvg = pfAvg * 0.9 + dt * 0.1; PERF.fps = Math.round(1000 / pfAvg);
+  pfAvg = pfAvg * 0.9 + dt * 0.1; PERF.fps = Math.round(1000 / pfAvg); HUDP.hist[HUDP.hn++ % 90] = dt;
   if (!PERF.adapt || ao.on) return;
   const P = perfParams();
   if (pfAvg > 27) { pfBad++; pfGood = 0; } else if (pfAvg < 19) { pfGood++; pfBad = 0; } else { pfBad = pfGood = 0; }
@@ -5686,7 +5709,7 @@ function perfFrame(rendered) {
   else if (pfGood > 90 && PERF.scale < 1) { PERF.scale = Math.min(1, +(PERF.scale + 0.05).toFixed(2)); pfGood = 0; perfApplyRatio(); }
 }
 function perfSetMode(m) { PERF.mode = m; PERF.scale = 1; perfSave(); perfApplyRatio(); perfRebuild(); perfUI(); }
-function perfRebuild() { const m = currentModel; perfReset(); if (m) perfAfterShow(m); needsRender = true; }
+function perfRebuild() { const m = currentModel; perfReset(); if (m) perfAfterShow(m); needsRender = shDirty = true; }
 function perfReopt() { const aid = optKey(); if (aid) { try { db.delMany([['extras', aid]]); } catch {} } perfRebuild(); }
 function perfUI() {
   const el = $('pfInfo'); if (!el) return;
@@ -5720,10 +5743,64 @@ function tick() {
   if (mixer && playing) { mixer.update(dt); animating = true; }
   if (AI.sim.playing && AI.parts.length) { aiUpdate(dt); animating = true; }
   const moved = controls.update();
-  const doR = needsRender || moved || animating || controls.autoRotate; if (doR) { drawScene(); needsRender = false; }
+  const doR = needsRender || moved || animating || controls.autoRotate; if (doR) { if (animating) shDirty = true; const _t0 = performance.now(); drawScene(); PERF.cpuMs = PERF.cpuMs * 0.85 + (performance.now() - _t0) * 0.15; needsRender = false; }
   perfFrame(doR);
 }
 tick();
+
+/* ---------- v9.1: performance panel (bottom left) ---------- */
+try { const hv = JSON.parse(localStorage.getItem('perf.hud') || '{}') || {}; if (hv.on === false) HUDP.on = false; if (hv.every === true) SHD.every = true; } catch {}
+const hudPSave = () => { try { localStorage.setItem('perf.hud', JSON.stringify({ on: HUDP.on, every: SHD.every })); } catch {} };
+$('pfHud').hidden = !HUDP.on; $('pfHudOn').checked = HUDP.on; $('pfShEvery').checked = SHD.every;
+$('pfHudOn').onchange = e => { HUDP.on = e.target.checked; $('pfHud').hidden = !HUDP.on; hudPSave(); };
+$('pfShEvery').onchange = e => { SHD.every = e.target.checked; hudPSave(); needsRender = shDirty = true; };
+$('pfHudHead').onclick = () => { HUDP.open = !HUDP.open; $('pfHud').classList.toggle('open', HUDP.open); pfHudDraw(true); };
+function pfHudData() {
+  const gl = renderer.getContext(), inf = renderer.info, cv = renderer.domElement, lights = rig.on ? rig.lights.filter(l => l.on) : [];
+  const casters = lights.filter(l => l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.castShadow);
+  let msaa = 0; try { msaa = gl.getParameter(gl.SAMPLES) || 0; } catch {}
+  let dist = 0; try { if (currentModel) { const g = rigGeo(); dist = camera.position.distanceTo(controls.target) / Math.max(1e-6, g.r); } } catch {}
+  const w = [...HUDP.hist.slice(0, Math.min(HUDP.hn, 90))].filter(x => x > 0), worst = w.length ? Math.max(...w) : 0;
+  const view = perfShowing() ? 'optimized' : OPT.state === 'replaced' ? 'optimized (only copy)' : LOD.swapped.length ? 'distance detail' : 'original';
+  return {
+    fps: PERF.fps || 0, ms: PERF.fps ? 1000 / PERF.fps : 0, worst, cpu: PERF.cpuMs, tris: inf.render.triangles, calls: inf.render.calls, geos: inf.memory.geometries, texs: inf.memory.textures,
+    modelTris: PERF.total, shown: perfShowing() ? OPT.shown : PERF.drawn || PERF.total, view, w: cv.width, h: cv.height, pr: renderer.getPixelRatio(), scale: PERF.scale, msaa,
+    lights: lights.length, casters: casters.map(l => l.type + ' ' + ((LOBJ.get(l.id).obj.shadow.mapSize || {}).x || '?')).join(', ') || 'none', shType: ['Basic', 'PCF', 'PCF soft', 'VSM'][renderer.shadowMap.type] || '?', shRate: SHD.rate, shEvery: SHD.every, dist, tier: PERF.tier, ao: ao.on
+  };
+}
+function pfHudText(d) {
+  const f = (n, k = 0) => Number(n).toLocaleString('en-US', { maximumFractionDigits: k });
+  return `fps ${d.fps} (${f(d.ms, 1)} ms, worst ${f(d.worst, 0)} ms) · draw ${f(d.cpu, 1)} ms cpu\nmodel ${f(d.modelTris)} tris, showing ${d.view} (${f(d.shown)}) · drawn incl. shadows ${f(d.tris)} tris, ${f(d.calls)} calls\nmemory ${f(d.geos)} geometries, ${f(d.texs)} textures\nscreen ${d.w}x${d.h}, pixel ratio ${f(d.pr, 2)}${d.scale < 1 ? ' (scaled ' + Math.round(d.scale * 100) + '%)' : ''}, antialias samples ${d.msaa || 'off'}${d.ao ? ', AO on' : ''}\nlights ${d.lights}, shadow casters: ${d.casters}, shadow type ${d.shType}, shadow redraws ${f(d.shRate, 1)}/s${d.shEvery ? ' (every frame)' : ''}\ncamera distance ${f(d.dist, 2)}x model size · device ${d.tier}`;
+}
+function pfHudDraw(force) {
+  const el = $('pfHud'); if (el.hidden || currentView !== 'viewer') return;
+  const d = pfHudData(); $('pfHudFps').textContent = (d.fps || '–') + ' fps'; $('pfHudSub').textContent = d.casters !== 'none' ? 'shadows' : d.lights ? 'lights' : '';
+  el.classList.toggle('good', d.fps >= 50); el.classList.toggle('mid', d.fps > 0 && d.fps < 50 && d.fps >= 28); el.classList.toggle('bad', d.fps > 0 && d.fps < 28);
+  if (!HUDP.open) return;
+  const rows = [['Frame', `${d.fps} fps · ${d.ms.toFixed(1)} ms`], ['Worst (3 s)', d.worst.toFixed(0) + ' ms'], ['CPU draw', d.cpu.toFixed(1) + ' ms'],
+    ['Model', d.modelTris.toLocaleString('en-US') + ' tris'], ['Showing', d.view], ['Drawn (+shadows)', d.tris.toLocaleString('en-US') + ' tris'], ['Draw calls', d.calls],
+    ['Geometries / textures', d.geos + ' / ' + d.texs], ['Resolution', `${d.w}×${d.h} @${d.pr.toFixed(2)}${d.scale < 1 ? ' ↓' + Math.round(d.scale * 100) + '%' : ''}`], ['Antialias samples', d.msaa || 'off'],
+    ['Lights', d.lights], ['Shadow casters', d.casters], ['Shadow type', d.shType], ['Shadow redraws', d.shRate.toFixed(1) + '/s' + (d.shEvery ? ' (every frame)' : '')], ['Camera distance', d.dist.toFixed(2) + '× size']];
+  $('pfHudRows').innerHTML = rows.map((r, i) => `<div class="pr${i === 3 || i === 8 || i === 10 ? ' pg' : ''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+  const c = $('pfHudGraph'), x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, H - H * 16.7 / 66); x.lineTo(W, H - H * 16.7 / 66); x.stroke();   // 60 fps line
+  x.strokeStyle = '#6ee7a0'; x.lineWidth = 2; x.beginPath(); const n = Math.min(HUDP.hn, 90);
+  for (let i = 0; i < n; i++) { const v = HUDP.hist[(HUDP.hn - n + i) % 90], y = H - Math.min(H, H * v / 66), xx = (i / 89) * W; i ? x.lineTo(xx, y) : x.moveTo(xx, y); } x.stroke();
+  HUDP.snap = pfHudText(d);
+}
+typeof setInterval === 'function' && setInterval(() => { const n = performance.now(); SHD.rate = SHD.n / Math.max(0.2, (n - SHD.t) / 1000); SHD.n = 0; SHD.t = n; pfHudDraw(); }, 700);
+$('pfHudCopy').onclick = async () => { pfHudDraw(); const t = HUDP.snap || pfHudText(pfHudData()); try { await navigator.clipboard.writeText(t); toast('Performance numbers copied.', 'ok', 1800); } catch { $('pfHudMsg').textContent = t; } };
+// measures real frame cost (gl.finish) with shadows on and off, so you can see how much lighting costs right now
+$('pfHudProbe').onclick = async () => {
+  if (HUDP.probing || !currentModel) return; HUDP.probing = true; const msg = $('pfHudMsg'); msg.textContent = 'Testing…'; await nextFrame();
+  const gl = renderer.getContext(), run = (frames, shadows) => { const was = renderer.shadowMap.enabled, wasEvery = SHD.every, castW = []; if (!shadows) { currentModel.traverse(c => { if (c.isMesh && c.castShadow) { castW.push(c); c.castShadow = false; } }); } SHD.every = true; let t = 0; for (let i = 0; i < frames; i++) { const a = performance.now(); shDirty = true; drawScene(); gl.finish(); t += performance.now() - a; } SHD.every = wasEvery; castW.forEach(c => { c.castShadow = true; }); return t / frames; };
+  try {
+    run(2, true); const on = run(12, true), off = run(12, false); needsRender = shDirty = true;
+    msg.textContent = `Every frame costs ${on.toFixed(1)} ms with shadows, ${off.toFixed(1)} ms without.\nShadows add ${Math.max(0, on - off).toFixed(1)} ms${on > 0 ? ' (' + Math.round(100 * Math.max(0, on - off) / on) + '% of the frame)' : ''}. Since 9.1 they are redrawn only when something changes, not while you orbit.`;
+    HUDP.snap = '';
+  } catch (e) { msg.textContent = 'Test failed: ' + (e && e.message ? e.message : e); logErr('shadow probe', e); }
+  HUDP.probing = false;
+};
 
 // expose for quick debugging
 window.__viewer = { scene, camera, controls, importFiles, openAsset, lib, perf: { PERF, LOD, OPT, PF_MODES, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
@@ -5778,7 +5855,7 @@ function hudDrag(el, key, grip, canStart) {
   grip.addEventListener('dblclick', e => { if (e.target.closest('button')) return; delete HUD.pos[key]; hudApply(el, key); hudSave(); syncPanels(); });
 }
 function hudMin(el, key, btn) {
-  btn.onclick = e => { e.stopPropagation(); HUD.min[key] = !HUD.min[key]; el.classList.toggle('min', !!HUD.min[key]); hudSave(); setTimeout(() => { syncPanels(); }, 30); needsRender = true; };
+  btn.onclick = e => { e.stopPropagation(); HUD.min[key] = !HUD.min[key]; el.classList.toggle('min', !!HUD.min[key]); hudSave(); setTimeout(() => { syncPanels(); }, 30); needsRender = shDirty = true; };
 }
 function hudPanel(el, key, title, close) {
   const head = document.createElement('div'); head.className = 'phead';
@@ -6112,9 +6189,9 @@ function aiApply(p) {
     q.setFromAxisAngle(r.axL, v); r.n.quaternion.copy(q).multiply(r.q0); r.n.position.copy(r.p0).sub(r.pivL).applyQuaternion(q).add(r.pivL);
   });
 }
-function aiResetPose() { AI.parts.forEach(p => { p.t = 0; p.rest.forEach(r => { r.n.position.copy(r.pos); r.n.quaternion.copy(r.quat); }); }); needsRender = true; }
+function aiResetPose() { AI.parts.forEach(p => { p.t = 0; p.rest.forEach(r => { r.n.position.copy(r.pos); r.n.quaternion.copy(r.quat); }); }); needsRender = shDirty = true; }
 function aiUpdate(dt) { if (AI.sim.drive.on) aiDriveStep(dt); AI.parts.forEach(p => { if (!p.on) return; p.t += dt * AI.sim.mul; aiApply(p); }); }
-function aiSetPlaying(v) { AI.sim.playing = v; if (!v) { /* keep the pose */ } aiSyncPlay(); needsRender = true; }
+function aiSetPlaying(v) { AI.sim.playing = v; if (!v) { /* keep the pose */ } aiSyncPlay(); needsRender = shDirty = true; }
 function aiSyncPlay() { const b = $('aiPlayAll'); if (b) { b.textContent = AI.sim.playing ? 'Pause all' : 'Play all'; } document.querySelectorAll('.aip .aip-pl').forEach(x => { const p = AI.parts[+x.closest('.aip').dataset.i]; x.textContent = p && p.on ? '⏸' : '▶'; }); }
 
 /* ---- "not quite right?": plain-language feedback fixes the animation ---- */
@@ -6160,7 +6237,7 @@ function aiNextVariant(p) {
 }
 function aiCommit(p, msg) {
   AI.data.params[p.key] = JSON.parse(JSON.stringify(p.P)); aiSaveData(); aiRig(p);
-  p.t = 0; p.on = true; AI.sim.playing = true; aiSyncPlay(); aiRefreshCard(p); needsRender = true;
+  p.t = 0; p.on = true; AI.sim.playing = true; aiSyncPlay(); aiRefreshCard(p); needsRender = shDirty = true;
   if (msg) toast(msg, 'info', 4200);
 }
 function aiRegen(p, text) {
@@ -6392,7 +6469,7 @@ function aiRefreshCard(p) {
 }
 function aiBindCard(d) {
   const p = AI.parts[+d.dataset.i];
-  d.addEventListener('toggle', () => { if (d.open) { scn.sel = p.nodes[0]; rebuildHighlight(); needsRender = true; } });
+  d.addEventListener('toggle', () => { if (d.open) { scn.sel = p.nodes[0]; rebuildHighlight(); needsRender = shDirty = true; } });
   d.querySelector('.aip-pl').onclick = e => { e.preventDefault(); e.stopPropagation(); p.on = !p.on; if (p.on) AI.sim.playing = true; aiSyncPlay(); };
   d.querySelectorAll('input[type=range][data-f]').forEach(r => r.oninput = () => { const f = r.dataset.f; p.P[f] = +r.value; r.nextElementSibling.textContent = f === 'angle' ? Math.round(r.value) + '°' : f === 'rpm' ? Math.round(r.value) : f === 'dist' ? Math.round(r.value * 100) + '%' : (+r.value).toFixed(1) + ' s'; if (f === 'angle' && p.P.kind === 'hinge') aiHingeSetup(p, p.P); AI.data.params[p.key] = JSON.parse(JSON.stringify(p.P)); aiSaveData(); const s = d.querySelector('summary small'); if (s) s.textContent = aiKindText(p.P); });
   d.querySelector('select[data-f=axis]').onchange = e => { const P = p.P; P.axis = e.target.value; if (P.kind === 'hinge') { if (P.pa === P.axis) P.pa = AXN.find(a => a !== P.axis && a !== P.thin) || P.pa; P.thin = AXN.find(a => a !== P.axis && a !== P.pa); aiHingeSetup(p, P); } aiCommit(p); };
@@ -6420,7 +6497,7 @@ function aiTourUI() {
   const body = it.part ? `<b>${aiEsc(it.part.label)}</b><span>${aiEsc(it.part.def.info)}</span>` : `<b>${aiEsc(it.node.name || 'Unnamed mesh')}</b><span>I’m not sure what this is.</span><span class="aiq"><input placeholder="What is it? (wheel, door…)" maxlength="40"><button>Set</button></span>`;
   c.innerHTML = `<div class="aitb-n">${T.i + 1}/${T.list.length}</div><div class="aitb-t">${body}</div><div class="aitb-b"><button data-d="-1">‹</button><button data-d="1">›</button><button data-d="0">✕</button></div>`;
   c.classList.add('on');
-  c.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; if (!d) { AI.tour = null; scn.sel = null; rebuildHighlight(); aiTourUI(); needsRender = true; } else aiTourGo(d); });
+  c.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; if (!d) { AI.tour = null; scn.sel = null; rebuildHighlight(); aiTourUI(); needsRender = shDirty = true; } else aiTourGo(d); });
   const q = c.querySelector('.aiq'); if (q) { const go = () => { const v = q.querySelector('input').value; if (v.trim()) { const n = it.node; aiLabelNode(n, v); const nl = aiTourList(); AI.tour = { list: nl, i: Math.max(0, nl.findIndex(x => x.node === n)) }; aiTourUI(); } }; q.querySelector('button').onclick = go; q.querySelector('input').onkeydown = e => { if (e.key === 'Enter') go(); }; }
 }
 

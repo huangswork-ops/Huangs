@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-QF/nR+rexf7FO5HgxUUL1bbq4HPU7FVDv6Rxw+i15QQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-pdGWK8GVhMooNf2MIhPorTdXLQpsQcXMS9yk6wuOYW0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6313,7 +6313,7 @@ const LS_MOT = {
 };
 const LS_SYN = { rotate: 'spin', turn: 'spin', spinning: 'spin', spin: 'spin', float: 'hover', hover: 'hover', bounce: 'bob', bob: 'bob', breathe: 'pulse', breathing: 'pulse', pulse: 'pulse', pulsing: 'pulse', pulsate: 'pulse', tilt: 'wobble', wobble: 'wobble', shake: 'wobble', sway: 'sway', swaying: 'sway', orbit: 'orbit', circle: 'orbit', flap: 'flap', open: 'flap', swing: 'swing', swinging: 'swing', nod: 'wobble' };
 function lsReset(drop) {
-  LST.animName = ''; LST.playing = false; LST.scrub = false; lsBendOff(); lsSeqRest(); LST.seq = null; if (drop !== 'keep') LST.seqKeep = null;
+  if (!LST.replaying) LST.animName = ''; LST.playing = false; LST.scrub = false; lsBendOff(); lsSeqRest(); LST.seq = null; if (drop !== 'keep') LST.seqKeep = null;
   LST.anims.forEach(a => { a.n.position.copy(a.p0); a.n.quaternion.copy(a.q0); a.n.scale.copy(a.s0); });
   if (!drop) LST.restore.slice().reverse().forEach(r => { try { r.parent.add(r.mesh); r.parent.remove(r.group); r.group.children.forEach(c => c.geometry && c.geometry.dispose()); } catch {} });
   LST.restore = []; LST.anims = []; LST.pieces = []; LST.plan = []; LST.st = 'idle'; LST.note = ''; LST.diff = []; LST.rounds = 0; LST.info = null; needsRender = shDirty = true;
@@ -6987,10 +6987,11 @@ function lsAnimsRender() {
   else if (b.dataset.an === 'ren') { const n = await lgName('Rename animation', r.name); if (n) { r.name = n; lsAnimsStore(all); lsAnimsRender(); } }
   else if (b.dataset.an === 'del') { if (b.dataset.sure) { lsAnimsStore(all.filter(x => x.id !== id)); lsAnimsRender(); } else { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Delete'; } }, 3000); } } }); } }
 setTimeout(lsAnimsRender, 600);
-async function lsPlaySaved(id) {
+async function lsPlaySaved(id) { LST.replaying = true; try { await lsPlaySaved0(id); } finally { LST.replaying = false; } }   // keeps the saved name through the resets it triggers
+async function lsPlaySaved0(id) {
   const r = lsAnimsLoad().find(x => x.id === id); if (!r) return; if (!currentModel) { toast('Open a model first, then play the animation on it.', 'info', 3500); return; }
   toast('Preparing “' + r.name + '”…', 'info', 1800); LST.animName = r.name;
-  lsReset(false); LST.animName = r.name; LST.thing = ''; LST.exact = ''; LST.kind = null; const k0 = lsKind(); if (r.kind !== 'object' && k0 !== r.kind && k0 !== 'object') { toast('“' + r.name + '” is a ' + (LS_SEQ_KIND_NAME[r.kind] || r.kind).toLowerCase() + ' animation, but this model looks like a ' + (LS_SEQ_KIND_NAME[k0] || k0).toLowerCase() + '.', 'info', 5000); return; }
+  LST.replaying = true; lsReset(false); LST.animName = r.name; LST.thing = ''; LST.exact = ''; LST.kind = null; const k0 = lsKind(); if (r.kind !== 'object' && k0 !== r.kind && k0 !== 'object') { toast('“' + r.name + '” is a ' + (LS_SEQ_KIND_NAME[r.kind] || r.kind).toLowerCase() + ' animation, but this model looks like a ' + (LS_SEQ_KIND_NAME[k0] || k0).toLowerCase() + '.', 'info', 5000); return; }
   LST.thing = { heli: 'helicopter', plant: 'tree', vehicle: 'car', animal: 'animal' }[r.kind] || ''; LST.profile = 'real'; LST.q = { thing: LST.thing, use: 'real', move: r.steps ? 'sequence' : 'turning', anim: r.text || '', exact: '' }; LST.anim = r.text || ''; LST.move = LST.q.move; LST.amount = 'normal';
   LST.seqBuild = r.steps ? r.steps.map((c, i) => ({ id: 's' + (i + 1), type: c.type, label: LS_STEP[c.type].label, t0: c.t0, t1: c.t1 })) : null; LST.seqParams = r.prm || null; LST.seqKeep = null; LST.exactFor = null;
   await lsAnalyze(); if (LST.st !== 'plan') return;

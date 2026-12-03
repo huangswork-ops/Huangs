@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-d8Cqdb0Hf3xjYhv0JbmGYLK/3gtvR0Xo5CHGjPXpp9o=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CCG8uL4+eqdnWv58X0gtyivUPcLdZu8ZGPw2D0nV94Q=' 'sha256-vsxyxzqMze0xZnoRGKQzpjZw5rNGRL/7yQXD/7Ysj7s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="10.1">
+<meta name="release" content="10.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -18,8 +18,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
 } }
 </script>
 <style>
@@ -1345,7 +1345,7 @@ renderer.domElement.addEventListener('mousedown', e => { if (e.button === 1) e.p
 
 const holder = new THREE.Group(); scene.add(holder);
 let grid = null, axes = null;
-const clock = new THREE.Clock();
+const clock = { t: performance.now(), getDelta() { const n = performance.now(), d = (n - this.t) / 1000; this.t = n; return d; } };
 let needsRender = true, shDirty = true; let shSkip = 0;
 let home = { pos: new THREE.Vector3(3,2.5,4), target: new THREE.Vector3(), dist: 6, size: 2 };
 let mixer = null, clips = [], action = null, playing = true;
@@ -1486,7 +1486,8 @@ async function parseModel(main, side = []) {
   if (e === 'glb' || e === 'gltf') {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
     const l = new GLTFLoader(manager);
-    try { const m = await import('three/addons/libs/meshopt_decoder.module.js'); l.setMeshoptDecoder(m.MeshoptDecoder); } catch {}
+    try { const m = await import('three/addons/libs/meshopt_decoder.module.js'); l.setMeshoptDecoder(m.MeshoptDecoder); } catch (e) { logErr('meshopt decoder', e); }
+    l.setDRACOLoader(await gltfDraco()); try { l.setKTX2Loader(await gltfKTX2()); } catch (e) { logErr('KTX2 loader', e); }
     const data = e === 'glb' ? await main.arrayBuffer() : await main.text();
     const gltf = await new Promise((res, rej) => l.parse(data, '', res, rej));
     obj = gltf.scene; anims = gltf.animations || [];
@@ -1793,6 +1794,11 @@ async function importFiles(fileList) {
   const groups = groupFiles(files);
   if (!groups.length) { toast('No supported 3D file found (got: ' + files.map(f => f.name).join(', ') + '). Supported: GLB, glTF, FBX, OBJ, STL, PLY (also DAE, 3MF).', 'err', 8000); return; }
   if (importing) { toast('An import is already running.', 'info'); return; }
+  { // big files are parsed on the main thread and can freeze the tab: refuse absurd sizes, ask first for very large ones
+    const tot = files.reduce((n, f) => n + (f.size || 0), 0);
+    if (tot > 2 * 1024 ** 3) { toast(`These files are ${fmtBytes(tot)} — too large to open in a browser tab (limit 2 GB).`, 'err', 8000); return; }
+    if (tot > 400 * 1024 ** 2 && !(await confirmBox('Open a very large file?', `These files are ${fmtBytes(tot)}. Opening them can freeze this tab for a while and may run out of memory on phones.`, 'Open anyway'))) return;
+  }
   importing = true;
   const fromViewer = currentView === 'viewer', added = [], errors = [];
   try {
@@ -5090,10 +5096,10 @@ const LOBJ = new Map();
 const ENV_TEX = scene.environment, envSaved = new WeakMap();
 const catcher = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.5 }));
 catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; catcher.visible = false; catcher.raycast = () => {}; catcher.renderOrder = -1; scene.add(catcher);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 function perfShadowFast() { return SHQ.mode === 'fast' || (SHQ.mode === 'auto' && SHQ.fast); }
 function perfApplyShadowType() {
-  const t = perfShadowFast() ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap; if (renderer.shadowMap.type === t) return;
+  const t = perfShadowFast() ? THREE.BasicShadowMap : THREE.PCFShadowMap; if (renderer.shadowMap.type === t) return;
   renderer.shadowMap.type = t; try { eachMat(m => { m.needsUpdate = true; }); } catch {} try { rig.lights.forEach(applyLight); } catch {} shDirty = needsRender = true;
 }
 
@@ -5207,13 +5213,19 @@ function rebuildMarkers() {
   });
   needsRender = shDirty = true;
 }
+/* ---- compressed glTF: Draco geometry and KTX2 (Basis) textures; decoders are self-hosted and shared between loads ---- */
+let DRACO_L = null, KTX2_L = null;
+async function gltfDraco() { if (!DRACO_L) { const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js'); DRACO_L = new DRACOLoader(); DRACO_L.setDecoderPath(new URL('vendor/three/examples/jsm/libs/draco/', location.href).href); } return DRACO_L; }
+async function gltfKTX2() { if (!KTX2_L) { const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js'); KTX2_L = new KTX2Loader(); KTX2_L.setTranscoderPath(new URL('vendor/three/examples/jsm/libs/basis/', location.href).href); KTX2_L.detectSupport(renderer);
+    const wk = new URL('vendor/three/examples/jsm/libs/basis/ktx2_worker.js', location.href).href, init0 = KTX2_L.init.bind(KTX2_L);   // same-origin worker file: the page CSP stays free of 'unsafe-eval'
+    KTX2_L.init = () => init0().then(r => { KTX2_L.workerSourceURL = wk; return r; }); } return KTX2_L; }
 /* ---- move lights with a gizmo ---- */
-var tc = null, tcLoading = null, rotGizmo = false; const tcProxy = new THREE.Object3D(), rotProxy = new THREE.Object3D(); scene.add(tcProxy); scene.add(rotProxy);
+var tc = null, tcH = null, tcLoading = null, rotGizmo = false; const tcProxy = new THREE.Object3D(), rotProxy = new THREE.Object3D(); scene.add(tcProxy); scene.add(rotProxy);
 async function ensureTC() {
   if (tc) return tc;
   if (!tcLoading) tcLoading = import('three/addons/controls/TransformControls.js').then(({ TransformControls }) => {
     tc = new TransformControls(camera, renderer.domElement); tc.setSize(0.75); tc.setMode('translate'); tc.getRaycaster().layers.enable(1);
-    tc.traverse(o => o.layers.set(1)); markOv(tc, true); tc.raycast = () => {}; scene.add(tc);
+    tcH = tc.getHelper ? tc.getHelper() : tc; tcH.traverse(o => o.layers.set(1)); markOv(tcH, true); tcH.raycast = () => {}; scene.add(tcH);
     tc.addEventListener('dragging-changed', e => { controls.enabled = !e.value; needsRender = shDirty = true; if (!e.value) saveRigSoon(tc.object === rotProxy); });
     tc.addEventListener('objectChange', () => {
       if (tc.object === rotProxy) {
@@ -5233,12 +5245,12 @@ const lightTabActive = () => { const b = document.querySelector('.tabs .on'); re
 async function syncTC() {
   const l = rig.lights.find(x => x.id === rigSel), base = rig.on && !rig.hide && !!currentModel && lightTabActive();
   const wantRot = base && rotGizmo, want = wantRot || (base && rig.move && l && l.type !== 'sky' && l.type !== 'ambient');
-  if (!want) { if (tc) { tc.detach(); const i = ov.meas.indexOf(tc); if (i >= 0) ov.meas.splice(i, 1); } needsRender = shDirty = true; return; }
+  if (!want) { if (tc) { tc.detach(); const i = ov.meas.indexOf(tcH); if (i >= 0) ov.meas.splice(i, 1); } needsRender = shDirty = true; return; }
   await ensureTC(); if (!tc) return;
   const g = rigGeo();
   if (wantRot) { tc.setMode('rotate'); tc.setSize(1.05); rotProxy.position.copy(g.c); rotProxy.quaternion.copy(rigQ()); rotProxy.updateMatrixWorld(true); tc.attach(rotProxy); }
   else { tc.setMode('translate'); tc.setSize(0.75); tcProxy.position.copy(lightPos(l, g)); tcProxy.updateMatrixWorld(true); tc.attach(tcProxy); }
-  if (ov.meas.indexOf(tc) < 0) ov.meas.push(tc); needsRender = shDirty = true;
+  if (ov.meas.indexOf(tcH) < 0) ov.meas.push(tcH); needsRender = shDirty = true;
 }
 /* ---- rotate the whole rig around the model (like a rotate tool) ---- */
 function syncRotUI() {
@@ -5603,7 +5615,7 @@ const pfTick = () => new Promise(r => setTimeout(r, 0));
 let PF_ENGINE;
 async function perfEngine() {
   if (PF_ENGINE !== undefined) return PF_ENGINE;
-  try { const m = await import('https://cdn.jsdelivr.net/npm/meshoptimizer@1.3.0/meshopt_simplifier.js'); await m.MeshoptSimplifier.ready; PF_ENGINE = m.MeshoptSimplifier.supported ? m.MeshoptSimplifier : null; }
+  try { const m = await import('three/addons/libs/meshopt_simplifier.module.js'); await m.MeshoptSimplifier.ready; PF_ENGINE = m.MeshoptSimplifier.supported ? m.MeshoptSimplifier : null; }
   catch (e) { logErr('optimizer engine', e); PF_ENGINE = null; }
   return PF_ENGINE;
 }
@@ -6010,7 +6022,7 @@ $('pfHudProbe').onclick = async () => {
 };
 
 // expose for quick debugging
-window.__viewer = { errs: () => errLog.slice(), scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
@@ -6562,7 +6574,7 @@ function lsRender() {
   else h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>${LST.anims.length + (LST.bend ? 1 : 0)} part${LST.anims.length + (LST.bend ? 1 : 0) === 1 ? '' : 's'} animated</b></div><div class="aip-bar"><button class="btn primary" id="lsPlay">${LST.playing ? 'Pause' : 'Play'}</button><button class="btn" id="lsRe">Edit</button><button class="btn" id="lsSaveAnim" title="Save this animation to Sim → Animations, to play on any model of the same kind">Save animation</button><button class="btn" id="lsOff">Remove</button></div>${LST.sim ? `<p class="hint">Libi ran ${LST.sim.total} simulations${LST.sim.cancelled ? ' (stopped early)' : ''}: ${LST.sim.seam == null ? '' : 'seam gap ' + (LST.sim.seam * 100).toFixed(2) + '% of model size · '}${LST.sim.escapes ? LST.sim.escapes + ' pose(s) flagged' : 'nothing left the model'}.</p>` : ''}
     <div class="row lgrow"><label>Speed</label><input type="range" id="lsMul" min="0.25" max="3" step="0.05" value="${LST.mul}"><span class="lgv">${LST.mul}×</span></div><div class="row lgrow"><label>Strength</label><input type="range" id="lsAmp" min="0.3" max="2.5" step="0.05" value="${LST.amp}"><span class="lgv">${LST.amp}×</span></div>
     <p class="hint">${(LST.bend ? ['whole model — wind sway (smooth bending, ground still)'] : []).concat(LST.anims.map(a => aiEsc(a.name) + ' — ' + LS_MOT[a.motion][0].toLowerCase())).join(' · ')}</p>${lsSeqHTML()}
-    <details class="grp" data-g="lsdet"${LST.detOpen ? ' open' : ''}><summary>Details — every moving piece (${LST.plan.length})</summary>${lsWindHTML()}<div id="lsDet">${LST.plan.map(lsDetailRow).join('')}</div></details>`;
+    <details class="grp" data-g="lsdet"${LST.detOpen ? ' open' : ''}><summary>Details — moving pieces (${LST.plan.filter(q => q.motion !== 'none').length})</summary>${lsWindHTML()}<div id="lsDet">${LST.plan.filter(q => LST.showStill || q.motion !== 'none').map(lsDetailRow).join('')}</div>${LST.plan.some(q => q.motion === 'none') ? `<button class="btn" data-a="still">${LST.showStill ? 'Hide' : 'Show'} ${LST.plan.filter(q => q.motion === 'none').length} still pieces</button>` : ''}</details>`;
   const g = id => h.querySelector('#' + id);
   if (g('lsGo')) g('lsGo').onclick = () => { LST.q.thing = LST.q.thing || ''; LST.st = 'ask'; lsRender(); };
   if (g('lsUse')) g('lsUse').onchange = e => { LST.q.use = e.target.value; g('lsUseHint').textContent = LS_PROF[LST.q.use].hint; };
@@ -6601,7 +6613,7 @@ function lsDetailEvent(e) {
   if (f === 'motion') { q.motion = t.value; q.why = t.value === 'none' ? 'you chose to keep it still' : 'you chose this'; } else if (f === 'axis') q.axis = t.value; else { q[f] = +t.value; (LST.anims || []).forEach(a => { if (a.qk === q.key) { if (f === 'speed') a.sp = a.sp0 * q.speed; else if (f === 'amp') a.amp = q.amp; else if (f === 'phase') a.ph = q.phase; } }); if (!LST.playing && LST.anims && LST.anims.length) lsPoseAll(lsSeqT()); if (t.nextElementSibling) t.nextElementSibling.textContent = f === 'phase' ? Math.round(q.phase * 100) + '%' : (+t.value).toFixed(2) + '×'; }
   const s = row.querySelector('.lsd-s'); if (s) s.textContent = LS_MOT[q.motion][0] + (q.motion === 'none' ? '' : ' · ' + (+q.speed).toFixed(2) + '× speed') + ' — ' + q.why;
 }
-function lsMount(box) { let h = $('aiStudio'); if (!h) { h = document.createElement('div'); h.id = 'aiStudio'; h.className = 'aic'; h.addEventListener('input', lsDetailEvent); h.addEventListener('change', lsDetailEvent); h.addEventListener('click', e => { const d = e.target.dataset || {}; if (d.a === 'reset') lsDetailEvent(e); else if (d.pr !== undefined && LST.q && LST.q.steps) { LST.q.steps.splice(+d.pr, 1); LST.q.moveSet = true; const pr = $('lsProp'); if (pr) pr.innerHTML = lsPropHTML(); } else if (d.rm && LST.seq && LST.seq.clips.length > 1) { const S = LST.seq; S.clips = S.clips.filter(c => c.id !== d.rm); S.end = Math.max(8, Math.max(...S.clips.map(c => c.t1)) + 2); lsRender(); if (!LST.playing) lsPoseAll(lsSeqT()); } }); } box.append(h); lsRender(); }
+function lsMount(box) { let h = $('aiStudio'); if (!h) { h = document.createElement('div'); h.id = 'aiStudio'; h.className = 'aic'; h.addEventListener('input', lsDetailEvent); h.addEventListener('change', lsDetailEvent); h.addEventListener('click', e => { const d = e.target.dataset || {}; if (d.a === 'still') { LST.showStill = !LST.showStill; LST.detOpen = true; lsRender(); } else if (d.a === 'reset') lsDetailEvent(e); else if (d.pr !== undefined && LST.q && LST.q.steps) { LST.q.steps.splice(+d.pr, 1); LST.q.moveSet = true; const pr = $('lsProp'); if (pr) pr.innerHTML = lsPropHTML(); } else if (d.rm && LST.seq && LST.seq.clips.length > 1) { const S = LST.seq; S.clips = S.clips.filter(c => c.id !== d.rm); S.end = Math.max(8, Math.max(...S.clips.map(c => c.t1)) + 2); lsRender(); if (!LST.playing) lsPoseAll(lsSeqT()); } }); } box.append(h); lsRender(); }
 function lsRevise(text) {
   { const tt = ' ' + text.toLowerCase() + ' ', st = /mechanic|machine|robotic/.test(tt) ? 'mech' : /\b(toy|playful|bouncy|cartoon|personality)\b/.test(tt) ? 'toy' : /\b(product|showcase|turntable|display)\b/.test(tt) ? 'product' : /\b(game|idle)\b/.test(tt) ? 'game' : /\b(realistic|real life|real-life|natural)\b/.test(tt) ? 'real' : null; if (st && st !== LST.profile) { LST.profile = st; LST.q.use = st; const keepAmp = LST.mul, pr = LS_PROF[st]; lsMakePlan(); LST.mul = pr.mul; LST.amp = pr.amp; LST._style = pr.label; } }
   const t = ' ' + text.toLowerCase().replace(/[“”"']/g, '') + ' ', before = JSON.stringify(LST.plan.map(q => q.motion)), ch = [], diff = new Set();
@@ -6678,7 +6690,9 @@ function lsSeqMake(clips, prm) {
 }
 /* the two tracks, evaluated at time tt: rotor phase (seconds at full speed), rotor speed share, body height / distance / nose pitch */
 function lsSeqEval(tt) {
-  const S = LST.seq, sz = LST.info.diag, H = S.H * sz, R = S.clips.filter(c => LS_STEP[c.type].trk === 'r').sort((a, b) => a.t0 - b.t0), B = S.clips.filter(c => LS_STEP[c.type].trk === 'b').sort((a, b) => a.t0 - b.t0);
+  const S = LST.seq, sz = LST.info.diag, H = S.H * sz; let k = S.clips.length; for (const c of S.clips) k = k * 31 + c.t0 * 7 + c.t1 + (c.type.length << 3);
+  if (S._k !== k || S._c !== S.clips) { S._k = k; S._c = S.clips; S._R = S.clips.filter(c => LS_STEP[c.type].trk === 'r').sort((a, b) => a.t0 - b.t0); S._B = S.clips.filter(c => LS_STEP[c.type].trk === 'b').sort((a, b) => a.t0 - b.t0); }
+  const R = S._R, B = S._B;
   let w = !R.length || R[0].type !== 'spoolup' ? 1 : 0, ph = 0, tc = 0;
   for (const c of R) { if (tt <= c.t0) break; ph += w * (c.t0 - tc); const T = Math.max(0.01, c.t1 - c.t0), x = Math.min(1, (tt - c.t0) / T), w1 = c.type === 'spoolup' ? 1 : c.type === 'spooldown' ? 0 : w; ph += w * x * T + (w1 - w) * T * (x * x * x - x * x * x * x / 2); const wn = w + (w1 - w) * lsEase(x); tc = x < 1 ? tt : c.t1; w = wn; if (x < 1) break; }
   ph += w * Math.max(0, tt - tc);

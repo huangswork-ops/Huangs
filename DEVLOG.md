@@ -4,6 +4,17 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v10.2 — Security, dependencies and engine update
+- three.js upgraded r160 → r187 and served from this site (`vendor/three/`, 52 files, MIT) instead of cdn.jsdelivr.net. The model-simplifier engine now uses three's bundled meshoptimizer instead of a separate CDN import.
+- Content-Security-Policy no longer trusts any CDN: scripts and fetches come only from this site (plus the Wikipedia lookups for the exact-model field). No `'unsafe-eval'` on the page.
+- Compressed glTF: Draco geometry and KTX2/Basis textures now load (decoders self-hosted, shared between loads). The KTX2 transcoder needs runtime code compilation, so its worker is a same-origin file (`libs/basis/ktx2_worker.js`) running under its own policy, keeping the page CSP strict.
+- r187 migration: TransformControls helper added to the scene (it is no longer an Object3D); PCFSoftShadowMap → PCFShadowMap (soft filtering is now built in); THREE.Clock (deprecated) replaced by a tiny local clock.
+- Service worker: app files revalidate with ETag (a repeat visit gets a 304 instead of re-downloading the 750 KB page); three.js is cache-first under a cache named for its release; old caches are removed on update.
+- Import guard: files over 2 GB are refused; over 400 MB asks first (parsing runs on the main thread and can freeze the tab).
+- Sequence timeline no longer sorts its steps every frame (cached until a step changes). Details while running lists only moving pieces, with a "Show N still pieces" button.
+- Tested locally in headless Chrome (software GL): boot, sample export + import, Draco duck (4,212 triangles), KTX2 texture transcode, all 7 render presets incl. AO, thick edges, light gizmo, Libi Studio analyse + apply, optimizer on a 600k-triangle mesh — no errors, no external requests.
+- Not done: moving Libi analysis/import parsing to web workers, minifying the page, loading Libi Studio on demand (no build tools here; all are larger refactors).
+
 ## v10.1 — Animation transport bar, play without Libi AI, camera smoothness
 - Sim → Animations: Play now works without turning Libi AI on. A floating transport bar appears over the 3D view only while the Animations section is open and an animation is ready: time slider (coloured by step), current time and step name, Reset, −1 s, Play/Pause, +1 s, Loop on/off, speed 0.25×–2×, Stop. Scrubbing pauses time while you drag; with Loop off it stops at the end.
 - Camera blur / fps spike fix: the governor used to drop render resolution when you started moving the camera and restore it 0.26 s after you stopped — each change re-allocated the canvas (hitch) and blurred the model while moving. Adaptive resolution is now OFF by default (old saved setting is ignored once; Tools → Performance → still has the switch, labelled “can blur”). The governor now relieves load with Fast shadows → one shadow light → no shadows, never resolution.

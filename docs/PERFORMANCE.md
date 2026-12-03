@@ -19,3 +19,4 @@ Goal: run smoothly on weak devices, never remove or break a function, and never 
 6. Test with a heavy model on Light profile and note the result in the DEVLOG entry (line starting "Perf:").
 
 - **Shadows & panel (v9.1)**: shadow maps redraw only on change (`shDirty`; camera-only renders skip them). Shadow filter Soft/Fast/Auto (`SHQ`). Bottom-left performance panel shows live numbers; use it (and the shadow-cost test) to measure before and after any lighting or rendering change. Checklist: any new code that changes the scene without calling `needsRender = shDirty = true` will leave stale shadows.
+- **Governor (v9.2)**: moving frames aim for ~50 fps; steps: Fast shadows → resolution to 50% → strongest light only → shadows off (`perfFrame`). Display refresh is measured from idle ticks (`PERF.period`). Any change to render resolution must redraw in the same step (`perfApplyRatio`) or the canvas blinks.

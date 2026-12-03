@@ -4,6 +4,15 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v9.2 — Frame-time governor (50 fps target), no blink on resolution change, movable panel
+- Reported: golden-hour lighting dropped a 2.67M-triangle tree (540k shown) to 31 fps; the model briefly vanished and reappeared; the stats panel was covered by the lighting panels.
+- Governor: while you move the camera it aims for about 50 fps (or 1.25x the screen's own refresh period, so a 30 Hz or battery-saver screen is not fought). When frames run slow it steps down, cheapest-looking first: Fast shadows, then lower resolution (floor 50%, was 60-75%), then only the strongest light casts shadows, then shadows off. Each step toasts once. The ladder resets when you open a model or change Shadow quality. If Shadow quality is set to Soft, the shadow steps are skipped (resolution still adapts).
+- The resolution it settled on is remembered and applied the moment you start moving, so it no longer starts sharp, stutters, drops, and restores on every drag.
+- Blink fix (likely cause): changing the render resolution clears the canvas, and the next draw came a frame later. The app now draws again in the same step. Not seen on a real screen here, so please confirm.
+- Panel: drag it by its header (position remembered), − / + to scale, × to close (Tools → Performance to bring it back), the shadow test result has its own ×, it sits above the side panels, and it shows the screen refresh rate.
+- Measured: on a 2.4M-triangle tree here Fast shadows cost 8.8 ms vs 16.9 ms for Soft (7.5 ms with no lights). The test browser here caps animation at about 25-30 fps whatever the load, so the 50 fps target itself could not be confirmed on this machine; the steps were confirmed to run in order.
+- Not tested: a real GPU/phone, the blink fix on a real display, every lighting preset (checked a golden-hour style setup and a 5-light stress setup).
+
 ## v9.1 — Performance panel, cheaper shadows
 - New panel, bottom left (collapsed by default, header shows fps): fps and frame time, worst frame (3 s), CPU draw time, model triangles and which version is showing, triangles drawn including shadow passes, draw calls, geometries/textures in memory, resolution and pixel ratio, antialiasing samples, lights, shadow casters with map sizes, shadow type, shadow redraws per second, camera distance in model sizes. "Copy numbers" copies one block to paste to me; "Test shadow cost" times a frame with and without shadows using a forced GPU sync. Tools → Performance can hide the panel.
 - Shadows were redrawn on every frame, including while only the camera moved (3 shadow lights = 6 draw calls instead of 3, plus the whole model drawn again for each). Now they redraw only when something changes (lights, model, material, animation, view switch). Option "Redraw shadows every frame" restores the old behaviour.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-jBUzwQyppp8hi/kJGINSdn0ncdtIVeaTDd6Vrg4B2s4=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-KmP50y/6QUNgazmbYLM6rCVgWWnSXvQPFpQLBgQT5+c=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -1367,7 +1367,8 @@ function logErr(where, err) {
 window.addEventListener('error', e => { if (/ResizeObserver loop/.test(e.message || '')) { e.stopImmediatePropagation(); return; } logErr('window.error', e.error || e.message); toast('Script error: ' + (e.message || 'see Diagnostics'), 'err', 8000); });
 window.addEventListener('unhandledrejection', e => { logErr('unhandledrejection', e.reason); toast('Error: ' + ((e.reason && e.reason.message) || e.reason), 'err', 8000); });
 const fmtN = n => n.toLocaleString();
-const faceN = t => Math.round((t || 0) / 2);          // one face = two triangles, so faces are counted from the triangle total
+const faceN = t => Math.round((t || 0) / 2);
+const facesText = a => (a.optTris && a.optTris < a.tris * 0.9) ? `${fmtN(faceN(a.optTris))} faces optimized (from ${fmtN(faceN(a.tris))})` : `${fmtN(faceN(a.tris))} faces`;   // shows the optimized count while the original is still stored          // one face = two triangles, so faces are counted from the triangle total
 const fmtBytes = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
 const ext = n => (n.split('.').pop() || '').toLowerCase();
 const base = n => decodeURIComponent(n.split(/[\\/]/).pop().split('?')[0]).toLowerCase();
@@ -3382,7 +3383,7 @@ async function contactSheet(list, title) {
       await loadThumb(a.id); const u = (thumbURLs.get(a.id) || {}).hero;
       if (u) { try { const img = new Image(); img.src = u; await img.decode(); const S = CW - 16, k = Math.min(S / img.width, S / img.height), w = img.width * k, hh = img.height * k; g.save(); g.beginPath(); g.roundRect(x + 8, y + 8, S, S, 8); g.clip(); g.fillStyle = '#14171c'; g.fillRect(x + 8, y + 8, S, S); g.drawImage(img, x + 8 + (S - w) / 2, y + 8 + (S - hh) / 2, w, hh); g.restore(); } catch {} }
       g.fillStyle = '#e8ecf3'; g.font = '600 15px system-ui,sans-serif'; g.fillText(fit(a.name, CW - 20), x + 10, y + CW + 22);
-      g.fillStyle = '#8f98a0'; g.font = '12.5px system-ui,sans-serif'; g.fillText(`${(a.ext || '').toUpperCase()} · ${fmtN(faceN(a.tris))} faces · ${fmtBytes(a.size || 0)}`, x + 10, y + CW + 42);
+      g.fillStyle = '#8f98a0'; g.font = '12.5px system-ui,sans-serif'; g.fillText(`${(a.ext || '').toUpperCase()} · ${facesText(a)} · ${fmtBytes(a.size || 0)}`, x + 10, y + CW + 42);
     }
     const blob = await new Promise(res => cv.toBlob(res, 'image/png')); if (!blob) throw new Error('could not create the image');
     dlBlob(blob, `contact-sheet_${title.replace(/[^\w\- ]+/g, '_')}.png`); toast('Contact sheet saved.', 'ok', 3000);
@@ -3477,7 +3478,7 @@ function renderInfo() {
   const dl = $('infoStats'); dl.textContent = '';
   [['Name', a.name], ['Format', (a.ext || '').toUpperCase()], ['File size', fmtBytes(a.size) + (a.fileCount > 1 ? ` (${a.fileCount} files)` : '')],
     ['Imported', fmtDateTime(a.importedAt)], ['Last opened', fmtDateTime(a.lastOpenedAt)], ['Times opened', fmtN(a.openCount || 0)],
-    ['Faces', fmtN(faceN(a.tris))], ['Vertices', fmtN(a.verts)], ['Meshes', fmtN(a.meshes)], ['Materials', fmtN(a.materials)], ['Textures', fmtN(a.textures)],
+    ['Faces', fmtN(faceN(a.tris))], ...(a.optTris && a.optTris < a.tris * 0.9 ? [['Optimized', `${fmtN(faceN(a.optTris))} faces shown. The original is still stored; delete it from View → Model detail to keep only the optimized model.`]] : []), ['Vertices', fmtN(a.verts)], ['Meshes', fmtN(a.meshes)], ['Materials', fmtN(a.materials)], ['Textures', fmtN(a.textures)],
     ['Dimensions', a.dims ? `${d(a.dims.x)} × ${d(a.dims.y)} × ${d(a.dims.z)} ${disp}` : '—']]
     .forEach(([k, v]) => dl.append(h('dt', { text: k }), h('dd', { text: String(v) })));
   renderHealth(); renderWarnings();
@@ -3845,7 +3846,7 @@ function gridCard(a) {
     thumbBox(a, true), checkBtn(a), starBtn(a), warnBadge(a),
     h('div', { class: 'cinfo' },
       h('div', { class: 'nm', text: a.name, title: a.name }),
-      h('div', { class: 'sub', text: `${a.ext.toUpperCase()} · ${fmtN(faceN(a.tris))} faces` }),
+      h('div', { class: 'sub', text: `${a.ext.toUpperCase()} · ${facesText(a)}` }),
       h('div', { class: 'sub', text: `${fmtBytes(a.size)} · ${fmtDate(a.importedAt)}` })),
     h('button', { class: 'more', title: 'Actions', onclick: e => { e.stopPropagation(); assetMenu(e.currentTarget, a); } }, '⋯'));
 }
@@ -3856,7 +3857,7 @@ function listRow(a) {
       onclick: ev => cardClick(a, ev), ondragstart: ev => dragStartAssets(ev, a), ondragend: dragEndAssets },
     tb,
     h('div', { style: 'min-width:0' }, h('div', { class: 'nm', style: 'display:flex;gap:4px;align-items:center' }, starBtn(a), h('span', { class: 'nmt', text: a.name, title: a.name })),
-      h('div', { class: 'msub sub', text: `${a.ext.toUpperCase()} · ${fmtN(faceN(a.tris))} faces · ${fmtBytes(a.size)}` }),
+      h('div', { class: 'msub sub', text: `${a.ext.toUpperCase()} · ${facesText(a)} · ${fmtBytes(a.size)}` }),
       chips.length ? h('div', { class: 'chips' }, chips) : null),
     h('div', { class: 'c', text: a.ext.toUpperCase() }), h('div', { class: 'c', text: fmtN(faceN(a.tris)) }),
     h('div', { class: 'c', text: fmtBytes(a.size) }), h('div', { class: 'c', text: fmtDate(a.importedAt) }),
@@ -3949,7 +3950,7 @@ function heroBanner(a) {
     h('div', { class: 'hbody' },
       h('div', { class: 'hkick2', text: a.lastOpenedAt ? 'CONTINUE WHERE YOU LEFT OFF' : 'NEWEST ARRIVAL' }),
       h('h2', { text: a.name, title: a.name }),
-      h('div', { class: 'hmeta' }, [a.ext.toUpperCase(), fmtN(faceN(a.tris)) + ' faces', fmtBytes(a.size), dims].filter(Boolean).map(t => h('span', { text: t }))),
+      h('div', { class: 'hmeta' }, [a.ext.toUpperCase(), facesText(a), fmtBytes(a.size), dims].filter(Boolean).map(t => h('span', { text: t }))),
       (tags.length || cols.length) ? h('div', { class: 'chips', style: 'margin:10px 0 0' }, ...cols, ...tags) : null,
       h('div', { class: 'hbtns' },
         h('button', { class: 'btn play', onclick: () => openAsset(a.id) }, '▶  OPEN'),
@@ -5614,6 +5615,8 @@ function perfOptDone(fromCache) {
   perfBar(); 
   if (!OPT.entries.length) { OPT.state = 'none'; perfDetailUI(); perfAfterShowLod(); return; }
   perfSetView(PERF.view === 'orig' ? 'orig' : 'opt', true);
+  { const ca = currentAsset; if (ca && ca.optTris !== Math.round(OPT.shown)) { ca.optTris = Math.round(OPT.shown); try { db.put('assets', ca); } catch {} try { renderInfo(); renderLibrary(); } catch {} }
+    if (ca && !fromCache && !ca.optAsked) { ca.optAsked = true; try { db.put('assets', ca); } catch {} const gl0 = LOD.gen; setTimeout(() => { if (gl0 === LOD.gen && currentAsset === ca && OPT.state === 'ready') perfReplace(); }, 1800); } }   // offered once right after optimizing; the button stays if declined
   toast(`Optimized: ${Math.round(PERF.total).toLocaleString('en-US')} → ${Math.round(OPT.shown).toLocaleString('en-US')} triangles${fromCache ? ' (loaded from library)' : ''}.`, 'ok', 4200);
   const aid = optKey(); if (aid && !fromCache) { const gl = LOD.gen; setTimeout(async () => { if (gl !== LOD.gen) return; try { const sid = currentAsset.id; await db.put('extras', { id: aid, ver: 3, keep: PERF.keep, meshes: perfOptPack() }); if (OPT.shotBlob) { const rec = { id: 'optshot:' + sid, shot: await OPT.shotBlob.arrayBuffer(), type: 'image/jpeg', origTris: OPT.origTris, origSize: OPT.origSize, replaced: false }; await db.put('extras', rec); OPT.rec = rec; } } catch (e) { logErr('opt cache', e); } }, 300); }
 }
@@ -5667,10 +5670,10 @@ async function perfReplace() {
     if (!shotRec.shot) throw new Error('no screenshot of the original was captured');
     await db.putMany([['blobs', { id: a.id, files: [{ name, type: 'model/gltf-binary', data: buf }] }], ['extras', shotRec], ['extras', { id: a.id, items: [] }]]);
     await db.delMany([['extras', 'opt:' + a.id]]);
-    const rec = lib.assets.find(x => x.id === a.id) || a; Object.assign(rec, { ext: 'glb', mainName: name, size: buf.byteLength, fileCount: 1, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, missing: [] });
+    const rec = lib.assets.find(x => x.id === a.id) || a; delete rec.optTris; Object.assign(rec, { ext: 'glb', mainName: name, size: buf.byteLength, fileCount: 1, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, missing: [] });
     await db.put('assets', rec);
     toast(`Done — the library now holds only the optimized model (${fmtBytes(buf.byteLength)} instead of ${fmtBytes(oldSize)}).`, 'ok', 5000);
-    loading(false); await openAsset(a.id);
+    loading(false); try { renderLibrary(); } catch {} await openAsset(a.id);
   } catch (e) {
     swapped.forEach(x => { x.mesh.geometry = x.orig; });
     logErr('replace original', e); loading(false); toast('The original was NOT deleted: ' + (e && e.message ? e.message : e), 'err', 7000);

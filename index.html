@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-IH01l/UoGQuGlUtSnC9i8rjh4MaXESNrVSFES4kXFxs=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-290ljYpzmanAFGCwSKpQyCHDL75VsUmIWKX6GboC9c0=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -5498,6 +5498,7 @@ const AI_CATS = {
   train: { label: 'Train', re: /train|locomotive|tram|railway|wagon|carriage/, info: 'A rail vehicle that runs on tracks and pulls or carries wagons and carriages.' },
   windmill: { label: 'Windmill / wind turbine', re: /wind ?mill|wind ?turbine|\bturbine\b/, info: 'Large blades turn in the wind; the rotation drives a mill or a generator that makes electricity.' },
   fan: { label: 'Fan', re: /\bfan\b|ventilator|propeller fan|blower/, info: 'A set of blades on a motor that spins to move air.' },
+  camera: { label: 'Security camera', re: /security cam|cctv|surveillance|camera/, info: 'A camera on a mount. Security cameras pan left and right to cover a wide area.' },
   clock: { label: 'Clock', re: /clock|\bwatch\b|timepiece/, info: 'A time-keeping device; hands turn at fixed ratios (second : minute : hour = 1 : 60 : 720).' },
   robot: { label: 'Robot / machine', re: /robot|\bmech\b|android|droid|machine|robotic|manipulator/, info: 'A machine with jointed arms or limbs that move to do work. Each joint turns around an axis.' },
   furniture: { label: 'Furniture', re: /cabinet|wardrobe|dresser|\bdesk\b|\btable\b|\bchair\b|drawer|furniture|shelf|nightstand|sideboard|cupboard/, info: 'Household furniture. Doors swing on hinges and drawers slide on runners.' },
@@ -5511,6 +5512,9 @@ const AI_PARTS = [
   { t: 'propeller', label: 'Propeller', re: /propell?er|\bprops?\b|airscrew|screw/, kind: 'spin', disc: true, rpm: 200, merge: true, cats: ['airplane', 'boat', 'drone'], info: 'A set of twisted blades that bite into air or water as they turn.', fn: 'Creates thrust that pulls or pushes the vehicle forward.' },
   { t: 'rotor', label: 'Rotor', re: /rotor|\bblades?\b|\bhelix\b|\bsails?\b/, kind: 'spin', disc: false, axis: 'y', rpm: 150, merge: true, cats: ['helicopter', 'drone', 'windmill'], info: 'Long thin blades on a central hub, shaped like rotating wings.', fn: 'In a helicopter or drone the rotor creates lift; in a wind turbine the wind turns it to make power.' },
   { t: 'fan', label: 'Fan blades', re: /\bfan\b|ventilat|impeller|blower/, kind: 'spin', disc: true, rpm: 240, merge: true, info: 'Angled blades that push air when they turn.', fn: 'Moves air for cooling or ventilation.' },
+  { t: 'camera', label: 'Camera / optic', re: /optics?|camera|cctv|surveillance|security cam|webcam|\bcam\b|searchlight|spot ?light|flood ?light|sensor head|scanner/, ex: /shaft|lobe|follower|fib(er|re)|lens ?cap/, kind: 'sweep', axis: 'y', angle: 55, dur: 8, mode: 'loop', cats: ['camera'], info: 'A camera head (security camera, searchlight or scanner) mounted so it can turn.', fn: 'Pans slowly left and right to watch a wide area, pausing at each end.' },
+  { t: 'radar', label: 'Radar / antenna', re: /radar|antenna|aerial|satellite ?dish|\bdish\b/, kind: 'spin', disc: false, axis: 'y', rpm: 12, merge: true, info: 'A rotating antenna that sweeps a beam around the horizon.', fn: 'Turns steadily to scan every direction.' },
+  { t: 'pendulum', label: 'Pendulum', re: /pendulum|metronome|swing(ing)? ?arm|plumb ?bob/, kind: 'sweep', axis: 'thin', angle: 28, dur: 3, mode: 'loop', pivotTop: true, info: 'A weight hanging from a pivot that swings back and forth.', fn: 'Swings from its top pivot at a steady beat.' },
   { t: 'wheel', label: 'Wheel', re: /wheel|tyre|tire|\brims?\b|hub ?cap|\bhubs?\b/, ex: /steering|handle/, kind: 'spin', disc: true, rpm: 80, info: 'A round wheel with a tyre fitted on a rim, turning on an axle.', fn: 'Lets the vehicle roll with little friction and carries its weight.' },
   { t: 'gear', label: 'Gear', re: /\bgears?\b|\bcogs?\b|sprocket|flywheel/, kind: 'spin', disc: true, rpm: 30, info: 'A toothed wheel that meshes with another to pass on rotation.', fn: 'Changes speed and torque between shafts.' },
   { t: 'crank', label: 'Crank / pedal', re: /crank|pedal/, kind: 'spin', disc: true, rpm: 40, info: 'An arm that turns around a shaft.', fn: 'Converts pushing into rotation (or the reverse).' },
@@ -5565,7 +5569,7 @@ function aiLearnLoad() {
   aiLearnedGet().forEach(e => {
     const re = aiTermRe([e.term, ...(e.alias || [])]);
     if (e.type === 'object') { const bc = e.cat && AI_CATS[e.cat]; if (bc && !bc.learned) bc.re2 = bc.re2 ? new RegExp(bc.re2.source + '|' + re.source) : re; else AI_CATS['L_' + e.id] = { label: e.label, re, info: e.info, learned: true }; }
-    else AI_LEARNED_PARTS.push({ t: 'L_' + e.id, label: e.label, re, kind: e.kind, disc: !!e.disc, rpm: 60, angle: 60, dur: 3, dist: 0.5, mode: e.kind === 'hinge' ? 'loop' : e.kind === 'slide' ? 'pingpong' : 'loop', hinge: e.hinge || 'long', merge: e.kind === 'spin', info: e.info, fn: e.fn, learned: true });
+    else AI_LEARNED_PARTS.push({ t: 'L_' + e.id, label: e.label, re, kind: e.kind, disc: !!e.disc, rpm: 60, angle: 60, dur: 3, dist: 0.5, axis: 'y', mode: e.kind === 'hinge' || e.kind === 'sweep' ? 'loop' : e.kind === 'slide' ? 'pingpong' : 'loop', hinge: e.hinge || 'long', merge: e.kind === 'spin', info: e.info, fn: e.fn, learned: true });
   });
 }
 const aiPartDef = id => AI_PARTS.find(p => p.t === id) || AI_LEARNED_PARTS.find(p => p.t === id);
@@ -5688,6 +5692,9 @@ function aiDefaults(p) {
     if (T.disc && dims[idx[2]] > 1.8 * dims[idx[1]]) P.axis = AXN[idx[2]];   // several wheels in one mesh: they turn around the shared axle
     if (T.t === 'rotor' && AI.cat === 'windmill') P.rpm = 20; else P.rpm = T.rpm;
     P.pivot = c.toArray();
+  } else if (T.kind === 'sweep') {
+    P.angle = T.angle || 45; P.dur = T.dur || 6; P.axis = T.axis === 'thin' ? (dims[0] <= dims[2] ? 'x' : 'z') : (T.axis || 'y');
+    const pv = c.clone(); if (T.pivotTop) pv.y = b.max.y; P.pivot = pv.toArray();
   } else if (T.kind === 'hinge') {
     P.angle = T.angle; P.dur = T.dur;
     const thin = AXN[idx[0]];
@@ -5725,6 +5732,7 @@ const aiSmooth = x => x * x * (3 - 2 * x);
 function aiValue(p) {
   const P = p.P;
   if (P.kind === 'spin') return p.drv ? p.drvAng : P.dir * Math.PI * 2 * (P.rpm / 60) * p.t;
+  if (P.kind === 'sweep') return THREE.MathUtils.degToRad(P.angle) * (P.dir || 1) * Math.max(-1, Math.min(1, 1.35 * Math.sin(Math.PI * 2 * p.t / Math.max(0.5, P.dur || 6))));
   const dur = Math.max(0.3, P.dur || 3); let f;
   if (P.mode === 'once') f = aiSmooth(Math.min(1, p.t / (dur * 0.4)));
   else { const u = (p.t / dur) % 1; f = u < 0.35 ? aiSmooth(u / 0.35) : u < 0.5 ? 1 : u < 0.85 ? 1 - aiSmooth((u - 0.5) / 0.35) : 0; }
@@ -5809,6 +5817,7 @@ function aiRegen(p, text) {
 const AI_MOTION = {
   spin: /\b(rotat\w*|spin\w*|revolv\w*|turn\w*|whirl\w*|axle|shaft|blades?|propel\w*|turbine|gears?|wheels?|pulley|rotary|impeller|crank\w*)\b/gi,
   hinge: /\b(hing\w*|pivot\w*|swing\w*|fold\w*|flaps?|lids?|doors?|hatch\w*|opens?|opening|closes?|closing|covers?|gates?|levers?)\b/gi,
+  sweep: /\b(pan\w*|oscillat\w*|sweep\w*|swivel\w*|scan\w*|pendul\w*|sway\w*|wav\w*|surveil\w*)\b/gi,
   slide: /\b(slid\w*|linear\w*|telescop\w*|drawers?|pistons?|plungers?|reciprocat\w*|extend\w*|retract\w*|sleeve|rails?|tracks?|shuttle)\b/gi,
 };
 async function aiJson(u, ms) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 9000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); } }
@@ -5841,8 +5850,8 @@ function aiUnderstand(term, web, as) {
     e.kind = mScore >= 1 ? mk : 'spin';
     e.disc = e.kind === 'spin' && /wheel|disc|circular|round|blade|propel|gear|fan|rotor|turbine|pulley|tyre|tire/.test(lower);
     e.hinge = /door|gate|hatch/.test(lower) ? 'door' : 'long';
-    e.fn = e.kind === 'spin' ? 'Turns around an axis (learned from the web).' : e.kind === 'hinge' ? 'Swings open and shut on a hinge (learned from the web).' : 'Slides in and out along a line (learned from the web).';
-    e.how = e.kind === 'spin' ? 'spins' : e.kind === 'hinge' ? 'swings on a hinge' : 'slides';
+    e.fn = e.kind === 'sweep' ? 'Sweeps back and forth (learned from the web).' : e.kind === 'spin' ? 'Turns around an axis (learned from the web).' : e.kind === 'hinge' ? 'Swings open and shut on a hinge (learned from the web).' : 'Slides in and out along a line (learned from the web).';
+    e.how = e.kind === 'sweep' ? 'pans left and right' : e.kind === 'spin' ? 'spins' : e.kind === 'hinge' ? 'swings on a hinge' : 'slides';
   } else { if (cats[0] && cats[0][1] >= 1) e.cat = cats[0][0]; e.how = e.cat ? 'is a kind of ' + AI_CATS[e.cat].label.toLowerCase() : 'is a new kind of object'; }
   return e;
 }
@@ -5866,7 +5875,7 @@ function aiLearnSave(e) {
 function aiTeachStatus(html) { const o = $('aiLout'); if (o) { if (html != null) o.innerHTML = html; else o.innerHTML = aiLearnResultHTML(); } }
 function aiLearnResultHTML() {
   const L = AI.lastLearn; if (!L) return '';
-  if (L.fail) return `<div class="aic"><b>Could not look up “${aiEsc(L.term)}”</b><p>${L.reachable ? 'Nothing useful came back for that word.' : 'The internet looks unreachable from here' + (L.notes && L.notes[0] ? ' (' + aiEsc(L.notes[0]) + ')' : '') + '.'} Tell Libi what it is instead:</p><div class="aip-row"><button data-m="spin">⟳ It spins</button><button data-m="hinge">↪ It swings open</button><button data-m="slide">↔ It slides</button><button data-m="object">A whole object</button></div></div>`;
+  if (L.fail) return `<div class="aic"><b>Could not look up “${aiEsc(L.term)}”</b><p>${L.reachable ? 'Nothing useful came back for that word.' : 'The internet looks unreachable from here' + (L.notes && L.notes[0] ? ' (' + aiEsc(L.notes[0]) + ')' : '') + '.'} Tell Libi what it is instead:</p><div class="aip-row"><button data-m="spin">⟳ It spins</button><button data-m="hinge">↪ It swings open</button><button data-m="sweep">⇆ It pans side to side</button><button data-m="slide">↔ It slides</button><button data-m="object">A whole object</button></div></div>`;
   const e = L.entry; if (!e) return '';
   const links = (e.url ? `<a href="${aiEsc(e.url)}" target="_blank" rel="noopener noreferrer">${aiEsc((e.src || [])[0] || 'source')}</a>` : aiEsc((e.src || []).join(', ')));
   return `<div class="aic"><b>Learned: ${aiEsc(e.label)}</b> <em>${aiEsc(e.how || '')}</em><p>${aiEsc(e.info)}</p><p class="hint">Sources: ${links}${e.src && e.src.length > 1 ? ' + ' + aiEsc(e.src.slice(1).join(', ')) : ''}. Not right? <a href="#" data-m="swap">Change what it is</a></p></div>`;
@@ -5874,7 +5883,7 @@ function aiLearnResultHTML() {
 function aiLearnManual(term, how) {
   const T = aiNormKeep(term), id = aiSlug(term), label = T.replace(/\b\w/g, c => c.toUpperCase());
   const e = how === 'object' ? { id, term: T, label, type: 'object', info: 'Taught by you: ' + label + '.', src: ['you'], alias: [], how: 'is a new kind of object' }
-    : { id, term: T, label, type: 'part', kind: how, disc: how === 'spin', hinge: 'long', info: 'Taught by you: ' + label + ' ' + (how === 'spin' ? 'spins.' : how === 'hinge' ? 'swings open on a hinge.' : 'slides in and out.'), fn: 'Taught by you.', src: ['you'], alias: [], how: how === 'spin' ? 'spins' : how === 'hinge' ? 'swings on a hinge' : 'slides' };
+    : { id, term: T, label, type: 'part', kind: how, disc: how === 'spin', hinge: 'long', info: 'Taught by you: ' + label + ' ' + (how === 'sweep' ? 'pans left and right.' : how === 'spin' ? 'spins.' : how === 'hinge' ? 'swings open on a hinge.' : 'slides in and out.'), fn: 'Taught by you.', src: ['you'], alias: [], how: how === 'sweep' ? 'pans left and right' : how === 'spin' ? 'spins' : how === 'hinge' ? 'swings on a hinge' : 'slides' };
   aiLearnSave(e);
 }
 function aiTeachMount(box) {
@@ -5889,7 +5898,7 @@ function aiTeachMount(box) {
   d.querySelector('#aiLgo').onclick = go; d.querySelector('#aiLq').onkeydown = e => { if (e.key === 'Enter') go(); };
   d.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { aiLearnedSet(aiLearnedGet().filter(x => x.id !== b.dataset.rm)); aiLearnLoad(); if (AI.deep) { aiResetPose(); aiAnalyze(); } aiRender(); });
   d.querySelectorAll('#aiLout [data-m]').forEach(b => b.onclick = ev => { ev.preventDefault(); const L2 = AI.lastLearn; if (!L2) return; const m = b.dataset.m;
-    if (m === 'swap') { const e = L2.entry; const how = e.type === 'part' ? (e.kind === 'spin' ? 'hinge' : e.kind === 'hinge' ? 'slide' : 'object') : 'spin'; aiLearnManual(e.term, how); } else aiLearnManual(L2.term, m); });
+    if (m === 'swap') { const e = L2.entry; const how = e.type === 'part' ? (e.kind === 'spin' ? 'hinge' : e.kind === 'hinge' ? 'sweep' : e.kind === 'sweep' ? 'slide' : 'object') : 'spin'; aiLearnManual(e.term, how); } else aiLearnManual(L2.term, m); });
 }
 
 /* ---- v8.7: choose which meshes are animated ---- */
@@ -5962,12 +5971,12 @@ function aiAfterShow() {
   AI.data = aiLoadData();
   if (AI.deep) aiStartDeep(); else aiRender();
 }
-const AI_ICON = { spin: '⟳', hinge: '↪', slide: '↔' };
-function aiKindText(P) { return P.kind === 'spin' ? `Spin · ${Math.round(P.rpm)} rpm · around ${P.axis.toUpperCase()}` : P.kind === 'hinge' ? `Swing · ${Math.round(P.angle)}° · hinge axis ${P.axis.toUpperCase()}` : `Slide · ${Math.round(P.dist * 100)}% · along ${P.axis.toUpperCase()}`; }
+const AI_ICON = { spin: '⟳', hinge: '↪', slide: '↔', sweep: '⇆' };
+function aiKindText(P) { return P.kind === 'spin' ? `Spin · ${Math.round(P.rpm)} rpm · around ${P.axis.toUpperCase()}` : P.kind === 'sweep' ? `Pan · ±${Math.round(P.angle)}° · around ${P.axis.toUpperCase()}` : P.kind === 'hinge' ? `Swing · ${Math.round(P.angle)}° · hinge axis ${P.axis.toUpperCase()}` : `Slide · ${Math.round(P.dist * 100)}% · along ${P.axis.toUpperCase()}`; }
 function aiCardHTML(p, i) {
   const P = p.P;
   const ctl = P.kind === 'spin' ? `<div class="row lgrow"><label>Speed</label><input type="range" data-f="rpm" min="3" max="600" step="1" value="${Math.round(P.rpm)}"><span class="lgv">${Math.round(P.rpm)}</span></div>`
-    : P.kind === 'hinge' ? `<div class="row lgrow"><label>Angle</label><input type="range" data-f="angle" min="5" max="175" step="1" value="${Math.round(P.angle)}"><span class="lgv">${Math.round(P.angle)}°</span></div><div class="row lgrow"><label>Cycle</label><input type="range" data-f="dur" min="0.8" max="10" step="0.1" value="${P.dur}"><span class="lgv">${(+P.dur).toFixed(1)} s</span></div>`
+    : (P.kind === 'hinge' || P.kind === 'sweep') ? `<div class="row lgrow"><label>Angle</label><input type="range" data-f="angle" min="5" max="175" step="1" value="${Math.round(P.angle)}"><span class="lgv">${Math.round(P.angle)}°</span></div><div class="row lgrow"><label>Cycle</label><input type="range" data-f="dur" min="0.8" max="10" step="0.1" value="${P.dur}"><span class="lgv">${(+P.dur).toFixed(1)} s</span></div>`
     : `<div class="row lgrow"><label>Distance</label><input type="range" data-f="dist" min="0.05" max="1.5" step="0.05" value="${P.dist}"><span class="lgv">${Math.round(P.dist * 100)}%</span></div><div class="row lgrow"><label>Cycle</label><input type="range" data-f="dur" min="0.8" max="10" step="0.1" value="${P.dur}"><span class="lgv">${(+P.dur).toFixed(1)} s</span></div>`;
   return `<details class="aip" data-i="${i}"><summary><span class="aip-ic">${AI_ICON[P.kind]}</span><span class="aip-t"><b>${aiEsc(p.label)}</b><small>${aiKindText(P)}</small></span><span class="aip-src ${p.src}">${p.src === 'guess' ? 'guess' : p.src === 'user' ? 'you' : 'name'}</span><button class="aip-pl" title="Play / pause this part">${p.on ? '⏸' : '▶'}</button></summary>
     <div class="aip-b">${ctl}

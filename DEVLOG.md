@@ -2,6 +2,11 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v8.8 — Libi AI: pan / sweep animation
+- New motion "pan": swings left and right around an axis and pauses at each end (security camera / optic, searchlight, scanner). Angle and cycle sliders; axis selectable.
+- New part types: Camera / optic, Radar / antenna (continuous scan), Pendulum (swings from its top). New category: Security camera.
+- Teach Libi can now learn "pans side to side"; sweep words (pan, oscillate, swivel, scan…) feed the web understanding.
+
 ## v8.7 — Libi AI: choose which meshes are animated
 - Each part card lists its meshes with ✕ (don't animate) and "+ Add selected mesh".
 - "Choose meshes" box: select a mesh, then Animate it (as any part type, including learned ones) or Don't animate it; excluded meshes can be included again. Saved per model.

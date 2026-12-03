@@ -4,6 +4,11 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v9.5.1 — Teach Libi works without the internet
+- Bug: after a failed look-up, the "It spins / swings open…" buttons did nothing (the card was redrawn without its click handlers). They now work.
+- Libi knows common words offline (tree, flower, fan, lamp, door, balloon, robot…) and shows a plan straight away; if it still doesn't know a word you can say how the whole model should move (Sway, Bob, Hover, Pulse, Wobble, Orbit, Swing, Flap, Spin). Libi remembers what you taught it. The plan has a new "Whole model" row so a tree can sway as one piece from its base.
+- Tested: unknown word → motion buttons → plan → animate (whole model sways); the old buttons; the online look-up on Pages (Wikipedia/Wikidata reply). Inside the claude.ai artifact view the page may block outside sites, so the online look-up can still fail there — the offline path covers it.
+
 ## v9.5 — Auto-open imports, hide light icons, sticky presets, custom + AI-advised lighting
 - A model you import or drag in now opens straight away (several files: the last one opens); it is still added to the library.
 - Lights: new "Icons" button (and "Hide light icons" switch) hides every light helper in the view — the markers, the big rect-light card, the direction cones and the move/rotate gizmo. The lights keep working with all their settings. Right-click a light in the 3D view (a faint ring shows where a hidden light is when the pointer is near) or in the Lights list: Edit properties, Turn on/off, Duplicate, Show/Hide icons, Delete.

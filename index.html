@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-5o1+U8gmYB4zpBOM4qx3pNM7DVp0sCZuvkaSp+HAG4s=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-4Bf7J0SR2NXkvmwq5Dl0Qmfq433nXA+jVF+uruUuAhU=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -889,6 +889,7 @@ html.rail-off[data-lay=desk] #panel,html.rail-off[data-lay=compact] #panel{right
 .aim-btns button small{font-size:11.5px;color:#8da4c4;line-height:1.35}.aim-btns button.pri{background:linear-gradient(180deg,#4b8cf0,#2d63c4);border-color:transparent;color:#fff}.aim-btns button.pri small{color:#d4e4ff}
 .aic{padding:12px;border-radius:14px;background:linear-gradient(180deg,rgba(88,160,255,.12),rgba(88,160,255,.04));border:1px solid rgba(88,160,255,.25);margin-bottom:10px}
 .aic-h{display:flex;flex-direction:column;gap:2px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8da4c4}.aic-h b{font-size:17px;color:#fff;letter-spacing:0;text-transform:none}.aic-h em{font-style:normal;font-size:11px;letter-spacing:0;color:#7fd6a2;text-transform:none}
+.aic{position:relative}.ls-x{position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;cursor:pointer;color:#9fb4d4;background:rgba(255,255,255,.08)}.ls-x:hover{background:rgba(255,90,90,.35);color:#fff}.lsrows{display:flex;flex-direction:column;gap:5px;margin:6px 0 8px}.lsr{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.05)}.lsr.chg{background:rgba(127,214,162,.16);outline:1px solid rgba(127,214,162,.5)}.lsn{display:flex;flex-direction:column;min-width:0}.lsn b{font-size:12.5px;color:#fff;text-transform:capitalize}.lsn small{font-size:10.5px;color:#8da4c4;line-height:1.3}.lsr select{max-width:104px;font-size:12px}.lsnote{color:#7fd6a2!important}
 .aic p{margin:6px 0 8px;font-size:12.5px;line-height:1.45;color:#b4c4dc}.aic-btns{display:flex;gap:6px;flex-wrap:wrap}.aic-btns .btn{min-height:32px;padding:5px 11px;font-size:12px}
 .aic-ic{font-size:26px}.aic b{color:#fff}
 .aip-bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.aip-bar .btn{min-height:34px;padding:5px 12px;font-size:12.5px}
@@ -5773,6 +5774,7 @@ function tick() {
   let animating = false;
   if (mixer && playing) { mixer.update(dt); animating = true; }
   if (AI.sim.playing && AI.parts.length) { aiUpdate(dt); animating = true; }
+  if (LST.playing && LST.anims.length) { lsStep(dt); animating = true; }
   const moved = controls.update();
   { const nt = performance.now(), d = nt - pfTickT; pfTickT = nt; if (d < 120 && !(needsRender || moved || animating || controls.autoRotate)) PERF.period = Math.min(50, Math.max(8, PERF.period * 0.97 + d * 0.03)); }
   const doR = needsRender || moved || animating || controls.autoRotate; if (doR) { if (animating) shDirty = true; const _t0 = performance.now(); drawScene(); PERF.cpuMs = PERF.cpuMs * 0.85 + (performance.now() - _t0) * 0.15; needsRender = false; }
@@ -5998,6 +6000,213 @@ function sheetApply() {
   if (typeof MutationObserver === 'function') new MutationObserver(place).observe(panel, { attributes: true, attributeFilter: ['class', 'style'] });
   window.addEventListener('resize', () => setTimeout(place, 100)); place();
 })();
+/* ---------- v9.4: Libi Studio — understands the model, splits meshes into pieces (look unchanged), proposes a plan you can comment on, then animates ---------- */
+const LST = { st: 'idle', note: '', pieces: [], plan: [], info: null, anims: [], restore: [], playing: false, t: 0, mul: 1, amp: 1, speed: 1, limit: 8, rounds: 0, cancel: false, diff: [] };
+const LS_MOT = {
+  spin: ['Spin', 'turns around its own centre'], bob: ['Bob', 'floats gently up and down'], sway: ['Sway', 'leans side to side from its base'],
+  pulse: ['Pulse', 'softly grows and shrinks'], wobble: ['Wobble', 'tilts back and forth'], orbit: ['Orbit', 'travels in a small circle'],
+  flap: ['Flap', 'swings open and shut on an edge'], swing: ['Swing', 'swings like a pendulum from its top'], hover: ['Hover', 'drifts and turns slowly'], none: ['Stay still', 'not animated']
+};
+const LS_SYN = { rotate: 'spin', turn: 'spin', spinning: 'spin', spin: 'spin', float: 'hover', hover: 'hover', bounce: 'bob', bob: 'bob', breathe: 'pulse', breathing: 'pulse', pulse: 'pulse', pulsing: 'pulse', pulsate: 'pulse', tilt: 'wobble', wobble: 'wobble', shake: 'wobble', sway: 'sway', swaying: 'sway', orbit: 'orbit', circle: 'orbit', flap: 'flap', open: 'flap', swing: 'swing', swinging: 'swing', nod: 'wobble' };
+function lsReset(drop) {
+  LST.playing = false;
+  LST.anims.forEach(a => { a.n.position.copy(a.p0); a.n.quaternion.copy(a.q0); a.n.scale.copy(a.s0); });
+  if (!drop) LST.restore.slice().reverse().forEach(r => { try { r.parent.add(r.mesh); r.parent.remove(r.group); r.group.children.forEach(c => c.geometry && c.geometry.dispose()); } catch {} });
+  LST.restore = []; LST.anims = []; LST.pieces = []; LST.plan = []; LST.st = 'idle'; LST.note = ''; LST.diff = []; LST.rounds = 0; LST.info = null; needsRender = shDirty = true;
+}
+function lsComps(m, diag) {
+  const g = m.geometry, pos = g.attributes.position, idx = g.index, n = pos.count, T = ((idx ? idx.count : n) / 3) | 0;
+  if (n > 700000 || T < 30 || g.attributes.position.isInterleavedBufferAttribute) return null;
+  if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox, sz = bb.getSize(new THREE.Vector3()), qs = 99999 / Math.max(1e-9, Math.max(sz.x, sz.y, sz.z));
+  const w = new Int32Array(n), map = new Map(); let k = 0;
+  for (let i = 0; i < n; i++) { const key = ((Math.round((pos.getX(i) - bb.min.x) * qs) * 100003) + Math.round((pos.getY(i) - bb.min.y) * qs)) * 100003 + Math.round((pos.getZ(i) - bb.min.z) * qs); let id = map.get(key); if (id === undefined) { id = k++; map.set(key, id); } w[i] = id; }
+  const par = new Int32Array(k); for (let i = 0; i < k; i++) par[i] = i;
+  const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  const vi = j => idx ? idx.getX(j) : j;
+  for (let t = 0; t < T; t++) { const a = find(w[vi(t * 3)]), b = find(w[vi(t * 3 + 1)]), c = find(w[vi(t * 3 + 2)]); if (a !== b) par[b] = a; const r = find(a); if (c !== r) par[c] = r; }
+  const ids = new Map(), comp = new Int32Array(T), list = [];
+  for (let t = 0; t < T; t++) { const r = find(w[vi(t * 3)]); let c = ids.get(r); if (c === undefined) { c = list.length; ids.set(r, c); list.push({ id: c, n: 0, lb: new THREE.Box3() }); } comp[t] = c; list[c].n++; for (let q = 0; q < 3; q++) { const v = vi(t * 3 + q); list[c].lb.expandByPoint(LS_V.set(pos.getX(v), pos.getY(v), pos.getZ(v))); } }
+  list.forEach(c => { c.wb = lsWorldBox(c.lb, m.matrixWorld); });
+  return { comp, list };
+}
+const LS_V = new THREE.Vector3();
+function lsWorldBox(lb, mw) { const b = new THREE.Box3(); for (let i = 0; i < 8; i++) b.expandByPoint(new THREE.Vector3(i & 1 ? lb.max.x : lb.min.x, i & 2 ? lb.max.y : lb.min.y, i & 4 ? lb.max.z : lb.min.z).applyMatrix4(mw)); return b; }
+const lsWait = () => new Promise(r => setTimeout(r, 0));
+function lsWord(b, tot) {
+  const c = b.getCenter(new THREE.Vector3()), t = tot.getCenter(new THREE.Vector3()), s = tot.getSize(new THREE.Vector3()), d = b.getSize(new THREE.Vector3());
+  const hy = (c.y - tot.min.y) / (s.y || 1), px = (c.x - t.x) / (s.x || 1), pz = (c.z - t.z) / (s.z || 1);
+  const v = hy > 0.72 ? 'top' : hy < 0.28 ? 'bottom' : '', h = Math.abs(px) > Math.abs(pz) ? (Math.abs(px) > 0.22 ? (px > 0 ? 'right' : 'left') : '') : (Math.abs(pz) > 0.22 ? (pz > 0 ? 'front' : 'back') : '');
+  const r = d.length() / (s.length() || 1), sz = r > 0.5 ? 'large' : r < 0.14 ? 'tiny' : r < 0.28 ? 'small' : 'medium';
+  return { size: sz, where: [v, h].filter(Boolean).join('-') || 'centre', r };
+}
+async function lsAnalyze() {
+  if (!currentModel) return; lsReset(false); LST.cancel = false; LST.st = 'busy'; LST.note = 'Looking at the model…'; lsRender();
+  currentModel.updateMatrixWorld(true);
+  const meshes = []; currentModel.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.geometry && o.geometry.attributes.position && o.visible) meshes.push(o); });
+  const tot = new THREE.Box3().setFromObject(currentModel), diag = tot.getSize(new THREE.Vector3()).length() || 1;
+  const trisOf = m => ((m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3) | 0; const allT = meshes.reduce((s, m) => s + trisOf(m), 0);
+  const pieces = []; let splitMeshes = 0;
+  for (const m of meshes) {
+    if (LST.cancel) { LST.st = 'idle'; lsRender(); return; }
+    await lsWait();
+    const big = meshes.length <= 6 || trisOf(m) > allT * 0.4, single = !m.geometry.groups || m.geometry.groups.length <= 1, whole = new THREE.Box3().setFromObject(m);
+    let cs = (big && single && !Array.isArray(m.material) && !m.morphTargetInfluences) ? lsComps(m, diag) : null;
+    if (cs && cs.list.length > 1) {
+      const sorted = cs.list.slice().sort((a, b) => b.n - a.n), minN = Math.max(8, trisOf(m) * 0.004), keep = sorted.filter(c => c.n >= minN).slice(0, 40);
+      if (keep.length > 1) { splitMeshes++; keep.forEach((c, i) => pieces.push({ mesh: m, comp: c.id, cs, tris: c.n, wb: c.wb, base: m.name || '' })); continue; }
+    }
+    pieces.push({ mesh: m, comp: null, tris: trisOf(m), wb: whole, base: m.name || '' });
+  }
+  pieces.sort((a, b) => b.tris - a.tris);
+  const cnt = {}; pieces.forEach((p, i) => { const w = lsWord(p.wb, tot); p.size = w.size; p.where = w.where; p.r = w.r; const nm = p.base && !/^(mesh|object|node|geom|cube|plane|sphere|group)[._ -]?\d*$/i.test(p.base) ? p.base.replace(/[_.]+/g, ' ') : ''; p.named = !!nm; const key = nm || `${w.size} ${w.where} piece`; cnt[key] = (cnt[key] || 0) + 1; p.name = key + (cnt[key] > 1 ? ' ' + cnt[key] : ''); p.key = i; });
+  const sz = tot.getSize(new THREE.Vector3()), shape = sz.y > 1.6 * Math.max(sz.x, sz.z) ? 'tall' : Math.max(sz.x, sz.z) > 1.8 * sz.y ? 'wide and low' : 'compact';
+  LST.pieces = pieces; LST.info = { cat: AI.cat && AI_CATS[AI.cat] ? AI_CATS[AI.cat].label : '', meshes: meshes.length, splitMeshes, pieces: pieces.length, tris: allT, shape, tot, diag };
+  LST.limit = 8; LST.speed = 1; LST.amp = 1; LST.rounds = 0; LST.diff = []; lsMakePlan();
+  LST.note = ''; LST.st = 'plan'; lsRender();
+}
+function lsPick(p, i, n, info) {
+  const nm = p.name.toLowerCase(), r = p.r, d = p.wb.getSize(new THREE.Vector3()), s = [d.x, d.y, d.z].sort((a, b) => a - b), flat = s[0] < 0.28 * s[1], tallThin = d.y > 2.2 * Math.max(d.x, d.z);
+  if (/wheel|rotor|propel|fan|blade|gear|turbine|cog|disc|dial|knob/.test(nm)) return ['spin', 'it looks like something that turns'];
+  if (/door|lid|flap|hatch|wing|gate|cover|hood|trunk|cap|shutter/.test(nm)) return ['flap', 'it looks like something that opens'];
+  if (/leaf|leaves|branch|flower|grass|plant|petal|frond|foliage|bush|tree|hair|flag|cloth|banner/.test(nm)) return ['sway', 'soft growing parts move in the wind'];
+  if (/light|lamp|bulb|star|gem|crystal|orb|eye|glow|flame|fire/.test(nm)) return ['pulse', 'lights and gems glow in and out'];
+  if (/ball|coin|ring|ornament|balloon|sphere|fruit|apple/.test(nm)) return ['bob', 'round items float easily'];
+  if (/pendulum|bell|chain|hang|lantern|sign|tag|rope/.test(nm)) return ['swing', 'hanging things swing'];
+  if (/head|neck|ear|tail|antenna|arm|hand|finger|leg/.test(nm)) return ['wobble', 'limbs and ends tilt a little'];
+  if (n > 3 && i === 0 && r > 0.45) return ['none', 'the main body stays put so the model keeps its shape'];
+  if (n === 1) return ['hover', 'one solid piece, so the whole model drifts gently'];
+  if (flat && r < 0.5) return ['flap', 'thin and flat, so it can swing open on an edge'];
+  if (tallThin && r < 0.7) return ['sway', 'tall and slim, so it leans from its base'];
+  if (p.where.startsWith('top') && r < 0.3) return ['bob', 'it sits on top, so it floats'];
+  if (p.where.startsWith('bottom') && r > 0.25) return ['none', 'it holds the model up, so it stays'];
+  const o = ['spin', 'bob', 'wobble', 'pulse', 'orbit', 'sway', 'hover'], k = o[(i * 3 + (p.tris % 7)) % o.length]; return [k, 'a simple movement that suits its size and place'];
+}
+function lsMakePlan() {
+  const n = LST.pieces.length; let used = 0;
+  LST.plan = LST.pieces.map((p, i) => { let [m, why] = lsPick(p, i, n, LST.info); if (m !== 'none' && used >= LST.limit) { m = 'none'; why = 'left still to keep the plan short (ask for “more pieces”)'; } if (m !== 'none') used++; return { key: p.key, name: p.name, motion: m, why }; });
+}
+function lsPlanHTML() {
+  const I = LST.info, t = I.cat ? `<b>${aiEsc(I.cat)}</b>` : '<b>Model</b>';
+  const rows = LST.plan.map((q, i) => `<div class="lsr${LST.diff.includes(q.key) ? ' chg' : ''}" data-k="${q.key}"><div class="lsn"><b>${aiEsc(q.name)}</b><small>${aiEsc(q.why)}</small></div><select data-k="${q.key}">${Object.keys(LS_MOT).map(k => `<option value="${k}"${q.motion === k ? ' selected' : ''}>${LS_MOT[k][0]}</option>`).join('')}</select></div>`).join('');
+  return `<div class="ls-x" id="lsX" title="Cancel — change nothing">✕</div><div class="aic-h"><span>Libi Studio · plan${LST.rounds ? ' (updated ×' + LST.rounds + ')' : ''}</span>${t}</div>
+    <p>${I.meshes} mesh${I.meshes === 1 ? '' : 'es'}${I.splitMeshes ? ', ' + I.splitMeshes + ' cut into separate pieces (colours and shape stay exactly the same)' : ''} → <b>${I.pieces}</b> piece${I.pieces === 1 ? '' : 's'}, ${I.shape} shape. Nothing has moved yet.</p>
+    ${LST.note ? `<p class="lsnote">${aiEsc(LST.note)}</p>` : ''}<div class="lsrows">${rows}</div>
+    <div class="aip-fb"><input id="lsC" placeholder="Comment on the plan… e.g. “slower”, “no pulsing”, “make the top piece sway”, “more pieces”" maxlength="160"><button id="lsU">Update plan</button></div>
+    <div class="aic-btns"><button class="btn primary" id="lsOK">${LST.rounds ? 'Looks right — animate' : 'Looks good — animate'}</button></div>`;
+}
+function lsRender() {
+  const h = $('aiStudio'); if (!h) return;
+  if (LST.st === 'idle') h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>Make it move</b></div><p>Libi studies the model, cuts single meshes into pieces <i>without changing how it looks</i>, then suggests simple animations. You approve the plan before anything moves.</p><div class="aic-btns"><button class="btn primary" id="lsGo"${currentModel ? '' : ' disabled'}>Plan animations</button></div>`;
+  else if (LST.st === 'busy') h.innerHTML = `<div class="ls-x" id="lsX" title="Cancel">✕</div><div class="aic-h"><span>Libi Studio</span><b>Studying the model…</b></div><p>${aiEsc(LST.note)}</p>`;
+  else if (LST.st === 'plan') h.innerHTML = lsPlanHTML();
+  else h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>${LST.anims.length} piece${LST.anims.length === 1 ? '' : 's'} animated</b></div><div class="aip-bar"><button class="btn primary" id="lsPlay">${LST.playing ? 'Pause' : 'Play'}</button><button class="btn" id="lsRe">Edit plan</button><button class="btn" id="lsOff">Remove</button></div>
+    <div class="row lgrow"><label>Speed</label><input type="range" id="lsMul" min="0.25" max="3" step="0.05" value="${LST.mul}"><span class="lgv">${LST.mul}×</span></div><div class="row lgrow"><label>Strength</label><input type="range" id="lsAmp" min="0.3" max="2.5" step="0.05" value="${LST.amp}"><span class="lgv">${LST.amp}×</span></div>
+    <p class="hint">${LST.anims.map(a => aiEsc(a.name) + ' — ' + LS_MOT[a.motion][0].toLowerCase()).join(' · ')}</p>`;
+  const g = id => h.querySelector('#' + id);
+  if (g('lsGo')) g('lsGo').onclick = lsAnalyze;
+  if (g('lsX')) g('lsX').onclick = () => { LST.cancel = true; if (LST.st === 'plan') LST.st = 'idle'; if (LST.st === 'busy') LST.st = 'idle'; lsRender(); };
+  h.querySelectorAll('.lsr select').forEach(s => s.onchange = () => { const q = LST.plan.find(x => x.key === +s.dataset.k); if (q) { q.motion = s.value; q.why = s.value === 'none' ? 'you chose to keep it still' : 'you picked this'; } });
+  if (g('lsU')) g('lsU').onclick = () => { const v = g('lsC').value.trim(); if (v) lsRevise(v); };
+  if (g('lsC')) g('lsC').onkeydown = e => { if (e.key === 'Enter') g('lsU').click(); };
+  if (g('lsOK')) g('lsOK').onclick = lsApply;
+  if (g('lsPlay')) g('lsPlay').onclick = () => { LST.playing = !LST.playing; lsRender(); needsRender = shDirty = true; };
+  if (g('lsRe')) g('lsRe').onclick = () => { LST.playing = false; LST.anims.forEach(a => { a.n.position.copy(a.p0); a.n.quaternion.copy(a.q0); a.n.scale.copy(a.s0); }); LST.st = 'plan'; lsRender(); needsRender = shDirty = true; };
+  if (g('lsOff')) g('lsOff').onclick = () => { lsReset(false); lsRender(); toast('Animations removed — the model is back to how it was.', 'info', 2500); };
+  if (g('lsMul')) g('lsMul').oninput = e => { LST.mul = +e.target.value; e.target.nextElementSibling.textContent = LST.mul + '×'; };
+  if (g('lsAmp')) g('lsAmp').oninput = e => { LST.amp = +e.target.value; e.target.nextElementSibling.textContent = LST.amp + '×'; };
+}
+function lsMount(box) { let h = $('aiStudio'); if (!h) { h = document.createElement('div'); h.id = 'aiStudio'; h.className = 'aic'; } box.append(h); lsRender(); }
+function lsRevise(text) {
+  const t = ' ' + text.toLowerCase().replace(/[“”"']/g, '') + ' ', before = JSON.stringify(LST.plan.map(q => q.motion)), ch = [], diff = new Set();
+  const set = (q, m) => { if (q.motion !== m) { q.motion = m; q.why = m === 'none' ? 'you asked for it to stay still' : 'you asked for this'; diff.add(q.key); } };
+  const mots = []; Object.keys(LS_SYN).forEach(w => { if (new RegExp('\\b' + w + '\\w*').test(t)) { const m = LS_SYN[w]; if (!mots.includes(m)) mots.push(m); } });
+  const neg = /\b(no|not|dont|don't|without|never|stop|remove|skip|avoid|less)\b/.test(t) || /\bdo not\b/.test(t);
+  const words = ['top', 'bottom', 'left', 'right', 'front', 'back', 'centre', 'center', 'tiny', 'small', 'medium', 'large', 'big', 'body', 'base', 'main'];
+  const tok = t.split(/[^a-z0-9]+/).filter(x => x.length > 2); const match = q => { const nm = q.name.toLowerCase(), tw = tok.filter(x => !/^(the|and|make|should|piece|part|parts|pieces|only|just|keep|leave|move|moves|stay|still|please|too|more|all|for|with|that|this|them|it|its|instead|slower|faster|slow|fast)$/.test(x) && !LS_SYN[x]); return tw.length && tw.some(x => nm.includes(x === 'big' ? 'large' : x === 'center' ? 'centre' : x) || (x === 'body' && q.why.includes('main body')) || (x === 'main' && q.why.includes('main body'))); };
+  if (/\b(more|all|every|everything)\b.*\b(piece|part|thing|animation|mesh)/.test(t) || /\bmore pieces\b/.test(t) || /\banimate (everything|all)\b/.test(t)) { LST.limit += 8; const keep = LST.plan.map(q => q.motion); const old = LST.plan; lsMakePlan(); LST.plan.forEach((q, i) => { const o = old.find(x => x.key === q.key); if (o && o.motion !== 'none' && o.why.startsWith('you')) { q.motion = o.motion; q.why = o.why; } }); LST.plan.forEach(q => { const o = old.find(x => x.key === q.key); if (o && o.motion === 'none' && q.motion !== 'none') diff.add(q.key); }); ch.push('more pieces will move'); }
+  if (/\b(slow|slower|calm|gentle|relax)\w*/.test(t) && !neg) { LST.mul = Math.max(0.25, +(LST.mul * 0.65).toFixed(2)); ch.push('slower'); }
+  if (/\b(fast|faster|quick|quicker|energetic|lively)\b/.test(t)) { LST.mul = Math.min(3, +(LST.mul * 1.5).toFixed(2)); ch.push('faster'); }
+  if (/\b(subtle|smaller|tiny|less movement|softer|lighter)\b/.test(t)) { LST.amp = Math.max(0.3, +(LST.amp * 0.65).toFixed(2)); ch.push('smaller movements'); }
+  if (/\b(bigger|stronger|exaggerat\w*|dramatic|larger movement|more movement|wilder)\b/.test(t)) { LST.amp = Math.min(2.5, +(LST.amp * 1.5).toFixed(2)); ch.push('bigger movements'); }
+  const tgt = LST.plan.filter(match);
+  if (/\b(only|just)\b/.test(t) && (tgt.length || mots.length)) { LST.plan.forEach(q => { const hit = tgt.includes(q) || (!tgt.length && mots.includes(q.motion)); if (!hit && q.motion !== 'none') { set(q, 'none'); } else if (hit && mots.length && tgt.length) set(q, mots[0]); }); ch.push('only ' + (tgt.length ? tgt.map(q => q.name).join(', ') : mots.join(', '))); }
+  else if (neg && mots.length && !tgt.length) { LST.plan.forEach(q => { if (mots.includes(q.motion)) set(q, 'none'); }); ch.push('no ' + mots.map(m => LS_MOT[m][0].toLowerCase()).join(', ')); }
+  else if (neg && tgt.length) { tgt.forEach(q => set(q, 'none')); ch.push(tgt.map(q => q.name).join(', ') + ' stays still'); }
+  else if (mots.length && tgt.length) { tgt.forEach(q => set(q, mots[0])); ch.push(tgt.map(q => q.name).join(', ') + ' → ' + LS_MOT[mots[0]][0].toLowerCase()); }
+  else if (mots.length && /\b(everything|all|every|each)\b/.test(t)) { LST.plan.forEach(q => { if (q.motion !== 'none') set(q, mots[0]); }); ch.push('everything → ' + LS_MOT[mots[0]][0].toLowerCase()); }
+  else if (mots.length && LST.plan.filter(q => q.motion !== 'none').length === 1) { LST.plan.forEach(q => { if (q.motion !== 'none') set(q, mots[0]); }); ch.push('→ ' + LS_MOT[mots[0]][0].toLowerCase()); }
+  else if (tgt.length && !mots.length && !neg && !ch.length) { tgt.forEach(q => { if (q.motion === 'none') { const [m, why] = lsPick(LST.pieces.find(p => p.key === q.key), 1, 9, LST.info); set(q, m === 'none' ? 'bob' : m); } }); ch.push(tgt.map(q => q.name).join(', ') + ' will move'); }
+  LST.diff = [...diff]; LST.rounds++;
+  LST.note = ch.length ? 'Updated: ' + ch.join('; ') + '. Check it and confirm, or comment again.' : 'I could not tell what to change. Try “make the top piece sway”, “no pulsing”, “only the small pieces”, “slower” or “more pieces”.';
+  if (!ch.length) LST.rounds--;
+  lsRender();
+}
+function lsSplit(m, cs, ids) {
+  const g = m.geometry, idx = g.index, T = cs.comp.length, n = g.attributes.position.count, stamp = new Int32Array(n), mp = new Int32Array(n); let gen = 0;
+  const buckets = new Map(); ids.forEach(i => buckets.set(i, [])); const rest = [];
+  for (let t = 0; t < T; t++) { const b = buckets.get(cs.comp[t]); (b || rest).push(t); }
+  const mk = (tris, name) => {
+    gen++; const order = [], out = new (n > 65535 ? Uint32Array : Uint16Array)(tris.length * 3); let c = 0, o = 0;
+    for (const t of tris) for (let k = 0; k < 3; k++) { const vi = idx ? idx.getX(t * 3 + k) : t * 3 + k; if (stamp[vi] !== gen) { stamp[vi] = gen; mp[vi] = c++; order.push(vi); } out[o++] = mp[vi]; }
+    const ng = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(g.attributes)) { const s = a.itemSize, arr = new a.array.constructor(c * s); for (let i = 0; i < c; i++) { const v = order[i] * s; for (let j = 0; j < s; j++) arr[i * s + j] = a.array[v + j]; } ng.setAttribute(k, new THREE.BufferAttribute(arr, s, a.normalized)); }
+    ng.setIndex(new THREE.BufferAttribute(out, 1)); ng.computeBoundingBox(); ng.computeBoundingSphere();
+    const me = new THREE.Mesh(ng, m.material); me.name = name; me.castShadow = m.castShadow; me.receiveShadow = m.receiveShadow; me.frustumCulled = m.frustumCulled; me.renderOrder = m.renderOrder; return me;
+  };
+  const grp = new THREE.Group(); grp.name = (m.name || 'mesh') + '_pieces'; grp.position.copy(m.position); grp.quaternion.copy(m.quaternion); grp.scale.copy(m.scale); grp.layers.mask = m.layers.mask;
+  const res = new Map(); buckets.forEach((tris, id) => { const me = mk(tris, (m.name || 'mesh') + '_p' + id); grp.add(me); res.set(id, me); });
+  if (rest.length) grp.add(mk(rest, (m.name || 'mesh') + '_rest'));
+  const par = m.parent; par.add(grp); par.remove(m); LST.restore.push({ mesh: m, group: grp, parent: par }); grp.updateMatrixWorld(true); return res;
+}
+function lsApply() {
+  const todo = LST.plan.filter(q => q.motion !== 'none');
+  if (!todo.length) { toast('Nothing is set to move yet — pick a movement for at least one piece.', 'info', 3500); return; }
+  const byMesh = new Map(); todo.forEach(q => { const p = LST.pieces.find(x => x.key === q.key); if (p && p.comp !== null) { if (!byMesh.has(p.mesh)) byMesh.set(p.mesh, { cs: p.cs, ids: new Set() }); byMesh.get(p.mesh).ids.add(p.comp); } });
+  const nodeOf = new Map();
+  try { byMesh.forEach((v, m) => { const r = lsSplit(m, v.cs, v.ids); r.forEach((me, id) => nodeOf.set(m.uuid + ':' + id, me)); }); } catch (e) { logErr('lsSplit', e); toast('Could not cut this mesh into pieces: ' + e.message); lsReset(false); lsRender(); return; }
+  currentModel.updateMatrixWorld(true);
+  const I = LST.info, H = I.tot.getSize(new THREE.Vector3()).y || 1, diag = I.diag, anims = [];
+  todo.forEach((q, i) => {
+    const p = LST.pieces.find(x => x.key === q.key), n = p.comp === null ? p.mesh : nodeOf.get(p.mesh.uuid + ':' + p.comp); if (!n) return;
+    const wb = p.wb, c = wb.getCenter(new THREE.Vector3()), d = wb.getSize(new THREE.Vector3()), pv = c.clone(), ax = new THREE.Vector3(0, 1, 0), mo = q.motion;
+    let ang = 0, trv = new THREE.Vector3(), sp = 1, kind = mo, sign = 1;
+    const horiz = d.x >= d.z ? 'z' : 'x';
+    if (mo === 'spin') { const s = [['x', d.x], ['y', d.y], ['z', d.z]].sort((a, b) => a[1] - b[1]); ax.set(0, 0, 0); ax[s[0][1] < 0.5 * s[1][1] ? s[0][0] : 'y'] = 1; ang = 1; sp = 0.35 + 0.1 * (i % 3); }
+    else if (mo === 'sway') { pv.y = wb.min.y; ax.set(0, 0, 0); ax[horiz] = 1; ang = 0.11; sp = 0.35 + 0.05 * (i % 4); }
+    else if (mo === 'swing') { pv.y = wb.max.y; ax.set(0, 0, 0); ax[horiz] = 1; ang = 0.22; sp = 0.4; }
+    else if (mo === 'wobble') { ax.set(1, 0, 1).normalize(); ang = 0.09; sp = 0.5 + 0.07 * (i % 3); }
+    else if (mo === 'flap') { const long = d.x >= d.z ? 'x' : 'z', oth = long === 'x' ? 'z' : 'x'; pv[long] = (c[long] >= I.tot.getCenter(new THREE.Vector3())[long]) ? wb.min[long] : wb.max[long]; ax.set(0, 0, 0); ax[oth] = 1; const r = c.clone().sub(pv), v = new THREE.Vector3().crossVectors(ax, r); sign = v.y >= 0 ? 1 : -1; ang = 0.6; sp = 0.3; }
+    else if (mo === 'hover') { ang = 0.35; sp = 0.3; trv.set(0, 0.035 * diag, 0); }
+    else if (mo === 'bob') { trv.set(0, 0.05 * diag, 0); sp = 0.5 + 0.08 * (i % 3); }
+    else if (mo === 'orbit') { trv.set(0.06 * diag, 0, 0); sp = 0.4; }
+    else if (mo === 'pulse') { sp = 0.55; }
+    const par = n.parent; par.updateWorldMatrix(true, false); const pq = new THREE.Quaternion(); par.getWorldQuaternion(pq); const inv = new THREE.Matrix4().copy(par.matrixWorld).invert(), invQ = pq.clone().invert();
+    anims.push({ n, name: q.name, motion: mo, kind, pivL: pv.clone().applyMatrix4(inv), axL: ax.clone().applyQuaternion(invQ).normalize(), invQ, sc: par.getWorldScale(new THREE.Vector3()).x || 1, trv, ang, sign, sp: sp * LST.speed, ph: i * 1.3, p0: n.position.clone(), q0: n.quaternion.clone(), s0: n.scale.clone() });
+  });
+  LST.anims = anims; LST.t = 0; LST.playing = true; LST.st = 'run'; LST.diff = []; lsRender(); needsRender = shDirty = true;
+}
+const LS_Q = new THREE.Quaternion(), LS_T = new THREE.Vector3();
+function lsStep(dt) {
+  LST.t += dt * LST.mul; const A = LST.amp;
+  for (const a of LST.anims) {
+    const u = (LST.t * a.sp + a.ph) * Math.PI * 2, s = Math.sin(u); let rot = 0, sc = 1; LS_T.set(0, 0, 0);
+    switch (a.motion) {
+      case 'spin': rot = u; break;
+      case 'sway': case 'swing': case 'wobble': rot = a.ang * A * s; break;
+      case 'flap': rot = a.sign * a.ang * A * (0.5 - 0.5 * Math.cos(u)); break;
+      case 'hover': rot = a.ang * A * s; LS_T.copy(a.trv).multiplyScalar(A * Math.sin(u * 1.3)); break;
+      case 'bob': LS_T.copy(a.trv).multiplyScalar(A * s); break;
+      case 'orbit': LS_T.set(a.trv.x * A * Math.cos(u), 0, a.trv.x * A * Math.sin(u)); break;
+      case 'pulse': sc = 1 + 0.06 * A * s; break;
+    }
+    LS_Q.setFromAxisAngle(a.axL, rot);
+    a.n.quaternion.copy(LS_Q).multiply(a.q0);
+    a.n.position.copy(a.p0).sub(a.pivL).multiplyScalar(sc).applyQuaternion(LS_Q).add(a.pivL);
+    if (LS_T.x || LS_T.y || LS_T.z) a.n.position.add(LS_T.applyQuaternion(a.invQ).divideScalar(a.sc));
+    if (sc !== 1) a.n.scale.copy(a.s0).multiplyScalar(sc); else a.n.scale.copy(a.s0);
+  }
+  shDirty = true;
+}
 // the view gets out of the way while you orbit it
 (() => { const c = renderer.domElement, on = () => root.classList.add('orbiting'), off = () => root.classList.remove('orbiting'); c.addEventListener('pointerdown', on); window.addEventListener('pointerup', off); window.addEventListener('pointercancel', off); })();
 
@@ -6530,7 +6739,7 @@ function aiStartDeep(afterCat) {
 }
 function aiAfterShow() {
   { const D = AI.sim.drive; D.off.set(0, 0, 0); D.on = false; D.cell = 0; if (grid && D.g0) grid.position.copy(D.g0); D.g0 = null; AI.sim.fwd = null; }
-  aiResetPose(); AI.parts = []; AI.unknown = []; AI.cat = null; AI.data = null; AI.sim.playing = false; AI.tour = null; aiHidePop(); aiTourUI();
+  lsReset(true); aiResetPose(); AI.parts = []; AI.unknown = []; AI.cat = null; AI.data = null; AI.sim.playing = false; AI.tour = null; aiHidePop(); aiTourUI();
   aiLearnLoad();
   const pur = aiPurposeGet()[aiId()];
   AI.deep = pur === 'deep';
@@ -6580,6 +6789,7 @@ function aiRender() {
   if ($('aiTour')) $('aiTour').onclick = aiTourStart;
   if ($('aiMul')) $('aiMul').oninput = e => { AI.sim.mul = +e.target.value; $('aiMulV').textContent = AI.sim.mul + '×'; };
   box.querySelectorAll('.aip').forEach(d => aiBindCard(d));
+  lsMount(box);
   box.querySelectorAll('.aiu[data-i]').forEach(d => { const n = AI.unknown[+d.dataset.i]; if (!n || !d.querySelector('input') || !d.querySelector('button')) return; const go = () => { const v = d.querySelector('input').value; if (v.trim()) aiLabelNode(n, v); }; d.querySelector('button').onclick = go; d.querySelector('input').onkeydown = e => { if (e.key === 'Enter') go(); }; d.querySelector('span').onclick = () => { scn.sel = n; rebuildHighlight(); focusNode(n); }; });
 }
 function aiLabelNode(n, text) {

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-290ljYpzmanAFGCwSKpQyCHDL75VsUmIWKX6GboC9c0=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-6AA4pV9p5NN0oUHH9WE/ZXxOu0KsSOgpA0pwGOaxGoU=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -1171,6 +1171,13 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   <div id="aiBody"><p class="hint">Open a model first.</p></div>
   </div>
   <div class="tab" id="tab-work">
+  <details class="grp" data-g="perf"><summary>Performance</summary>
+    <div class="row"><label for="pfMode">Profile</label><select id="pfMode"><option value="auto">Auto (this device)</option><option value="light">Light</option><option value="balanced">Balanced</option><option value="quality">Quality</option></select></div>
+    <div class="row"><label for="pfLod">Smart detail (simplify distant heavy meshes)</label><span class="sw2"><input type="checkbox" id="pfLod" checked><i></i></span></div>
+    <div class="row"><label for="pfAdapt">Adaptive resolution while moving</label><span class="sw2"><input type="checkbox" id="pfAdapt" checked><i></i></span></div>
+    <p class="hint" id="pfInfo" style="white-space:pre-line"></p>
+    <p class="hint">Up close the original model is always used. Picking, measuring, export and editing never touch the simplified copies.</p>
+  </details>
   <details class="grp" data-g="display" open><summary>Display</summary>
     <div class="row"><label for="preset">Render mode</label>
       <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option></select></div>
@@ -1240,9 +1247,31 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 
+/* ---------- v8.9: performance (device tier, modes) ---------- */
+const PF_MODES = {
+  light:    { cap: 1,   lodTotal: 60000,  lodMesh: 4000,  detail: 0.6, minScale: 0.5,  shadow: 2048 },
+  balanced: { cap: 1.5, lodTotal: 200000, lodMesh: 8000,  detail: 1,   minScale: 0.6,  shadow: 4096 },
+  quality:  { cap: 2,   lodTotal: 400000, lodMesh: 12000, detail: 1.6, minScale: 0.75, shadow: 4096 },
+};
+function perfDetect() {
+  const n = navigator, mem = n.deviceMemory || 4, cores = n.hardwareConcurrency || 4;
+  const mobile = /Android|iPhone|iPad|Mobile/i.test(n.userAgent || '') || ((n.maxTouchPoints || 0) > 1 && /Mac/.test(n.platform || ''));
+  let gpu = '';
+  try { const c = document.createElement('canvas'), gl = c.getContext('webgl'), e = gl && gl.getExtension('WEBGL_debug_renderer_info'); gpu = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; const lc = gl && gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch {}
+  const weakGpu = /Mali-[0-9T]|Mali-G[1-5]\d\b|Adreno \(TM\) [2-5]\d\d|PowerVR|SwiftShader|llvmpipe|software|Intel.*(HD|UHD) Graphics [0-9]{3}\b|Intel.*Graphics 5\d\d/i.test(gpu);
+  let tier = 'mid';
+  if (mem <= 2 || weakGpu || (mobile && cores <= 4)) tier = 'low';
+  else if (!mobile && mem >= 8 && cores >= 8) tier = 'high';
+  return { tier, gpu, mem, cores, mobile };
+}
+const PERF = Object.assign(perfDetect(), { mode: 'auto', lod: true, adapt: true, scale: 1, fps: 0, drawn: 0, total: 0, simplified: 0 });
+try { const sv = JSON.parse(localStorage.getItem('perf.set') || '{}') || {}; if (['auto', 'light', 'balanced', 'quality'].includes(sv.mode)) PERF.mode = sv.mode; if (sv.lod === false) PERF.lod = false; if (sv.adapt === false) PERF.adapt = false; } catch {}
+const perfSave = () => { try { localStorage.setItem('perf.set', JSON.stringify({ mode: PERF.mode, lod: PERF.lod, adapt: PERF.adapt })); } catch {} };
+const perfParams = () => PF_MODES[PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode];
+
 /* ---------- renderer / scene ---------- */
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: PERF.tier !== 'low', alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, perfParams().cap));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1741,6 +1770,7 @@ async function importFiles(fileList) {
 /* ---------- show a model ---------- */
 let currentAsset = null;
 function show(obj, anims, name, bytes, asset = null) {
+  perfReset();
   if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); }
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   action = null; clips = anims || [];
@@ -1752,7 +1782,7 @@ function show(obj, anims, name, bytes, asset = null) {
   obj.traverse(c => { if (c.isSkinnedMesh) c.frustumCulled = false; });
   const size = frame(obj);
   curStats = { name, bytes, st, size }; renderStats();
-  renderThumbStrip(asset); renderInfo(); toolsAfterShow();
+  renderThumbStrip(asset); renderInfo(); toolsAfterShow(); perfAfterShow(obj);
   $('subtitle').textContent = name;
   $('empty').style.display = 'none';
   $('shading').disabled = hasPoints; if (hasPoints) { $('shading').value = 'orig'; }
@@ -1872,7 +1902,8 @@ function clearOv(list) {
   list.splice(0).forEach(o => { if (o.parent) o.parent.remove(o); if (o.userData.own && o.geometry) o.geometry.dispose(); });
   needsRender = true;
 }
-function drawScene() {
+function drawScene() { perfSwapIn(); try { drawScene0(); } finally { perfSwapOut(); } }
+function drawScene0() {
   camera.layers.set(0);
   if (ao.on && ao.composer && !aoSuspend) { const om0 = scene.overrideMaterial; tuneAO(); try { ao.composer.render(); } finally { scene.overrideMaterial = om0; } }   // SSAOPass clears the override material
   else renderer.render(scene, camera);
@@ -5044,7 +5075,7 @@ function applyLight(l) {
   if (o.shadow) {
     const sh = o.shadow, want = !!l.shadow; o.castShadow = want && rig.on && l.on;
     if (want) {
-      sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? 1024 : l.type === 'directional' ? 4096 : 2048; if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
+      sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? 1024 : l.type === 'directional' ? Math.min(4096, perfParams().shadow) : Math.min(2048, perfParams().shadow); if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
       const cam = sh.camera;
       if (l.type === 'directional') { const r = g.r * 1.2; cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = Math.max(g.S * 0.01, D - r * 1.3); cam.far = D + r * 1.3; }
       else { cam.near = Math.max(g.S * 0.02, D - g.r * 1.3); cam.far = D + g.r * 2; }
@@ -5342,6 +5373,136 @@ function initLightingUI() {
 }
 initLightingUI();
 
+
+/* ---------- v8.9: performance — smart detail (distant heavy meshes use fewer triangles), adaptive resolution ---------- */
+/* Heavy meshes get simplified copies (vertex clustering that keeps real vertices, so UVs, normals and materials stay exact).
+   Only while a mesh is so small on screen that its triangles are about a pixel or less does a copy replace the original; up close,
+   the original is always used. The original geometry is restored after every render so picking, measuring, export and edits never see a copy. */
+const LOD = { entries: [], queue: [], timer: 0, swapped: [], gen: 0 };
+function perfReset() {
+  LOD.gen++; clearTimeout(LOD.timer); LOD.queue.length = 0; LOD.swapped.length = 0;
+  LOD.entries.forEach(e => e.lv.forEach(l => l.geo.dispose())); LOD.entries.length = 0; PERF.simplified = 0; PERF.total = 0; PERF.drawn = 0;
+}
+const lodTris = g => (g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3;
+function perfAfterShow(model) {
+  if (!PERF.lod || !model) return;
+  const P = perfParams(); let total = 0; const cand = [];
+  model.traverse(m => {
+    if (!m.isMesh || isOv(m) || !m.geometry || !m.geometry.attributes.position) return;
+    const t = lodTris(m.geometry); total += t;
+    if (m.isSkinnedMesh || m.isInstancedMesh || (m.geometry.morphAttributes && Object.keys(m.geometry.morphAttributes).length) || t < P.lodMesh) return;
+    cand.push({ mesh: m, orig: m.geometry, tris: t });
+  });
+  PERF.total = total;
+  if (total < P.lodTotal || !cand.length) return;
+  cand.sort((a, b) => b.tris - a.tris);
+  const gen = LOD.gen;
+  cand.forEach(c => { c.lv = []; c.cur = null; c.ratios = [0.12, 0.035]; LOD.entries.push(c); c.ratios.forEach(r => LOD.queue.push({ e: c, r })); });
+  LOD.queue.sort((a, b) => a.r - b.r || b.e.tris - a.e.tris);
+  const pump = () => {
+    if (gen !== LOD.gen) return;
+    const job = LOD.queue.shift(); if (!job) return;
+    if (!job.it) job.it = lodBuild(job.e.orig, job.r);
+    const t0 = performance.now(); let r;
+    while (performance.now() - t0 < 6) { r = job.it.next(); if (r.done) break; }
+    if (r && r.done) { if (r.value && job.e.orig === job.e.mesh.geometry) { job.e.lv.push({ geo: r.value, tris: lodTris(r.value), r: job.r }); job.e.lv.sort((a, b) => b.tris - a.tris); PERF.simplified = LOD.entries.filter(e => e.lv.length).length; needsRender = true; } else if (r.value) r.value.dispose(); }
+    else LOD.queue.unshift(job);
+    LOD.timer = setTimeout(pump, PERF.interacting ? 140 : 4);
+  };
+  LOD.timer = setTimeout(pump, 400);
+}
+function* lodBuild(geo, ratio) {
+  const pos = geo.attributes.position, nrm = geo.attributes.normal, idx = geo.index, n = pos.count;
+  if (!geo.boundingBox) geo.computeBoundingBox(); if (!geo.boundingSphere) geo.computeBoundingSphere();
+  const bb = geo.boundingBox, diag = Math.max(1e-9, bb.min.distanceTo(bb.max)), tris = lodTris(geo), target = Math.max(8, Math.floor(tris * ratio));
+  const px = new Float32Array(n), py = new Float32Array(n), pz = new Float32Array(n);
+  for (let i = 0; i < n; i++) { px[i] = pos.getX(i); py[i] = pos.getY(i); pz[i] = pos.getZ(i); if ((i & 16383) === 16383) yield; }
+  const nb = new Uint8Array(n); if (nrm) for (let i = 0; i < n; i++) { nb[i] = (nrm.getX(i) > 0 ? 1 : 0) | (nrm.getY(i) > 0 ? 2 : 0) | (nrm.getZ(i) > 0 ? 4 : 0); if ((i & 16383) === 16383) yield; }
+  const tri = idx ? (k => idx.getX(k)) : (k => k), T = tris | 0;
+  let cell = diag / Math.sqrt(Math.max(4, target * 0.6)), cl = new Int32Array(n), reps = [];
+  for (let pass = 0; pass < 2; pass++) {
+    const mp = new Map(); reps = []; const inv = 1 / cell, ox = bb.min.x, oy = bb.min.y, oz = bb.min.z;
+    for (let i = 0; i < n; i++) {
+      const key = (((Math.min(4095, ((px[i] - ox) * inv) | 0) * 4096 + Math.min(4095, ((py[i] - oy) * inv) | 0)) * 4096 + Math.min(4095, ((pz[i] - oz) * inv) | 0)) * 8) + nb[i];
+      let c = mp.get(key); if (c === undefined) { c = reps.length; reps.push(i); mp.set(key, c); } cl[i] = c;
+      if ((i & 16383) === 16383) yield;
+    }
+    let keep = 0; for (let t = 0; t < T; t++) { const a = cl[tri(t * 3)], b = cl[tri(t * 3 + 1)], c = cl[tri(t * 3 + 2)]; if (a !== b && b !== c && a !== c) keep++; if ((t & 32767) === 32767) yield; }
+    if (pass === 0) { if (keep < 4) return null; cell *= Math.sqrt(Math.max(0.25, Math.min(4, keep / target))); } else if (keep < 4 || keep > tris * 0.9) return null;
+  }
+  const out = new THREE.BufferGeometry(), R = reps.length;
+  for (const name of Object.keys(geo.attributes)) {
+    const at = geo.attributes[name], isz = at.itemSize, Ctor = (at.array && at.array.constructor) || Float32Array, arr = new Ctor(R * isz);
+    for (let r = 0; r < R; r++) { const v = reps[r]; arr[r * isz] = at.getX(v); if (isz > 1) arr[r * isz + 1] = at.getY(v); if (isz > 2) arr[r * isz + 2] = at.getZ(v); if (isz > 3) arr[r * isz + 3] = at.getW(v); if ((r & 16383) === 16383) yield; }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, isz, at.normalized));
+  }
+  const groups = geo.groups && geo.groups.length ? geo.groups : [{ start: 0, count: T * 3, materialIndex: 0 }], ind = [];
+  const ng = [];
+  for (const g of groups) {
+    const s0 = ind.length;
+    const a0 = (g.start / 3) | 0, a1 = Math.min(T, a0 + ((g.count / 3) | 0));
+    for (let t = a0; t < a1; t++) { const a = cl[tri(t * 3)], b = cl[tri(t * 3 + 1)], c = cl[tri(t * 3 + 2)]; if (a !== b && b !== c && a !== c) ind.push(a, b, c); if ((t & 32767) === 32767) yield; }
+    if (ind.length > s0) ng.push({ start: s0, count: ind.length - s0, materialIndex: g.materialIndex });
+  }
+  out.setIndex(new THREE.BufferAttribute(R > 65535 ? new Uint32Array(ind) : new Uint16Array(ind), 1));
+  if (geo.groups && geo.groups.length) ng.forEach(g => out.addGroup(g.start, g.count, g.materialIndex));
+  out.boundingBox = geo.boundingBox.clone(); out.boundingSphere = geo.boundingSphere.clone();
+  return out;
+}
+const _pfv = new THREE.Vector3(), _pfs = new THREE.Sphere();
+function perfSwapIn() {
+  if (!LOD.entries.length || !PERF.lod) return;
+  const P = perfParams(), H = renderer.domElement.height || 600, k = H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+  const boost = PERF.scale < 0.99 ? 0.6 : 1, perTri = 1.6 / (P.detail * boost);   // pixels per triangle we are willing to leave unrendered
+  camera.updateMatrixWorld(); let drawn = 0, skipped = 0;
+  for (const e of LOD.entries) {
+    const m = e.mesh; if (!e.lv.length || m.geometry !== e.orig || !m.visible) { drawn += e.tris; continue; }
+    _pfs.copy(e.orig.boundingSphere).applyMatrix4(m.matrixWorld);
+    const d = Math.max(1e-6, _pfv.setFromMatrixPosition(camera.matrixWorld).distanceTo(_pfs.center) - 0), pxd = Math.min(H * 2, 2 * _pfs.radius * k / d);
+    const want = (Math.PI / 4) * pxd * pxd / perTri;                     // triangles that can still show something at this size
+    let pick = null;
+    for (const l of e.lv) if (l.tris >= want * (e.cur === l ? 0.75 : 1.25) && want < e.tris * 0.7) pick = l;   // smallest copy that still has enough detail
+    e.cur = pick;
+    if (pick) { m.geometry = pick.geo; LOD.swapped.push(e); drawn += pick.tris; skipped += e.tris - pick.tris; } else drawn += e.tris;
+  }
+  PERF.drawn = drawn;
+}
+function perfSwapOut() { if (!LOD.swapped.length) return; for (const e of LOD.swapped) e.mesh.geometry = e.orig; LOD.swapped.length = 0; }
+
+/* adaptive resolution: drop resolution while moving if the device cannot keep up, restore full sharpness when still */
+PERF.interacting = false; let pfIdle = 0, pfLast = 0, pfAvg = 16.7, pfBad = 0, pfGood = 0, pfRendered = false, pfRestore = 0;
+function perfApplyRatio() {
+  const pr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, perfParams().cap) * PERF.scale);
+  if (Math.abs(renderer.getPixelRatio() - pr) < 0.02) return;
+  renderer.setPixelRatio(pr); renderer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight, false); if (ao.composer) ao.composer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight);
+  needsRender = true;
+}
+controls.addEventListener('start', () => { PERF.interacting = true; clearTimeout(pfIdle); });
+controls.addEventListener('end', () => { clearTimeout(pfIdle); pfIdle = setTimeout(() => { PERF.interacting = false; if (PERF.scale !== 1 || renderer.getPixelRatio() !== Math.min(window.devicePixelRatio || 1, perfParams().cap)) { PERF.scale = 1; perfApplyRatio(); } }, 260); });
+function perfFrame(rendered) {
+  const now = performance.now(), dt = now - pfLast; pfLast = now;
+  if (!rendered || !pfRendered) { pfRendered = rendered; return; }
+  pfRendered = rendered; if (dt > 200) return;
+  pfAvg = pfAvg * 0.9 + dt * 0.1; PERF.fps = Math.round(1000 / pfAvg);
+  if (!PERF.adapt || ao.on) return;
+  const P = perfParams();
+  if (pfAvg > 27) { pfBad++; pfGood = 0; } else if (pfAvg < 19) { pfGood++; pfBad = 0; } else { pfBad = pfGood = 0; }
+  if (pfBad > 12 && PERF.scale > P.minScale) { PERF.scale = Math.max(P.minScale, +(PERF.scale - 0.1).toFixed(2)); pfBad = 0; perfApplyRatio(); }
+  else if (pfGood > 90 && PERF.scale < 1) { PERF.scale = Math.min(1, +(PERF.scale + 0.05).toFixed(2)); pfGood = 0; perfApplyRatio(); }
+}
+function perfSetMode(m) { PERF.mode = m; PERF.scale = 1; perfSave(); perfApplyRatio(); perfRebuild(); perfUI(); }
+function perfRebuild() { const m = currentModel; perfReset(); if (m) perfAfterShow(m); needsRender = true; }
+function perfUI() {
+  const el = $('pfInfo'); if (!el) return;
+  const P = perfParams(), nm = PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode;
+  el.textContent = `Device: ${PERF.tier}${PERF.gpu ? ' · ' + PERF.gpu.replace(/ANGLE \(|\)$/g, '').slice(0, 44) : ''}\nProfile: ${nm} · max resolution ${P.cap}× · ${PERF.fps ? PERF.fps + ' fps' : 'idle'}${PERF.scale < 1 ? ' · scaled ' + Math.round(PERF.scale * 100) + '%' : ''}\n` + (PERF.total ? `Triangles: ${Math.round(PERF.drawn || PERF.total).toLocaleString('en-US')} drawn of ${Math.round(PERF.total).toLocaleString('en-US')} · ${PERF.simplified} meshes with simplified distant copies` : 'Model is light — nothing needs simplifying.');
+}
+$('pfMode').value = PERF.mode; $('pfLod').checked = PERF.lod; $('pfAdapt').checked = PERF.adapt;
+$('pfMode').onchange = e => perfSetMode(e.target.value);
+$('pfLod').onchange = e => { PERF.lod = e.target.checked; perfSave(); perfRebuild(); perfUI(); };
+$('pfAdapt').onchange = e => { PERF.adapt = e.target.checked; perfSave(); if (!PERF.adapt) { PERF.scale = 1; perfApplyRatio(); } };
+typeof setInterval === 'function' && setInterval(() => { if (!$('tab-work').classList.contains('on') && !$('tab-work').offsetParent) return; perfUI(); }, 1000);
+
 /* ---------- main loop ---------- */
 function tick() {
   requestAnimationFrame(tick);
@@ -5356,7 +5517,8 @@ function tick() {
   if (mixer && playing) { mixer.update(dt); animating = true; }
   if (AI.sim.playing && AI.parts.length) { aiUpdate(dt); animating = true; }
   const moved = controls.update();
-  if (needsRender || moved || animating || controls.autoRotate) { drawScene(); needsRender = false; }
+  const doR = needsRender || moved || animating || controls.autoRotate; if (doR) { drawScene(); needsRender = false; }
+  perfFrame(doR);
 }
 tick();
 

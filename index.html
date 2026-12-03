@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-p9Va6i9pizQBGpRiVsXBv0BMQBWyyyDZJ/aMD9VX+8o=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-UQ/pjYc3kZ83Ens+7W2Qw1kgsbQMHoEKzzTrgczXjuU=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="9.4">
+<meta name="release" content="9.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -564,6 +564,8 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 
 /* ===================== v3.0: lighting tab ===================== */
 .lglist{display:grid;gap:4px;margin:4px 0 8px}
+.lgname{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(0,0,0,.45)}.lgname>div{width:min(320px,86vw);padding:16px;border-radius:14px;background:#121620;border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;gap:10px}.lgname input{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0e15;color:#fff}.lgprow{gap:6px}.lgpbtn{flex:1;text-align:left}.lgpbtn.on,#lgHideBtn.on{border-color:var(--accent,#58a0ff);color:#fff}.lgplist{display:flex;flex-direction:column;gap:3px;margin:4px 0 10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);max-height:min(46vh,380px);overflow-y:auto}.lgp-h{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8da4c4;margin:6px 2px 2px}.lgp-s{font-size:11px;color:#9fb4d4;margin:8px 2px 2px;padding-top:6px;border-top:1px dashed var(--line)}.lgp{display:flex;gap:4px;align-items:center}.lgp-b{flex:1;text-align:left;padding:6px 9px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.04);color:#dbe6f8;font-size:12.5px;cursor:pointer}.lgp-b:hover{background:rgba(255,255,255,.1)}.lgp.on .lgp-b{border-color:var(--accent,#58a0ff);background:rgba(88,160,255,.16);color:#fff}.lgp-t{padding:4px 7px;border-radius:7px;border:0;background:rgba(255,255,255,.06);color:#9fb4d4;cursor:pointer}.lgp-t:hover{background:rgba(255,255,255,.16);color:#fff}.lgp-add{margin-top:3px;text-align:left}.lgp-aih{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.lgctx{position:fixed;z-index:200;min-width:170px;padding:5px;border-radius:12px;background:rgba(18,22,32,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column}.lgctx button{text-align:left;padding:8px 11px;border:0;border-radius:8px;background:transparent;color:#e3ecfb;font-size:13px;cursor:pointer}.lgctx button:hover{background:rgba(88,160,255,.2)}.lgctx button.danger{color:#ff8a8a}.lgctx-h{padding:6px 11px 4px;font-size:11px;letter-spacing:.06em;color:#8da4c4;text-transform:uppercase}.lgring{position:fixed;display:none;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid rgba(255,255,255,.7);pointer-events:none;z-index:20;box-shadow:0 0 0 2px rgba(88,160,255,.4)}
 .lgi{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:rgba(255,255,255,.02)}
 .lgi:hover{border-color:rgba(110,168,255,.45)}.lgi.sel{border-color:var(--accent);background:rgba(110,168,255,.12)}.lgi.off{opacity:.55}
 .lgg{font-size:16px;width:20px;text-align:center;flex:none;text-shadow:0 0 6px currentColor}.lgn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
@@ -1167,7 +1169,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
       <p class="hint" style="margin:2px 0 8px">Replaces the studio light.</p>
     </div>
     <div id="lgBody" hidden>
-      <div class="row"><label for="lgPreset">Presets</label><select id="lgPreset"></select></div>
+      <select id="lgPreset" hidden></select><div class="row lgprow"><button class="btn lgpbtn" id="lgPBtn" title="Open or close the preset list. It stays open while you try presets.">Presets</button><button class="btn" id="lgHideBtn" title="Hide the light icons, gizmo and cards in the view. Lights still work; right-click one to edit.">Icons</button></div><div id="lgPList" class="lgplist" hidden></div>
       <div class="isub" id="lgNote" hidden></div>
       <div id="lgDockSlot"><div id="lgDock">
         <h3>Lights</h3>
@@ -1189,6 +1191,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
         <div class="row lgrow"><label for="lgAmb">Ambient reflections</label><input type="range" id="lgAmb" min="0" max="1" step="0.05" value="0"><span class="lgv" id="lgAmbV">0%</span></div>
         <div class="row"><label>Ground shadow</label><span class="sw2"><input type="checkbox" id="lgGround" checked><i></i></span></div>
         <div class="row"><label>Show light markers</label><span class="sw2"><input type="checkbox" id="lgMarkers" checked><i></i></span></div>
+        <div class="row"><label>Hide light icons</label><span class="sw2"><input type="checkbox" id="lgHide"><i></i></span></div>
         <div class="row"><label>Move lights in view</label><span class="sw2"><input type="checkbox" id="lgMove" checked><i></i></span></div>
         <div class="presets"><button class="btn" id="lgDefault" title="Use this rig for any model that has no lighting of its own">Use for new models</button><button class="btn" id="lgClearDefault">Clear default</button></div>
         <p class="hint">Metals look dark without reflections: raise Ambient reflections.</p>
@@ -1802,8 +1805,7 @@ async function importFiles(fileList) {
     newIds = new Set(added.map(a => a.id));
     renderLibrary();
     setTimeout(() => document.querySelectorAll('.card.new,.lrow.new').forEach(c => c.classList.remove('new')), 4000);
-    if (fromViewer) await openAsset(added[0].id);
-    else { const el = document.querySelector(`[data-id="${added[0].id}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); }
+    await openAsset(added[added.length - 1].id);          // v9.5: a new import opens straight away
   }
   if (errors.length) toast(`Import problem — ${errors.join(' | ')}`, 'err', 12000);
   else if (added.length) toast(`Imported ${added.length} asset${added.length > 1 ? 's' : ''} into the library` + (persistent ? '' : ' (this session only)'), 'info', 3000);
@@ -5070,7 +5072,7 @@ function cleanRig(r) {
       intensity: num(l.intensity, 0, 20, 1), az: num(l.az, -180, 180, 0), el: num(l.el, -90, 90, 45), dist: num(l.dist, 0.3, 8, 2), angle: num(l.angle, 3, 85, 35), pen: num(l.pen, 0, 1, 0.35),
       w: num(l.w, 0.05, 6, 1), hgt: num(l.hgt, 0.05, 6, 0.6), shadow: !!l.shadow };
   });
-  return { on: !!(r && r.on), ground: !(r && r.ground === false), markers: !(r && r.markers === false), move: !(r && r.move === false), amb: num(r && r.amb, 0, 1, 0), dirs: !(r && r.dirs === false), rot: { x: num(r && r.rot && r.rot.x, -90, 90, 0), y: num(r && r.rot && r.rot.y, -180, 180, 0), z: num(r && r.rot && r.rot.z, -180, 180, 0) }, preset: r && typeof r.preset === 'string' && LPRESETS[r.preset] ? r.preset : '', lights };
+  return { on: !!(r && r.on), ground: !(r && r.ground === false), markers: !(r && r.markers === false), hide: !!(r && r.hide), move: !(r && r.move === false), amb: num(r && r.amb, 0, 1, 0), dirs: !(r && r.dirs === false), rot: { x: num(r && r.rot && r.rot.x, -90, 90, 0), y: num(r && r.rot && r.rot.y, -180, 180, 0), z: num(r && r.rot && r.rot.z, -180, 180, 0) }, preset: r && typeof r.preset === 'string' && LPRESETS[r.preset] ? r.preset : '', lights };
 }
 var rig = cleanRig(null), rigSel = null, rigSaveT = 0;
 const rigGroup = new THREE.Group(); rigGroup.name = 'rig'; scene.add(rigGroup);
@@ -5161,7 +5163,7 @@ function updateCatcher() {
 const mkGroup = markOv(new THREE.Group(), true); mkGroup.name = 'lightMarkers'; scene.add(mkGroup);
 function rebuildMarkers() {
   while (mkGroup.children.length) { const c = mkGroup.children.pop(); c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-  const show = rig.on && rig.markers && !!currentModel && lightTabActive(), i = ov.meas.indexOf(mkGroup);
+  const show = rig.on && rig.markers && !rig.hide && !!currentModel && lightTabActive(), i = ov.meas.indexOf(mkGroup);
   if (show && i < 0) ov.meas.push(mkGroup); else if (!show && i >= 0) ov.meas.splice(i, 1);
   mkGroup.visible = show; if (!show) { needsRender = shDirty = true; return; }
   const g = rigGeo(), u = g.S * 0.04, dirs = rig.dirs;
@@ -5219,7 +5221,7 @@ async function ensureTC() {
 }
 const lightTabActive = () => { const b = document.querySelector('.tabs .on'); return !!b && b.dataset.tab === 'light'; };
 async function syncTC() {
-  const l = rig.lights.find(x => x.id === rigSel), base = rig.on && !!currentModel && lightTabActive();
+  const l = rig.lights.find(x => x.id === rigSel), base = rig.on && !rig.hide && !!currentModel && lightTabActive();
   const wantRot = base && rotGizmo, want = wantRot || (base && rig.move && l && l.type !== 'sky' && l.type !== 'ambient');
   if (!want) { if (tc) { tc.detach(); const i = ov.meas.indexOf(tc); if (i >= 0) ov.meas.splice(i, 1); } needsRender = shDirty = true; return; }
   await ensureTC(); if (!tc) return;
@@ -5239,7 +5241,7 @@ function rotateRig(k, v) { rig.rot[k] = v; rig.lights.forEach(applyLight); rebui
 renderer.domElement.addEventListener('pointerup', e => {
   if (!rig.on || e.button !== 0 || !lightTabActive() || (tc && (tc.dragging || tc.axis)) || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
   const r = renderer.domElement.getBoundingClientRect(), g = rigGeo(); let best = null, bd = 26; const v = new THREE.Vector3();
-  if (rig.markers) rig.lights.forEach(l => { if (l.type === 'sky' || l.type === 'ambient') return; v.copy(lightPos(l, g)).project(camera); if (v.z > 1) return; const d = Math.hypot((v.x * 0.5 + 0.5) * r.width + r.left - e.clientX, (-v.y * 0.5 + 0.5) * r.height + r.top - e.clientY); if (d < bd) { bd = d; best = l; } });
+  if (rig.markers || rig.hide) rig.lights.forEach(l => { if (l.type === 'sky' || l.type === 'ambient') return; v.copy(lightPos(l, g)).project(camera); if (v.z > 1) return; const d = Math.hypot((v.x * 0.5 + 0.5) * r.width + r.left - e.clientX, (-v.y * 0.5 + 0.5) * r.height + r.top - e.clientY); if (d < bd) { bd = d; best = l; } });
   if (best) { if (best.id !== rigSel || rotGizmo) selectLight(best.id); } else { if (rotGizmo) setRotGizmo(false); if (rigSel) selectLight(null); }
 });
 /* clicking blank space in the Lights panel or the Lighting tab clears the selection and leaves rotate mode */
@@ -5300,13 +5302,13 @@ function lgSlider(l, key, label, min, max, step, fmt) {
 function lgSwitch(label, get, set, id) { const cb = h('input', { type: 'checkbox' }); cb.checked = !!get(); if (id) cb.id = id; cb.onchange = () => set(cb.checked); return h('div', { class: 'row' }, h('label', { text: label }), h('span', { class: 'sw2' }, cb, h('i'))); }
 function renderLightList() {
   const host = $('lgList'); if (!host) return; host.textContent = '';
-  rig.lights.forEach(l => host.append(h('div', { class: 'lgi' + (l.id === rigSel ? ' sel' : '') + (l.on ? '' : ' off'), onclick: () => { if (rigSel !== l.id) selectLight(l.id); } },
+  rig.lights.forEach(l => host.append(h('div', { class: 'lgi' + (l.id === rigSel ? ' sel' : '') + (l.on ? '' : ' off'), 'data-lid': l.id, title: 'Right-click for options', onclick: () => { if (rigSel !== l.id) selectLight(l.id); } },
     h('span', { class: 'lgg', text: LTYPES[l.type].glyph, style: `color:${l.type === 'sky' ? l.color : l.color}` }), h('span', { class: 'lgn', text: l.name, title: LTYPES[l.type].label }),
     h('button', { class: 'x', title: l.on ? 'Turn this light off' : 'Turn this light on', 'aria-label': 'Toggle light', onclick: e => { e.stopPropagation(); commitRig(); l.on = !l.on; touchLight(l); commitRig(); } }, l.on ? '👁' : '⊘'))));
   if (!rig.lights.length) host.append(h('p', { class: 'hint', text: 'No lights yet. Add one below or pick a preset.' }));
 }
 function renderLighting() {
-  if (!$('lgBody')) return; $('lgOn').checked = rig.on; $('lgPreset').value = rig.preset || ''; $('lgBody').hidden = !rig.on; $('lgComp').hidden = !currentModel; $('lgScene').hidden = !rig.on; edInputs = {};
+  if (!$('lgBody')) return; $('lgOn').checked = rig.on; $('lgPreset').value = rig.preset || ''; try { lgPRender(); syncHideUI(); } catch {} $('lgBody').hidden = !rig.on; $('lgComp').hidden = !currentModel; $('lgScene').hidden = !rig.on; edInputs = {};
   const hasModel = !!currentModel; $('lgNone').hidden = hasModel; $('lgMaster').hidden = !hasModel;
   const mode = $('preset') ? $('preset').value : 'studio'; const hasRect = rig.on && rig.lights.some(x => x.type === 'rect' && x.on); let weak = false; if (hasRect && currentModel) currentModel.traverse(c => { if (c.isMesh && !isOv(c)) [].concat(c.material).forEach(m => { if (m && !(m.isMeshStandardMaterial)) weak = true; }); });
   $('lgNote').textContent = ['unlit', 'matcap', 'normals'].includes(mode) ? 'The current render mode (' + mode + ') ignores lights. Switch to Studio, Clay or Textured in the View tab.' : (weak && mode !== 'clay' && mode !== 'ao') ? 'Rect lights only affect standard (PBR) materials. This model has other material types: switch the View tab to Clay, or use Point/Spot/Directional lights.' : '';
@@ -5407,10 +5409,133 @@ function recordTurntable() {
 }
 $('ttBtn').onclick = recordTurntable; $('ttCancel').onclick = () => { if (ttRec) ttRec.cancel(); };
 $('ttDur').oninput = e => { $('ttDurV').textContent = e.target.value + ' s'; };
+/* ---------- v9.5: hide light icons (lights keep working), right-click menu, sticky presets, custom + AI-advised presets ---------- */
+function lgName(title, def) {
+  return new Promise(res => { const ov = document.createElement('div'); ov.className = 'lgname'; const box = document.createElement('div'), inp = document.createElement('input'), ok = document.createElement('button'), no = document.createElement('button'), t = document.createElement('b'); t.textContent = title; inp.value = def || ''; inp.maxLength = 40; ok.textContent = 'Save'; ok.className = 'btn primary'; no.textContent = 'Cancel'; no.className = 'btn';
+    const done = v => { ov.remove(); res(v); }; ok.onclick = () => done(inp.value.trim() || null); no.onclick = () => done(null); inp.onkeydown = e => { if (e.key === 'Enter') ok.click(); else if (e.key === 'Escape') no.click(); e.stopPropagation(); }; ov.onclick = e => { if (e.target === ov) done(null); };
+    const row = document.createElement('div'); row.className = 'aic-btns'; row.append(ok, no); box.append(t, inp, row); ov.append(box); document.body.append(ov); setTimeout(() => { inp.focus(); inp.select(); }, 30); });
+}
+let lgCtxEl = null;
+function lgCtxClose() { if (lgCtxEl) { lgCtxEl.remove(); lgCtxEl = null; } }
+function lgOpenEditor(id) { lgDismissed = false; const tb = document.querySelector('.tabs [data-tab="light"]'); if (tb && !lightTabActive()) tb.click(); if (panel.classList.contains('hidden')) setPanel(true); selectLight(id); setTimeout(() => { const e = $('lgEdit'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 120); }
+function lgCtxOpen(l, x, y) {
+  lgCtxClose(); const m = document.createElement('div'); m.className = 'lgctx'; lgCtxEl = m;
+  const it = (t, f, cls) => { const b = document.createElement('button'); b.textContent = t; if (cls) b.className = cls; b.onclick = () => { lgCtxClose(); f(); }; m.append(b); };
+  const hd = document.createElement('div'); hd.className = 'lgctx-h'; hd.textContent = (LTYPES[l.type] ? LTYPES[l.type].glyph + ' ' : '') + l.name; m.append(hd);
+  it('Edit properties…', () => lgOpenEditor(l.id));
+  it(l.on ? 'Turn off' : 'Turn on', () => { commitRig(); l.on = !l.on; touchLight(l); commitRig(); });
+  if (l.type !== 'sky' && l.type !== 'ambient') it('Duplicate', () => duplicateLight(l.id));
+  it(rig.hide ? 'Show light icons' : 'Hide light icons', () => { setLightIconsHidden(!rig.hide); });
+  it('Delete', () => deleteLight(l.id), 'danger');
+  document.body.append(m); const r = m.getBoundingClientRect(); m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px';
+  setTimeout(() => { const off = e => { if (lgCtxEl && !lgCtxEl.contains(e.target)) lgCtxClose(); }; window.addEventListener('pointerdown', off, { once: true, capture: true }); }, 0);
+}
+function setLightIconsHidden(v) { rig.hide = !!v; rebuildMarkers(); syncTC(); syncHideUI(); saveRigSoon(); needsRender = shDirty = true; }
+function syncHideUI() { const b = $('lgHideBtn'); if (b) { b.textContent = rig.hide ? '👁 Icons: hidden' : '👁 Icons: shown'; b.classList.toggle('on', !!rig.hide); } const c = $('lgHide'); if (c) c.checked = !!rig.hide; }
+function lgNearest(cx, cy, maxD) {
+  const r = renderer.domElement.getBoundingClientRect(), g = rigGeo(), v = new THREE.Vector3(); let best = null, bd = maxD;
+  rig.lights.forEach(l => { if (l.type === 'sky' || l.type === 'ambient') return; v.copy(lightPos(l, g)).project(camera); if (v.z > 1) return; const d = Math.hypot((v.x * 0.5 + 0.5) * r.width + r.left - cx, (-v.y * 0.5 + 0.5) * r.height * 1 + r.top - cy); if (d < bd) { bd = d; best = l; } });
+  return best;
+}
+(() => {
+  const cv = renderer.domElement, ring = document.createElement('div'); ring.className = 'lgring'; document.body.append(ring); let raf = 0, last = null;
+  cv.addEventListener('contextmenu', e => { if (!rig.on || !currentModel || currentView !== 'viewer') return; const l = lgNearest(e.clientX, e.clientY, 34); if (l) { e.preventDefault(); lgCtxOpen(l, e.clientX, e.clientY); } });
+  cv.addEventListener('pointermove', e => {
+    if (!rig.on || !rig.hide || !currentModel || e.buttons) { if (last) { ring.style.display = 'none'; last = null; } return; }
+    last = e; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!last) return; const l = lgNearest(last.clientX, last.clientY, 30); if (l) { const r = cv.getBoundingClientRect(), g = rigGeo(), v = lightPos(l, g).clone().project(camera); ring.style.display = 'block'; ring.style.left = ((v.x * 0.5 + 0.5) * r.width + r.left) + 'px'; ring.style.top = ((-v.y * 0.5 + 0.5) * r.height + r.top) + 'px'; ring.title = l.name + ' — right-click to edit'; } else ring.style.display = 'none'; });
+  });
+  cv.addEventListener('pointerleave', () => { ring.style.display = 'none'; last = null; });
+  document.addEventListener('contextmenu', e => { const row = e.target.closest && e.target.closest('.lgi[data-lid]'); if (!row) return; e.preventDefault(); const l = rig.lights.find(x => x.id === row.dataset.lid); if (l) lgCtxOpen(l, e.clientX, e.clientY); });
+  window.addEventListener('blur', lgCtxClose); window.addEventListener('resize', lgCtxClose);
+})();
+/* ---- presets: one list that stays open, plus Custom presets and AI advised under Stylised ---- */
+const LGP = { open: false, view: 'list', ai: { use: 'product', mood: 'clean', plan: null, rounds: 0, note: '' }, custom: [] };
+try { LGP.open = localStorage.getItem('lg.plist') === '1'; LGP.custom = JSON.parse(localStorage.getItem('lg.custom') || '[]').filter(c => c && c.name && Array.isArray(c.lights)); } catch {}
+const lgCustomSave = () => { try { localStorage.setItem('lg.custom', JSON.stringify(LGP.custom)); } catch { toast('Could not store custom presets.', 'err'); } };
+function loadLightSet(lights, amb, key) { commitRig(); presetLoading = true; rig.preset = key || ''; rig.lights = lights.map(l => ({ ...l, id: uid() })); rig.amb = amb == null ? 0 : amb; rigSel = null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); presetLoading = false; commitRig(); lgPSync(); }
+const LG_USE = { product: 'Product / hero shot', game: 'Game asset', arch: 'Architecture / large scene', figure: 'Character or figure', social: 'Social post / thumbnail', print: '3D-print check (shows surface detail)', jewel: 'Glossy / metal item', map: 'Map / terrain' };
+const LG_MOOD = { clean: 'Bright & clean', soft: 'Soft & gentle', drama: 'Dramatic', warm: 'Warm / golden', cool: 'Cool / blue', night: 'Moody night' };
+function lgModelFacts() {
+  const f = { glossy: false, tall: false, wide: false, textured: false };
+  if (!currentModel) return f; let n = 0, met = 0, tx = 0; currentModel.traverse(o => { if (o.isMesh && !isOv(o)) [].concat(o.material).forEach(m => { n++; if (m && m.metalness > 0.5 && (m.roughness == null || m.roughness < 0.5)) met++; if (m && m.map) tx++; }); });
+  f.glossy = n > 0 && met / n > 0.3; f.textured = n > 0 && tx / n > 0.5; const s = new THREE.Box3().setFromObject(currentModel).getSize(new THREE.Vector3()); f.tall = s.y > 1.6 * Math.max(s.x, s.z); f.wide = Math.max(s.x, s.z) > 1.8 * s.y; return f;
+}
+function lgAiBuild() {
+  const A = LGP.ai, f = lgModelFacts(), phone = root.dataset.lay === 'phone', L = [], K = { clean: '#fff6ea', soft: '#fff1e0', drama: '#ffe2c0', warm: '#ffc98a', cool: '#cfe0ff', night: '#9bb4ff' }[A.mood], F = { clean: '#dfe9ff', soft: '#f0e6ff', drama: '#5a6a96', warm: '#ffd9b0', cool: '#b9d0ff', night: '#3a4a86' }[A.mood];
+  const kI = { clean: 2.4, soft: 1.5, drama: 3.2, warm: 2.4, cool: 2.2, night: 1.2 }[A.mood], fI = { clean: 1, soft: 1.1, drama: 0.12, warm: 0.7, cool: 0.9, night: 0.35 }[A.mood], rI = { clean: 1.5, soft: 0.8, drama: 2.8, warm: 1.4, cool: 1.8, night: 2.2 }[A.mood];
+  let amb = { clean: 0.2, soft: 0.3, drama: 0.05, warm: 0.15, cool: 0.2, night: 0.1 }[A.mood] + (f.glossy ? 0.2 : 0);
+  const sh = !phone;
+  L.push(newLight('directional', { name: 'Key', az: 40, el: A.use === 'arch' ? 55 : 40, intensity: kI * (A.use === 'arch' ? 1.1 : 1), color: K, shadow: sh }));
+  L.push(newLight('directional', { name: 'Fill', az: -55, el: 20, intensity: fI, color: F, shadow: false }));
+  L.push(newLight('directional', { name: 'Rim', az: 170, el: 35, intensity: rI, color: A.mood === 'warm' ? '#ffd9a0' : '#ffffff', shadow: false }));
+  if (A.use === 'product' || A.use === 'jewel') L.push(newLight('rect', { name: 'Top softbox', az: 0, el: 75, dist: 1.6, w: 1.4, hgt: 1, intensity: f.glossy ? 2.6 : 1.4, color: '#ffffff' }));
+  if (A.use === 'jewel' || f.glossy) L.push(newLight('rect', { name: 'Side strip', az: 80, el: 15, dist: 1.8, w: 0.4, hgt: 1.6, intensity: 2.2, color: '#ffffff' }));
+  if (A.use === 'figure') L.push(newLight('spot', { name: 'Face light', az: -20, el: 25, dist: 2.2, intensity: 2.6, angle: 38, color: K, shadow: false }));
+  if (A.use === 'print') { L.find(x => x.name === 'Fill').intensity = 0.5; L.find(x => x.name === 'Rim').intensity = 0.4; L.push(newLight('directional', { name: 'Raking', az: 100, el: 12, intensity: 2.2, color: '#ffffff', shadow: false })); amb = Math.min(amb, 0.1); }
+  if (A.use === 'game') { L.find(x => x.name === 'Key').intensity *= 0.9; L.find(x => x.name === 'Fill').intensity = Math.max(L.find(x => x.name === 'Fill').intensity, 0.6); }
+  if (A.use === 'social') { L.find(x => x.name === 'Rim').intensity *= 1.4; L.push(newLight('point', { name: 'Accent', az: -120, el: 25, dist: 1.6, intensity: 2, color: A.mood === 'cool' ? '#7ab0ff' : '#ff9ad0' })); }
+  if (A.use === 'arch' || A.use === 'map') L.push(newLight('sky', { intensity: 0.6, color: A.mood === 'night' ? '#4a5a9a' : '#cfe3ff' })); else L.push(newLight('sky', { intensity: A.mood === 'night' ? 0.15 : 0.35 }));
+  if (f.tall) { const k = L.find(x => x.name === 'Key'); k.el = Math.min(70, k.el + 10); }
+  return { lights: L, amb, why: `${f.glossy ? 'glossy surfaces → softboxes for clean reflections; ' : ''}${f.tall ? 'tall model → key raised; ' : f.wide ? 'wide, low model → wider light spread; ' : ''}${phone ? 'phone → shadows only where cheap' : 'shadow on the key light'}` };
+}
+function lgAiRevise(text) {
+  const t = ' ' + text.toLowerCase() + ' ', A = LGP.ai, P = A.plan; if (!P) return; const ch = [], mul = (f, nm) => P.lights.forEach(l => { if (!nm || nm.test(l.name.toLowerCase())) l.intensity = Math.round(Math.max(0.05, l.intensity * f) * 100) / 100; });
+  const tgt = /\brim\b/.test(t) ? /rim/ : /\bfill\b/.test(t) ? /fill/ : /\bkey\b/.test(t) ? /key/ : null;
+  if (/\b(brighter|lighter|more light)\b/.test(t)) { mul(1.3, tgt); ch.push('brighter' + (tgt ? ' ' + tgt.source : '')); }
+  if (/\b(darker|dimmer|less light|dim)\b/.test(t)) { mul(0.75, tgt); ch.push('darker' + (tgt ? ' ' + tgt.source : '')); }
+  if (/\b(more|stronger)\b/.test(t) && tgt && !/brighter/.test(t)) { mul(1.3, tgt); ch.push('stronger ' + tgt.source); }
+  if (/\b(less|weaker)\b/.test(t) && tgt && !/darker/.test(t)) { mul(0.75, tgt); ch.push('weaker ' + tgt.source); }
+  if (/\bwarm(er)?\b/.test(t)) { P.lights.forEach(l => { if (l.type !== 'sky') l.color = '#ffd2a0'; }); ch.push('warmer'); }
+  if (/\bcool(er)?\b|\bblue\b/.test(t)) { P.lights.forEach(l => { if (l.type !== 'sky') l.color = '#cfe0ff'; }); ch.push('cooler'); }
+  if (/\bsoft(er)?\b/.test(t)) { P.lights.forEach(l => { if (/key|fill/i.test(l.name)) { l.intensity *= 0.85; } }); P.amb = Math.min(1, P.amb + 0.1); ch.push('softer'); }
+  if (/\b(harsh(er)?|contrast|crisp)\b/.test(t)) { P.lights.forEach(l => { if (/fill/i.test(l.name)) l.intensity *= 0.6; }); P.amb = Math.max(0, P.amb - 0.1); ch.push('more contrast'); }
+  if (/\b(no|without|less) shadows?\b/.test(t)) { P.lights.forEach(l => { l.shadow = false; }); ch.push('no shadows'); }
+  if (/\b(more|add|with) shadows?\b/.test(t)) { const k = P.lights.find(l => /key/i.test(l.name)); if (k) k.shadow = true; ch.push('shadow on the key'); }
+  if (/\b(no|remove|without) rim\b/.test(t)) { P.lights = P.lights.filter(l => !/rim/i.test(l.name)); ch.push('rim removed'); }
+  A.rounds += ch.length ? 1 : 0; A.note = ch.length ? 'Updated: ' + ch.join('; ') + '. Check it and confirm, or comment again.' : 'I could not tell what to change. Try “warmer”, “brighter”, “less rim”, “no shadows” or “softer”.';
+  lgPRender();
+}
+function lgPRender() {
+  const host = $('lgPList'); if (!host) return; host.hidden = !LGP.open; const btn = $('lgPBtn'); if (btn) { btn.classList.toggle('on', LGP.open); const cur = rig.preset && LPRESETS[rig.preset] ? LPRESETS[rig.preset].label : (rig.preset && rig.preset.startsWith('c:') ? ((LGP.custom.find(c => 'c:' + c.id === rig.preset) || {}).name || 'Custom') : 'Custom'); btn.textContent = (LGP.open ? '▾ ' : '▸ ') + 'Presets · ' + cur; }
+  if (!LGP.open) return; host.textContent = '';
+  if (LGP.view === 'ai') { lgAiRender(host); return; }
+  const item = (label, key, extra) => h('div', { class: 'lgp' + (rig.preset === key ? ' on' : '') }, h('button', { class: 'lgp-b', onclick: () => extra.apply() }, label), ...(extra.tools || []));
+  Object.entries(LGROUPS).forEach(([g, gl]) => {
+    host.append(h('div', { class: 'lgp-h', text: gl }));
+    Object.entries(LPRESETS).filter(([, v]) => v.g === g).forEach(([k, v]) => host.append(item(v.label, k, { apply: () => loadLightPreset(k) })));
+    if (g === 'style') {
+      host.append(h('div', { class: 'lgp-s', text: 'Custom presets' }));
+      LGP.custom.forEach(c => host.append(item(c.name, 'c:' + c.id, { apply: () => loadLightSet(c.lights, c.amb, 'c:' + c.id), tools: [
+        h('button', { class: 'lgp-t', title: 'Rename', onclick: async () => { const n = await lgName('Rename preset', c.name); if (n) { c.name = n.slice(0, 40); lgCustomSave(); lgPRender(); } } }, '✎'),
+        h('button', { class: 'lgp-t', title: 'Delete', onclick: () => { LGP.custom = LGP.custom.filter(x => x !== c); lgCustomSave(); lgPRender(); } }, '✕')] })));
+      host.append(h('button', { class: 'btn lgp-add', onclick: async () => { if (!rig.lights.length) { toast('Add at least one light first.', 'info', 2500); return; } const n = await lgName('Name your preset', 'My lights ' + (LGP.custom.length + 1)); if (!n) return; commitRig(); const c = { id: uid(), name: n.slice(0, 40), amb: rig.amb, lights: JSON.parse(JSON.stringify(rig.lights)) }; LGP.custom.push(c); lgCustomSave(); rig.preset = ''; lgPRender(); toast('Saved “' + c.name + '”.', 'ok', 2200); } }, '＋ Save current lights as a preset'));
+      host.append(h('div', { class: 'lgp-s', text: 'AI advised' }));
+      host.append(h('button', { class: 'btn lgp-add', onclick: () => { LGP.view = 'ai'; LGP.ai.plan = null; LGP.ai.rounds = 0; LGP.ai.note = ''; lgPRender(); } }, '✦ Ask Libi for a lighting setup…'));
+    }
+  });
+}
+function lgAiRender(host) {
+  const A = LGP.ai, sel = (o, cur, on) => { const s = h('select', {}, ...Object.entries(o).map(([k, v]) => h('option', { value: k, text: v }))); s.value = cur; s.onchange = () => on(s.value); return s; };
+  const head = h('div', { class: 'lgp-aih' }, h('b', { text: '✦ AI advised lighting' }), h('button', { class: 'lgp-t', title: 'Back to the list', onclick: () => { LGP.view = 'list'; lgPRender(); } }, '✕'));
+  host.append(head);
+  if (!currentModel) { host.append(h('p', { class: 'hint', text: 'Open a model first so Libi can look at it.' })); return; }
+  host.append(h('div', { class: 'row' }, h('label', { text: 'Used for' }), sel(LG_USE, A.use, v => { A.use = v; A.plan = null; lgPRender(); })));
+  host.append(h('div', { class: 'row' }, h('label', { text: 'Mood' }), sel(LG_MOOD, A.mood, v => { A.mood = v; A.plan = null; lgPRender(); })));
+  if (!A.plan) { host.append(h('button', { class: 'btn primary', onclick: () => { const b = lgAiBuild(); A.plan = { lights: b.lights, amb: b.amb, why: b.why }; A.rounds = 0; A.note = ''; lgPRender(); } }, 'Show me a plan')); return; }
+  host.append(h('p', { class: 'hint', text: 'Plan — nothing is applied yet. ' + A.plan.why }));
+  if (A.note) host.append(h('p', { class: 'lsnote', text: A.note }));
+  A.plan.lights.forEach(l => host.append(h('div', { class: 'lsr' }, h('div', { class: 'lsn' }, h('b', { text: l.name }), h('small', { text: `${LTYPES[l.type].label} · intensity ${(+l.intensity).toFixed(2)}${l.shadow ? ' · shadow' : ''}` })), h('span', { class: 'lgg', style: 'color:' + l.color, text: LTYPES[l.type].glyph }))));
+  const inp = h('input', { placeholder: 'Comment… “warmer”, “less rim”, “no shadows”', maxlength: '120' }), go = h('button', {}, 'Update plan'); go.onclick = () => { if (inp.value.trim()) lgAiRevise(inp.value); }; inp.onkeydown = e => { if (e.key === 'Enter') go.click(); };
+  host.append(h('div', { class: 'aip-fb' }, inp, go));
+  host.append(h('div', { class: 'aic-btns' }, h('button', { class: 'btn primary', onclick: () => { loadLightSet(A.plan.lights, A.plan.amb, ''); LGP.view = 'list'; lgPRender(); toast('Applied. Use “Save current lights as a preset” to keep it.', 'ok', 3200); } }, A.rounds ? 'Looks right — apply' : 'Looks good — apply'), h('button', { class: 'btn', onclick: () => { LGP.view = 'list'; lgPRender(); } }, 'Cancel')));
+}
+function lgPSync() { try { lgPRender(); } catch (e) { logErr('lgPRender', e); } }
 function initLightingUI() {
   const sel = $('lgPreset'); sel.append(h('option', { value: '', text: 'Custom' }), ...Object.entries(LGROUPS).map(([g, gl]) => h('optgroup', { label: gl }, ...Object.entries(LPRESETS).filter(([, v]) => v.g === g).map(([k, v]) => h('option', { value: k, text: v.label })))));
   sel.onchange = () => { if (sel.value) loadLightPreset(sel.value); };
   $('lgOn').onchange = e => setRigOn(e.target.checked);
+  $('lgPBtn').onclick = () => { LGP.open = !LGP.open; LGP.view = 'list'; try { localStorage.setItem('lg.plist', LGP.open ? '1' : '0'); } catch {} lgPRender(); };
+  $('lgHideBtn').onclick = () => setLightIconsHidden(!rig.hide); $('lgHide').onchange = e => setLightIconsHidden(e.target.checked);
   const add = $('lgAdd'); Object.entries(LTYPES).forEach(([k, v]) => add.append(h('button', { class: 'btn', title: v.hint, onclick: () => { if (rig.lights.length >= 16) { toast('Maximum 16 lights.', 'info', 2500); return; } const l = newLight(k); if (rig.lights.some(x => x.name === l.name)) l.name = l.name + ' ' + (rig.lights.filter(x => x.type === k).length + 1); commitRig(); rig.lights.push(l); rigSel = l.id; applyRigAll(); renderLighting(); saveRigSoon(); commitRig(); } }, v.glyph + ' ' + v.label)));
   $('lgAmb').oninput = e => { rig.amb = +e.target.value; $('lgAmbV').textContent = Math.round(rig.amb * 100) + '%'; applyRigEnv(); saveRigSoon(); };
   [['X', 'x'], ['Y', 'y'], ['Z', 'z']].forEach(([n, k]) => { $('lgRot' + n).oninput = e => rotateRig(k, +e.target.value); });

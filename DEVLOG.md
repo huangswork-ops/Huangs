@@ -4,6 +4,16 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v9.4 — Libi AI fixes, Libi Studio, panel layout
+- Fixed: turning Libi AI on threw "Cannot set properties of null (setting 'onclick')" (a row without its input/button was bound). Fixed: "Look up" said "Failed to fetch" because the page's security policy blocked Wikipedia/Wiktionary/Wikidata — now allowed (connect-src only).
+- Libi Studio (Sim → Libi AI): studies the model (meshes, shape, what each piece is/where it sits), cuts single meshes into separate pieces by their loose parts (same vertices and material, so the look is identical), and proposes a plan with nine simple motions (spin, bob, sway, pulse, wobble, orbit, flap, swing, hover). You can change any row, comment in words ("slower", "no pulsing", "make the top piece sway", "only the small pieces", "more pieces"), see the updated plan with changed rows highlighted, then confirm. ✕ at the top cancels. Remove restores the original meshes.
+- Portrait phone: the panel is a sheet above the rail bar — drag its handle/header up and down (tap the handle for peek ⇄ open); remembered.
+- Other layouts: drag a panel's left edge (or both edges once moved) to change its width; double-click resets.
+- Landscape overlap: panels now stay fully on screen and left of the rail (a position saved in another layout could push them under it).
+- The blue "show menu" tab now appears where the hide arrow was.
+- Tested: Libi AI enable, Studio plan/comment/apply on the sample, splitting one mesh with three loose parts into three animated pieces, edge width drag, sheet drag at 390×844, tab position. Not tested on a real phone/touch.
+- Perf: Studio only runs per frame while its animation plays (shadows refresh only then); the idle 1 fps/on-change rendering is unchanged.
+
 ## v9.3 — Performance view panel: fps pill, scales from its edges
 - The panel is a free-floating window on its own (not part of Tools). Default: a small pill showing only the fps ("idle" when nothing is being drawn); click it to expand to the full stats, click the header to collapse again.
 - Scale it by dragging its right edge, bottom edge or corner (like the side panels); double-click an edge to reset. Drag the header to move it. Size and position are remembered.

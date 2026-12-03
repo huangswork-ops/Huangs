@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CCG8uL4+eqdnWv58X0gtyivUPcLdZu8ZGPw2D0nV94Q=' 'sha256-vsxyxzqMze0xZnoRGKQzpjZw5rNGRL/7yQXD/7Ysj7s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CCG8uL4+eqdnWv58X0gtyivUPcLdZu8ZGPw2D0nV94Q=' 'sha256-xqjldiAp07Je/zdhoSgbW/xf7KqCnJz3rq0o5uvqCE4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="10.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6360,7 +6360,7 @@ function lsPoseAnim(a, tt, G) {
   if (LS_T.x || LS_T.y || LS_T.z) a.n.position.add(LS_T.applyQuaternion(a.invQ).divideScalar(a.sc));
   if (sc !== 1) a.n.scale.copy(a.s0).multiplyScalar(sc); else a.n.scale.copy(a.s0);
 }
-const lsFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+const lsFrame = () => new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; setTimeout(r, 0); } }; requestAnimationFrame(f); setTimeout(f, 150); });   // a hidden tab pauses rAF: don't stall the simulation
 async function lsSimulate() {
   const N = 6, S = LST.sim = { total: N, pass: 0, log: [], seam: null, escapes: 0, ok: true }; LST.st = 'sim'; LST.cancel = false; lsRender();
   const I = LST.info, Ls = I.diag * 0.6, mc = I.tot.getCenter(new THREE.Vector3()), box = I.tot.clone().expandByScalar(I.diag * 0.12);

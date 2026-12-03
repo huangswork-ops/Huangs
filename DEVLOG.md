@@ -11,6 +11,7 @@ Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 - r187 migration: TransformControls helper added to the scene (it is no longer an Object3D); PCFSoftShadowMap → PCFShadowMap (soft filtering is now built in); THREE.Clock (deprecated) replaced by a tiny local clock.
 - Service worker: app files revalidate with ETag (a repeat visit gets a 304 instead of re-downloading the 750 KB page); three.js is cache-first under a cache named for its release; old caches are removed on update.
 - Import guard: files over 2 GB are refused; over 400 MB asks first (parsing runs on the main thread and can freeze the tab).
+- Simulation passes no longer stall while the tab is hidden (frame wait falls back to a 150 ms timer).
 - Sequence timeline no longer sorts its steps every frame (cached until a step changes). Details while running lists only moving pieces, with a "Show N still pieces" button.
 - Tested locally in headless Chrome (software GL): boot, sample export + import, Draco duck (4,212 triangles), KTX2 texture transcode, all 7 render presets incl. AO, thick edges, light gizmo, Libi Studio analyse + apply, optimizer on a 600k-triangle mesh — no errors, no external requests.
 - Not done: moving Libi analysis/import parsing to web workers, minifying the page, loading Libi Studio on demand (no build tools here; all are larger refactors).

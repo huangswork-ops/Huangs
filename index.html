@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CCG8uL4+eqdnWv58X0gtyivUPcLdZu8ZGPw2D0nV94Q=' 'sha256-Ys+pY+Zkt4xmxVXLY03NKxav08GFwzTfIZsdkO8vF6I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-tB0mJjDhw6fyUxFV3t3NhivQuGnSDwjp6sLqyWzxlqo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="10.4">
+<meta name="release" content="11.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -19,6 +19,8 @@
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/build/three.module.js",
+  "three/webgpu": "./vendor/three/build/three.webgpu.js",
+  "three/tsl": "./vendor/three/build/three.tsl.js",
   "three/addons/": "./vendor/three/examples/jsm/"
 } }
 </script>
@@ -1217,6 +1219,8 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
     <div class="row"><button class="btn" id="pfReopt">Re-optimize</button></div>
     <div class="row"><label for="pfAdapt">Adaptive resolution while moving (can blur)</label><span class="sw2"><input type="checkbox" id="pfAdapt" checked><i></i></span></div>
     <div class="row"><label for="pfHudOn">Performance view panel (live fps and stats)</label><span class="sw2"><input type="checkbox" id="pfHudOn" checked><i></i></span></div>
+    <div class="row"><label for="pfApi">Graphics engine</label><select id="pfApi"><option value="auto">WebGPU when available (beta)</option><option value="webgl">WebGL</option></select></div>
+    <p class="hint" id="pfApiNote"></p>
     <div class="row"><label for="pfShQ">Shadow quality</label><select id="pfShQ"><option value="auto">Auto</option><option value="soft">Soft (nicest)</option><option value="fast">Fast</option></select></div>
     <div class="row"><label for="pfShEvery">Redraw shadows every frame (slower)</label><span class="sw2"><input type="checkbox" id="pfShEvery"><i></i></span></div>
     <p class="hint" id="pfInfo" style="white-space:pre-line"></p>
@@ -1316,7 +1320,35 @@ const perfSave = () => { try { localStorage.setItem('perf.set', JSON.stringify({
 const perfParams = () => PF_MODES[PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode];
 
 /* ---------- renderer / scene ---------- */
-const renderer = new THREE.WebGLRenderer({ antialias: PERF.tier !== 'low', alpha: true, powerPreference: 'high-performance' });
+/* WebGPU when the browser has it (Settings → Performance → Graphics engine can force WebGL); the classic WebGL renderer otherwise.
+   Features WebGPU can't run as-is (shader patches, SSAO, thick lines, rect lights, big points) have WebGPU versions further down (search IS_GPU). */
+const GPU_DEFAULT = 'webgl';   // becomes 'auto' (WebGPU when available) once WebGPU is verified on real hardware
+const GPU = { want: (() => { const q = new URLSearchParams(location.search).get('engine'); if (q === 'webgpu') return 'auto'; if (q === 'webgl') return 'webgl'; try { return localStorage.getItem('render.api') || GPU_DEFAULT; } catch { return GPU_DEFAULT; } })(), mod: null, tsl: null, why: '' };
+async function makeRenderer() {
+  const opts = { antialias: PERF.tier !== 'low', alpha: true, powerPreference: 'high-performance' };
+  if (GPU.want === 'webgl') GPU.why = 'WebGL selected';
+  else if (!navigator.gpu) GPU.why = 'this browser has no WebGPU';
+  else {
+    try {
+      const [W, T] = await Promise.all([import('three/webgpu'), import('three/tsl')]);
+      const r = new W.WebGPURenderer(opts); await r.init();
+      if (r.backend && r.backend.isWebGPUBackend) { GPU.mod = W; GPU.tsl = T; return r; }
+      GPU.why = 'no WebGPU adapter on this device'; try { r.dispose(); } catch {}
+    } catch (e) { GPU.why = 'WebGPU failed to start (' + (e && e.message || e) + ')'; console.warn('[renderer]', e); }
+  }
+  return new THREE.WebGLRenderer(opts);
+}
+const renderer = await makeRenderer(), IS_GPU = !!GPU.mod;
+console.info('[renderer]', IS_GPU ? 'WebGPU' : 'WebGL' + (GPU.why ? ' — ' + GPU.why : ''));
+/* capability helpers that work on both engines */
+function gpuCaps() {
+  if (IS_GPU) { const L = renderer.backend.device.limits; return { maxTex: L.maxTextureDimension2D, maxView: L.maxTextureDimension2D, samples: renderer.samples || 0, aniso: 16 }; }
+  const gl = renderer.getContext(), vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS); let samples = 0; try { samples = gl.getParameter(gl.SAMPLES) || 0; } catch {}
+  return { maxTex: renderer.capabilities.maxTextureSize, maxView: Math.min(vp[0], vp[1], gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)), samples, aniso: renderer.capabilities.getMaxAnisotropy() };
+}
+const maxAniso = () => (IS_GPU ? renderer.getMaxAnisotropy() : renderer.capabilities.getMaxAnisotropy());
+/* wait until the GPU has finished the frames submitted so far (used to time frames honestly) */
+const gpuSync = IS_GPU ? () => renderer.backend.device.queue.onSubmittedWorkDone() : (() => { const px = new Uint8Array(4); return () => { const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; })();
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, perfParams().cap));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1;
@@ -1325,7 +1357,7 @@ stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#0f1115');
-const pmrem = new THREE.PMREMGenerator(renderer);
+const pmrem = new (IS_GPU ? GPU.mod.PMREMGenerator : THREE.PMREMGenerator)(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
@@ -1751,7 +1783,7 @@ function makeThumbs(obj) {
           thumbCam.position.copy(sph.center).addScaledVector(new THREE.Vector3(...v.dir).normalize(), dist);
           thumbCam.near = dist / 100; thumbCam.far = dist * 100; thumbCam.updateProjectionMatrix();
           thumbCam.lookAt(sph.center); thumbCam.updateMatrixWorld(true);
-          renderer.setViewport(x, y, S, S); renderer.setScissor(x, y, S, S); renderer.render(thumbScene, thumbCam);
+          renderer.setViewport(x, y, S, S); renderer.setScissor(x, y, S, S); if (IS_GPU) gpuPointsSync(thumbScene); renderer.render(thumbScene, thumbCam);
         });
       } finally { renderer.setScissorTest(false); }
     });
@@ -2010,12 +2042,40 @@ renderer.shadowMap.autoUpdate = false; renderer.info.autoReset = false;
 const SHD = { n: 0, last: 0, rate: 0, t: 0, every: false };   // shadow maps are redrawn only when something changed (not when only the camera moved)
 function drawScene() {
   renderer.info.reset();
-  if (shDirty || SHD.every) { renderer.shadowMap.needsUpdate = true; SHD.n++; } shDirty = false;
+  if (shDirty || SHD.every) { renderer.shadowMap.needsUpdate = true; SHD.n++; if (IS_GPU) gpuShadowsDirty(); } shDirty = false;
+  if (IS_GPU) gpuPointsSync(scene);
   perfSwapIn(); try { drawScene0(); } finally { perfSwapOut(); }
+}
+/* WebGPU: shadow maps are flagged per light (the renderer-wide needsUpdate of WebGL doesn't exist there) */
+function gpuShadowsDirty() { LOBJ.forEach(e => { const sh = e.obj && e.obj.shadow; if (sh) { sh.autoUpdate = false; sh.needsUpdate = true; } }); }
+/* WebGPU draws native points 1 px wide only. Each Points object gets a stand-in: an instanced Sprite (one camera-facing square per vertex)
+   with the same size, colours and layers. The original keeps its geometry for picking, bounds and stats but moves to a layer nothing renders;
+   clicks on the stand-in are forwarded to it. Stand-ins live in a group per scene, outside the model, so bounding boxes are unaffected. */
+const GPU_HIDE = 1 << 30;
+function gpuPointsSync(sc) {
+  const T = GPU.tsl; let grp = sc.userData.gpuPts; if (!grp) { grp = sc.userData.gpuPts = new THREE.Group(); grp.name = 'gpu-points'; sc.add(grp); }
+  const seen = new Set();
+  sc.traverseVisible(p => {
+    if (!p.isPoints || !p.geometry || !p.geometry.attributes.position) return;
+    let px = p.userData.gpuProxy; const g = p.geometry, pa = g.attributes.position;
+    if (px && (px.userData.g !== g || px.userData.v !== pa.version || px.userData.n !== pa.count)) { grp.remove(px); px.material.dispose(); px = p.userData.gpuProxy = null; }
+    if (!px) {
+      const src = p.material, vc = !!src.vertexColors && !!g.attributes.color, pos = new THREE.InstancedBufferAttribute(pa.isInterleavedBufferAttribute || pa.normalized ? Float32Array.from({ length: pa.count * 3 }, (_, i) => pa.getComponent(i / 3 | 0, i % 3)) : pa.array, 3);
+      const m = new GPU.mod.PointsNodeMaterial({ positionNode: T.instancedBufferAttribute(pos), sizeAttenuation: src.sizeAttenuation, transparent: src.transparent, toneMapped: src.toneMapped, depthTest: src.depthTest, depthWrite: src.depthWrite });
+      if (vc) { const ca = g.attributes.color, col = new THREE.InstancedBufferAttribute(ca.normalized || ca.isInterleavedBufferAttribute ? Float32Array.from({ length: ca.count * ca.itemSize }, (_, i) => ca.getComponent(i / ca.itemSize | 0, i % ca.itemSize)) : ca.array, ca.itemSize); m.colorNode = T.instancedBufferAttribute(col).xyz.mul(T.uniform(src.color)); }
+      px = new THREE.Sprite(m); px.count = pa.count; px.frustumCulled = false; px.matrixAutoUpdate = false; px.matrixWorldAutoUpdate = false;
+      px.userData = { g, v: pa.version, n: pa.count, src: p }; px.raycast = (rc, hits) => p.raycast(rc, hits); p.userData.gpuProxy = px; grp.add(px);
+    }
+    const src = p.material; if (p.layers.mask !== GPU_HIDE) { px.layers.mask = p.layers.mask; p.layers.mask = GPU_HIDE; }
+    // sizes: PointsMaterial.size is world units when attenuated, else pixels; PointsNodeMaterial uses the same convention
+    const m = px.material; m.size = src.size; m.opacity = src.opacity; if (!m.colorNode) m.color.copy(src.color); m.depthTest = src.depthTest; m.visible = src.visible !== false;
+    px.renderOrder = p.renderOrder; px.matrixWorld.copy(p.matrixWorld); px.visible = true; seen.add(px);
+  });
+  for (const px of [...grp.children]) if (!seen.has(px)) { if (!px.userData.src.parent || !px.userData.src.userData.gpuProxy) { grp.remove(px); px.material.dispose(); } else px.visible = false; }
 }
 function drawScene0() {
   camera.layers.set(0);
-  if (ao.on && ao.composer && !aoSuspend) { const om0 = scene.overrideMaterial; tuneAO(); try { ao.composer.render(); } finally { scene.overrideMaterial = om0; } }   // SSAOPass clears the override material
+  if (ao.on && ao.composer && !aoSuspend) { const om0 = scene.overrideMaterial; tuneAO(); try { ao.composer.render(); } finally { scene.overrideMaterial = om0; } }   // SSAOPass clears the override material (WebGL)
   else renderer.render(scene, camera);
   if (!aoSuspend) updateLabels();
   if (!hasOv()) return;
@@ -2268,7 +2328,7 @@ function applyTprop(it) {
     if (p.fil === 'mip') { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; }
     else if (p.fil === 'linear') { t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; }
     else if (p.fil === 'nearest') { t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; }
-    if (p.an) t.anisotropy = Math.min(p.an, renderer.capabilities.getMaxAnisotropy());
+    if (p.an) t.anisotropy = Math.min(p.an, maxAniso());
     if (p.max != null) aiTexDownscale(t, p.max);
     if (p.str && p.str[q.key] != null) { const v = p.str[q.key]; if (q.key === 'normalMap' && m.normalScale) m.normalScale.set(v, v); else if (q.key === 'aoMap') m.aoMapIntensity = v; else if (q.key === 'bumpMap') m.bumpScale = v; else if (q.key === 'emissiveMap') m.emissiveIntensity = v; }
     t.needsUpdate = true; m.needsUpdate = true;
@@ -2761,7 +2821,7 @@ function forEachDrawable(cb) {
 function updateLineRes() {
   if (!edgeMatThick) return;
   const v = new THREE.Vector2(); renderer.getDrawingBufferSize(v);
-  edgeMatThick.resolution.copy(v); edgeMatThick.linewidth = +$('edgThick').value * renderer.getPixelRatio();
+  edgeMatThick.resolution.copy(v); edgeMatThick.linewidth = +$('edgThick').value * (IS_GPU ? 1 : renderer.getPixelRatio());   // WebGPU lines already scale by the pixel ratio
 }
 function syncOvStyle() {
   wireMat.color.set(wireCP.get()).multiplyScalar(+$('wireBright').value);
@@ -2814,9 +2874,15 @@ async function applyEdges() {
   let thick = strong && +$('edgThick').value > 1;
   if (thick && !LineMod) {
     try {
+      if (IS_GPU) {   // WebGPU: the node version of fat lines (it reads the viewport size itself; resolution is kept only so shared code can set it)
+        const [a, b] = await Promise.all([import('three/addons/lines/webgpu/LineSegments2.js'), import('three/addons/lines/LineSegmentsGeometry.js')]);
+        LineMod = { LineSegments2: a.LineSegments2, LineSegmentsGeometry: b.LineSegmentsGeometry, LineMaterial: GPU.mod.Line2NodeMaterial };
+        edgeMatThick = new GPU.mod.Line2NodeMaterial({ color: 0xff9f1a, linewidth: 2, toneMapped: false }); edgeMatThick.resolution = new THREE.Vector2();
+      } else {
       const [a, b, c] = await Promise.all([import('three/addons/lines/LineSegments2.js'), import('three/addons/lines/LineSegmentsGeometry.js'), import('three/addons/lines/LineMaterial.js')]);
       LineMod = { LineSegments2: a.LineSegments2, LineSegmentsGeometry: b.LineSegmentsGeometry, LineMaterial: c.LineMaterial };
       edgeMatThick = new LineMod.LineMaterial({ color: 0xff9f1a, linewidth: 2, toneMapped: false });
+      }
     } catch (err) { console.warn(err); thick = false; }
   }
   if (seq !== edgeSeq) return;
@@ -2873,7 +2939,7 @@ let downloads = null;
 function shotSize() {
   const long = +$('shotRes').value, cw = stage.clientWidth || window.innerWidth, ch = stage.clientHeight || window.innerHeight;
   let W = cw >= ch ? long : Math.round(long * cw / ch), H = cw >= ch ? Math.round(long * ch / cw) : long, note = '';
-  const gl = renderer.getContext(), vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS), lim = Math.min(vp[0], vp[1], gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+  const lim = gpuCaps().maxView;
   if (Math.max(W, H) > lim) { const k = lim / Math.max(W, H); W = Math.floor(W * k); H = Math.floor(H * k); note = ' (device limit)'; }
   return { W, H, note };
 }
@@ -2961,7 +3027,7 @@ function setSlot(m, slot, tex) {
   const alphaBase = slot === 'BaseAlpha'; if (alphaBase) slot = 'Base Color';
   tex.colorSpace = (slot === 'Base Color' || slot === 'Emissive') ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   tex.flipY = !(currentAsset && ['glb', 'gltf'].includes(currentAsset.ext));      // glTF UVs are top-left based
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = Math.min(8, maxAniso());
   tex.needsUpdate = true;
   (PACKED[slot] || [SLOT_KEY[slot]]).forEach(k => { m[k] = tex; });
   if (slot === 'Base Color' && m.color) m.color.set(0xffffff);
@@ -4208,6 +4274,17 @@ function ensureAO() {
   if (ao.composer) return Promise.resolve(true);
   if (ao.loading) return ao.loading;
   return ao.loading = (async () => {
+    if (IS_GPU) {   // WebGPU: render pipeline with a normal/depth pass and three's SSAO node (self-denoised), multiplied over the scene colour
+      try {
+        const T = GPU.tsl, { ssao } = await import('three/addons/tsl/display/SSAONode.js');
+        const rp = new GPU.mod.RenderPipeline(renderer), sp = T.pass(scene, camera);
+        sp.setMRT(T.mrt({ output: T.output, normal: T.normalView }));
+        const aoN = ssao(sp.getTextureNode('depth'), sp.getTextureNode('normal'), camera);
+        rp.outputNode = sp.getTextureNode('output').mul(T.vec4(T.vec3(aoN.getTextureNode().sample(T.screenUV).r), 1));
+        ao.composer = { render: () => rp.render(), setSize() {}, gpu: rp }; ao.pass = aoN; return true;
+      } catch (err) { logErr('ambient occlusion (WebGPU)', err); return false; }
+      finally { ao.loading = null; }
+    }
     try {
       const [{ EffectComposer }, { RenderPass }, { SSAOPass }, { OutputPass }] = await Promise.all(['EffectComposer', 'RenderPass', 'SSAOPass', 'OutputPass'].map(n => import(`three/addons/postprocessing/${n}.js`)));
       const sz = renderer.getSize(new THREE.Vector2()), comp = new EffectComposer(renderer);
@@ -4226,6 +4303,7 @@ function setAO(on) {
 }
 function tuneAO() {
   const sz = Math.max(home.size, 1e-6), range = Math.max(camera.far - camera.near, 1e-6);
+  if (IS_GPU) { ao.pass.radius.value = sz * 0.12; return; }
   ao.pass.kernelRadius = sz * 0.35; ao.pass.minDistance = sz * 0.0002 / range; ao.pass.maxDistance = sz * 0.5 / range;
 }
 
@@ -4535,11 +4613,11 @@ async function addSample() {
   if (file) await importFiles([file]);
 }
 $('diagBtn').onclick = () => {
-  const gl = renderer.getContext();
+  const cp = gpuCaps();
   const info = [
     'three r' + THREE.REVISION, navigator.userAgent,
     'IndexedDB: ' + (idb ? 'open' : 'NOT available') + ', persistent writes: ' + persistent + (persistent ? '' : ' — ' + storageWarn),
-    'WebGL max texture: ' + renderer.capabilities.maxTextureSize + ', max viewport: ' + [...gl.getParameter(gl.MAX_VIEWPORT_DIMS)].join('x'),
+    'Graphics engine: ' + (IS_GPU ? 'WebGPU' : 'WebGL 2' + (GPU.why ? ' (' + GPU.why + ')' : '')) + ', max texture: ' + cp.maxTex + ', max render size: ' + cp.maxView,
     'downloads capability: ' + (downloads ? 'available' : 'not available (PNG will open in a preview instead)'),
     'assets: ' + lib.assets.length + ', collections: ' + lib.cols.length,
     '--- errors (' + errLog.length + ') ---', ...errLog,
@@ -4721,6 +4799,7 @@ renderer.domElement.addEventListener('pointerup', e => {
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 controls.addEventListener('change', () => { needsRender = true; });
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); toast('Graphics context lost — reload the page if the view stays blank.'); });
+if (IS_GPU) renderer.onDeviceLost = info => { logErr('WebGPU device lost', info && info.message); toast('The graphics device was lost — reload the page. If it keeps happening, switch Settings → Performance → Graphics engine to WebGL.', 'err', 12000); };
 
 /* ---------- V4: model health, scale reference, measure tool, 3D pins ---------- */
 var lbls = [], meas = [], toolMode = null, pendA = null, pendMk = null, refObj = null, refLbl = null, pinPop = null;
@@ -5179,7 +5258,7 @@ function disposeLightObj(id) {
 var rectReady = null, rectOK = false;
 function ensureRect() {
   if (rectReady) return rectReady;
-  rectReady = import('three/addons/lights/RectAreaLightUniformsLib.js').then(m => { m.RectAreaLightUniformsLib.init(); rectOK = true; needsRender = shDirty = true; }).catch(err => { logErr('rect area lights', err); toast('Rect lights could not load.', 'err'); });
+  rectReady = (IS_GPU ? import('three/addons/lights/RectAreaLightTexturesLib.js').then(m => { GPU.mod.RectAreaLightNode.setLTC(m.RectAreaLightTexturesLib.init()); }) : import('three/addons/lights/RectAreaLightUniformsLib.js').then(m => { m.RectAreaLightUniformsLib.init(); })).then(() => { rectOK = true; needsRender = shDirty = true; }).catch(err => { logErr('rect area lights', err); toast('Rect lights could not load.', 'err'); });
   return rectReady;
 }
 function applyLight(l) {
@@ -5968,9 +6047,9 @@ let pzDrag = null;
 });
 $('pfHudX').onclick = () => { HUDP.on = false; $('pfHud').hidden = true; $('pfHudOn').checked = false; hudPSave(); toast('Performance panel hidden. Turn it back on in Tools → Performance.', 'ok', 3500); };
 function pfHudData() {
-  const gl = renderer.getContext(), inf = renderer.info, cv = renderer.domElement, lights = rig.on ? rig.lights.filter(l => l.on) : [];
+  const inf = renderer.info, cv = renderer.domElement, lights = rig.on ? rig.lights.filter(l => l.on) : [];
   const casters = lights.filter(l => l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.castShadow);
-  let msaa = 0; try { msaa = gl.getParameter(gl.SAMPLES) || 0; } catch {}
+  let msaa = 0; try { msaa = gpuCaps().samples; } catch {}
   let dist = 0; try { if (currentModel) { const g = rigGeo(); dist = camera.position.distanceTo(controls.target) / Math.max(1e-6, g.r); } } catch {}
   const w = [...HUDP.hist.slice(0, Math.min(HUDP.hn, 90))].filter(x => x > 0), worst = w.length ? Math.max(...w) : 0;
   const view = perfShowing() ? 'optimized' : OPT.state === 'replaced' ? 'optimized (only copy)' : LOD.swapped.length ? 'distance detail' : 'original';
@@ -6005,17 +6084,21 @@ $('pfHudCopy').onclick = async () => { pfHudDraw(); const t = HUDP.snap || pfHud
 // measures real frame cost (forced GPU sync) with shadows on and off, so you can see how much lighting costs right now
 $('pfHudProbe').onclick = async () => {
   if (HUDP.probing || !currentModel) return; HUDP.probing = true; hudMsg('Testing…'); await nextFrame();
-  const gl = renderer.getContext(), px4 = new Uint8Array(4), run = (frames, shadows) => { const was = renderer.shadowMap.enabled, wasEvery = SHD.every, castW = []; if (!shadows) { currentModel.traverse(c => { if (c.isMesh && c.castShadow) { castW.push(c); c.castShadow = false; } }); } SHD.every = true; let t = 0; for (let i = 0; i < frames; i++) { const a = performance.now(); shDirty = true; drawScene(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px4); t += performance.now() - a; } SHD.every = wasEvery; castW.forEach(c => { c.castShadow = true; }); return t / frames; };
+  const run = async (frames, shadows) => { const was = renderer.shadowMap.enabled, wasEvery = SHD.every, castW = []; if (!shadows) { currentModel.traverse(c => { if (c.isMesh && c.castShadow) { castW.push(c); c.castShadow = false; } }); } SHD.every = true; let t = 0; for (let i = 0; i < frames; i++) { const a = performance.now(); shDirty = true; drawScene(); await gpuSync(); t += performance.now() - a; } SHD.every = wasEvery; castW.forEach(c => { c.castShadow = true; }); return t / frames; };
   try {
-    run(2, true); const on = run(12, true), off = run(12, false); needsRender = shDirty = true;
+    await run(2, true); const on = await run(12, true), off = await run(12, false); needsRender = shDirty = true;
     hudMsg(`Every frame costs ${on.toFixed(1)} ms with shadows, ${off.toFixed(1)} ms without.\nShadows add ${Math.max(0, on - off).toFixed(1)} ms${on > 0 ? ' (' + Math.round(100 * Math.max(0, on - off) / on) + '% of the frame)' : ''}. Since 9.1 they are redrawn only when something changes, not while you orbit.`);
     HUDP.snap = '';
   } catch (e) { hudMsg('Test failed: ' + (e && e.message ? e.message : e)); logErr('shadow probe', e); }
   HUDP.probing = false;
 };
 
+// graphics engine switch (takes effect after a reload)
+{ const sel = $('pfApi'), note = $('pfApiNote'); sel.value = GPU.want === 'webgl' ? 'webgl' : 'auto';
+  const say = () => { note.textContent = 'Now using ' + (IS_GPU ? 'WebGPU' : 'WebGL' + (GPU.why && GPU.want !== 'webgl' ? ' (' + GPU.why + ')' : '')) + '.' + ((sel.value === 'webgl') !== (GPU.want === 'webgl') ? ' Reload the page to switch.' : ''); };
+  sel.onchange = () => { try { localStorage.setItem('render.api', sel.value); } catch {} say(); toast('Graphics engine changes after a reload.', 'ok', 4000); }; say(); }
 // expose for quick debugging
-window.__viewer = { errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { gpu: () => ({ IS_GPU, why: GPU.why }), setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
@@ -6243,7 +6326,33 @@ const LS_VERT_BODY = `{
   transformed += inverse(mat3(modelMatrix)) * dW;
 }
 `;
+/* WebGPU version of LS_VERT_BODY, written in TSL (same maths). The renderer copies every property of a classic material into its node
+   material when it builds it, so a positionNode set on the classic material is picked up exactly like the WebGL shader patch. */
+let LSU_GPU = false;
+function lsBendNode(fl) {
+  const T = GPU.tsl, U = LSU;
+  if (!LSU_GPU) { LSU_GPU = true; for (const k of ['t', 'amp', 'f', 'base', 'H', 'stiff', 'ff', 'buf', 'dir']) U[k] = T.uniform(U[k].value); }
+  return T.Fn(() => {
+    const pos = T.positionLocal, W = T.modelWorldMatrix.mul(T.vec4(pos, 1)).xyz;
+    const Hy = T.max(W.y.sub(U.base), 0), h = T.clamp(Hy.div(U.H), 0, 1), lw = T.pow(h, U.stiff);
+    const ph = W.x.add(W.z).mul(2.2).div(U.H), w = U.t.mul(6.2831853);
+    const s = T.sin(w.mul(U.f).add(ph)).mul(0.8).add(T.sin(w.mul(U.f).mul(2.1).add(ph.mul(1.7))).mul(0.2));
+    const d2a = U.dir.mul(U.amp.mul(U.H).mul(lw).mul(s)).add(T.vec2(U.dir.y.negate(), U.dir.x).mul(U.amp.mul(U.H).mul(lw).mul(0.3).mul(T.sin(w.mul(U.f).mul(1.3).add(ph.mul(0.6))))));
+    const bf = T.sin(w.mul(U.f).mul(4).add(W.x.mul(6).div(U.H))).mul(T.sin(w.mul(U.f).mul(2.7).add(W.z.mul(5).div(U.H))));
+    const d2 = d2a.add(U.dir.mul(U.buf.mul(U.amp).mul(U.H).mul(h).mul(h).mul(bf)));
+    const hs = T.fract(T.sin(T.dot(T.floor(W.mul(40).div(U.H)), T.vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
+    const nW = T.normalize(T.modelWorldMatrix.mul(T.vec4(T.normalLocal, 0)).xyz);
+    const dA = T.vec3(d2.x, 0, d2.y).add(nW.mul(fl.mul(U.H).mul(h.add(0.25)).mul(T.sin(w.mul(U.ff).add(hs.mul(6.2831853)).add(ph.mul(2))))));
+    const dW = T.vec3(dA.x, dA.y.sub(T.min(T.dot(dA.xz, dA.xz).div(T.max(Hy, U.H.mul(0.1)).mul(2)), U.H.mul(0.02))), dA.z);
+    return pos.add(T.modelWorldMatrixInverse.mul(T.vec4(dW, 0)).xyz);
+  })();
+}
 function lsPatchMat(m, leaf) {
+  if (IS_GPU) {
+    const fl = GPU.tsl.uniform(leaf ? LST.wind.flutter * 0.012 : 0); if (leaf) LSU.leafU.push(fl);
+    const orig = { pn: Object.prototype.hasOwnProperty.call(m, 'positionNode') ? m.positionNode : undefined, gpu: true };
+    m.positionNode = lsBendNode(fl); m.needsUpdate = true; return { m, orig };
+  }
   const orig = { ob: m.onBeforeCompile, key: m.customProgramCacheKey }, fl = { value: leaf ? LST.wind.flutter * 0.012 : 0 };
   if (leaf) LSU.leafU.push(fl);
   m.onBeforeCompile = (sh, r) => { if (orig.ob) orig.ob.call(m, sh, r); sh.uniforms.uLsT = LSU.t; sh.uniforms.uLsAmp = LSU.amp; sh.uniforms.uLsF = LSU.f; sh.uniforms.uLsBase = LSU.base; sh.uniforms.uLsH = LSU.H; sh.uniforms.uLsStiff = LSU.stiff; sh.uniforms.uLsFF = LSU.ff; sh.uniforms.uLsBuf = LSU.buf; sh.uniforms.uLsDir = LSU.dir; sh.uniforms.uLsFl = fl;
@@ -6258,12 +6367,12 @@ function lsBendOn() {
     if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || isOv(o)) return;
     const ground = LST.groundMeshes && LST.groundMeshes.has(o); if (ground) return;
     [].concat(o.material).forEach(m => { if (m && !seen.has(m) && m.isMaterial && !m.isShaderMaterial) { seen.set(m, true); mats.push(lsPatchMat(m, isLeaf(m, o.name || ''))); } });
-    if (o.castShadow) { const m0 = [].concat(o.material)[0]; const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m0 && m0.map || null, alphaTest: m0 && m0.alphaTest || 0, side: m0 ? m0.side : THREE.FrontSide }); const rec = lsPatchMat(dm, isLeaf(m0 || {}, o.name || '')); depth.push({ o, prev: o.customDepthMaterial, dm, rec }); o.customDepthMaterial = dm; }
+    if (o.castShadow && !IS_GPU) { /* WebGPU: shadows already use the material positionNode */ const m0 = [].concat(o.material)[0]; const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m0 && m0.map || null, alphaTest: m0 && m0.alphaTest || 0, side: m0 ? m0.side : THREE.FrontSide }); const rec = lsPatchMat(dm, isLeaf(m0 || {}, o.name || '')); depth.push({ o, prev: o.customDepthMaterial, dm, rec }); o.customDepthMaterial = dm; }
   });
   LSU.base.value = tot.min.y; LSU.H.value = Math.max(1e-3, tot.max.y - tot.min.y); LST.bend = { mats, depth }; lsBendParams();
 }
 function lsBendOff() {
-  const b = LST.bend; if (!b) return; b.mats.forEach(({ m, orig }) => { m.onBeforeCompile = orig.ob || (() => {}); m.customProgramCacheKey = orig.key || (() => ''); m.needsUpdate = true; });
+  const b = LST.bend; if (!b) return; b.mats.forEach(({ m, orig }) => { if (orig.gpu) { if (orig.pn === undefined) delete m.positionNode; else m.positionNode = orig.pn; m.needsUpdate = true; return; } m.onBeforeCompile = orig.ob || (() => {}); m.customProgramCacheKey = orig.key || (() => ''); m.needsUpdate = true; });
   b.depth.forEach(d => { d.o.customDepthMaterial = d.prev || undefined; d.dm.dispose(); }); LSU.leafU.length = 0; LST.bend = null; needsRender = shDirty = true;
 }
 const LS_WIND = { breeze: { amp: 0.012, f: 0.42, flutter: 1, buf: 0 }, wind: { amp: 0.032, f: 0.5, flutter: 1.2, buf: 0.8 }, gust: { amp: 0.026, f: 0.46, flutter: 1.1, buf: 0.5, gust: true } };

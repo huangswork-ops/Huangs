@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-OhNczbPtNnvxdkxe5hhJYR9dzQ5Md5GXpeA29fHg2Pg=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-RMOHEfAEXdgLEiFrYaPXzoAEll+89Oh6ZHGarj+wnQE=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6394,6 +6394,27 @@ async function lsSaveCopy() {
   } catch (e) { logErr('lsSaveCopy', e); toast('Could not save the animated copy: ' + (e && e.message ? e.message : e), 'err', 7000); }
   finally { loading(false); if (bend) { try { lsBendOn(); } catch {} } LST.playing = was; needsRender = shDirty = true; }
 }
+// Rotor disc from the blades themselves: centre + normal of the flat set of triangles (handles a tilted rotor), whole mesh stays one rigid piece
+function lsDiscAxis(m) {
+  const g = m.geometry, pos = g.attributes.position, ix = g.index, nT = ((ix ? ix.count : pos.count) / 3) | 0; if (nT < 4) return null;
+  m.updateWorldMatrix(true, false); const M = m.matrixWorld, step = Math.max(1, Math.floor(nT / 6000));
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), pts = [], ws = [];
+  let W = 0; const mu = new THREE.Vector3();
+  for (let t = 0; t < nT; t += step) {
+    const i0 = ix ? ix.getX(t * 3) : t * 3, i1 = ix ? ix.getX(t * 3 + 1) : t * 3 + 1, i2 = ix ? ix.getX(t * 3 + 2) : t * 3 + 2;
+    a.fromBufferAttribute(pos, i0).applyMatrix4(M); b.fromBufferAttribute(pos, i1).applyMatrix4(M); c.fromBufferAttribute(pos, i2).applyMatrix4(M);
+    const w = e1.subVectors(b, a).cross(e2.subVectors(c, a)).length() * 0.5; if (!(w > 0)) continue;
+    const q = a.clone().add(b).add(c).multiplyScalar(1 / 3); pts.push(q); ws.push(w); W += w; mu.addScaledVector(q, w);
+  }
+  if (!(W > 0) || pts.length < 4) return null; mu.multiplyScalar(1 / W);
+  const C = [0, 0, 0, 0, 0, 0]; pts.forEach((q, i) => { const x = q.x - mu.x, y = q.y - mu.y, z = q.z - mu.z, w = ws[i]; C[0] += w * x * x; C[1] += w * x * y; C[2] += w * x * z; C[3] += w * y * y; C[4] += w * y * z; C[5] += w * z * z; });
+  const mul = (v, k) => new THREE.Vector3(C[0] * v.x + C[1] * v.y + C[2] * v.z, C[1] * v.x + C[3] * v.y + C[4] * v.z, C[2] * v.x + C[4] * v.y + C[5] * v.z);
+  const pw = (v, ex) => { v = v.clone(); for (let k = 0; k < 40; k++) { if (ex) v.addScaledVector(ex, -v.dot(ex)); v = mul(v); const l = v.length(); if (!(l > 0)) return [v, 0]; v.multiplyScalar(1 / l); } if (ex) v.addScaledVector(ex, -v.dot(ex)).normalize(); return [v, mul(v).length()]; };
+  const [v1, l1] = pw(new THREE.Vector3(0.577, 0.6, 0.55)), [v2, l2] = pw(new THREE.Vector3(-0.3, 0.9, 0.2).cross(v1).add(new THREE.Vector3(0.01, 0.02, 0.03)), v1);
+  const ax = v1.clone().cross(v2).normalize(), l3 = Math.abs(mul(ax).dot(ax));
+  const flat = l2 > 0 && Math.sqrt(l3 / l2) < 0.55;
+  return { ax, piv: mu, flat };
+}
 async function lsAnalyze() {
   if (!currentModel) return; lsReset(false); LST.cancel = false; LST.st = 'busy'; LST.note = 'Looking at the model…'; lsRender();
   currentModel.updateMatrixWorld(true);
@@ -6402,9 +6423,11 @@ async function lsAnalyze() {
   const trisOf = m => ((m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3) | 0; const allT = meshes.reduce((s, m) => s + trisOf(m), 0);
   const pieces = []; let splitMeshes = 0, heliDone = false;
   LST.pieces = meshes.map(m => ({ base: m.name || '' })); LST.kind = lsKind(); LST.facts = LST.facts || '';
+  LST.heliFound = []; const rotorMeshes = new Set(); if (LST.kind === 'heli') meshes.forEach(m => { if (/propel|rotor|blade/i.test(m.name || '') && lsDiscAxis(m)) rotorMeshes.add(m); }); if (rotorMeshes.size) heliDone = true;
   for (const m of meshes) {
     if (LST.cancel) { LST.st = 'idle'; lsRender(); return; }
     await lsWait();
+    if (rotorMeshes.has(m)) { const d = lsDiscAxis(m), tail = /back|tail|rear/i.test(m.name || '') || Math.abs(d.ax.y) < 0.5; if (!tail && d.ax.y < 0) d.ax.negate(); splitMeshes += 0; pieces.push({ mesh: m, comp: null, tris: trisOf(m), wb: new THREE.Box3().setFromObject(m), base: tail ? 'Tail rotor' : 'Main rotor', role: tail ? 'tail' : 'main', rpm: tail ? 300 : 150, axisW: d.ax, pivW: d.piv, tilt: Math.round(Math.acos(Math.min(1, Math.abs(d.ax.y))) * 180 / Math.PI), sim: null }); LST.heliFound = (LST.heliFound || []).concat(tail ? 'Tail rotor' : 'Main rotor'); continue; }
     if (LST.kind === 'heli' && !heliDone && (meshes.length <= 6 || trisOf(m) > allT * 0.4)) { const hr = lsHeliSplit(m, tot); if (hr) { heliDone = true; splitMeshes++; const wholeB = new THREE.Box3().setFromObject(m); hr.parts.forEach(pt => pieces.push({ mesh: m, comp: pt.id, cs: hr.cs, tris: pt.tris, wb: pt.wb, base: pt.name, role: pt.role, rpm: pt.rpm, axisW: pt.axisW, pivW: pt.pivW, sim: pt.sim, Ls: hr.Ls })); pieces.push({ mesh: m, comp: 0, cs: hr.cs, tris: hr.restTris, wb: wholeB, base: 'Fuselage and fixed parts', fixed: true }); LST.heliFound = hr.parts.map(p => p.name); continue; } else LST.heliFound = []; }
     const big = meshes.length <= 6 || trisOf(m) > allT * 0.4, single = !m.geometry.groups || m.geometry.groups.length <= 1, whole = new THREE.Box3().setFromObject(m);
     let cs = (big && single && !Array.isArray(m.material) && !m.morphTargetInfluences) ? lsComps(m, diag) : null;
@@ -6454,7 +6477,7 @@ function lsItemFor(p, i, n) {
   const prof = LS_PROF[LST.profile] || LS_PROF.real; let m, why;
   if (p.role) return { key: p.key, name: p.name, motion: 'spin', why: p.role === 'main' ? 'found above the cabin: a flat set of blades around the mast — turns around the mast, the body stays still' : 'found at the tail, facing sideways — turns around a sideways axis', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
   if (p.fixed) return { key: p.key, name: p.name, motion: 'none', why: 'the airframe stays still while the rotors turn', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
-  if (LST.kind === 'heli') { const rot = /rotor|blade|propel|prop\b|wheel|fan/.test((p.name || '').toLowerCase()); return { key: p.key, name: p.name, motion: rot && !p.whole ? 'spin' : 'none', why: rot && !p.whole ? 'named like a rotating part' : 'a helicopter’s body stays put', speed: 1, amp: 1, phase: null, axis: 'auto', whole: !!p.whole }; }
+  if (LST.kind === 'heli') { const rot = /rotor|blade|propel|prop\b|fan/.test((p.name || '').toLowerCase()); return { key: p.key, name: p.name, motion: rot && !p.whole ? 'spin' : 'none', why: rot && !p.whole ? 'named like a rotating part' : 'a helicopter’s body stays put', speed: 1, amp: 1, phase: null, axis: 'auto', whole: !!p.whole }; }
   const plant = LST.rec === 'plant' && LST.kind === 'plant';
   if (p.ground) return { key: p.key, name: p.name, motion: 'none', why: 'the ground stays still', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
   if (plant) return p.whole ? { key: p.key, name: p.name, motion: 'bend', why: 'trunk, branches and leaves bend smoothly together, like a real tree in the wind', speed: 1, amp: 1, phase: null, axis: 'auto', whole: true } : { key: p.key, name: p.name, motion: 'none', why: 'moves with the tree as it bends (no separate rigid motion — that would tear it)', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };

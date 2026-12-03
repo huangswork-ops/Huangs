@@ -2,6 +2,10 @@
 
 Newest entries first. Each entry: what changed, why, and any known issues.
 
+## v8.7 — Libi AI: choose which meshes are animated
+- Each part card lists its meshes with ✕ (don't animate) and "+ Add selected mesh".
+- "Choose meshes" box: select a mesh, then Animate it (as any part type, including learned ones) or Don't animate it; excluded meshes can be included again. Saved per model.
+
 ## v8.6 — Libi AI: on/off switch, no pop-ups, learns from the web
 - Simulation section has a Libi AI switch (like Custom lighting). Off by default; the "Storage / Dive deeper" and "What is this model?" pop-ups no longer appear on entry. If Libi is unsure it says so in the panel.
 - Wider part vocabulary: synonyms in several languages, plus typo-tolerant matching ("whel", "propellor").

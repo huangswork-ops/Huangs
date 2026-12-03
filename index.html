@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-b3ABlfJPqZoyHiMgJh3bMtObpe5FIWCchELJfWw7fUQ=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-TbIc7XLAPwfNeyPUgh0ddRf27BEps+cbkGRt0Ipbxts=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="8.6">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -940,6 +940,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
 .dgprops{display:flex;flex-direction:column;gap:2px;max-height:62vh;overflow:auto;padding-right:4px}.dgprops .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
 .dgprops .row label{flex:0 0 auto;font-size:13px;color:var(--muted)}.dgprops select,.dgprops input[type=number]{background:#11141a;color:var(--text);border:1px solid #343b49;border-radius:7px;padding:5px 8px;font:inherit;min-width:0}
 .dgprops .two{display:flex;gap:6px}.dgprops .two input{width:68px!important}.dgprops input[type=color]{width:46px;height:30px;padding:0;border:1px solid #343b49;border-radius:7px;background:none}
+  .aip-m{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 4px;font-size:12px}.aipm{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 4px 3px 8px;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.aipm button{border:0;background:none;color:#9aa6b8;cursor:pointer;padding:0 4px}
 </style>
 </head>
 <body class="in-lib">
@@ -5614,6 +5615,7 @@ function aiAnalyze(keepUser) {
     const found = [];
     const visit = n => {
       if (isOv(n)) return;
+      if (aiExcl().has(aiNodeKey(n))) return;
       const userT = AI.data.types[aiNodeKey(n)];
       let def = userT ? aiPartDef(userT) : aiMatchName(n.name, cat);
       if (def && !userT && def.t === 'propeller' && (cat === 'helicopter' || cat === 'drone')) def = aiPartDef(/back|rear|tail/.test(aiNormKeep(n.name)) ? 'rotor_tail' : 'rotor');
@@ -5643,6 +5645,7 @@ function aiAnalyze(keepUser) {
     AI.parts.push({ def, nodes, src: fs[0].src, side, label: def.label, conf: fs[0].src === 'user' ? 1 : 0.85 });
   });
   // geometry fallback when a recognised category is missing its key part
+  currentModel.traverse(n => { if (!isOv(n) && aiExcl().has(aiNodeKey(n))) taken.add(n); });
   aiGeometryGuess(AI.cat, taken, ctx);
   // label duplicates ("Wheel 1", "Wheel 2" or by side)
   const cnt = {}; AI.parts.forEach(p => { cnt[p.def.t] = (cnt[p.def.t] || 0) + 1; });
@@ -5651,6 +5654,7 @@ function aiAnalyze(keepUser) {
   AI.parts.forEach((p, i) => { p.key = aiNodeKey(p.nodes[0]) + '#' + p.def.t; p.box = aiBox(p.nodes); aiBuildRest(p); const saved = AI.data.params[p.key]; p.P = saved ? Object.assign(aiDefaults(p), saved) : aiDefaults(p); p.t = 0; p.on = true; aiRig(p); });
   // meshes that nothing recognised (largest first)
   const covered = new Set(); AI.parts.forEach(p => p.nodes.forEach(n => n.traverse(c => covered.add(c))));
+  AI.excluded = []; currentModel.traverse(n => { if (!isOv(n) && aiExcl().has(aiNodeKey(n))) { AI.excluded.push(n); n.traverse(c => covered.add(c)); } });
   const unk = [];
   currentModel.traverse(n => { if (isOv(n) || !n.isMesh || covered.has(n)) return; const b = new THREE.Box3().setFromObject(n); const s = b.getSize(new THREE.Vector3()); unk.push({ node: n, vol: s.x * s.y * s.z + 1e-12 }); });
   unk.sort((a, b) => b.vol - a.vol); AI.unknown = unk.slice(0, 40).map(u => u.node);
@@ -5888,6 +5892,37 @@ function aiTeachMount(box) {
     if (m === 'swap') { const e = L2.entry; const how = e.type === 'part' ? (e.kind === 'spin' ? 'hinge' : e.kind === 'hinge' ? 'slide' : 'object') : 'spin'; aiLearnManual(e.term, how); } else aiLearnManual(L2.term, m); });
 }
 
+/* ---- v8.7: choose which meshes are animated ---- */
+const aiExcl = () => new Set((AI.data && AI.data.excl) || []);
+function aiReanalyze(msg) {
+  const was = AI.sim.playing; aiResetPose(); try { aiAnalyze(); } catch (e) { logErr('aiAnalyze', e); } if (was) AI.sim.playing = true; aiRender(); if (msg) toast(msg, 'ok', 2600);
+}
+function aiExclude(n) {
+  if (!n) return; AI.data.excl = [...new Set([...(AI.data.excl || []), aiNodeKey(n)])]; delete AI.data.types[aiNodeKey(n)]; aiSaveData(); aiReanalyze('“' + (n.name || 'mesh') + '” will not be animated.');
+}
+function aiInclude(key) { AI.data.excl = (AI.data.excl || []).filter(k => k !== key); aiSaveData(); aiReanalyze('Included again.'); }
+function aiAssign(n, defT) {
+  if (!n) { toast('Click a mesh in the 3D view or the outliner first, then try again.', 'info', 3500); return; }
+  const inPart = AI.parts.find(q => q.nodes.some(x => x !== n && (x.getObjectById(n.id) || n.getObjectById(x.id))));
+  if (inPart) { toast('That mesh is already inside “' + inPart.label + '”. Remove that part’s mesh first.', 'info', 4200); return; }
+  const k = aiNodeKey(n); AI.data.excl = (AI.data.excl || []).filter(x => x !== k); AI.data.types[k] = defT; aiSaveData();
+  const d = aiPartDef(defT); aiReanalyze('“' + (n.name || 'mesh') + '” will be animated as ' + (d ? d.label.toLowerCase() : defT) + '.');
+}
+function aiPickMount(box) {
+  const opts = [...AI_PARTS.filter(q => !q.only || (AI.cat && q.only.includes(AI.cat))), ...AI_LEARNED_PARTS].map(q => `<option value="${q.t}">${aiEsc(q.label)}</option>`).join('');
+  const d = document.createElement('div'); d.id = 'aiPick';
+  d.innerHTML = `<h3>Choose meshes</h3><p class="hint">Click a mesh in the 3D view or the outliner, then choose.</p>
+    <div class="aiu"><span id="aiSelName">(nothing selected)</span></div>
+    <div class="aip-row"><select id="aiPickT">${opts}</select><button id="aiPickGo">Animate it</button></div>
+    <div class="aip-row"><button id="aiPickNo">Don’t animate it</button></div>
+    ${AI.excluded && AI.excluded.length ? `<details class="grp" data-g="aiexcl"><summary>Not animated (${AI.excluded.length})</summary>${AI.excluded.map((n, i) => `<div class="aiu"><span title="${aiEsc(n.name)}">${aiEsc(n.name || '(unnamed mesh)')}</span><button data-inc="${i}">Include</button></div>`).join('')}</details>` : ''}`;
+  box.appendChild(d);
+  d.querySelector('#aiPickGo').onclick = () => aiAssign(scn.sel, d.querySelector('#aiPickT').value);
+  d.querySelector('#aiPickNo').onclick = () => { if (!scn.sel) toast('Click a mesh in the 3D view or the outliner first.', 'info', 3000); else aiExclude(scn.sel); };
+  d.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => aiInclude(aiNodeKey(AI.excluded[+b.dataset.inc])));
+}
+setInterval(() => { const e = $('aiSelName'); if (e) { const n = scn.sel; const t = n ? 'Selected: ' + (n.name || '(unnamed)') : '(nothing selected)'; if (e.textContent !== t) e.textContent = t; } }, 400);
+
 /* ---- window to ask the person a question ---- */
 function aiModal(o) {
   let m = $('aiModal'); if (!m) { m = document.createElement('div'); m.id = 'aiModal'; document.body.appendChild(m); }
@@ -5937,6 +5972,8 @@ function aiCardHTML(p, i) {
   return `<details class="aip" data-i="${i}"><summary><span class="aip-ic">${AI_ICON[P.kind]}</span><span class="aip-t"><b>${aiEsc(p.label)}</b><small>${aiKindText(P)}</small></span><span class="aip-src ${p.src}">${p.src === 'guess' ? 'guess' : p.src === 'user' ? 'you' : 'name'}</span><button class="aip-pl" title="Play / pause this part">${p.on ? '⏸' : '▶'}</button></summary>
     <div class="aip-b">${ctl}
       <div class="aip-row"><button data-a="rev">⇄ Reverse</button><select data-f="axis" title="Axis">${AXN.map(a => `<option value="${a}"${P.axis === a ? ' selected' : ''}>${a.toUpperCase()} axis</option>`).join('')}</select><button data-a="focus">Show</button></div>
+      <div class="aip-m"><b>Meshes:</b> ${p.nodes.map((n, j) => `<span class="aipm" title="${aiEsc(n.name)}">${aiEsc(n.name || '(unnamed)')}<button data-rmn="${j}" title="Don’t animate this mesh">✕</button></span>`).join('')}</div>
+      <div class="aip-row"><button data-a="addsel">+ Add selected mesh</button></div>
       <div class="aip-what"><b>What it is:</b> ${aiEsc(p.def.info)}<br><b>What it does:</b> ${aiEsc(p.def.fn)}</div>
       <div class="aip-fb"><input placeholder="Not right? Tell Libi what’s wrong…" maxlength="140"><button data-a="fix">Fix</button></div>
       <div class="aip-row"><button data-a="variant">Try another variation</button><button data-a="reset">Reset</button></div></div></details>`;
@@ -5959,6 +5996,7 @@ function aiRender() {
     : `<p class="hint">I could not find parts that can be animated${AI.cat ? '' : ' yet'}. Label a mesh below and I’ll animate it.</p><div class="aip-bar"><button class="btn" id="aiTour">Explore meshes</button></div>`}
     ${AI.unknown.length ? `<details class="grp" data-g="aiunk"><summary>Unrecognised meshes (${AI.unknown.length})</summary><p class="hint">What is each one? Type a part name (wheel, door, propeller, drawer, lid…).</p><div id="aiUnk">${AI.unknown.slice(0, 20).map((n, i) => `<div class="aiu" data-i="${i}"><span title="${aiEsc(n.name)}">${aiEsc(n.name || '(unnamed mesh)')}</span><input placeholder="What is it?" maxlength="40"><button>Set</button></div>`).join('')}</div></details>` : ''}`;
   $('aiWrong').onclick = () => aiAskCategory(false);
+  aiPickMount(box);
   aiTeachMount(box);
   const pa = $('aiPlayAll'); if (pa) pa.onclick = () => aiSetPlaying(!AI.sim.playing);
   if ($('aiRst')) $('aiRst').onclick = () => { AI.sim.playing = false; aiResetPose(); aiDriveReset(); aiSyncPlay(); };
@@ -5984,6 +6022,8 @@ function aiBindCard(d) {
   d.querySelector('.aip-pl').onclick = e => { e.preventDefault(); e.stopPropagation(); p.on = !p.on; if (p.on) AI.sim.playing = true; aiSyncPlay(); };
   d.querySelectorAll('input[type=range][data-f]').forEach(r => r.oninput = () => { const f = r.dataset.f; p.P[f] = +r.value; r.nextElementSibling.textContent = f === 'angle' ? Math.round(r.value) + '°' : f === 'rpm' ? Math.round(r.value) : f === 'dist' ? Math.round(r.value * 100) + '%' : (+r.value).toFixed(1) + ' s'; if (f === 'angle' && p.P.kind === 'hinge') aiHingeSetup(p, p.P); AI.data.params[p.key] = JSON.parse(JSON.stringify(p.P)); aiSaveData(); const s = d.querySelector('summary small'); if (s) s.textContent = aiKindText(p.P); });
   d.querySelector('select[data-f=axis]').onchange = e => { const P = p.P; P.axis = e.target.value; if (P.kind === 'hinge') { if (P.pa === P.axis) P.pa = AXN.find(a => a !== P.axis && a !== P.thin) || P.pa; P.thin = AXN.find(a => a !== P.axis && a !== P.pa); aiHingeSetup(p, P); } aiCommit(p); };
+  d.querySelectorAll('[data-rmn]').forEach(b => b.onclick = e => { e.preventDefault(); aiExclude(p.nodes[+b.dataset.rmn]); });
+  d.querySelector('[data-a=addsel]').onclick = () => aiAssign(scn.sel, p.def.t);
   d.querySelector('[data-a=rev]').onclick = () => { p.P.dir = -(p.P.dir || 1); aiCommit(p); };
   d.querySelector('[data-a=focus]').onclick = () => { scn.sel = p.nodes[0]; rebuildHighlight(); focusNode(p.nodes[0]); };
   d.querySelector('[data-a=variant]').onclick = () => { aiNextVariant(p); aiCommit(p, 'Tried another variation of ' + p.label + '.'); };

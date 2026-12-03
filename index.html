@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-kW7IUSeE9QRRW1xjSItZ6VaCXOUO3JAbuNk063NvASM=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-PPZ65GrD0AmlYjm0d6nQNR3ovk7SwvJ0hO09C/iy/KY=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -942,7 +942,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
 .dgprops .two{display:flex;gap:6px}.dgprops .two input{width:68px!important}.dgprops input[type=color]{width:46px;height:30px;padding:0;border:1px solid #343b49;border-radius:7px;background:none}
   .aip-m{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 4px;font-size:12px}.aipm{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 4px 3px 8px;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.aipm button{border:0;background:none;color:#9aa6b8;cursor:pointer;padding:0 4px}
 
-  #pfHud{position:fixed;left:12px;bottom:50px;z-index:6;width:236px;max-width:calc(100vw - 24px);border-radius:12px;background:rgba(14,17,22,.88);border:1px solid var(--line);color:var(--text);font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #pfHud{position:fixed;left:12px;bottom:50px;z-index:40;width:236px;max-width:calc(100vw - 24px);border-radius:12px;background:rgba(14,17,22,.88);border:1px solid var(--line);color:var(--text);font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   #pfHud[hidden],body.in-lib #pfHud{display:none}
   #pfHud .ph{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;user-select:none;touch-action:manipulation}
   #pfHud .ph b{font-weight:600}#pfHud .ph .fp{margin-left:auto;font-weight:700}#pfHud .ph i{font-style:normal;opacity:.6}
@@ -951,7 +951,9 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   #pfHud .pr{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}#pfHud .pr span:first-child{opacity:.6}
   #pfHud .pg{margin-top:5px;padding-top:4px;border-top:1px dashed var(--line)}
   #pfHud .pbt{display:flex;gap:6px;margin-top:8px}#pfHud .pbt button{flex:1;padding:5px 6px;font:inherit;border-radius:8px;background:rgba(255,255,255,.07);color:inherit;border:1px solid var(--line);cursor:pointer}
-  #pfHud .ps{margin-top:6px;opacity:.85;white-space:pre-line}
+  #pfHud .ps{margin-top:6px;opacity:.85;white-space:pre-line;position:relative;padding-right:18px}#pfHud .ps button{position:absolute;right:0;top:-2px}
+  #pfHud button{font:inherit}#pfHud .pk{display:flex;gap:2px;margin-left:6px}#pfHud .pk button,#pfHud .ps button{width:20px;height:20px;padding:0;line-height:1;border-radius:6px;background:rgba(255,255,255,.07);color:inherit;border:1px solid var(--line);cursor:pointer}
+  #pfHud .ph{touch-action:none}#pfHud{transform-origin:left bottom;z-index:40}
   #pfHud.good .fp{color:#6ee7a0}#pfHud.mid .fp{color:#fbbf24}#pfHud.bad .fp{color:#f87171}
   #optBar{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;min-width:200px;padding:8px 14px;border-radius:12px;background:rgba(18,24,34,.92);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;box-shadow:0 6px 24px rgba(0,0,0,.4)}#optBar[hidden]{display:none}#optBar i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#optBar b{display:block;height:100%;width:0;background:#4b9bff;transition:width .2s}
   #optShot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0f1115;z-index:6;display:none}#optShot.on{display:block}#optShotCap{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:7;padding:6px 12px;border-radius:10px;background:rgba(18,24,34,.9);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;display:none;pointer-events:none}#optShotCap.on{display:block}
@@ -1030,7 +1032,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   </button>
 </div>
 
-<div id="pfHud" aria-label="Performance"><div class="ph" id="pfHudHead"><b>Perf</b><i id="pfHudSub">–</i><span class="fp" id="pfHudFps">– fps</span></div><div class="pb"><canvas id="pfHudGraph" width="440" height="76"></canvas><div id="pfHudRows"></div><div class="pbt"><button id="pfHudCopy">Copy numbers</button><button id="pfHudProbe">Test shadow cost</button></div><div class="ps" id="pfHudMsg"></div></div></div>
+<div id="pfHud" aria-label="Performance"><div class="ph" id="pfHudHead"><b>Perf</b><i id="pfHudSub">–</i><span class="fp" id="pfHudFps">– fps</span><span class="pk"><button id="pfHudSm" title="Smaller" aria-label="Smaller">−</button><button id="pfHudLg" title="Larger" aria-label="Larger">+</button><button id="pfHudX" title="Close (bring back in Tools → Performance)" aria-label="Close">×</button></span></div><div class="pb"><canvas id="pfHudGraph" width="440" height="76"></canvas><div id="pfHudRows"></div><div class="pbt"><button id="pfHudCopy">Copy numbers</button><button id="pfHudProbe">Test shadow cost</button></div><div class="ps" id="pfHudMsgBox" hidden><button id="pfHudMsgX" title="Close" aria-label="Close message">×</button><span id="pfHudMsg"></span></div></div></div>
 <button class="gear" id="gearBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <div class="camdock" id="camDock" hidden>
   <div class="views">
@@ -1291,7 +1293,7 @@ function perfDetect() {
   else if (!mobile && mem >= 8 && cores >= 8) tier = 'high';
   return { tier, gpu, mem, cores, mobile };
 }
-const SHQ = { mode: 'auto', fast: false, bad: 0 };   // shadow filtering: soft (nicest) or fast (about 2x cheaper per pixel); auto switches to fast when frames stay slow with shadows on
+const SHQ = { mode: 'auto', fast: false, bad: 0, limit: false, keep: '', off: false };   // shadow filtering: soft (nicest) or fast (about 2x cheaper per pixel); auto switches to fast when frames stay slow with shadows on
 const HUDP = { open: false, on: true, hist: new Float32Array(90), hn: 0, snap: '', probing: false };
 const PERF = Object.assign(perfDetect(), { mode: 'auto', lod: true, adapt: true, opt: true, keep: 0.15, view: 'opt', scale: 1, fps: 0, drawn: 0, total: 0, simplified: 0, cpuMs: 0 });
 try { const sv = JSON.parse(localStorage.getItem('perf.set') || '{}') || {}; if (['auto', 'light', 'balanced', 'quality'].includes(sv.mode)) PERF.mode = sv.mode; if (sv.lod === false) PERF.lod = false; if (sv.adapt === false) PERF.adapt = false; if (sv.opt === false) PERF.opt = false; if (sv.keep >= 0.1 && sv.keep <= 0.3) PERF.keep = sv.keep; } catch {}
@@ -5114,7 +5116,7 @@ function applyLight(l) {
   else if (l.type === 'sky') { o.groundColor.set(l.color2); o.intensity = l.intensity * k; o.position.set(0, 1, 0); }
   else o.intensity = l.intensity * k;
   if (o.shadow) {
-    const sh = o.shadow, want = !!l.shadow; o.castShadow = want && rig.on && l.on;
+    const sh = o.shadow, want = !!l.shadow && !SHQ.off && (!SHQ.limit || l.id === SHQ.keep); o.castShadow = want && rig.on && l.on;
     if (want) {
       sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? (perfShadowFast() ? 512 : 1024) : l.type === 'directional' ? Math.min(4096, perfParams().shadow) : Math.min(2048, perfParams().shadow); if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
       const cam = sh.camera;
@@ -5125,7 +5127,7 @@ function applyLight(l) {
   }
   needsRender = shDirty = true;
 }
-const rigShadowsOn = () => rig.on && rig.lights.some(l => l.on && l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.shadow);
+const rigShadowsOn = () => rig.on && !SHQ.off && rig.lights.some(l => l.on && l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.shadow);
 function applyRigAll() {
   const ids = new Set(rig.lights.map(l => l.id)); [...LOBJ.keys()].forEach(id => { if (!ids.has(id)) disposeLightObj(id); });
   rig.lights.forEach(applyLight); applyRigEnv(); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); syncLgPanel(); needsRender = shDirty = true;
@@ -5422,6 +5424,7 @@ initLightingUI();
 const LOD = { entries: [], queue: [], timer: 0, swapped: [], gen: 0 };
 const OPT = { entries: [], all: [], rec: null, shotBlob: null, shotUrl: '', origSize: 0, origTris: 0, state: 'none', done: 0, total: 0, shown: 0, timer: 0 };
 function perfReset() {
+  if (SHQ.limit || SHQ.off || (SHQ.fast && SHQ.mode === 'auto' && PERF.tier !== 'low')) { SHQ.limit = false; SHQ.off = false; SHQ.keep = ''; SHQ.fast = PERF.tier === 'low' && SHQ.mode === 'auto'; try { perfApplyShadowType(); applyRigAll(); } catch {} }
   LOD.gen++; clearTimeout(LOD.timer); clearTimeout(OPT.timer); LOD.queue.length = 0; LOD.swapped.length = 0; LOD.started = false;
   LOD.entries.forEach(e => e.lv.forEach(l => l.geo.dispose())); LOD.entries.length = 0; PERF.simplified = 0; PERF.total = 0; PERF.drawn = 0;
   if (OPT.shotUrl) { try { URL.revokeObjectURL(OPT.shotUrl); } catch {} OPT.shotUrl = ''; } OPT.entries.forEach(e => { if (e.geo) e.geo.dispose(); }); OPT.entries = []; OPT.rec = null; OPT.shotBlob = null; OPT.state = 'none'; OPT.done = OPT.total = OPT.shown = 0; perfBar(); perfDetailUI();
@@ -5695,28 +5698,36 @@ function perfSwapIn() {
 function perfSwapOut() { if (!LOD.swapped.length) return; for (const e of LOD.swapped) e.mesh.geometry = e.orig; LOD.swapped.length = 0; }
 
 /* adaptive resolution: drop resolution while moving if the device cannot keep up, restore full sharpness when still */
-PERF.interacting = false; let pfIdle = 0, pfLast = 0, pfAvg = 16.7, pfBad = 0, pfGood = 0, pfRendered = false, pfRestore = 0;
+PERF.interacting = false; let pfIdle = 0, pfLast = 0, pfAvg = 16.7, pfBad = 0, pfGood = 0, pfRendered = false, pfRestore = 0, gCool = 0; PERF.want = 1;
 function perfApplyRatio() {
   const pr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, perfParams().cap) * PERF.scale);
   if (Math.abs(renderer.getPixelRatio() - pr) < 0.02) return;
   renderer.setPixelRatio(pr); renderer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight, false); if (ao.composer) ao.composer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight);
-  needsRender = shDirty = true;
+  needsRender = true;
+  if (currentModel && currentView === 'viewer') { try { drawScene(); needsRender = false; } catch (e) { logErr('redraw after resize', e); } }   // resizing clears the canvas: draw again in the same step so the model never blinks out
 }
-controls.addEventListener('start', () => { PERF.interacting = true; clearTimeout(pfIdle); });
+controls.addEventListener('start', () => { PERF.interacting = true; clearTimeout(pfIdle); if (PERF.adapt && PERF.want < PERF.scale) { PERF.scale = PERF.want; perfApplyRatio(); } });
 controls.addEventListener('end', () => { clearTimeout(pfIdle); pfIdle = setTimeout(() => { PERF.interacting = false; if (PERF.scale !== 1 || renderer.getPixelRatio() !== Math.min(window.devicePixelRatio || 1, perfParams().cap)) { PERF.scale = 1; perfApplyRatio(); } }, 260); });
 function perfFrame(rendered) {
   const now = performance.now(), dt = now - pfLast; pfLast = now;
   if (!rendered || !pfRendered) { pfRendered = rendered; return; }
   pfRendered = rendered; if (dt > 200) return;
   pfAvg = pfAvg * 0.9 + dt * 0.1; PERF.fps = Math.round(1000 / pfAvg); HUDP.hist[HUDP.hn++ % 90] = dt;
-  if (SHQ.mode === 'auto' && !SHQ.fast && pfAvg > 33 && typeof rigShadowsOn === 'function' && rigShadowsOn()) { if (++SHQ.bad > 20) { SHQ.fast = true; SHQ.bad = 0; perfApplyShadowType(); toast('Shadows switched to Fast to keep things smooth. Change this in Tools → Performance → Shadow quality.', 'ok', 5000); } } else if (pfAvg <= 33) SHQ.bad = 0;
-  if (!PERF.adapt || ao.on) return;
-  const P = perfParams();
-  if (pfAvg > 24) { pfBad++; pfGood = 0; } else if (pfAvg < 17) { pfGood++; pfBad = 0; } else { pfBad = pfGood = 0; }
-  if (pfBad > 8 && PERF.scale > P.minScale) { PERF.scale = Math.max(P.minScale, +(PERF.scale - 0.1).toFixed(2)); pfBad = 0; perfApplyRatio(); }
-  else if (pfGood > 90 && PERF.scale < 1) { PERF.scale = Math.min(1, +(PERF.scale + 0.05).toFixed(2)); pfGood = 0; perfApplyRatio(); }
+  // frame-time governor: aim for 50 fps while moving. Cheapest-to-look-at steps first: Fast shadows, lower resolution, one shadow light, no shadows.
+  const P = perfParams(), HI = 21, LO = 15, floor = Math.min(P.minScale, 0.5), sh = rigShadowsOn(), shGov = SHQ.mode !== 'soft' && sh;
+  if (gCool > 0) { gCool--; return; }
+  if (pfAvg > HI) { pfBad++; pfGood = 0; } else if (pfAvg < LO) { pfGood++; pfBad = 0; } else { pfBad = pfGood = 0; }
+  if (pfBad > 8) {
+    pfBad = 0; gCool = 20; let did = true;
+    if (shGov && SHQ.mode === 'auto' && !SHQ.fast) { SHQ.fast = true; perfApplyShadowType(); toast('Shadows switched to Fast to keep things smooth (Tools → Performance → Shadow quality).', 'ok', 4500); }
+    else if (PERF.adapt && !ao.on && PERF.scale > floor + 0.001) { PERF.scale = Math.max(floor, +(PERF.scale - 0.1).toFixed(2)); PERF.want = PERF.scale; perfApplyRatio(); }
+    else if (shGov && !SHQ.limit && rig.lights.filter(l => l.on && l.shadow).length > 1) { const k = rig.lights.filter(l => l.on && l.shadow).sort((a, b) => b.intensity - a.intensity)[0]; SHQ.limit = true; SHQ.keep = k.id; applyRigAll(); toast('Only the strongest light casts shadows now, to keep it smooth.', 'ok', 4500); }
+    else if (shGov && !SHQ.off) { SHQ.off = true; applyRigAll(); toast('Shadows turned off to keep it smooth. Re-open the model or change Shadow quality to try them again.', 'ok', 6000); }
+    else did = false;
+    if (did) pfAvg = 16.7;
+  } else if (pfGood > 90 && PERF.adapt && PERF.scale < 1) { PERF.scale = Math.min(1, +(PERF.scale + 0.05).toFixed(2)); PERF.want = PERF.scale; pfGood = 0; perfApplyRatio(); }
 }
-function perfSetMode(m) { PERF.mode = m; PERF.scale = 1; perfSave(); perfApplyRatio(); perfRebuild(); perfUI(); }
+function perfSetMode(m) { PERF.mode = m; PERF.scale = 1; PERF.want = 1; perfSave(); perfApplyRatio(); perfRebuild(); perfUI(); }
 function perfRebuild() { const m = currentModel; perfReset(); if (m) perfAfterShow(m); needsRender = shDirty = true; }
 function perfReopt() { const aid = optKey(); if (aid) { try { db.delMany([['extras', aid]]); } catch {} } perfRebuild(); }
 function perfUI() {
@@ -5764,7 +5775,26 @@ $('pfHud').hidden = !HUDP.on; $('pfHudOn').checked = HUDP.on; $('pfShEvery').che
 $('pfHudOn').onchange = e => { HUDP.on = e.target.checked; $('pfHud').hidden = !HUDP.on; hudPSave(); };
 $('pfShQ').value = SHQ.mode; $('pfShQ').onchange = e => { SHQ.mode = e.target.value; SHQ.fast = false; SHQ.bad = 0; hudPSave(); perfApplyShadowType(); };
 $('pfShEvery').onchange = e => { SHD.every = e.target.checked; hudPSave(); needsRender = shDirty = true; };
-$('pfHudHead').onclick = () => { HUDP.open = !HUDP.open; $('pfHud').classList.toggle('open', HUDP.open); pfHudDraw(true); };
+const hudMsg = t => { $('pfHudMsg').textContent = t; $('pfHudMsgBox').hidden = !t; clearTimeout(hudMsg.t); if (t) hudMsg.t = setTimeout(() => { $('pfHudMsgBox').hidden = true; }, 20000); };
+$('pfHudMsgX').onclick = () => hudMsg('');
+// drag by the header, remember where it was left; scale with − / +; × closes (Tools → Performance brings it back)
+const hudPos = { x: null, y: null, z: 1 }; try { Object.assign(hudPos, JSON.parse(localStorage.getItem('perf.hudpos') || '{}') || {}); } catch {}
+const hudPosSave = () => { try { localStorage.setItem('perf.hudpos', JSON.stringify(hudPos)); } catch {} };
+function hudPlace() {
+  const el = $('pfHud'); el.style.transform = hudPos.z !== 1 ? `scale(${hudPos.z})` : '';
+  if (hudPos.x == null) { el.style.left = ''; el.style.top = ''; el.style.bottom = ''; return; }
+  const w = 236 * hudPos.z, x = Math.max(4, Math.min(hudPos.x, innerWidth - 60)), y = Math.max(4, Math.min(hudPos.y, innerHeight - 30));
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.bottom = 'auto'; el.style.transformOrigin = 'left top';
+}
+hudPlace(); addEventListener('resize', hudPlace);
+let pfDrag = null;
+$('pfHudHead').addEventListener('pointerdown', e => { if (e.target.closest('.pk')) return; const r = $('pfHud').getBoundingClientRect(); pfDrag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moved: false }; try { $('pfHudHead').setPointerCapture(e.pointerId); } catch {} });
+$('pfHudHead').addEventListener('pointermove', e => { if (!pfDrag) return; if (!pfDrag.moved && Math.hypot(e.clientX - pfDrag.x0, e.clientY - pfDrag.y0) < 5) return; pfDrag.moved = true; hudPos.x = e.clientX - pfDrag.dx; hudPos.y = e.clientY - pfDrag.dy; hudPlace(); });
+$('pfHudHead').addEventListener('pointerup', () => { const d = pfDrag; pfDrag = null; if (!d) return; if (d.moved) hudPosSave(); else { HUDP.open = !HUDP.open; $('pfHud').classList.toggle('open', HUDP.open); pfHudDraw(true); } });
+$('pfHudHead').addEventListener('pointercancel', () => { pfDrag = null; });
+$('pfHudSm').onclick = () => { hudPos.z = Math.max(0.7, +(hudPos.z - 0.1).toFixed(2)); hudPlace(); hudPosSave(); };
+$('pfHudLg').onclick = () => { hudPos.z = Math.min(1.5, +(hudPos.z + 0.1).toFixed(2)); hudPlace(); hudPosSave(); };
+$('pfHudX').onclick = () => { HUDP.on = false; $('pfHud').hidden = true; $('pfHudOn').checked = false; hudPSave(); toast('Performance panel hidden. Turn it back on in Tools → Performance.', 'ok', 3500); };
 function pfHudData() {
   const gl = renderer.getContext(), inf = renderer.info, cv = renderer.domElement, lights = rig.on ? rig.lights.filter(l => l.on) : [];
   const casters = lights.filter(l => l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.castShadow);
@@ -5799,16 +5829,16 @@ function pfHudDraw(force) {
   HUDP.snap = pfHudText(d);
 }
 typeof setInterval === 'function' && setInterval(() => { const n = performance.now(); SHD.rate = SHD.n / Math.max(0.2, (n - SHD.t) / 1000); SHD.n = 0; SHD.t = n; pfHudDraw(); }, 700);
-$('pfHudCopy').onclick = async () => { pfHudDraw(); const t = HUDP.snap || pfHudText(pfHudData()); try { await navigator.clipboard.writeText(t); toast('Performance numbers copied.', 'ok', 1800); } catch { $('pfHudMsg').textContent = t; } };
+$('pfHudCopy').onclick = async () => { pfHudDraw(); const t = HUDP.snap || pfHudText(pfHudData()); try { await navigator.clipboard.writeText(t); toast('Performance numbers copied.', 'ok', 1800); } catch { hudMsg(t); } };
 // measures real frame cost (forced GPU sync) with shadows on and off, so you can see how much lighting costs right now
 $('pfHudProbe').onclick = async () => {
-  if (HUDP.probing || !currentModel) return; HUDP.probing = true; const msg = $('pfHudMsg'); msg.textContent = 'Testing…'; await nextFrame();
+  if (HUDP.probing || !currentModel) return; HUDP.probing = true; hudMsg('Testing…'); await nextFrame();
   const gl = renderer.getContext(), px4 = new Uint8Array(4), run = (frames, shadows) => { const was = renderer.shadowMap.enabled, wasEvery = SHD.every, castW = []; if (!shadows) { currentModel.traverse(c => { if (c.isMesh && c.castShadow) { castW.push(c); c.castShadow = false; } }); } SHD.every = true; let t = 0; for (let i = 0; i < frames; i++) { const a = performance.now(); shDirty = true; drawScene(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px4); t += performance.now() - a; } SHD.every = wasEvery; castW.forEach(c => { c.castShadow = true; }); return t / frames; };
   try {
     run(2, true); const on = run(12, true), off = run(12, false); needsRender = shDirty = true;
-    msg.textContent = `Every frame costs ${on.toFixed(1)} ms with shadows, ${off.toFixed(1)} ms without.\nShadows add ${Math.max(0, on - off).toFixed(1)} ms${on > 0 ? ' (' + Math.round(100 * Math.max(0, on - off) / on) + '% of the frame)' : ''}. Since 9.1 they are redrawn only when something changes, not while you orbit.`;
+    hudMsg(`Every frame costs ${on.toFixed(1)} ms with shadows, ${off.toFixed(1)} ms without.\nShadows add ${Math.max(0, on - off).toFixed(1)} ms${on > 0 ? ' (' + Math.round(100 * Math.max(0, on - off) / on) + '% of the frame)' : ''}. Since 9.1 they are redrawn only when something changes, not while you orbit.`);
     HUDP.snap = '';
-  } catch (e) { msg.textContent = 'Test failed: ' + (e && e.message ? e.message : e); logErr('shadow probe', e); }
+  } catch (e) { hudMsg('Test failed: ' + (e && e.message ? e.message : e)); logErr('shadow probe', e); }
   HUDP.probing = false;
 };
 

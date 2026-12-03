@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-6MWbVaJY9EHefKU1Epz0nMSWrpMaW9ipj110ytmW7fQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-FkY1xpTudJ4o9PglpnWCAXBgE9ghAfRDOIlyZahGC6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="11.0">
+<meta name="release" content="11.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1580,7 +1580,8 @@ async function parseModel(main, side = []) {
   } else if (e === 'fbx') {
     const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
     const fbxBuf = await main.arrayBuffer();
-    obj = new FBXLoader(manager).parse(fbxBuf, '');
+    const off = main.size > 1024 * 1024 ? await fbxOff(fbxBuf.slice(0)) : null;   // big FBX: parse in a worker (the copy is transferred away)
+    obj = off ? fbxUnpack(off, manager, blobUrls) : new FBXLoader(manager).parse(fbxBuf, '');
     anims = obj.animations || [];
     try {                      // remember which texture file the model links to which material, and fix "Bump" slots that really hold normal maps
       const refs = fbxRefs(fbxBuf); if (refs) obj.userData.fbxRefs = refs;
@@ -1863,6 +1864,56 @@ function unpackGeo(d) {
   const g = new THREE.BufferGeometry();
   for (const [k, a] of Object.entries(d.attrs)) g.setAttribute(k, new THREE.BufferAttribute(a.array, a.itemSize, a.normalized));
   if (d.index) g.setIndex(new THREE.BufferAttribute(d.index, 1)); d.groups.forEach(x => g.addGroup(x.start, x.count, x.materialIndex)); return g;
+}
+/* ---- FBX parsing in a module worker (workers/fbx.js). FBXLoader runs there; the page rebuilds the tree and loads the textures through
+   the same loading manager the in-page loader would use, so side files, missing-file reports and the wait-for-textures logic are unchanged. */
+let FBX_W = null, FBX_Wid = 0; const FBX_Wq = new Map();
+function fbxWorker() {
+  if (FBX_W !== null) return FBX_W;
+  try { FBX_W = new Worker(new URL('workers/fbx.js', location.href), { type: 'module' }); FBX_W.onmessage = e => { const r = FBX_Wq.get(e.data.id); if (r) { FBX_Wq.delete(e.data.id); r(e.data); } };
+    FBX_W.onerror = e => { logErr('fbx worker', e.message || 'failed to start'); FBX_W = false; FBX_Wq.forEach(r => r({ error: 'worker failed' })); FBX_Wq.clear(); }; }
+  catch (e) { logErr('fbx worker', e); FBX_W = false; }
+  return FBX_W;
+}
+async function fbxOff(buf) {
+  const W = fbxWorker(); if (!W) return null; const id = ++FBX_Wid;
+  const r = await new Promise(res => { FBX_Wq.set(id, res); W.postMessage({ id, buf }, [buf]); });
+  if (r.error) { logErr('fbx worker', r.error); return null; } return r;
+}
+function fbxUnpack(d, manager, urls) {
+  const mkAttr = a => { const b = new THREE.BufferAttribute(a.array, a.itemSize, a.normalized); if (a.name) b.name = a.name; return b; };
+  const geos = d.geos.map(x => { const g = new THREE.BufferGeometry(); g.name = x.name || ''; for (const k in x.attrs) g.setAttribute(k, mkAttr(x.attrs[k])); if (x.index) g.setIndex(mkAttr(x.index));
+    for (const k in x.morph) g.morphAttributes[k] = x.morph[k].map(mkAttr); g.morphTargetsRelative = !!x.morphRel; x.groups.forEach(q => g.addGroup(q.start, q.count, q.materialIndex)); g.userData = x.userData || {}; return g; });
+  const tl = new THREE.TextureLoader(manager);
+  const texs = d.texs.map(t => {
+    let url = t.url; if (t.bytes) { url = URL.createObjectURL(new Blob([t.bytes], { type: t.type || 'image/png' })); urls.push(url); }
+    if (!url) return new THREE.Texture();
+    const h = manager.getHandler(url) || tl, x = h.load(url); x.name = t.name || ''; x.wrapS = t.wrapS; x.wrapT = t.wrapT; x.repeat.fromArray(t.repeat); x.offset.fromArray(t.offset); x.center.fromArray(t.center);
+    x.rotation = t.rotation; x.colorSpace = t.colorSpace; x.flipY = t.flipY; x.channel = t.channel; x.mapping = t.mapping; return x;
+  });
+  const mats = d.mats.map(m => { const C = THREE[m.type]; const M = C ? new C() : new THREE.MeshPhongMaterial();
+    for (const k in m.props) { const v = m.props[k]; try { if (v && typeof v === 'object') { if ('c' in v) { if (M[k] && M[k].isColor) M[k].setHex(v.c); } else if ('v2' in v) { if (M[k] && M[k].isVector2) M[k].fromArray(v.v2); } else if ('t' in v) M[k] = v.t >= 0 ? texs[v.t] : null; } else if (k !== 'needsUpdate') M[k] = v; } catch {} }
+    M.userData = m.userData || {}; M.needsUpdate = true; return M; });
+  const nodes = d.nodes.map(n => {
+    let o; const m = n.mat ? (n.multi ? n.mat.map(i => mats[i]) : mats[n.mat[0]]) : undefined, g = n.geo != null ? geos[n.geo] : undefined;
+    switch (n.type) {
+      case 'SkinnedMesh': o = new THREE.SkinnedMesh(g, m); break; case 'Mesh': o = new THREE.Mesh(g, m); break; case 'LineSegments': o = new THREE.LineSegments(g, m); break;
+      case 'Line': o = new THREE.Line(g, m); break; case 'Points': o = new THREE.Points(g, m); break; case 'Bone': o = new THREE.Bone(); break; case 'Group': o = new THREE.Group(); break;
+      case 'PerspectiveCamera': o = new THREE.PerspectiveCamera(); break; case 'OrthographicCamera': o = new THREE.OrthographicCamera(); break;
+      case 'DirectionalLight': o = new THREE.DirectionalLight(); break; case 'PointLight': o = new THREE.PointLight(); break; case 'SpotLight': o = new THREE.SpotLight(); break;
+      case 'AmbientLight': o = new THREE.AmbientLight(); break; case 'HemisphereLight': o = new THREE.HemisphereLight(); break; default: o = new THREE.Object3D();
+    }
+    o.name = n.name || ''; o.position.fromArray(n.p); o.quaternion.fromArray(n.q); o.scale.fromArray(n.s); o.visible = n.visible; o.castShadow = n.castShadow; o.receiveShadow = n.receiveShadow; o.frustumCulled = n.frustumCulled; o.renderOrder = n.renderOrder; o.userData = n.userData || {};
+    if (n.light) { for (const k in n.light) if (typeof n.light[k] === 'number' && k !== 'color' && k !== 'groundColor') o[k] = n.light[k]; if (n.light.color != null) o.color.setHex(n.light.color); if (n.light.groundColor != null && o.groundColor) o.groundColor.setHex(n.light.groundColor); if (n.light.target && o.target) o.target.position.fromArray(n.light.target); }
+    if (n.cam) { Object.assign(o, n.cam); o.updateProjectionMatrix(); }
+    return o;
+  });
+  d.nodes.forEach((n, i) => { if (n.parent >= 0) nodes[n.parent].add(nodes[i]); });
+  const root = nodes[0]; root.updateMatrixWorld(true);
+  const skels = d.skels.map(k => { const inv = []; for (let j = 0; j < k.bones.length; j++) inv.push(new THREE.Matrix4().fromArray(k.inv, j * 16)); return new THREE.Skeleton(k.bones.map(b => nodes[b] || new THREE.Bone()), inv); });
+  d.nodes.forEach((n, i) => { if (n.skel != null) { const o = nodes[i]; o.bindMode = n.bindMode; o.bind(skels[n.skel], new THREE.Matrix4().fromArray(n.bindMatrix)); } });
+  root.animations = d.anims.map(a => THREE.AnimationClip.parse(a));
+  return root;
 }
 /* rebuild OBJLoader's result; with an MTL, materials are swapped the same way OBJLoader does it */
 function unpackObj(r, mtl) {
@@ -6127,7 +6178,7 @@ $('pfHudProbe').onclick = async () => {
   sel.onchange = () => { try { localStorage.setItem('render.api', sel.value); } catch {} say(); toast('Graphics engine changes after a reload.', 'ok', 4000); }; say(); }
 performance.mark('libi-ready');
 // expose for quick debugging
-window.__viewer = { gpu: () => ({ IS_GPU, why: GPU.why }), ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

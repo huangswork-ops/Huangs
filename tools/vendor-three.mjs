@@ -23,4 +23,12 @@ for (const f of ['loaders/OBJLoader.js', 'loaders/STLLoader.js', 'loaders/PLYLoa
   if (out === src) throw new Error('could not rewrite the three import in ' + f);
   fs.writeFileSync(path.join(WL, path.basename(f)), out);
 }
+// FBX worker copies: FBXLoader and its curve helpers, with relative imports pointed at the worker copies / vendored libs
+const fx = [['loaders/FBXLoader.js', [["'../libs/fflate.module.js'", "'../../vendor/three/examples/jsm/libs/fflate.module.js'"], ["'../curves/NURBSCurve.js'", "'./NURBSCurve.js'"]]],
+  ['curves/NURBSCurve.js', [["'../curves/NURBSUtils.js'", "'./NURBSUtils.js'"]]], ['curves/NURBSUtils.js', []]];
+for (const [f, reps] of fx) {
+  let src = fs.readFileSync(path.join(OUT, 'examples/jsm', f), 'utf8'); const o0 = src; src = src.replace(/\} from 'three';/, "} from '../../vendor/three/build/three.core.js';");
+  for (const [a, b] of reps) { if (!src.includes(a)) throw new Error('missing import ' + a + ' in ' + f); src = src.replace(a, b); }
+  if (src === o0) throw new Error('could not rewrite ' + f); fs.writeFileSync(path.join(WL, path.basename(f)), src);
+}
 console.log('worker loaders written');

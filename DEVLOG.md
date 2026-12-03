@@ -4,6 +4,14 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v11.1 — Finishing the leftover items
+- FBX files over 1 MB are parsed in a module worker (`workers/fbx.js`, worker copies of FBXLoader + NURBS helpers in `workers/loaders/`). The worker packs the tree, geometry (incl. skin and morph data), materials, skeletons, lights, cameras and animation clips into transferable data; the page rebuilds it and loads textures through its own loading manager (side files and missing-file reports unchanged; embedded images come back as bytes). Checked against the in-page loader on six three.js sample FBX files (skinned+animated mixamo and Warrior with external texture, embedded texture, morph targets, NURBS curves, ASCII 2018): identical tree, materials, animations, pose after 0.5 s and pixel-identical thumbnails; page-side work 4–9 ms instead of 132–848 ms.
+- glTF/GLB stays in the page on purpose: parsing your 22.7 MB Big tree takes 24 ms with no freeze (measured in your browser); a worker would add copying cost. DAE and 3MF are rare and small, so they stay too.
+- Startup: the browser now starts downloading three.module.js, three.core.js and (when WebGPU will be used) the WebGPU build at once instead of one after another. Simulated first visit on a 20 Mbps link: ready 3.03 s → 2.57 s. Startup marks shown in Diagnostics.
+- Measured, not done: minifying (comments + indentation + CSS whitespace) saves 16 KB after gzip (230 → 214 KB) ≈ 6 ms on 20 Mbps — not worth a build step. Loading Libi Studio on demand: all app code after the renderer runs in ~25 ms on your machine (renderer start 158 ms and the lighting environment 100 ms are the real costs), so splitting it out would save a few ms.
+- Fix: the animation bar showed the last saved animation's name after starting a different one.
+- Found: the "Atlas tree" library item has no stored file (it opens empty); re-import it or delete it.
+
 ## v11.0 — WebGPU renderer (WebGL kept as fallback)
 - The 3D view now draws with three.js's WebGPU renderer when the browser supports it; otherwise (or with Settings → Performance → Graphics engine → WebGL, or `?engine=webgl`) it uses the WebGL renderer as before. `?engine=webgpu` forces a try.
 - Features WebGPU can't run as written were given WebGPU versions; the WebGL code paths are unchanged:

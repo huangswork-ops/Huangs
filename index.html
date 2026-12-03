@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-E8mh1IasWBcdeYf765Rg5CqzL6kLpUARNnZ1LhTwuCk=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-isl0FptEjIrey0ANidXOJoQNxb1H5GeJE5/gkVp6RxI=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="9.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6824,9 +6824,12 @@ function aiTeachMount(box) {
   const go = () => { const v = d.querySelector('#aiLq').value; if (!v.trim() || AI.learnBusy) return; aiLearnTerm(v).then(r => { if (!r) aiTeachStatus(); }); };
   d.querySelector('#aiLgo').onclick = go; d.querySelector('#aiLq').onkeydown = e => { if (e.key === 'Enter') go(); };
   d.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { aiLearnedSet(aiLearnedGet().filter(x => x.id !== b.dataset.rm)); aiLearnLoad(); if (AI.deep) { aiResetPose(); aiAnalyze(); } aiRender(); });
-  d.querySelectorAll('#aiLout [data-ls]').forEach(b => b.onclick = () => { const L2 = AI.lastLearn; if (L2) lsTeach(L2.term, b.dataset.ls); });
-  d.querySelectorAll('#aiLout [data-m]').forEach(b => b.onclick = ev => { ev.preventDefault(); const L2 = AI.lastLearn; if (!L2) return; const m = b.dataset.m;
-    if (m === 'swap') { const e = L2.entry; const how = e.type === 'part' ? (e.kind === 'spin' ? 'hinge' : e.kind === 'hinge' ? 'sweep' : e.kind === 'sweep' ? 'slide' : 'object') : 'spin'; aiLearnManual(e.term, how); } else aiLearnManual(L2.term, m); });
+  d.querySelector('#aiLout').addEventListener('click', ev => {   // delegated: the card is re-drawn after every lookup
+    const el = ev.target.closest('[data-ls],[data-m]'); if (!el) return; ev.preventDefault(); const L2 = AI.lastLearn;
+    if (el.dataset.ls) { if (L2) lsTeach(L2.term, el.dataset.ls); return; }
+    if (!L2) return; const m = el.dataset.m;
+    if (m === 'swap') { const e = L2.entry; const how = e.type === 'part' ? (e.kind === 'spin' ? 'hinge' : e.kind === 'hinge' ? 'sweep' : e.kind === 'sweep' ? 'slide' : 'object') : 'spin'; aiLearnManual(e.term, how); } else aiLearnManual(L2.term, m);
+  });
 }
 
 /* ---- v8.7: choose which meshes are animated ---- */

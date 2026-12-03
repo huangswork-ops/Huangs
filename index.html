@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-FkY1xpTudJ4o9PglpnWCAXBgE9ghAfRDOIlyZahGC6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-QF/nR+rexf7FO5HgxUUL1bbq4HPU7FVDv6Rxw+i15QQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -4752,6 +4752,7 @@ async function startLibrary() {
   } catch (err) { logErr('initLibrary', err); toast('Could not read the saved library: ' + err.message); }
   renderLibrary();
   setTimeout(() => backfillPalettes(), 2000);
+  if (lib.assets.some(x => x.ext === 'fbx')) setTimeout(() => fbxWorker(), 2500);   // warm up the FBX worker (it loads three.js on its own thread) so the first FBX opens fast
   // first run: put the sample model in so there is something to test with
   let seeded = true; try { seeded = localStorage.getItem('seeded') === '1'; } catch {}
   if (!lib.assets.length && !seeded) { try { localStorage.setItem('seeded', '1'); } catch {} await addSample(); }

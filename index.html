@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-Y64FinQDsjkZ8EC+r6Nh4oiK4Ay8lZ7cnP1u5iEK7bw=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3qPOd8osY8FUpkcYYGKrbrYJPo0fIrYJnmI1f60FVxg=' 'sha256-l9wa/1dmecViMLrdUwHACLGlafwEFoo2wGd09Ru/Fuc=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="9.5">
+<meta name="release" content="9.6">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -6330,7 +6330,7 @@ function lsDetailEvent(e) {
 }
 function lsMount(box) { let h = $('aiStudio'); if (!h) { h = document.createElement('div'); h.id = 'aiStudio'; h.className = 'aic'; h.addEventListener('input', lsDetailEvent); h.addEventListener('change', lsDetailEvent); h.addEventListener('click', e => { if (e.target.dataset && e.target.dataset.a === 'reset') lsDetailEvent(e); }); } box.append(h); lsRender(); }
 function lsRevise(text) {
-  { const tt = ' ' + text.toLowerCase() + ' ', st = /mechanic|machine|robotic/.test(tt) ? 'mech' : /\b(toy|playful|bouncy|cartoon|personality)\b/.test(tt) ? 'toy' : /\b(product|showcase|turntable|display)\b/.test(tt) ? 'product' : /\b(game|idle)\b/.test(tt) ? 'game' : /\b(realistic|real life|real-life|natural)\b/.test(tt) ? 'real' : null; if (st && st !== LST.profile) { LST.profile = st; LST.q.use = st; const keepAmp = LST.mul, pr = LS_PROF[st]; lsMakePlan(); LST.mul = pr.mul; LST.amp = pr.amp; LST.diff = LST.plan.map(q => q.key); LST.rounds++; LST.note = 'Regenerated in the “' + pr.label + '” style. Check it and confirm, or comment again.'; lsRender(); return; } }
+  { const tt = ' ' + text.toLowerCase() + ' ', st = /mechanic|machine|robotic/.test(tt) ? 'mech' : /\b(toy|playful|bouncy|cartoon|personality)\b/.test(tt) ? 'toy' : /\b(product|showcase|turntable|display)\b/.test(tt) ? 'product' : /\b(game|idle)\b/.test(tt) ? 'game' : /\b(realistic|real life|real-life|natural)\b/.test(tt) ? 'real' : null; if (st && st !== LST.profile) { LST.profile = st; LST.q.use = st; const keepAmp = LST.mul, pr = LS_PROF[st]; lsMakePlan(); LST.mul = pr.mul; LST.amp = pr.amp; LST._style = pr.label; } }
   const t = ' ' + text.toLowerCase().replace(/[“”"']/g, '') + ' ', before = JSON.stringify(LST.plan.map(q => q.motion)), ch = [], diff = new Set();
   const set = (q, m) => { if (q.motion !== m) { q.motion = m; q.why = m === 'none' ? 'you asked for it to stay still' : 'you asked for this'; diff.add(q.key); } };
   const mots = []; Object.keys(LS_SYN).forEach(w => { if (new RegExp('\\b' + w + '\\w*').test(t)) { const m = LS_SYN[w]; if (!mots.includes(m)) mots.push(m); } });
@@ -6350,6 +6350,7 @@ function lsRevise(text) {
   else if (mots.length && /\b(everything|all|every|each)\b/.test(t)) { LST.plan.forEach(q => { if (q.motion !== 'none') set(q, mots[0]); }); ch.push('everything → ' + LS_MOT[mots[0]][0].toLowerCase()); }
   else if (mots.length && LST.plan.filter(q => q.motion !== 'none').length === 1) { LST.plan.forEach(q => { if (q.motion !== 'none') set(q, mots[0]); }); ch.push('→ ' + LS_MOT[mots[0]][0].toLowerCase()); }
   else if (tgt.length && !mots.length && !neg && !ch.length) { tgt.forEach(q => { if (q.motion === 'none') { const [m, why] = lsPick(LST.pieces.find(p => p.key === q.key), 1, 9, LST.info); set(q, m === 'none' ? 'bob' : m); } }); ch.push(tgt.map(q => q.name).join(', ') + ' will move'); }
+  if (LST._style) { ch.unshift('regenerated in the “' + LST._style + '” style'); LST.plan.forEach(q => diff.add(q.key)); LST._style = null; }
   LST.diff = [...diff]; LST.rounds++;
   LST.note = ch.length ? 'Updated: ' + ch.join('; ') + '. Check it and confirm, or comment again.' : 'I could not tell what to change. Try “make the top piece sway”, “no pulsing”, “only the small pieces”, “slower” or “more pieces”.';
   if (!ch.length) LST.rounds--;

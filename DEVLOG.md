@@ -4,6 +4,13 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v9.6 — Libi Studio generates the whole animation
+- "Make it move" now asks first: what the model is (Libi shows its guess — correct it), what it is used for (Mechanical / machine, Toy / character personality, Product showcase, Game idle loop, Realistic demonstration) and how much movement. Libi then recognises the model, cuts single meshes into pieces (look unchanged) and generates a motion for every piece plus the whole model, with speed/strength set by the use.
+- The plan is now a correction step: a short summary of what Libi generated, a comment box ("slower", "no pulsing", "more mechanical", "make the top piece sway") that regenerates/adjusts it, then confirm. ✕ cancels.
+- New Details section: one row per piece with action, speed, strength, timing offset, axis and "Reset to Libi's choice".
+- Tested live: questionnaire → generate → Details edit → comment correction → animate. Known limit: switching style regenerates all rows, so earlier Details edits are replaced.
+- Perf: nothing new runs per frame beyond the Studio animation step.
+
 ## v9.5.1 — Teach Libi works without the internet
 - Bug: after a failed look-up, the "It spins / swings open…" buttons did nothing (the card was redrawn without its click handlers). They now work.
 - Libi knows common words offline (tree, flower, fan, lamp, door, balloon, robot…) and shows a plan straight away; if it still doesn't know a word you can say how the whole model should move (Sway, Bob, Hover, Pulse, Wobble, Orbit, Swing, Flap, Spin). Libi remembers what you taught it. The plan has a new "Whole model" row so a tree can sway as one piece from its base.

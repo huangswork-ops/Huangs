@@ -4,6 +4,15 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v9.8 — Helicopter recipe, rebuilt animated copy, texture drop fix
+- Textures: dropping images anywhere on the viewer (after a model is open) now opens the Material section and the Smart texture import; before, a drop on the 3D view was treated as a model import. Unidentifiable grey maps now default to Base Color (was Roughness/AO), flagged "check".
+- Helicopters (AH-64, Black Hawk, Chinook…): in a combined mesh Libi finds the main rotor (flat blade disc around the mast) and the tail rotor (sideways blade set at the tail) by shape, and splits them from the airframe. The airframe is held still, so no bobbing and no breaking apart; rotors turn at slowed realistic ratios (main 150 rpm, tail 300 rpm, main counter-clockwise from above). Movement list: turning / starting up (spool-up).
+- Libi now asks "What exact model is this?" (for helicopters, vehicles, animals) with Use this model / Skip; it reads the Wikipedia text for the model and shows it in the plan. It cannot see photos or videos.
+- Libi runs 6 simulations (pivot candidates, full cycle poses, escape check) with a progress view and ✕ cancel before returning to the viewer.
+- "Save as new model" stores the rebuilt animated copy as a new library item "<name> (animated)"; the original is kept. Animation settings are restored when the copy is opened.
+- Tested on a synthetic combined-mesh helicopter: both rotors found, 6/6 simulations, copy saved, drop on canvas opens Smart import. Not tested on the real Apache file.
+- Perf: the splitter runs once on Analyze; playback is two quaternion updates per frame; no change to idle cost.
+
 ## v9.7 — Real-life recipes, phase 1: plants bend, the ground stays still
 - Problems from the tree screenshots: pieces moved rigidly (trunk clipped in and out), leaves were given an "orbit", and the grass base rocked with the whole model.
 - Plants (tree, bush, grass, palm…) now bend as one continuous mesh in the GPU: weight grows with height above the base, so the trunk bends smoothly and nothing tears; leaves (cut-out materials) flutter; stronger wind adds branch buffeting; shadows follow the movement. Based on tree-wind research: one dominant slow sway, leaf flutter at low wind, branch buffeting at higher wind. The look at rest is unchanged and Remove restores the materials.

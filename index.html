@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-5JNJg8A7g4OuWFe7gBC+8FL1oXnTfOL5NG1d0fwA7DE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-FZkikAN9j05Wxz1y+O8NZM43fKvCEJk0JQBjK4m/6E0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6555,7 +6555,7 @@ const LS_VERT_BODY = `{
   vec3 dW = vec3(d2.x, uLsBr * uLsAmp * uLsH * 0.25 * bw * sin(w * uLsF * 1.9 + p2 * 0.8), d2.y);
   // leaves: each leaf has its own random number (lsLeaf); only that share of leaves flutters, the rest barely tremble
   float hs = lsLeaf > 0.0 ? fract(lsLeaf * 7.31) : fract(sin(dot(floor(lsW.xyz * 40.0 / uLsH), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-  float lg = lsLeaf > 0.0 ? mix(0.1, 1.0, step(1.0 - uLsShare, lsLeaf)) : 1.0;
+  float lg = lsLeaf < 0.0 ? 0.0 : lsLeaf > 0.0 ? mix(0.1, 1.0, step(1.0 - uLsShare, lsLeaf)) : 1.0;   // -1 = trunk/branch piece: bends, never flutters
   vec3 nW = normalize(mat3(modelMatrix) * normal);
   dW += nW * (uLsFl * lg * uLsH * (0.25 + lsh) * sin(w * uLsFF + hs * 6.2831853 + ph * 2.0));
   dW.y -= min(dot(dW.xz, dW.xz) / (2.0 * max(lsHy, 0.1 * uLsH)), 0.02 * uLsH);
@@ -6582,7 +6582,7 @@ function lsBendNode(fl, leaf) {
       .add(U.dir.mul(T.sin(w.mul(U.f).mul(1.7).add(p2))).add(T.vec2(U.dir.y.negate(), U.dir.x).mul(0.6).mul(T.sin(w.mul(U.f).mul(2.3).add(p2.mul(1.4))))).mul(brA.mul(0.45)));
     const lid = leaf ? T.attribute('lsLeaf', 'float') : T.float(0);
     const hs = leaf ? T.fract(lid.mul(7.31)) : T.fract(T.sin(T.dot(T.floor(W.mul(40).div(U.H)), T.vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
-    const lg = leaf ? T.mix(0.1, 1, T.step(T.float(1).sub(U.share), lid)) : T.float(1);
+    const lg = leaf ? T.select(lid.lessThan(0), T.float(0), T.mix(0.1, 1, T.step(T.float(1).sub(U.share), lid))) : T.float(1);
     const nW = T.normalize(T.modelWorldMatrix.mul(T.vec4(T.normalLocal, 0)).xyz);
     const dA = T.vec3(d2.x, brA.mul(0.25).mul(T.sin(w.mul(U.f).mul(1.9).add(p2.mul(0.8)))), d2.y).add(nW.mul(fl.mul(lg).mul(U.H).mul(h.add(0.25)).mul(T.sin(w.mul(U.ff).add(hs.mul(6.2831853)).add(ph.mul(2))))));
     const dW = T.vec3(dA.x, dA.y.sub(T.min(T.dot(dA.xz, dA.xz).div(T.max(Hy, U.H.mul(0.1)).mul(2)), U.H.mul(0.02))), dA.z);
@@ -6623,7 +6623,9 @@ function lsLeafIds(m) {
   for (let i = 0; i < n; i++) { v.fromBufferAttribute(pa, i); const k = Math.sin(Math.floor(v.x * 25 / H) * 12.9898 + Math.floor(v.y * 25 / H) * 78.233 + Math.floor(v.z * 25 / H) * 37.719) * 43758.5453; a[i] = 0.001 + 0.999 * (k - Math.floor(k)); }
   const at = new THREE.BufferAttribute(a, 1); g.setAttribute('lsLeaf', at);
   lsCompsAsync(m, 1).then(cs => { if (!cs || g.attributes.lsLeaf !== at) return; const idx = g.index, T = cs.comp.length, r = c => { const k = Math.sin((c + 1) * 91.3458) * 47453.5453; return 0.001 + 0.999 * (k - Math.floor(k)); };
-    for (let t = 0; t < T; t++) { const x = r(cs.comp[t]); for (let q = 0; q < 3; q++) a[idx ? idx.getX(t * 3 + q) : t * 3 + q] = x; } at.needsUpdate = true; needsRender = true; }).catch(e => logErr('leaf ids', e));
+    // pieces far bigger than a typical leaf (trunk, branches in the same mesh) are marked -1: they bend and sway but never flutter
+    const ns = cs.list.map(c => c.n).sort((x, y) => x - y), med = ns[ns.length >> 1] || 1, big = new Uint8Array(cs.list.length); cs.list.forEach((c, i) => { big[i] = c.n > Math.max(24, 6 * med) ? 1 : 0; });
+    for (let t = 0; t < T; t++) { const c = cs.comp[t], x = big[c] ? -1 : r(c); for (let q = 0; q < 3; q++) a[idx ? idx.getX(t * 3 + q) : t * 3 + q] = x; } at.needsUpdate = true; needsRender = true; }).catch(e => logErr('leaf ids', e));
 }
 function lsBendOff() {
   const b = LST.bend; if (!b) return; b.mats.forEach(({ m, orig }) => { if (orig.gpu) { if (orig.pn === undefined) delete m.positionNode; else m.positionNode = orig.pn; m.needsUpdate = true; return; } m.onBeforeCompile = orig.ob || (() => {}); m.customProgramCacheKey = orig.key || (() => ''); m.needsUpdate = true; });

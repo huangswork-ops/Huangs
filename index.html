@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-OKO5m5BwMAyNz5kMbXeR8/WNplBwDtcGIqHLthDex8Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-E5SzEJDfk1Q0ziTKL6h2FhW4DtNj9WjlWeRMbdJ0CDM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="11.3">
+<meta name="release" content="11.4">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1256,7 +1256,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   </details>
   <details class="grp" data-g="display" open><summary>Display</summary>
     <div class="row"><label for="preset">Render mode</label>
-      <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option></select></div>
+      <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option><optgroup label="Texture maps"><option value="tm:map">Base Color</option><option value="tm:normalMap">Normal</option><option value="tm:roughnessMap">Roughness</option><option value="tm:metalnessMap">Metallic</option><option value="tm:aoMap">AO</option><option value="tm:emissiveMap">Emissive</option><option value="tm:alphaMap">Opacity</option><option value="tm:bumpMap">Height</option></optgroup></select></div>
     <select id="shading" hidden><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option><option value="matcap">Matcap</option></select>
     <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
     <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div>
@@ -1440,7 +1440,7 @@ function toast(msg, kind = 'err', ms = 5000) {
    percentage only when the message carries "n / m", otherwise a moving shimmer; rotates a tip every few seconds */
 const LOAD_TIPS = ['Drop a texture onto a model to apply it.', 'Sim → Animations replays your saved animations on any matching model.', 'Library → Libi tests shows how well Libi reads shapes.',
   'Tools → Performance → Graphics engine switches between WebGPU and WebGL.', 'Right-drag to orbit, middle-drag to pan, scroll to zoom.', 'In Libi Studio, describe a move, like “take off, hover, then land”.',
-  'Shadows only redraw when something changes, so orbiting stays smooth.', 'Big models are simplified for display; the original file is always kept.', 'Trees sway with only some leaves fluttering — change it in Details → Wind.'];
+  'Shadows only redraw when something changes, so orbiting stays smooth.', 'Big models are simplified for display; the original file is always kept.', 'Trees sway with only a few leaves fluttering — change it in Details → Wind.'];
 const LOAD = { on: false, t: 0, tip: 0, tipT: 0, shown: false, raf: 0, t0: 0 };
 /* the loading cube: 12 edges of a turning cube, projected in JS (identical on every browser); each edge draws itself in, one after another */
 const LC_V = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x, y, z]))), LC_E = []; LC_V.forEach((a, i) => LC_V.forEach((b, j) => { if (j > i && a.filter((v, k) => v !== b[k]).length === 1) LC_E.push([i, j]); }));
@@ -2139,8 +2139,8 @@ document.querySelectorAll('.views [data-v]').forEach(b => b.onclick = () => setV
 $('fitBtn').onclick = fit;
 
 /* ---------- overlays (layer 1, drawn in a 2nd pass without the override material) ---------- */
-const ov = { hl: [], edges: [], verts: [], meas: [] };       // meas: measure lines, scale reference (managed by the tools block)
-const hasOv = () => ov.hl.length + ov.edges.length + ov.verts.length + ov.meas.length > 0;
+const ov = { hl: [], edges: [], verts: [], meas: [], bones: [] };       // meas: measure lines, scale reference (managed by the tools block)
+const hasOv = () => ov.hl.length + ov.edges.length + ov.verts.length + ov.meas.length + ov.bones.length > 0;
 const resetOverlays = () => { ov.hl.length = 0; ov.edges.length = 0; ov.verts.length = 0; };
 function clearOv(list) {
   list.splice(0).forEach(o => { if (o.parent) o.parent.remove(o); if (o.userData.own && o.geometry) o.geometry.dispose(); });
@@ -4358,6 +4358,7 @@ const PRESETS = {
   studio: { shading: 'orig', mat: null }, clay: { shading: 'clay', mat: null }, textured: { shading: 'orig', mat: 'textured' }, unlit: { shading: 'orig', mat: 'unlit' },
   matcap: { shading: 'matcap', mat: null }, normals: { shading: 'normal', mat: null }, ao: { shading: 'clay', mat: null, ao: true },
 };
+['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap', 'bumpMap'].forEach(k => { PRESETS['tm:' + k] = { shading: 'orig', mat: 'tm:' + k }; });
 let curPreset = 'studio';
 const presetSaved = new WeakMap();
 function eachMat(fn) {
@@ -4372,8 +4373,51 @@ function unapplyPreset() {
   });
 }
 /** Textured = matte (no metal / shine) so the base-colour texture reads clearly. Unlit = colour output as emissive, lighting contributes nothing. */
+/* ---- texture-map views (View → Texture maps): show one slot of every material flat and unlit, the way texturing tools do.
+   Single-value slots show the channel three.js reads (ORM-packed maps work: AO = red, Roughness = green, Metallic = blue; Opacity = green,
+   or the base colour's alpha; Height = red) as a grey image; colour slots show as they are. A material without that map shows its constant
+   value (e.g. roughness 0.5 = mid grey). Values are shown raw (no tone mapping), as in Substance / Unreal buffer views. */
+const TM_CH = { map: 'rgb', normalMap: 'rgb', emissiveMap: 'rgb', roughnessMap: 1, metalnessMap: 2, aoMap: 0, alphaMap: 1, bumpMap: 0 };
+const TM_CACHE = new Map();
+function tmChannelTex(tex, ch, fromAlpha) {
+  const key = tex.uuid + '|' + ch + (fromAlpha ? 'a' : ''); if (TM_CACHE.has(key)) return TM_CACHE.get(key);
+  let out = null;
+  try {
+    const im = tex.image, w0 = im && (im.width || im.videoWidth), h0 = im && (im.height || im.videoHeight);
+    if (w0 && h0 && !tex.isCompressedTexture) {
+      const k = Math.min(1, 2048 / Math.max(w0, h0)), W = Math.max(1, Math.round(w0 * k)), H = Math.max(1, Math.round(h0 * k)), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true });
+      if (im.data && !(im instanceof ImageBitmap) && !(typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement)) {   // DataTexture
+        const src = im.data, id = x.createImageData(w0, h0), st = src.length / (w0 * h0); for (let i = 0, n = w0 * h0; i < n; i++) for (let j = 0; j < 4; j++) id.data[i * 4 + j] = j < st ? (src instanceof Float32Array ? Math.round(Math.min(1, src[i * st + j]) * 255) : src[i * st + j]) : 255;
+        const t2 = document.createElement('canvas'); t2.width = w0; t2.height = h0; t2.getContext('2d').putImageData(id, 0, 0); x.drawImage(t2, 0, 0, W, H);
+      } else x.drawImage(im, 0, 0, W, H);
+      if (ch !== 'rgb' || fromAlpha) { const d = x.getImageData(0, 0, W, H), a = d.data, cc = fromAlpha ? 3 : ch; for (let i = 0; i < a.length; i += 4) { const v = a[i + cc]; a[i] = a[i + 1] = a[i + 2] = v; a[i + 3] = 255; } x.putImageData(d, 0, 0); }
+      out = new THREE.CanvasTexture(c); out.colorSpace = THREE.SRGBColorSpace;
+      for (const p of ['wrapS', 'wrapT', 'flipY', 'channel', 'rotation', 'mapping']) out[p] = tex[p]; out.repeat.copy(tex.repeat); out.offset.copy(tex.offset); out.center.copy(tex.center);
+    }
+  } catch (e) { logErr('texture view', e); out = null; }
+  TM_CACHE.set(key, out); return out;
+}
+function tmApply(slot) {
+  let has = 0, total = 0, unread = 0;
+  eachMat(m => {
+    total++; const src = m[slot] || (slot === 'alphaMap' && m.map && m.transparent ? m.map : null), fromAlpha = slot === 'alphaMap' && !m[slot] && !!src;
+    const vt = src ? tmChannelTex(src, TM_CH[slot], fromAlpha) : null; if (src) { has++; if (!vt) unread++; }
+    const keys = ['color', 'emissive', 'emissiveMap', 'emissiveIntensity', 'normalMap', 'bumpMap', 'aoMap', 'lightMap', 'envMapIntensity', 'roughness', 'metalness', 'toneMapped', 'vertexColors', 'specularIntensity', 'clearcoat', 'sheen', 'iridescence', 'transmission', 'map'];
+    const sv = {}; keys.forEach(k => { if (k in m) sv[k] = m[k] && m[k].isColor ? m[k].clone() : m[k]; }); presetSaved.set(m, sv);
+    // constant shown when the material has no such map
+    const c = new THREE.Color(), gray = v => c.setRGB(v, v, v, THREE.SRGBColorSpace);
+    if (!vt) { if (slot === 'map') c.copy(m.color || c.set(0xffffff)); else if (slot === 'normalMap') c.setRGB(0.5, 0.5, 1, THREE.SRGBColorSpace); else if (slot === 'roughnessMap') gray(m.roughness ?? 1); else if (slot === 'metalnessMap') gray(m.metalness ?? 0);
+      else if (slot === 'aoMap') gray(1); else if (slot === 'emissiveMap') c.copy(m.emissive || c.set(0)).multiplyScalar(m.emissiveIntensity ?? 1); else if (slot === 'alphaMap') gray(m.opacity ?? 1); else gray(0.5); }
+    if ('emissive' in m) { if (m.color) m.color.set(0x000000); m.emissive.copy(vt ? new THREE.Color(1, 1, 1) : c); m.emissiveMap = vt; m.emissiveIntensity = 1; m.normalMap = null; m.bumpMap = null; m.aoMap = null; m.lightMap = null; m.vertexColors = false;
+      if ('envMapIntensity' in m) m.envMapIntensity = 0; if ('roughness' in m) m.roughness = 1; if ('metalness' in m) m.metalness = 1; /* black metal: no diffuse and no shine, only the map */ for (const k of ['specularIntensity', 'clearcoat', 'sheen', 'iridescence', 'transmission']) if (k in m) m[k] = 0; }
+    else if (m.color) { m.color.copy(vt ? new THREE.Color(1, 1, 1) : c); m.map = vt; m.vertexColors = false; }
+    m.toneMapped = false; m.needsUpdate = true;
+  });
+  needsRender = shDirty = true;
+  const name = SLOT_LABEL[slot] || slot, an = /^[AEIO]/.test(name) ? 'an' : 'a', nm = name === 'AO' ? 'AO' : name.toLowerCase(); toast(has ? `${name} view: ${has} of ${total} material${total === 1 ? '' : 's'} have ${an} ${nm} map${has < total ? '; the rest show their constant value' : ''}${unread ? ` (${unread} compressed — can't be previewed)` : ''}.` : `${name} view: no material has ${an} ${nm} map, so each shows its constant value.`, 'info', 4500);
+}
 function applyPresetMats(kind) {
-  unapplyPreset(); if (kind !== 'textured' && kind !== 'unlit') { needsRender = shDirty = true; return; }
+  unapplyPreset(); if (kind && kind.startsWith('tm:')) { tmApply(kind.slice(3)); return; } if (kind !== 'textured' && kind !== 'unlit') { needsRender = shDirty = true; return; }
   eachMat(m => {
     if (!m.isMeshStandardMaterial) return;
     const s = { roughness: m.roughness, metalness: m.metalness, envMapIntensity: m.envMapIntensity };
@@ -4501,7 +4545,7 @@ loadSettings(); applySettings();
     settings.wireColor = wireCP.get(); settings.vtxColor = vtxCP.get(); settings.edgColor = edgCP.get();
     settings.wireBright = +$('wireBright').value;
     settings.shotRes = $('shotRes').value; settings.shotAlpha = $('shotAlpha').checked; settings.shotHelpers = $('shotHelpers').checked;
-    settings.preset = curPreset; saveSettings();
+    if (!String(curPreset).startsWith("tm:")) settings.preset = curPreset; saveSettings();   /* texture-map views are for inspecting, not a default */
   }, 0);
   ['wireColor', 'vtxColor', 'edgColor'].forEach(id => { $(id).addEventListener('click', keep); $(id).addEventListener('input', keep); });
   document.addEventListener('pointerup', keep); $('wireBright').addEventListener('input', keep);
@@ -6240,7 +6284,7 @@ $('testBtn').onclick = async () => {
   modal({ title: 'Libi test gallery', body: box, buttons: [{ label: 'Close', value: null }] });
 };
 // expose for quick debugging
-window.__viewer = { loading, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { loading, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, LSB, lsBonesBuild, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
@@ -6366,7 +6410,7 @@ function sheetApply() {
   window.addEventListener('resize', () => setTimeout(place, 100)); place();
 })();
 /* ---------- v9.4: Libi Studio — understands the model, splits meshes into pieces (look unchanged), proposes a plan you can comment on, then animates ---------- */
-const LST = { anim: '', move: 'breeze', kind: 'object', rec: null, bend: null, wind: { level: 'breeze', stiff: 2.2, flutter: 1, dir: 35, share: 0.33, branch: 1 }, groundMeshes: null, profile: 'real', thing: '', amount: 'normal', q: { thing: '', use: 'game', amount: 'normal', anim: '', move: 'breeze' }, detOpen: false, st: 'idle', note: '', pieces: [], plan: [], info: null, anims: [], restore: [], playing: false, t: 0, mul: 1, amp: 1, speed: 1, limit: 8, rounds: 0, cancel: false, diff: [] };
+const LST = { anim: '', move: 'breeze', kind: 'object', rec: null, bend: null, wind: { level: 'breeze', stiff: 2.2, flutter: 1, dir: 35, share: 0.15, branch: 1 }, groundMeshes: null, profile: 'real', thing: '', amount: 'normal', q: { thing: '', use: 'game', amount: 'normal', anim: '', move: 'breeze' }, detOpen: false, st: 'idle', note: '', pieces: [], plan: [], info: null, anims: [], restore: [], playing: false, t: 0, mul: 1, amp: 1, speed: 1, limit: 8, rounds: 0, cancel: false, diff: [] };
 const LS_MOT = {
   spin: ['Spin', 'turns around its own centre'], bob: ['Bob', 'floats gently up and down'], sway: ['Sway', 'leans side to side from its base'],
   pulse: ['Pulse', 'softly grows and shrinks'], wobble: ['Wobble', 'tilts back and forth'], orbit: ['Orbit', 'travels in a small circle'],
@@ -6374,6 +6418,7 @@ const LS_MOT = {
 };
 const LS_SYN = { rotate: 'spin', turn: 'spin', spinning: 'spin', spin: 'spin', float: 'hover', hover: 'hover', bounce: 'bob', bob: 'bob', breathe: 'pulse', breathing: 'pulse', pulse: 'pulse', pulsing: 'pulse', pulsate: 'pulse', tilt: 'wobble', wobble: 'wobble', shake: 'wobble', sway: 'sway', swaying: 'sway', orbit: 'orbit', circle: 'orbit', flap: 'flap', open: 'flap', swing: 'swing', swinging: 'swing', nod: 'wobble' };
 function lsReset(drop) {
+  lsBonesClear();
   if (!LST.replaying) LST.animName = ''; LST.playing = false; LST.scrub = false; lsBendOff(); lsSeqRest(); LST.seq = null; if (drop !== 'keep') LST.seqKeep = null;
   LST.anims.forEach(a => { a.n.position.copy(a.p0); a.n.quaternion.copy(a.q0); a.n.scale.copy(a.s0); });
   if (!drop) LST.restore.slice().reverse().forEach(r => { try { r.parent.add(r.mesh); r.parent.remove(r.group); r.group.children.forEach(c => c.geometry && c.geometry.dispose()); } catch {} });
@@ -6539,7 +6584,7 @@ function lsTeach(term, motion, note) {
   aiTeachStatus('');
 }
 /* ---------- v9.7: real-life recipes — plants bend smoothly in the wind (vertex shader), ground stays put ---------- */
-const LSU = { t: { value: 0 }, amp: { value: 0.02 }, f: { value: 0.45 }, base: { value: 0 }, H: { value: 1 }, dir: { value: new THREE.Vector2(1, 0) }, stiff: { value: 2.2 }, ff: { value: 3.5 }, buf: { value: 0 }, share: { value: 0.33 }, br: { value: 1 }, ctr: { value: new THREE.Vector2() }, leafU: [] };
+const LSU = { t: { value: 0 }, amp: { value: 0.02 }, f: { value: 0.45 }, base: { value: 0 }, H: { value: 1 }, dir: { value: new THREE.Vector2(1, 0) }, stiff: { value: 2.2 }, ff: { value: 3.5 }, buf: { value: 0 }, share: { value: 0.15 }, br: { value: 1 }, ctr: { value: new THREE.Vector2() }, leafU: [] };
 const LS_VERT_DECL = `uniform float uLsT,uLsAmp,uLsF,uLsBase,uLsH,uLsStiff,uLsFl,uLsFF,uLsBuf,uLsShare,uLsBr;uniform vec2 uLsDir,uLsCtr;attribute float lsLeaf;\n`;
 const LS_VERT_BODY = `{
   vec4 lsW = modelMatrix * vec4(transformed, 1.0);
@@ -6593,11 +6638,11 @@ function lsBendNode(fl, leaf) {
 }
 function lsPatchMat(m, leaf) {
   if (IS_GPU) {
-    const fl = GPU.tsl.uniform(leaf ? LST.wind.flutter * 0.012 : 0); if (leaf) LSU.leafU.push(fl);
+    const fl = GPU.tsl.uniform(leaf ? LST.wind.flutter * 0.006 : 0); if (leaf) LSU.leafU.push(fl);
     const orig = { pn: Object.prototype.hasOwnProperty.call(m, 'positionNode') ? m.positionNode : undefined, gpu: true };
     m.positionNode = lsBendNode(fl, leaf); m.needsUpdate = true; return { m, orig };
   }
-  const orig = { ob: m.onBeforeCompile, key: m.customProgramCacheKey }, fl = { value: leaf ? LST.wind.flutter * 0.012 : 0 };
+  const orig = { ob: m.onBeforeCompile, key: m.customProgramCacheKey }, fl = { value: leaf ? LST.wind.flutter * 0.006 : 0 };
   if (leaf) LSU.leafU.push(fl);
   m.onBeforeCompile = (sh, r) => { if (orig.ob) orig.ob.call(m, sh, r); sh.uniforms.uLsT = LSU.t; sh.uniforms.uLsAmp = LSU.amp; sh.uniforms.uLsF = LSU.f; sh.uniforms.uLsBase = LSU.base; sh.uniforms.uLsH = LSU.H; sh.uniforms.uLsStiff = LSU.stiff; sh.uniforms.uLsFF = LSU.ff; sh.uniforms.uLsBuf = LSU.buf; sh.uniforms.uLsDir = LSU.dir; sh.uniforms.uLsFl = fl; sh.uniforms.uLsShare = LSU.share; sh.uniforms.uLsBr = LSU.br; sh.uniforms.uLsCtr = LSU.ctr;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', LS_VERT_DECL + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + LS_VERT_BODY); };
@@ -6636,7 +6681,7 @@ function lsBendOff() {
 const LS_WIND = { breeze: { amp: 0.012, f: 0.42, flutter: 1, buf: 0 }, wind: { amp: 0.032, f: 0.5, flutter: 1.2, buf: 0.8 }, gust: { amp: 0.026, f: 0.46, flutter: 1.1, buf: 0.5, gust: true } };
 function lsBendParams() {
   const W = LST.wind, L = LS_WIND[W.level] || LS_WIND.breeze; LSU.stiff.value = W.stiff; LSU.dir.value.set(Math.cos(W.dir * Math.PI / 180), Math.sin(W.dir * Math.PI / 180)); LSU.buf.value = L.buf;
-  LSU.leafU.forEach(u => { u.value = L.flutter * W.flutter * 0.012; }); LSU.share.value = W.share ?? 0.33; LSU.br.value = W.branch ?? 1; LSU.ff.value = 3.5 * (0.8 + 0.4 * LST.mul);
+  LSU.leafU.forEach(u => { u.value = L.flutter * W.flutter * 0.006; }); LSU.share.value = W.share ?? 0.15; LSU.br.value = W.branch ?? 1; LSU.ff.value = 2.4 * (0.8 + 0.4 * LST.mul);
 }
 function lsBendStep() {
   const W = LST.wind, L = LS_WIND[W.level] || LS_WIND.breeze, bq = LST.plan.find(q => q.motion === 'bend'), A = (bq ? bq.amp : 1) * LST.amp;
@@ -6916,7 +6961,7 @@ function lsDetailRow(q) {
 function lsWindHTML() {
   if (!LST.plan.some(q => q.motion === 'bend')) return '';
   const W = LST.wind, sl = (f, lab, min, max, step, val, fmt) => `<div class="row lgrow"><label>${lab}</label><input type="range" data-w="${f}" min="${min}" max="${max}" step="${step}" value="${val}"><span class="lgv">${fmt(val)}</span></div>`;
-  return `<div class="aip lsw"><div class="aip-t"><b>Wind &amp; bending</b><small>how the whole model bends (the ground is held still)</small></div><div class="row"><label>Wind</label><select data-w="level">${Object.keys(LS_MOVES.plant).map(k => `<option value="${k}"${W.level === k ? ' selected' : ''}>${LS_MOVES.plant[k]}</option>`).join('')}</select></div>${sl('stiff', 'Stiffness', 1, 4, 0.1, W.stiff, v => (+v).toFixed(1))}${sl('flutter', 'Leaf flutter', 0, 2, 0.05, W.flutter, v => Math.round(v * 100) + '%')}${sl('share', 'Leaves that flutter', 0.05, 1, 0.05, W.share ?? 0.33, v => Math.round(v * 100) + '%')}${sl('branch', 'Branch sway', 0, 2, 0.05, W.branch ?? 1, v => Math.round(v * 100) + '%')}${sl('dir', 'Wind direction', 0, 360, 5, W.dir, v => Math.round(v) + '°')}</div>`;
+  return `<div class="aip lsw"><div class="aip-t"><b>Wind &amp; bending</b><small>how the whole model bends (the ground is held still)</small></div><div class="row"><label>Wind</label><select data-w="level">${Object.keys(LS_MOVES.plant).map(k => `<option value="${k}"${W.level === k ? ' selected' : ''}>${LS_MOVES.plant[k]}</option>`).join('')}</select></div>${sl('stiff', 'Stiffness', 1, 4, 0.1, W.stiff, v => (+v).toFixed(1))}${sl('flutter', 'Leaf flutter', 0, 2, 0.05, W.flutter, v => Math.round(v * 100) + '%')}${sl('share', 'Leaves that flutter', 0, 1, 0.05, W.share ?? 0.15, v => Math.round(v * 100) + '%')}${sl('branch', 'Branch sway', 0, 2, 0.05, W.branch ?? 1, v => Math.round(v * 100) + '%')}${sl('dir', 'Wind direction', 0, 360, 5, W.dir, v => Math.round(v) + '°')}</div>`;
 }
 function lsPlanHTML() {
   const I = LST.info, P = LS_PROF[LST.profile] || LS_PROF.real;
@@ -6957,7 +7002,7 @@ function lsRender() {
   else if (LST.st === 'sim') { const S = LST.sim || { pass: 0, total: 6, log: [] }; h.innerHTML = `<div class="ls-x" id="lsX" title="Cancel the simulation">✕</div><div class="aic-h"><span>Libi Studio</span><b>Testing the animation…</b></div><p>Simulation ${S.pass} of ${S.total} — turning every moving part through its whole cycle, checking seams and that nothing leaves the model.</p><div class="lsprog"><i style="width:${Math.round(S.pass / S.total * 100)}%"></i></div><ul class="lsul">${S.log.map(x => '<li>' + aiEsc(x) + '</li>').join('')}</ul>`; }
   else if (LST.st === 'busy') h.innerHTML = `<div class="ls-x" id="lsX" title="Cancel">✕</div><div class="aic-h"><span>Libi Studio</span><b>Studying the model…</b></div><p>${aiEsc(LST.note)}</p>`;
   else if (LST.st === 'plan') h.innerHTML = lsPlanHTML();
-  else h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>${LST.anims.length + (LST.bend ? 1 : 0)} part${LST.anims.length + (LST.bend ? 1 : 0) === 1 ? '' : 's'} animated</b></div><div class="aip-bar"><button class="btn primary" id="lsPlay">${LST.playing ? 'Pause' : 'Play'}</button><button class="btn" id="lsRe">Edit</button><button class="btn" id="lsSaveAnim" title="Save this animation to Sim → Animations, to play on any model of the same kind">Save animation</button><button class="btn" id="lsOff">Remove</button></div>${LST.sim ? `<p class="hint">Libi ran ${LST.sim.total} simulations${LST.sim.cancelled ? ' (stopped early)' : ''}: ${LST.sim.seam == null ? '' : 'seam gap ' + (LST.sim.seam * 100).toFixed(2) + '% of model size · '}${LST.sim.escapes ? LST.sim.escapes + ' pose(s) flagged' : 'nothing left the model'}.</p>` : ''}
+  else h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>${LST.anims.length + (LST.bend ? 1 : 0)} part${LST.anims.length + (LST.bend ? 1 : 0) === 1 ? '' : 's'} animated</b></div><div class="aip-bar"><button class="btn primary" id="lsPlay">${LST.playing ? 'Pause' : 'Play'}</button><button class="btn" id="lsRe">Edit</button><button class="btn" id="lsSaveAnim" title="Save this animation to Sim → Animations, to play on any model of the same kind">Save animation</button><button class="btn" id="lsOff">Remove</button></div><div class="row"><label for="lsBones">Show bones</label><span class="sw2"><input type="checkbox" id="lsBones"${LSB.on ? ' checked' : ''}><i></i></span></div>${LST.sim ? `<p class="hint">Libi ran ${LST.sim.total} simulations${LST.sim.cancelled ? ' (stopped early)' : ''}: ${LST.sim.seam == null ? '' : 'seam gap ' + (LST.sim.seam * 100).toFixed(2) + '% of model size · '}${LST.sim.escapes ? LST.sim.escapes + ' pose(s) flagged' : 'nothing left the model'}.</p>` : ''}
     <div class="row lgrow"><label>Speed</label><input type="range" id="lsMul" min="0.25" max="3" step="0.05" value="${LST.mul}"><span class="lgv">${LST.mul}×</span></div><div class="row lgrow"><label>Strength</label><input type="range" id="lsAmp" min="0.3" max="2.5" step="0.05" value="${LST.amp}"><span class="lgv">${LST.amp}×</span></div>
     <p class="hint">${(LST.bend ? ['whole model — wind sway (smooth bending, ground still)'] : []).concat(LST.anims.map(a => aiEsc(a.name) + ' — ' + LS_MOT[a.motion][0].toLowerCase())).join(' · ')}</p>${lsSeqHTML()}
     <details class="grp" data-g="lsdet"${LST.detOpen ? ' open' : ''}><summary>Details — moving pieces (${LST.plan.filter(q => q.motion !== 'none').length})</summary>${lsWindHTML()}<div id="lsDet">${LST.plan.filter(q => LST.showStill || q.motion !== 'none').map(lsDetailRow).join('')}</div>${LST.plan.some(q => q.motion === 'none') ? `<button class="btn" data-a="still">${LST.showStill ? 'Hide' : 'Show'} ${LST.plan.filter(q => q.motion === 'none').length} still pieces</button>` : ''}</details>`;
@@ -6976,6 +7021,8 @@ function lsRender() {
   if (g('lsAsk')) g('lsAsk').onclick = () => { LST.st = 'ask'; lsRender(); };
   if (g('lsX')) g('lsX').onclick = () => { LST.cancel = true; if (LST.st !== 'sim') LST.st = 'idle'; lsRender(); };
   if (g('lsSaveAnim')) g('lsSaveAnim').onclick = lsSaveAnim;
+  if (g('lsBones')) g('lsBones').onchange = e => { LSB.on = e.target.checked; lsBonesBuild(); };
+  if (LST.st === 'run' && LSB.on && !LSB.grp) lsBonesBuild(); else if (LST.st !== 'run' && LSB.grp) lsBonesClear();
   if (g('lsU')) g('lsU').onclick = () => { const v = g('lsC').value.trim(); if (v) lsRevise(v); };
   if (g('lsC')) g('lsC').onkeydown = e => { if (e.key === 'Enter') g('lsU').click(); };
   const det = h.querySelector('details[data-g="lsdet"]'); if (det) det.ontoggle = () => { LST.detOpen = det.open; };
@@ -7126,7 +7173,54 @@ lsBar.querySelector('#lsbT').addEventListener('input', e => { LST.scrub = true; 
 lsBar.querySelector('#lsbT').addEventListener('change', () => { LST.scrub = false; });
 lsBar.querySelector('#lsbRate').addEventListener('change', e => { LST.rate = +e.target.value; });
 document.addEventListener('click', e => { if (!lsBar.hidden || LST.st === 'run') { if (e.target.closest && e.target.closest('.ritem,#panel,.pedge,.tabs')) setTimeout(lsBarSync, 90); } }, true);
-function lsPoseAll(tt) { if (LST.seq && LST.seq.on) LST.seqE = lsSeqEval(tt); for (const a of LST.anims) lsPoseAnim(a, tt, LST.amp); if (LST.seq && LST.seq.on) lsSeqBody(LST.seqE); shDirty = needsRender = true; }
+function lsPoseAll(tt) { if (LST.seq && LST.seq.on) LST.seqE = lsSeqEval(tt); for (const a of LST.anims) lsPoseAnim(a, tt, LST.amp); if (LST.seq && LST.seq.on) lsSeqBody(LST.seqE); if (LSB.on) lsBonesTick(); shDirty = needsRender = true; }
+/* ---- Libi bones: a rig view of the generated animation (Libi Studio → Show bones) ----
+   joints at each moving part's pivot (cyan spin, orange hinge/swing/flap, green wobble/sway), a bone from the pivot to the part's centre,
+   a short yellow line along the turning axis, faint links to the model's root; for wind bending, a trunk spine that bends with the same
+   maths as the shader; for rigged models, their own skeleton. Drawn on top of the model in the overlay pass. */
+const LSB = { on: false, grp: null, items: [], lines: null, spine: null, skel: null };
+const LSB_COL = { spin: 0x35e0ff, swing: 0xffa24d, flap: 0xffa24d, wobble: 0x6be38a, sway: 0x6be38a, bob: 0xb48cff, hover: 0xb48cff, pulse: 0xb48cff, orbit: 0xb48cff, root: 0xffffff };
+function lsBonesClear() { if (LSB.grp) { LSB.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); if (LSB.grp.parent) LSB.grp.parent.remove(LSB.grp); } if (LSB.skel) { scene.remove(LSB.skel); LSB.skel.dispose && LSB.skel.dispose(); } LSB.grp = LSB.skel = LSB.lines = LSB.spine = null; LSB.items = []; ov.bones.length = 0; needsRender = true; }
+function lsBonesBuild() {
+  lsBonesClear(); if (!LSB.on || !currentModel || LST.st !== 'run') return;
+  const tot = new THREE.Box3().setFromObject(currentModel), D = tot.getSize(new THREE.Vector3()).length() || 1, r = D * 0.011, grp = new THREE.Group(); grp.name = 'libi-bones';
+  const jm = c => new THREE.MeshBasicMaterial({ color: c, depthTest: false, transparent: true, opacity: 0.95, toneMapped: false }), sg = new THREE.SphereGeometry(1, 14, 10);
+  const joint = (c, s = 1) => { const m = new THREE.Mesh(sg.clone(), jm(c)); m.scale.setScalar(r * s); m.renderOrder = 1000; grp.add(m); return m; };
+  LSB.rootL = currentModel.worldToLocal(tot.getCenter(new THREE.Vector3())); LSB.root = joint(LSB_COL.root, 1.3);
+  for (const a of LST.anims) {
+    let mesh = null; a.n.traverse(o => { if (!mesh && o.isMesh) mesh = o; }); let cL = null; if (mesh) { if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox(); cL = mesh.geometry.boundingBox.getCenter(new THREE.Vector3()); }
+    LSB.items.push({ a, mesh, cL, j: joint(LSB_COL[a.motion] || 0x9aa4b5), e: joint(LSB_COL[a.motion] || 0x9aa4b5, 0.55) });
+  }
+  const segs = LSB.items.length * 3 + 8, lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(segs * 6), 3)); lg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(segs * 6), 3));
+  LSB.lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true, opacity: 0.9, toneMapped: false })); LSB.lines.renderOrder = 999; LSB.lines.frustumCulled = false; grp.add(LSB.lines);
+  if (LST.bend) { const n = 7; LSB.spine = { n, js: Array.from({ length: n }, (_, k) => joint(0x6be38a, k === 0 ? 1.2 : 0.8)), c: tot.getCenter(new THREE.Vector3()), base: tot.min.y, H: tot.max.y - tot.min.y }; }
+  grp.traverse(o => markOv(o, true)); scene.add(grp); LSB.grp = grp; ov.bones.push(grp);
+  let bones = 0; currentModel.traverse(o => { if (o.isBone) bones++; }); if (bones) { LSB.skel = new THREE.SkeletonHelper(currentModel); LSB.skel.material.depthTest = false; LSB.skel.material.toneMapped = false; LSB.skel.renderOrder = 998; markOv(LSB.skel, true); scene.add(LSB.skel); }
+  lsBonesTick();
+}
+/* CPU copy of the main bend term of the wind shader (no branch sway / flutter), to place the trunk spine joints */
+function lsBendAt(p, out) {
+  const U = LSU, Hh = U.H.value, Hy = Math.max(p.y - U.base.value, 0), h = Math.min(1, Hy / Hh), lw = Math.pow(h, U.stiff.value), ph = (p.x + p.z) * 2.2 / Hh, w = 6.2831853 * U.t.value, f = U.f.value, A = U.amp.value, d = U.dir.value;
+  const s = Math.sin(w * f + ph) * 0.8 + Math.sin(w * f * 2.1 + ph * 1.7) * 0.2, k1 = A * Hh * lw * s, k2 = A * Hh * lw * 0.3 * Math.sin(w * f * 1.3 + ph * 0.6);
+  const dx = d.x * k1 - d.y * k2, dz = d.y * k1 + d.x * k2, drop = Math.min((dx * dx + dz * dz) / (2 * Math.max(Hy, 0.1 * Hh)), 0.02 * Hh);
+  return out.set(p.x + dx, p.y - drop, p.z + dz);
+}
+function lsBonesTick() {
+  if (!LSB.grp || !LSB.lines) return; currentModel.updateMatrixWorld(true);
+  const P = LSB.lines.geometry.attributes.position, C = LSB.lines.geometry.attributes.color, col = new THREE.Color(); let k = 0;
+  const seg = (a, b, c, alpha = 1) => { col.setHex(c).multiplyScalar(alpha); P.setXYZ(k, a.x, a.y, a.z); C.setXYZ(k++, col.r, col.g, col.b); P.setXYZ(k, b.x, b.y, b.z); C.setXYZ(k++, col.r, col.g, col.b); };
+  const root = currentModel.localToWorld(LSB.rootL.clone()); LSB.root.position.copy(root);
+  const D = LSB.root.scale.x / 0.011 / 1.3, q = new THREE.Quaternion();
+  for (const it of LSB.items) {
+    const a = it.a, par = a.n.parent; if (!par) continue; const pv = par.localToWorld(a.pivL.clone()); it.j.position.copy(pv);
+    const tip = it.mesh && it.cL ? it.mesh.localToWorld(it.cL.clone()) : pv.clone(); it.e.position.copy(tip);
+    par.getWorldQuaternion(q); const ax = a.axL.clone().applyQuaternion(q).normalize().multiplyScalar(D * 0.06), c = LSB_COL[a.motion] || 0x9aa4b5;
+    seg(root, pv, 0xffffff, 0.25); seg(pv, tip, c); if (['spin', 'swing', 'flap', 'sway'].includes(a.motion)) seg(pv.clone().sub(ax), pv.clone().add(ax), 0xffd633);
+  }
+  if (LSB.spine) { const S = LSB.spine, pts = S.js.map((j, i) => { const p = lsBendAt(new THREE.Vector3(S.c.x, S.base + S.H * 0.92 * i / (S.n - 1), S.c.z), new THREE.Vector3()); j.position.copy(p); return p; }); for (let i = 1; i < pts.length; i++) seg(pts[i - 1], pts[i], 0x6be38a); seg(root, pts[0], 0xffffff, 0.25); }
+  for (let i = k; i < P.count; i++) { P.setXYZ(i, 0, 0, 0); C.setXYZ(i, 0, 0, 0); }
+  P.needsUpdate = C.needsUpdate = true; LSB.lines.geometry.setDrawRange(0, k); if (LSB.skel) LSB.skel.updateMatrixWorld(true); needsRender = true;
+}
 let lsLiveN = 0;
 function lsSeqLive(tt, force) {
   const S = LST.seq; if (!S || (!force && (++lsLiveN % 6))) return; const h = $('aiStudio'); if (!h) return; const E = LST.seqE || lsSeqEval(tt);

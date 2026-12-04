@@ -4,6 +4,13 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v12.1 — Talk to the model ("Ask the model" bar)
+- A slim bar above the camera bar in the Viewer: type what you want ("show me the underside", "find the smallest component", "hide the main body", "isolate the tail boom", "find all metallic materials", "show me the rotor", "explain what this component might be", "create a rotation animation for this component", "make the model look weathered", "show everything", "undo", "help"). L focuses it in the Viewer (L still opens ✦ Libi elsewhere); Enter sends; Escape leaves it. Touching the 3D view folds the conversation away — camera controls are never captured.
+- Offline understanding: Libi recognises an action, a target and properties. Targets come from the real part and material names, "this/it" (the selection, or what was just discussed), measurements (smallest, most detailed, largest) and Libi Studio's shape reading (cached per model). It never invents parts: "Isolate the cockpit" on a model without one answers that no part is named or recognised as a cockpit and lists the named parts.
+- Each answer shows where its target came from (From the file / Measured / From you / Guess with the reason), highlights the affected parts in the 3D view, and has "Affected (n)" to highlight or frame each one (materials highlight the meshes that use them). Guessed targets (e.g. "main body" = a part named body/fuselage/hull, or else the bulkiest part) wait for Apply; certain ones run at once.
+- Real actions: camera views (new underside view), select/frame, hide/show/isolate (through Libi Core, with Undo), a Studio spin on a part (axis through its face for disc-like parts, else vertical; Undo), weathered look (a saved material change on top of the file: rougher, slightly darker and duller, a little dust; Undo replays the file without it), explain (facts from the file and measurements, plus Libi's guess only when the name or shape supports one).
+- Context-aware suggestion chips (selection, hidden parts, recognised part types, metallic materials); a new model starts a new conversation. Hide and isolate work on separate objects; pieces inside one merged mesh can't be hidden individually.
+
 ## v12.0 — Libi Core and the ✦ Libi panel
 - New core/libi-core.js: the coordinating layer for Libi's assistant abilities. It knows nothing about three.js or the page; the app registers context providers (what is true now) and tools (what Libi can do), and the core enforces the shared rules:
   - every fact carries its source — From the file (confirmed), Measured, From you, or Guess (always with a %); the panel never shows a guess as a fact;

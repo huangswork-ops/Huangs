@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-FZkikAN9j05Wxz1y+O8NZM43fKvCEJk0JQBjK4m/6E0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-OKO5m5BwMAyNz5kMbXeR8/WNplBwDtcGIqHLthDex8Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -102,17 +102,9 @@
     background:radial-gradient(60% 55% at 50% 45%,rgba(20,32,52,.55),rgba(6,9,14,.78));backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);
     pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
   .loading.show{opacity:1;visibility:visible;transition:opacity .25s}
-  .lc-wrap{position:relative;perspective:420px;margin-bottom:14px}
-  .lcube{--s:58px;position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(40deg)}
-  .loading.show .lcube{animation:lcspin 7s linear infinite .9s}
-  @keyframes lcspin{from{transform:rotateX(-24deg) rotateY(40deg)}to{transform:rotateX(-24deg) rotateY(400deg)}}
-  .lcube .le{position:absolute;left:0;top:50%;width:var(--s);height:2px;margin-top:-1px;transform-style:preserve-3d}
-  .lcube .le::after{content:"";position:absolute;inset:0;background:rgba(120,186,255,.95);box-shadow:0 0 10px rgba(88,160,255,.8),0 0 22px rgba(88,160,255,.35);border-radius:2px;transform:scaleX(0);transform-origin:left}
-  .loading.show .lcube .le::after{animation:ledraw .32s cubic-bezier(.3,.9,.3,1) forwards;animation-delay:calc(var(--d) * 55ms)}
-  @keyframes ledraw{to{transform:scaleX(1)}}
-  .lcube .le:nth-child(1){transform:translate3d(0,-29px,29px)}.lcube .le:nth-child(2){transform:translate3d(0,29px,29px)}.lcube .le:nth-child(3){transform:translate3d(0,-29px,-29px)}.lcube .le:nth-child(4){transform:translate3d(0,29px,-29px)}
-  .lcube .le:nth-child(5){transform:translate3d(-29px,0,29px) rotateZ(90deg)}.lcube .le:nth-child(6){transform:translate3d(29px,0,29px) rotateZ(90deg)}.lcube .le:nth-child(7){transform:translate3d(-29px,0,-29px) rotateZ(90deg)}.lcube .le:nth-child(8){transform:translate3d(29px,0,-29px) rotateZ(90deg)}
-  .lcube .le:nth-child(9){transform:translate3d(-29px,-29px,0) rotateY(90deg)}.lcube .le:nth-child(10){transform:translate3d(29px,-29px,0) rotateY(90deg)}.lcube .le:nth-child(11){transform:translate3d(-29px,29px,0) rotateY(90deg)}.lcube .le:nth-child(12){transform:translate3d(29px,29px,0) rotateY(90deg)}
+  .lc-wrap{position:relative;width:120px;height:120px;margin-bottom:4px}
+  .lcube{width:120px;height:120px;overflow:visible}
+  .lcube line{stroke:#78baff;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(88,160,255,.9)) drop-shadow(0 0 8px rgba(88,160,255,.45))}
   .lcore{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#bfe0ff;box-shadow:0 0 18px 6px rgba(88,160,255,.55);opacity:0}
   .loading.show .lcore{animation:lcore 1.6s ease-in-out infinite .8s}
   @keyframes lcore{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
@@ -125,7 +117,7 @@
   #loadPct{font-size:11px;color:#8db8ea;letter-spacing:.12em;min-height:13px}
   .ltip{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(520px,86vw);margin:0;display:flex;gap:12px;align-items:baseline;font-size:13px;color:#b9c6d8;opacity:.9}
   .ltip b{font-size:10px;letter-spacing:.3em;color:#7fbaff;flex:none}
-  @media (prefers-reduced-motion:reduce){.loading.show .lcube,.loading.show .lcore,.lbar i{animation:none}.loading.show .lcube .le::after{animation:none;transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){.loading.show .lcore,.lbar i{animation:none}}
   .spin{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:sp .8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   /* mobile: bottom sheet */
@@ -1320,7 +1312,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
 
 <div class="empty" id="empty">Drop 3D files here, or tap <b>Open</b></div>
 <div class="drop" id="drop">Drop to import into library</div>
-<div class="loading" id="loading" role="status" aria-live="polite"><div class="lc-wrap"><div class="lcube" aria-hidden="true"><i class="le" style="--d:0"></i><i class="le" style="--d:1"></i><i class="le" style="--d:2"></i><i class="le" style="--d:3"></i><i class="le" style="--d:4"></i><i class="le" style="--d:5"></i><i class="le" style="--d:6"></i><i class="le" style="--d:7"></i><i class="le" style="--d:8"></i><i class="le" style="--d:9"></i><i class="le" style="--d:10"></i><i class="le" style="--d:11"></i></div><b class="lcore"></b></div><div class="lt"><small id="loadKind"></small><div id="loadMsg"></div></div><div class="lbar"><i id="loadBar"></i></div><span id="loadPct"></span><p class="ltip"><b>TIP</b><span id="loadTip"></span></p></div>
+<div class="loading" id="loading" role="status" aria-live="polite"><div class="lc-wrap"><svg class="lcube" id="lcube" viewBox="-60 -60 120 120" aria-hidden="true"><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/></svg><b class="lcore"></b></div><div class="lt"><small id="loadKind"></small><div id="loadMsg"></div></div><div class="lbar"><i id="loadBar"></i></div><span id="loadPct"></span><p class="ltip"><b>TIP</b><span id="loadTip"></span></p></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -1449,7 +1441,17 @@ function toast(msg, kind = 'err', ms = 5000) {
 const LOAD_TIPS = ['Drop a texture onto a model to apply it.', 'Sim → Animations replays your saved animations on any matching model.', 'Library → Libi tests shows how well Libi reads shapes.',
   'Tools → Performance → Graphics engine switches between WebGPU and WebGL.', 'Right-drag to orbit, middle-drag to pan, scroll to zoom.', 'In Libi Studio, describe a move, like “take off, hover, then land”.',
   'Shadows only redraw when something changes, so orbiting stays smooth.', 'Big models are simplified for display; the original file is always kept.', 'Trees sway with only some leaves fluttering — change it in Details → Wind.'];
-const LOAD = { on: false, t: 0, tip: 0, tipT: 0, shown: false };
+const LOAD = { on: false, t: 0, tip: 0, tipT: 0, shown: false, raf: 0, t0: 0 };
+/* the loading cube: 12 edges of a turning cube, projected in JS (identical on every browser); each edge draws itself in, one after another */
+const LC_V = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x, y, z]))), LC_E = []; LC_V.forEach((a, i) => LC_V.forEach((b, j) => { if (j > i && a.filter((v, k) => v !== b[k]).length === 1) LC_E.push([i, j]); }));
+function lcFrame(now) {
+  const svg = $('lcube'); if (!svg || !LOAD.shown) { LOAD.raf = 0; return; }
+  const t = (now - LOAD.t0) / 1000, still = matchMedia('(prefers-reduced-motion: reduce)').matches, ay = (still ? 0.7 : 0.7 + Math.max(0, t - 0.9) * 0.9), ax = -0.42, S = 30, D = 5;
+  const P = LC_V.map(([x, y, z]) => { const x1 = x * Math.cos(ay) + z * Math.sin(ay), z1 = -x * Math.sin(ay) + z * Math.cos(ay), y1 = y * Math.cos(ax) - z1 * Math.sin(ax), z2 = y * Math.sin(ax) + z1 * Math.cos(ax), k = D / (D - z2); return [x1 * S * k, -y1 * S * k]; });
+  [...svg.children].forEach((ln, e) => { const [i, j] = LC_E[e], f = still ? 1 : Math.min(1, Math.max(0, (t - e * 0.055) / 0.3)), q = 1 - Math.pow(1 - f, 3), a = P[i], b = P[j];
+    ln.setAttribute('x1', a[0].toFixed(2)); ln.setAttribute('y1', a[1].toFixed(2)); ln.setAttribute('x2', (a[0] + (b[0] - a[0]) * q).toFixed(2)); ln.setAttribute('y2', (a[1] + (b[1] - a[1]) * q).toFixed(2)); ln.style.opacity = f > 0 ? 1 : 0; });
+  LOAD.raf = requestAnimationFrame(lcFrame);
+}
 function loading(on, msg = '') {
   const el = $('loading');
   if (!on) { LOAD.on = false; clearTimeout(LOAD.t); clearInterval(LOAD.tipT); el.classList.remove('show'); LOAD.shown = false; return; }
@@ -1458,7 +1460,7 @@ function loading(on, msg = '') {
   const bar = $('loadBar').parentElement, pct = pr ? Math.min(100, Math.round(100 * +pr[1] / Math.max(1, +pr[2]))) : null;
   bar.classList.toggle('det', pct != null); bar.style.setProperty('--p', (pct || 0) + '%'); $('loadPct').textContent = pct != null ? pct + '%' : '';
   if (LOAD.on) return; LOAD.on = true; LOAD.tip = (LOAD.tip + 1) % LOAD_TIPS.length; $('loadTip').textContent = LOAD_TIPS[LOAD.tip];
-  clearTimeout(LOAD.t); LOAD.t = setTimeout(() => { if (!LOAD.on) return; el.classList.add('show'); LOAD.shown = true; LOAD.tipT = setInterval(() => { LOAD.tip = (LOAD.tip + 1) % LOAD_TIPS.length; $('loadTip').textContent = LOAD_TIPS[LOAD.tip]; }, 4500); }, 150);
+  clearTimeout(LOAD.t); LOAD.t = setTimeout(() => { if (!LOAD.on) return; el.classList.add('show'); LOAD.shown = true; LOAD.t0 = performance.now(); if (!LOAD.raf) LOAD.raf = requestAnimationFrame(lcFrame); LOAD.tipT = setInterval(() => { LOAD.tip = (LOAD.tip + 1) % LOAD_TIPS.length; $('loadTip').textContent = LOAD_TIPS[LOAD.tip]; }, 4500); }, 150);
 }
 const errLog = [];
 function logErr(where, err) {

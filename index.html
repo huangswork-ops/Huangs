@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-zr6bTS0FtRKLAo7S3kqNcfhZ+wFc2hijNHl5DZxshjA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-SqAU5OWTRsy8wdKDb3CcbyDwzvaNBNn5TTp23y+FEEg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="12.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6713,8 +6713,8 @@ function mcFindByWords(words, all) {
   for (const it of all) {
     const nm = mcTok(it.name).map(mcSing); let sc = 0, src = 'file', why = 'its name';
     W.forEach(w => { if (nm.includes(w)) sc += 2; else if (nm.some(x => x.length > 3 && (x.startsWith(w) || w.startsWith(x)))) sc += 1; });
-    if (!sc && it.name) { const d = aiMatchName(it.name, AI.cat || null); if (d && W.some(w => d.t.includes(w) || aiNormKeep(d.label).split(/[^a-z]+/).map(mcSing).includes(w))) { sc = 1.5; src = 'guess'; why = 'Libi reads its name “' + it.name + '” as a ' + d.label.toLowerCase(); } }
-    if (!sc && MC.sg && MC.sg.has(it.node)) { const lb = MC.sg.get(it.node); if (W.some(w => aiNormKeep(lb).split(/[^a-z]+/).map(mcSing).includes(w))) { sc = 1.2; src = 'guess'; why = 'from its shape Libi thinks it is a ' + lb.toLowerCase(); } }
+    if (!sc && it.name) { const d = aiMatchName(it.name, AI.cat || null); const lw = aiNormKeep(d ? d.label + ' ' + d.t.replace(/_/g, ' ') : '').split(/[^a-z]+/).map(mcSing); if (d && W.filter(w => lw.includes(w)).length >= Math.ceil(W.length * 0.67)) { sc = 1.5; src = 'guess'; why = 'Libi reads its name “' + it.name + '” as a ' + d.label.toLowerCase(); } }
+    if (!sc && MC.sg && MC.sg.has(it.node)) { const lb = MC.sg.get(it.node); const lw = aiNormKeep(lb).split(/[^a-z]+/).map(mcSing); if (W.filter(w => lw.includes(w)).length >= Math.ceil(W.length * 0.67)) { sc = 1.2; src = 'guess'; why = 'from its shape Libi thinks it is a ' + lb.toLowerCase(); } }
     const matched = W.filter(w => nm.includes(w) || nm.some(x => x.length > 3 && (x.startsWith(w) || w.startsWith(x)))).length;
     if (src === 'file' && sc && matched < Math.ceil(W.length * 0.67)) sc = 0;   /* “main body” must not match “Main rotor” */
     if (sc) hits.push({ it, sc, src, why });

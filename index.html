@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-A2PON7Kz/MeDZ50Wd5eeBrYnFELeD7NX83saee/xqK8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-2ur1JUq/YMEcuhHw8B0wJh72QvdXPuCW20kitfysY38='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="11.9">
+<meta name="release" content="12.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1069,6 +1069,40 @@ html body :is(button,a,input,select,textarea,summary,label.btn,[tabindex]):not(c
 .modal .mx{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;display:grid;place-items:center}
 .modal .mx:hover{background:rgba(255,255,255,.08);color:var(--text)}
 .modal h4{padding-right:34px}
+
+/* ===================== v12.0: Libi Core — the ✦ Libi panel ===================== */
+#dnav .dn-libi{margin-left:2px;border-left:1px solid var(--line);border-radius:0 9px 9px 0;padding-left:12px}
+#dnav .dn-libi.on{color:#0b1a26;background:#66c0f4}
+.lc{position:fixed;z-index:45;top:max(8px,env(safe-area-inset-top));right:12px;bottom:12px;width:min(380px,calc(100vw - 24px));display:flex;flex-direction:column;border-radius:14px;background:rgba(16,20,27,.96);border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--text);font-size:13px}
+.lc[hidden]{display:none}
+.lc-h{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.lc-h b{font-size:15px}.lc-where{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.lc-x,.lc-mini{margin-left:auto;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;font-size:14px}.lc-x:hover,.lc-mini:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.lc-body{overflow:auto;padding:10px 14px 14px;flex:1}
+.lc-sec{margin-top:12px}.lc-sec h4{margin:0 0 6px;font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lc-g{font-size:11px;color:var(--muted);margin:8px 0 4px}
+.lc-tool{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:8px 10px;margin:0 0 4px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);cursor:pointer;font:inherit}
+.lc-tool:hover:not(:disabled){border-color:#66c0f4;background:rgba(102,192,244,.08)}.lc-tool:disabled{opacity:.55;cursor:default}
+.lc-tool small{color:var(--muted);font-size:11px}.lc-tt{display:flex;align-items:center;gap:8px;font-weight:600}
+.lc-k{font-style:normal;font-weight:500;font-size:10px;color:#66c0f4;border:1px solid rgba(102,192,244,.4);border-radius:20px;padding:0 6px}.lc-k.perm{color:#ffb4a8;border-color:rgba(255,120,100,.5)}
+.lc-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:rgba(255,255,255,.03)}
+.lc-card h3{margin:0 0 6px;font-size:14px;text-transform:none;letter-spacing:0;color:var(--text);font-weight:650}.lc-card p{margin:0 0 6px}.lc-card ul{margin:4px 0 8px;padding-left:18px}.lc-plan{border-color:rgba(102,192,244,.5)}
+.lc-rh{display:flex;align-items:flex-start;gap:8px}.lc-rh h3{flex:1}
+.lc-items{list-style:none;padding:0!important}.lc-items li{padding:6px 0;border-top:1px solid rgba(255,255,255,.05)}.lc-items small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.lc-it{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.lc-act{margin-top:6px;min-height:28px;padding:3px 10px;font-size:12px}
+.lc-note{color:var(--muted);font-size:12px}.lc-err{color:#ffb4a8;background:rgba(255,90,70,.1);border:1px solid rgba(255,90,70,.35);border-radius:10px;padding:8px 10px}
+.lc-btns{display:flex;gap:8px;justify-content:flex-end}
+.lc-hist{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}.lc-hist .btn{min-height:28px;padding:3px 10px}.lc-hist small{color:var(--muted);font-size:11px}
+.lcb{flex:none;font-size:10px;font-weight:600;border-radius:20px;padding:1px 7px;white-space:nowrap;border:1px solid}
+.lcb.file{color:#8fe3b0;border-color:rgba(143,227,176,.4)}.lcb.measured{color:#9fd0ff;border-color:rgba(159,208,255,.4)}.lcb.you{color:#e5c7ff;border-color:rgba(229,199,255,.4)}.lcb.guess{color:#ffd28a;border-color:rgba(255,210,138,.5);border-style:dashed}
+.lc-legend{font-size:11px;color:var(--muted);line-height:2}
+.lc-ctx{border-top:1px solid rgba(255,255,255,.06);padding:4px 0}.lc-ctx summary{cursor:pointer;padding:4px 0;font-weight:600}
+.lc-ctx dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:4px 0 6px;font-size:12px}.lc-ctx dt{color:var(--muted)}.lc-ctx dd{margin:0;display:flex;justify-content:space-between;gap:6px;min-width:0}.lc-ctx dd span{overflow-wrap:anywhere}
+.lc-foot{margin:14px 0 0;color:var(--muted);font-size:11px}
+html[data-lay=phone] #dnav .dn-tabs{flex:3}
+html[data-lay=phone] #dnav .dn-libi{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:5px 2px;min-height:46px;border:0;border-radius:9px}
+html[data-lay=phone] #dnav .dn-libi.on{background:transparent;color:#66c0f4}
+html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;height:min(78vh,640px);border-radius:16px 16px 0 0}
 </style>
 </head>
 <body class="in-lib">
@@ -1128,7 +1162,9 @@ html body :is(button,a,input,select,textarea,summary,label.btn,[tabindex]):not(c
     <button role="tab" data-d="viewer" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg><span>Viewer</span></button>
     <button role="tab" data-d="uni" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-20 12 12)"/></svg><span>Universe</span></button>
   </div>
+  <button id="libiBtn" class="dn-libi" aria-label="Libi assistant (L)" title="Libi — what Libi knows and can do here (L)" aria-expanded="false" aria-controls="lcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Libi</span></button>
 </nav>
+<aside id="lcPanel" class="lc" role="dialog" aria-label="Libi assistant" hidden></aside>
 <section id="universe" aria-label="Universe">
   <div class="uni-wrap">
     <div class="uni-head"><h1>Universe</h1><p>Spaces for doing more with your models than looking at them. They will arrive one at a time, and each will use the models already in your Library.</p></div>
@@ -1408,6 +1444,7 @@ html body :is(button,a,input,select,textarea,summary,label.btn,[tabindex]):not(c
 <script type="module">
 performance.mark('libi-module-start');
 import * as THREE from 'three';
+import { createCore, fact, SOURCES } from './core/libi-core.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -3534,7 +3571,7 @@ function navSync() {
   vEmptySync();
 }
 function vEmptySync() {
-  document.body.classList.toggle('no-model', !currentModel);
+  document.body.classList.toggle('no-model', !currentModel); try { lcModelChanged(); } catch {}
   const el = $('vEmpty'); if (!el) return; const show = currentView === 'viewer' && !currentModel; el.hidden = !show; $('empty').style.display = show ? 'none' : (currentModel ? 'none' : '');
   if (!show) return;
   const L = $('veList'); L.textContent = '';
@@ -6414,7 +6451,211 @@ $('testBtn').onclick = async () => {
   modal({ title: 'Libi test gallery', body: box, buttons: [{ label: 'Close', value: null }] });
 };
 // expose for quick debugging
-window.__viewer = { loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, LSB, lsBonesBuild, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+/* ===================== v12.0: Libi Core — what Libi knows here, what it can do here, and how to undo it =====================
+   The generic rules live in core/libi-core.js; this block connects them to Libi: context providers read the app's real state
+   (nothing is re-derived), and the first tools wrap abilities Libi already had (Libi AI, Libi Studio, model health, smart textures,
+   Find similar) instead of duplicating them. Add a tool with LC.register({...}) — the ✦ Libi panel picks it up by itself. */
+const LC = createCore({ destination: () => currentView });
+const lcN = n => fmtN(n);
+const lcPl = (n, w) => plural(n, w);
+/* ---- context providers ---- */
+LC.provide('model', () => {
+  if (!currentModel || !curStats) return null; const a = currentAsset || {}, st = curStats.st || {}, sz = curStats.size;
+  const f = [fact('Name', a.name || curStats.name, 'file'), fact('Format', (a.ext || '').toUpperCase(), 'file'), fact('Faces', lcN(st.faces || st.tris || 0), 'measured'), fact('Vertices', lcN(st.verts || 0), 'measured'),
+    fact('Meshes', lcN(st.meshes || 0), 'file'), fact('Materials', lcN(st.mats || 0), 'file'), fact('Textures', lcN(st.texs || 0), 'file')];
+  if (sz) f.push(fact('Size (W × H × D)', [sz.x, sz.y, sz.z].map(v => fmtLen(v)).join(' × ') + ' (model units)', 'measured'));
+  if (a.size) f.push(fact('File size', fmtBytes(a.size), 'file'));
+  return { title: 'Open model', facts: f };
+});
+LC.provide('selection', () => {
+  if (!currentModel) return null; const f = [];
+  if (scn.sel) { let t = 0; scn.sel.traverse(o => { if (o.isMesh && o.geometry) t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); f.push(fact('Selected part', scn.sel.name || scn.sel.type, 'file', { note: lcN(Math.round(t)) + ' faces' })); }
+  const ms = inspect.mats.filter(x => inspect.multi.has(x.mat) || inspect.sel === x.mat); if (ms.length) f.push(fact('Selected materials', ms.map(x => x.mat.name || '(unnamed)').join(', '), 'file'));
+  return f.length ? { title: 'Selection', facts: f } : { title: 'Selection', facts: [fact('Selected', 'nothing — pick a part in Scene or a material in Materials', 'you')] };
+});
+LC.provide('hierarchy', () => {
+  if (!currentModel) return null; let nodes = 0, meshes = 0, depth = 0; const walk = (o, d) => { if (o.userData && o.userData.ov) return; nodes++; if (o.isMesh) meshes++; depth = Math.max(depth, d); o.children.forEach(c => walk(c, d + 1)); }; walk(currentModel, 0);
+  const top = currentModel.children.filter(c => !(c.userData && c.userData.ov)).slice(0, 6).map(c => c.name || c.type);
+  return { title: 'Hierarchy', facts: [fact('Objects', lcN(nodes), 'file'), fact('Meshes', lcN(meshes), 'file'), fact('Levels deep', String(depth), 'file'), fact('Top level', top.join(', ') || '—', 'file')] };
+});
+LC.provide('materials', () => {
+  if (!currentModel) return null;
+  const f = inspect.mats.slice(0, 12).map(x => { const m = x.mat, maps = Object.keys(SLOT_LABEL).filter(k => m[k] && m[k].isTexture).map(k => SLOT_LABEL[k]); return fact(m.name || '(unnamed)', maps.length ? maps.join(', ') : 'no texture maps', 'file', { note: m.type.replace(/^Mesh|Material$/g, '') }); });
+  if (inspect.mats.length > 12) f.push(fact('…and', lcPl(inspect.mats.length - 12, 'more material'), 'file'));
+  if (extrasItems.length) f.push(fact('Your changes', lcPl(extrasItems.length, 'saved material change') + ' (the original file is untouched)', 'you'));
+  return { title: 'Materials & texture maps', facts: f };
+});
+LC.provide('animation', () => {
+  if (!currentModel) return null; const f = [];
+  if (clips.length) f.push(fact('Animations in the file', clips.slice(0, 6).map(c => c.name || 'clip').join(', ') + (clips.length > 6 ? ' +' + (clips.length - 6) : ''), 'file'));
+  let bones = 0; currentModel.traverse(o => { if (o.isBone) bones++; }); f.push(fact('Bones in the file', bones ? lcN(bones) : 'none (not rigged)', 'file'));
+  if (LST.anims && LST.anims.length) f.push(fact('Libi Studio animation', lcPl(LST.anims.length, 'moving part') + ' (Libi chose the pivots — a guess)', 'guess', { conf: LST.catConf || 0.6 }));
+  if (LST.cat !== undefined && LST.info) f.push(LST.cat ? fact('What it is', lsCatLabel(LST.cat), LST.catSrc === 'you' ? 'you' : 'guess', { conf: LST.catConf }) : fact('What it is', 'not sure', 'guess', { conf: 0 }));
+  if (AI.cat && AI.deep) f.push(fact('Libi AI thinks it is', AI_CATS[AI.cat] ? AI_CATS[AI.cat].label : AI.cat, AI.catSrc === 'you' ? 'you' : 'guess', { conf: AI.conf }));
+  const saved = currentAsset ? lsAnimsLoad().filter(r => r.modelId === currentAsset.id || (!r.modelId && r.model === currentAsset.name)) : []; if (saved.length) f.push(fact('Saved animations', saved.map(r => r.name).slice(0, 4).join(', '), 'you'));
+  return { title: 'Animation & bones', facts: f };
+});
+LC.provide('notes', () => {
+  if (!currentAsset || currentView !== 'viewer') return null; const a = currentAsset, f = [];
+  f.push(fact('Pins', lcN((a.pins || []).length), 'you')); f.push(fact('Notes', a.notes ? lcPl(a.notes.trim().split(/\s+/).length, 'word') : 'none', 'you'));
+  if ((a.tags || []).length) f.push(fact('Tags', a.tags.join(', '), 'you'));
+  return { title: 'Your notes', facts: f };
+});
+LC.provide('library', () => {
+  const A = lib.assets, untag = A.filter(a => !(a.tags || []).length).length, loose = A.filter(a => !(a.collectionIds || []).length).length;
+  return { title: 'Library', facts: [fact('Models', lcN(A.length), 'file'), fact('Collections', lcN(lib.cols.length), 'file'), fact('Without tags', lcN(untag), 'file'), fact('In no collection', lcN(loose), 'file'), fact('Stored', fmtBytes(A.reduce((s, a) => s + (a.size || 0), 0)), 'file')] };
+});
+LC.provide('operations', ctx => {
+  const t = LC.tools(ctx); return { title: 'What Libi can do here', facts: [fact('Ready', String(t.filter(x => x.ok).length), 'file'), fact('Not available now', String(t.filter(x => !x.ok).length), 'file')] };
+});
+/* ---- helpers shared by the tools ---- */
+async function lcReopen() {   // replays the saved changes on the original file, keeping the camera where it was
+  if (!currentAsset) return; const p = camera.position.clone(), t = controls.target.clone(); await openAsset(currentAsset.id); camera.position.copy(p); controls.target.copy(t); controls.update(); needsRender = shDirty = true;
+}
+const LC_EXTRA = { mat: 'imported material', clear: 'removed textures', look: 'realistic materials', link: 'texture link', tprop: 'texture setting', mprop: 'material setting' };
+const lcNeedModel = () => currentModel ? true : 'Open a model first.';
+const lcNeedAsset = () => currentModel && currentAsset && currentAsset.id ? true : 'Open a model from your Library first (test models cannot be edited).';
+/* ---- Viewer tools ---- */
+LC.register({ id: 'health', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'Check model health', summary: 'Faces, draw calls, textures and memory against a budget (web, mobile, VR…).', available: lcNeedModel,
+  run: () => { const r = healthReport(healthTarget); return { title: 'Model health — ' + BUDGETS[healthTarget].label, intro: `${r.verdict} · score ${r.score}/100. Change the budget in Info → Model health.`,
+    items: r.checks.map(c => ({ text: (c.st === 'ok' ? '✓ ' : c.st === 'warn' ? '! ' : '✕ ') + c.label, sub: c.limit === '0' ? c.val : `${c.val} / ${c.limit}`, src: 'measured' })), note: r.tips.slice(0, 3).map(t => '→ ' + t.tip).join('  ') }; } });
+LC.register({ id: 'materials', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'Explain the materials', summary: 'Each material’s type, texture maps and what is missing.', available: lcNeedModel,
+  run: () => ({ title: lcPl(inspect.mats.length, 'material'), items: inspect.mats.map(x => { const m = x.mat, maps = Object.keys(SLOT_LABEL).filter(k => m[k] && m[k].isTexture).map(k => SLOT_LABEL[k]), miss = [];
+      if (!m.map) miss.push('no base colour map'); if (m.isMeshStandardMaterial && !m.normalMap) miss.push('no normal map'); if (m.transparent) miss.push('see-through');
+      return { text: m.name || '(unnamed)', sub: `${m.type.replace(/^Mesh|Material$/g, '')} · ${lcPl(x.meshes.size, 'mesh')} · maps: ${maps.join(', ') || 'none'}${miss.length ? ' · ' + miss.join(', ') : ''}`, src: 'file' }; }),
+    note: extrasItems.length ? `You have ${lcPl(extrasItems.length, 'saved change')} on top of the file; “Revert last material change” takes them back one at a time.` : 'Everything shown is read from the file.' }) });
+LC.register({ id: 'what', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'What is this model?', summary: 'Libi’s best guess from part names and shapes, and the moving parts it finds.', available: () => currentModel ? (LST.st === 'sim' || LST.st === 'busy' ? 'Libi Studio is busy — try again in a moment.' : true) : 'Open a model first.',
+  run: async () => { const had = LST.cat !== undefined && LST.info; if (!had) await lsAnalyze(); const cat = LST.cat, items = [];
+    items.push(cat ? { text: lsCatLabel(cat), sub: LST.catSrc === 'you' ? 'you told Libi' : 'from names and shapes', src: LST.catSrc === 'you' ? 'you' : 'guess', conf: LST.catConf } : { text: 'Not sure what this is', sub: 'tell Libi in Studio → Not right?', src: 'guess', conf: 0 });
+    (LST.found || []).forEach(f => items.push({ text: lsPlural(f.label, f.n), sub: 'found by name or shape', src: 'guess', conf: Math.min(0.9, LST.catConf || 0.5) }));
+    if (!had && LST.st === 'plan') { lsReset(false); lsRender(); }
+    return { title: 'What Libi thinks it is', items, note: 'Libi reads part names and measures shapes; it cannot see inside the model, so these are guesses. The counts in “What Libi knows” are facts.' }; } });
+LC.register({ id: 'bones', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'List bones and animations', summary: 'Skeletons and clips stored in the file, and what Libi Studio added.', available: lcNeedModel,
+  run: () => { const items = [], sk = new Set(); currentModel.traverse(o => { if (o.isSkinnedMesh && o.skeleton) sk.add(o.skeleton); });
+    sk.forEach(s => items.push({ text: lcPl(s.bones.length, 'bone') + ' in a skeleton', sub: s.bones.slice(0, 8).map(b => b.name || 'bone').join(', ') + (s.bones.length > 8 ? '…' : ''), src: 'file' }));
+    clips.forEach(c => items.push({ text: c.name || 'Animation', sub: c.duration.toFixed(1) + ' s · ' + lcPl(c.tracks.length, 'track'), src: 'file' }));
+    (LST.anims || []).forEach(a => items.push({ text: a.name, sub: 'Libi Studio · ' + LS_MOT[a.motion][0].toLowerCase(), src: 'guess', conf: LST.catConf || 0.6 }));
+    if (!items.length) items.push({ text: 'No bones or animations', sub: 'the file has none and Libi Studio has not animated it', src: 'file' });
+    return { title: 'Bones and animations', items }; } });
+LC.register({ id: 'move', group: 'Animate', where: ['viewer'], kind: 'edit', title: 'Make it move (Libi Studio)', summary: 'Libi finds the moving parts and animates them. The file is not changed.', available: () => !currentModel ? 'Open a model first.' : LST.st === 'run' ? 'Already animated — undo it here or use Libi Studio → Remove.' : LST.st === 'sim' || LST.st === 'busy' ? 'Libi Studio is busy.' : true,
+  plan: async () => { if (LST.st !== 'plan') await lsAnalyze(); const mv = LST.plan.filter(q => q.motion !== 'none');
+    return { text: `Libi thinks this is ${LST.cat ? lsCatLabel(LST.cat) + (LST.catSrc === 'you' ? ' (you said so)' : ' (' + Math.round(LST.catConf * 100) + '% sure — a guess)') : 'not sure what this is'}. It will animate:`, changes: mv.length ? mv.map(q => `${q.name} — ${LS_MOT[q.motion][0].toLowerCase()}`) : ['nothing — no moving parts found'], empty: !mv.length, model: currentAsset && currentAsset.id, cancel: () => { if (LST.st === 'plan') { lsReset(false); lsRender(); } } }; },
+  apply: async () => { lsApply(); for (let i = 0; i < 200 && LST.st !== 'run'; i++) await new Promise(r => setTimeout(r, 60)); return { undo: async () => { lsReset(false); lsRender(); }, undoLabel: 'Libi Studio animation' }; } });
+LC.register({ id: 'looks', group: 'Materials', where: ['viewer'], kind: 'edit', title: 'Realistic materials by name', summary: 'Glass, chrome, paint, rubber… tuned from material names. Saved as a change on top of the file.', available: lcNeedAsset,
+  plan: () => { const sel = inspect.mats.filter(x => inspect.multi.has(x.mat)), list = (sel.length ? sel : inspect.mats).map(x => x.mat), ch = [];
+    list.forEach(m => { const L = AI_LOOKS.find(r => r.re.test(aiNorm(m.name || ''))); if (L) ch.push(`${m.name} → ${L.id}`); else if (m.isMeshPhongMaterial || m.isMeshLambertMaterial) ch.push(`${m.name || '(unnamed)'} → physically based (roughness from shininess)`); });
+    return { text: (sel.length ? 'For the selected materials' : 'For all materials') + ', Libi matches names (a guess from the name, not the look):', changes: ch.length ? ch : ['no material name matches a known look'], empty: !ch.length, model: currentAsset.id }; },
+  apply: async () => { const before = extrasItems.length, id = currentAsset.id; await aiLookAsk(); if (extrasItems.length === before) throw new Error('Nothing was changed.');
+    return { undo: async () => { if (!currentAsset || currentAsset.id !== id) throw new Error('Open that model again to undo this.'); extrasItems.splice(before); await saveExtras(); await lcReopen(); }, undoLabel: 'Realistic materials' }; } });
+LC.register({ id: 'revert', group: 'Materials', where: ['viewer'], kind: 'edit', title: 'Revert last material change', summary: 'Takes back the most recent saved material or texture change, made anywhere in Libi.', available: () => lcNeedAsset() === true ? (extrasItems.length ? true : 'No saved material changes on this model.') : lcNeedAsset(),
+  plan: () => { const last = extrasItems[extrasItems.length - 1], grp = last.groupId ? extrasItems.filter(x => x.groupId === last.groupId) : [last];
+    return { text: 'This removes the most recent change and rebuilds the model from the original file plus your other changes:', changes: grp.map(x => `${LC_EXTRA[x.kind] || x.kind}${x.name ? ' — ' + x.name : ''}`), model: currentAsset.id }; },
+  apply: async () => { const last = extrasItems[extrasItems.length - 1], start = last.groupId ? extrasItems.findIndex(x => x.groupId === last.groupId) : extrasItems.length - 1, id = currentAsset.id;
+    const removed = extrasItems.splice(start); await saveExtras(); await lcReopen();
+    return { undo: async () => { if (!currentAsset || currentAsset.id !== id) throw new Error('Open that model again to undo this.'); extrasItems.push(...removed); await saveExtras(); await lcReopen(); }, undoLabel: 'Revert of ' + (LC_EXTRA[last.kind] || 'a change') }; } });
+LC.register({ id: 'textures', group: 'Materials', where: ['viewer'], kind: 'read', title: 'Smart texture import…', summary: 'Pick texture files; Libi sorts them into the right materials and shows you before applying.', available: lcNeedAsset,
+  run: () => { impMode = 'smart'; $('impInput').click(); return { title: 'Smart texture import', items: [], note: 'Choose the texture files in the window that opened. Libi shows its plan before anything is applied, and “Revert last material change” takes it back.' }; } });
+/* ---- Library tools ---- */
+LC.register({ id: 'dupes', group: 'Organise', where: ['lib'], kind: 'read', title: 'Find exact duplicates', summary: 'Compares the stored files byte for byte (certain, takes a moment).', available: () => lib.assets.length > 1 ? true : 'Needs at least two models.',
+  run: async () => { const G = new Map(), A = lib.assets; loading(true, 'Comparing files 0 / ' + A.length);
+    try { for (let i = 0; i < A.length; i++) { const rec = await db.get('blobs', A[i].id); loading(true, `Comparing files ${i + 1} / ${A.length}`); if (!rec) continue; const buf = await new Blob(rec.files.map(f => f.data || f.blob)).arrayBuffer(), d = new Uint8Array(await crypto.subtle.digest('SHA-256', buf)), k = [...d.slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join(''); (G.get(k) || G.set(k, []).get(k)).push(A[i]); } } finally { loading(false); }
+    const dup = [...G.values()].filter(g => g.length > 1);
+    return { title: dup.length ? lcPl(dup.length, 'set') + ' of identical files' : 'No exact duplicates', items: dup.map(g => ({ text: g.map(a => a.name).join('  ·  '), sub: `${g.length} copies of the same ${fmtBytes(g[0].size || 0)} file`, src: 'file' })), note: dup.length ? 'Identical bytes — these are certainly the same file. Libi does not delete anything; remove copies from the Library yourself if you want.' : 'Every stored file is different.' }; } });
+LC.register({ id: 'likely', group: 'Organise', where: ['lib'], kind: 'read', title: 'Find likely duplicates', summary: 'Same format, face count and almost the same size — quick, but a guess.', available: () => lib.assets.length > 1 ? true : 'Needs at least two models.',
+  run: () => { const G = new Map(); lib.assets.forEach(a => { const k = (a.ext || '') + '|' + (a.tris || 0) + '|' + Math.round((a.size || 0) / 20480); (G.get(k) || G.set(k, []).get(k)).push(a); });
+    const d = [...G.values()].filter(g => g.length > 1); return { title: d.length ? lcPl(d.length, 'likely set') : 'No likely duplicates', items: d.map(g => ({ text: g.map(a => a.name).join('  ·  '), sub: `${(g[0].ext || '').toUpperCase()} · ${lcN(g[0].tris || 0)} faces · about ${fmtBytes(g[0].size || 0)}`, src: 'guess', conf: 0.7 })), note: 'Matching numbers do not prove two files are the same — “Find exact duplicates” checks the bytes.' }; } });
+LC.register({ id: 'similar', group: 'Organise', where: ['lib'], kind: 'read', title: 'Find similar models', summary: 'Pairs that look alike by shape proportions, detail and colours (Find similar’s score).', available: () => lib.assets.length > 1 ? true : 'Needs at least two models.',
+  run: () => { const A = lib.assets.slice(0, 400), P = []; for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const s = simScore(A[i], A[j]); if (s > 0.8) P.push([s, A[i], A[j]]); }
+    P.sort((x, y) => y[0] - x[0]); return { title: P.length ? lcPl(Math.min(P.length, 20), 'similar pair') : 'No close look-alikes', items: P.slice(0, 20).map(([s, a, b]) => ({ text: a.name + '  ↔  ' + b.name, sub: 'similar proportions, detail and colours', src: 'guess', conf: s, act: { label: 'Show similar', fn: () => findSimilar(a) } })), note: 'Similar is a guess from the thumbnails and measurements, not a comparison of the files.' }; } });
+LC.register({ id: 'loose', group: 'Organise', where: ['lib'], kind: 'read', title: 'Find untagged and unsorted models', summary: 'Models with no tags, or in no collection.', available: () => lib.assets.length ? true : 'Your Library is empty.',
+  run: () => { const A = lib.assets, nt = A.filter(a => !(a.tags || []).length), nc = A.filter(a => !(a.collectionIds || []).length), items = [];
+    if (nc.length) items.push({ text: lcPl(nc.length, 'model') + ' in no collection', sub: nc.slice(0, 8).map(a => a.name).join(', ') + (nc.length > 8 ? '…' : ''), src: 'file' });
+    if (nt.length) items.push({ text: lcPl(nt.length, 'model') + ' without tags', sub: nt.slice(0, 8).map(a => a.name).join(', ') + (nt.length > 8 ? '…' : ''), src: 'file' });
+    return { title: items.length ? 'Models to sort' : 'Everything is sorted', items, note: '“Sort into collections by kind” can file them for you (with Undo).' }; } });
+LC.register({ id: 'sortkind', group: 'Organise', where: ['lib'], kind: 'edit', title: 'Sort into collections by kind', summary: 'Guesses the kind from each name (helicopter, car, tree…) and files models into matching collections.', available: () => lib.assets.length ? true : 'Your Library is empty.',
+  plan: () => { const by = new Map(); lib.assets.forEach(a => { const t = aiNormKeep(a.name || ''); const k = lsCatKeys().find(c => lsCatTest(c, t)); if (k) (by.get(k) || by.set(k, []).get(k)).push(a); });
+    const ch = []; const plan = []; by.forEach((list, k) => { const name = lsCatLabel(k).split(' / ')[0] + 's', ex = lib.cols.find(c => c.name.toLowerCase() === name.toLowerCase()), add = list.filter(a => !(ex && (a.collectionIds || []).includes(ex.id))); if (add.length) { plan.push({ name, ids: add.map(a => a.id) }); ch.push(`${name}${ex ? '' : ' (new collection)'} ← ${add.map(a => a.name).join(', ')}`); } });
+    return { text: 'From the model names only (a guess — check the list):', changes: ch.length ? ch : ['no names suggest a kind Libi knows'], empty: !ch.length, steps: plan }; },
+  apply: async (ctx, args, plan) => { const made = [], added = [];
+    for (const s of plan.steps) { let c = lib.cols.find(x => x.name.toLowerCase() === s.name.toLowerCase()); if (!c) { c = await createCollection(s.name); if (!c) continue; made.push(c.id); }
+      for (const id of s.ids) { const a = lib.assets.find(x => x.id === id); if (!a) continue; a.collectionIds = a.collectionIds || []; if (!a.collectionIds.includes(c.id)) { a.collectionIds.push(c.id); added.push([a.id, c.id]); await saveAsset(a); } } }
+    renderLibrary(); toast(`Filed ${lcPl(added.length, 'model')} into collections.`, 'ok', 3500);
+    return { undo: async () => { for (const [aid, cid] of added) { const a = lib.assets.find(x => x.id === aid); if (a) { a.collectionIds = (a.collectionIds || []).filter(x => x !== cid); await saveAsset(a); } }
+      for (const cid of made) { if (lib.assets.some(a => (a.collectionIds || []).includes(cid))) continue; try { await db.delMany([['collections', cid]]); } catch {} lib.cols = lib.cols.filter(c => c.id !== cid); if (lib.col === cid) lib.col = 'all'; } renderLibrary(); }, undoLabel: 'Sorting into collections' }; } });
+/* edits that belong to one model stop applying when another model opens */
+LC.on(w => { if (w === 'history') lcHistTag(); });
+function lcHistTag() { const h = LC.lastHistory(); if (h && h.model === undefined) h.model = LC._pendingModel ?? null; LC._pendingModel = undefined; }
+function lcModelChanged() { LC.dropHistory(h => h.model && (!currentAsset || h.model !== currentAsset.id)); if (LCP.open) lcRender(); }
+
+/* ---- the ✦ Libi panel: one assistant for every destination ---- */
+const LCP = { open: false, result: null, plan: null, busy: false, err: '' };
+const LC_WHERE = { lib: 'Library', viewer: 'Viewer', uni: 'Universe' };
+function lcBadge(src, conf) { return h('span', { class: 'lcb ' + src, title: src === 'guess' ? 'Libi’s estimate — not read from the file' : SOURCES[src] }, src === 'guess' ? 'Guess' + (conf ? ' ' + Math.round(conf * 100) + '%' : '') : SOURCES[src]); }
+function lcToggle(on) {
+  LCP.open = on === undefined ? !LCP.open : on; const p = $('lcPanel'); p.hidden = !LCP.open; $('libiBtn').classList.toggle('on', LCP.open); $('libiBtn').setAttribute('aria-expanded', LCP.open ? 'true' : 'false');
+  if (LCP.open) { LCP.result = LCP.plan = null; LCP.err = ''; lcRender(); setTimeout(() => { const f = p.querySelector('.lc-x'); if (f) f.focus({ preventScroll: true }); }, 0); }
+  else { if (LCP.plan && LCP.plan.cancel) LCP.plan.cancel(); LCP.plan = null; $('libiBtn').focus({ preventScroll: true }); }
+}
+function lcRender() {
+  const p = $('lcPanel'); if (!p || !LCP.open) return; const ctx = LC.context(), d = ctx.destination; p.textContent = '';
+  p.append(h('div', { class: 'lc-h' }, h('b', {}, '✦ Libi'), h('span', { class: 'lc-where' }, LC_WHERE[d]), h('button', { class: 'lc-x', 'aria-label': 'Close Libi', title: 'Close (Esc)', onclick: () => lcToggle(false) }, '✕')));
+  const body = h('div', { class: 'lc-body' }); p.append(body);
+  if (LCP.err) body.append(h('p', { class: 'lc-err', role: 'alert' }, LCP.err));
+  /* a plan waiting for confirmation */
+  if (LCP.plan) { const P = LCP.plan, t = LC.get(P.tool);
+    body.append(h('div', { class: 'lc-card lc-plan' }, h('h3', {}, t.title), h('p', {}, P.text), h('ul', {}, P.changes.map(c => h('li', {}, c))),
+      h('p', { class: 'lc-note' }, t.kind === 'permanent' ? '⚠ This cannot be undone.' : P.empty ? 'Nothing to change.' : 'Nothing has changed yet. You can undo this afterwards.'),
+      h('div', { class: 'lc-btns' }, h('button', { class: 'btn', onclick: () => { if (P.cancel) P.cancel(); LCP.plan = null; lcRender(); } }, 'Cancel'),
+        P.empty ? null : h('button', { class: 'btn primary', disabled: LCP.busy, onclick: () => lcConfirm() }, t.kind === 'permanent' ? 'Yes, do it' : 'Apply'))));
+  }
+  /* the last result */
+  if (LCP.result && !LCP.plan) { const R = LCP.result; body.append(h('div', { class: 'lc-card' }, h('div', { class: 'lc-rh' }, h('h3', {}, R.title), h('button', { class: 'lc-mini', 'aria-label': 'Close result', onclick: () => { LCP.result = null; lcRender(); } }, '✕')), R.intro ? h('p', {}, R.intro) : null,
+    R.items && R.items.length ? h('ul', { class: 'lc-items' }, R.items.map(it => h('li', {}, h('div', { class: 'lc-it' }, h('span', {}, it.text), lcBadge(it.src, it.conf)), it.sub ? h('small', {}, it.sub) : null, it.act ? h('button', { class: 'btn lc-act', onclick: it.act.fn }, it.act.label) : null))) : null,
+    R.note ? h('p', { class: 'lc-note' }, R.note) : null)); }
+  /* tools for this destination */
+  const T = LC.tools(ctx);
+  if (d === 'uni') body.append(h('div', { class: 'lc-card' }, h('h3', {}, 'Nothing to do here yet'), h('p', {}, 'Universe’s spaces (Scene Composer, Model Theatre, Physics Playground, Game Sandbox) are planned. When one arrives, its Libi tools appear here. Libi will not pretend to build scenes before then.')));
+  else { const groups = {}; T.forEach(x => (groups[x.tool.group] = groups[x.tool.group] || []).push(x));
+    const sec = h('section', { class: 'lc-sec' }, h('h4', {}, 'What Libi can do here')); body.append(sec);
+    Object.entries(groups).forEach(([g, list]) => { sec.append(h('div', { class: 'lc-g' }, g)); list.forEach(({ tool, ok, why }) => sec.append(h('button', { class: 'lc-tool', disabled: !ok || LCP.busy, title: ok ? tool.summary : why, onclick: () => lcRun(tool) },
+      h('span', { class: 'lc-tt' }, tool.title, tool.kind === 'edit' ? h('i', { class: 'lc-k' }, 'changes · undo') : tool.kind === 'permanent' ? h('i', { class: 'lc-k perm' }, 'permanent') : null), h('small', {}, ok ? tool.summary : why)))); }); }
+  /* undo history */
+  const H = LC.history(); if (H.length) body.append(h('section', { class: 'lc-sec' }, h('h4', {}, 'Undo'), H.slice(0, 6).map((x, i) => h('div', { class: 'lc-hist' }, h('span', {}, x.title), i === 0 ? h('button', { class: 'btn', disabled: LCP.busy, onclick: () => lcUndo(x.id) }, 'Undo') : h('small', {}, 'undo the newer ones first')))));
+  /* what Libi knows */
+  const know = h('section', { class: 'lc-sec' }, h('h4', {}, 'What Libi knows'), h('p', { class: 'lc-legend' }, lcBadge('file'), ' read from the file or library  ', lcBadge('measured'), ' computed  ', lcBadge('you'), ' your input  ', lcBadge('guess'), ' Libi’s estimate')); body.append(know);
+  const order = d === 'lib' ? ['library'] : d === 'viewer' ? ['model', 'selection', 'hierarchy', 'materials', 'animation', 'notes'] : ['library'];
+  if (d === 'viewer' && !ctx.model) know.append(h('p', { class: 'lc-note' }, 'No model is open. Open one from your Library and Libi will read it.'));
+  order.forEach(k => { const g = ctx[k]; if (!g || !g.facts || !g.facts.length) return; know.append(h('details', { class: 'lc-ctx', open: k === 'model' || k === 'library' }, h('summary', {}, g.title), h('dl', {}, g.facts.map(f => [h('dt', {}, f.label), h('dd', {}, h('span', {}, f.value + (f.note ? ' · ' + f.note : '')), lcBadge(f.src, f.conf))]).flat()))); });
+  body.append(h('p', { class: 'lc-foot' }, (ctx.online ? 'Online' : 'Offline') + ' · everything here runs on this device · external AI: not connected'));
+}
+async function lcRun(tool) {
+  LCP.err = ''; LCP.busy = true; lcRender();
+  try {
+    if (tool.kind === 'read') { LCP.result = await LC.run(tool.id); LCP.plan = null; }
+    else { LCP.plan = await LC.plan(tool.id); LCP.result = null; }
+  } catch (e) { logErr('Libi Core ' + tool.id, e); LCP.err = e.message || String(e); }
+  LCP.busy = false; lcRender();
+}
+async function lcConfirm() {
+  const P = LCP.plan; if (!P) return; LCP.busy = true; LCP.err = ''; lcRender();
+  try { LC._pendingModel = P.model || null; await LC.confirm(P); toast('Done — you can undo it in ✦ Libi.', 'ok', 3000); LCP.plan = null; }
+  catch (e) { logErr('Libi Core apply ' + P.tool, e); LCP.err = 'Could not apply: ' + (e.message || e); }
+  LCP.busy = false; lcRender();
+}
+async function lcUndo(id) {
+  LCP.busy = true; LCP.err = ''; lcRender();
+  try { const t = await LC.undo(id); if (t) toast('Undone: ' + t, 'ok', 2500); } catch (e) { logErr('Libi Core undo', e); LCP.err = 'Could not undo: ' + (e.message || e); }
+  LCP.busy = false; lcRender();
+}
+$('libiBtn').onclick = () => lcToggle();
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && LCP.open && !document.querySelector('.modal-ov') && !menuEl) { e.stopPropagation(); lcToggle(false); return; }
+  if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target.closest && e.target.closest('input,textarea,select,[contenteditable],[contenteditable=""]'))) { if (document.querySelector('.modal-ov')) return; e.preventDefault(); lcToggle(); }
+}, true);
+LC.on(w => { if (LCP.open && (w === 'history' || w === 'tools')) lcRender(); });
+window.addEventListener('online', () => LCP.open && lcRender()); window.addEventListener('offline', () => LCP.open && lcRender());
+
+window.__viewer = { core: LC, loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, LSB, lsBonesBuild, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

@@ -4,6 +4,20 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v12.0 — Libi Core and the ✦ Libi panel
+- New core/libi-core.js: the coordinating layer for Libi's assistant abilities. It knows nothing about three.js or the page; the app registers context providers (what is true now) and tools (what Libi can do), and the core enforces the shared rules:
+  - every fact carries its source — From the file (confirmed), Measured, From you, or Guess (always with a %); the panel never shows a guess as a fact;
+  - every tool declares read / edit / permanent; edits show what will change and run only after Apply; permanent actions say they cannot be undone;
+  - every edit leaves an Undo step in one history (newest first; edits tied to a model are dropped when another model opens);
+  - tools that need the internet switch off when offline; an optional external AI can be plugged in later through one slot (none connected).
+- Context Libi reads (existing app state, nothing re-derived): destination, open model and file facts, measured counts and size, selection (part and materials), hierarchy, materials and texture maps, your saved material changes, animation clips, bones, Libi Studio animation and what Studio/Libi AI think the model is (guesses), saved animations for this model, pins, notes and tags, library counts.
+- First tools reuse what Libi already had:
+  - Viewer: Check model health; Explain the materials; What is this model? (Studio's analysis, shown as guesses); List bones and animations; Make it move (Libi Studio — plan, Apply, Undo); Realistic materials by name (Libi AI looks — saved as a change on top of the file, Undo replays the file without it); Revert last material change (works for any saved material/texture change made anywhere in Libi, with Undo); Smart texture import.
+  - Library: Find exact duplicates (SHA-256 of the stored files — certain); Find likely duplicates (same format, faces and size — a guess); Find similar models (Find similar's score — a guess); Find untagged and unsorted models; Sort into collections by kind (from names — a guess; plan, Apply, Undo removes the additions and any collection it created).
+  - Universe: says plainly that there is nothing to do yet.
+- ✦ Libi button at the end of the destination bar (bottom bar slot on phones), keyboard L; Escape closes. The panel shows results, plans awaiting Apply, Undo, and "What Libi knows" with a source badge on every line. Libi AI and Libi Studio stay where they were until the Viewer inspector step moves them into the panel.
+- The original model file is never modified by any tool: material edits remain a saved list of changes replayed on the original, as before.
+
 ## v11.9 — UI consistency step 1: shared look and fixes
 - Fewer sizes: text sizes cut from 25 to 17 (nothing below 10 px any more; 10.5/11.5/12.5/13.5 rounded to whole pixels) and corner radii from 18 to 8 (6, 8, 10, 12, 14, 18, 20, round).
 - One main-button colour: the Library's green buttons (Import, Create backup…) now use the same blue accent as the rest of Libi.

@@ -4,6 +4,10 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v11.6 — Bones on the time bar, animations stay with their model
+- The animation time bar has a Bones button (lit when on); it is the same switch as Libi Studio → Show bones, so both stay in step.
+- Sim → Animations lists only the animations made on the open model, and refreshes when another model opens. New saves store the model's library id (renaming a model keeps its animations); older saves are matched by model name and get the id the first time they match. A model without animations says so.
+
 ## v11.5 — Graphics quality: Low / Medium / High
 - Settings (Library) → Graphics → Quality, also Tools → Performance → Graphics quality: Auto, Low (budget phones), Medium, High. Auto picks from the device (weak mobile GPUs such as Mali-G52 → Low).
   - Low: 30 fps cap, renders at 75% resolution, no shadows, no edge smoothing, no glass blur in the UI, big models simplified sooner, asks the browser for the low-power GPU.

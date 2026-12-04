@@ -4,6 +4,11 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v11.3 — Tree wind like a tree, blue notices, Libi loading screen
+- Tree wind: every leaf now gets its own random number (exact per leaf, found by the connected-pieces worker, kept on the geometry), and only a share of leaves flutters (default 1 in 3); the rest keep a faint tremble. Branches now sway on their own slower rhythm, more the further they are from the trunk and the higher up, varying smoothly through the crown so leaves ride along with their branch; the trunk stays nearly still. Details → Wind has new sliders: Leaves that flutter, Branch sway. Same maths in the WebGL shader patch and the WebGPU (TSL) node.
+- Pop-ups: blue is now the normal colour; red only for real errors. Notices that were wrongly red ("Shadows switched to Fast", "Open a model first", "Applied — note…") are blue.
+- Loading screen: the app blurs behind a Libi wireframe cube whose 12 edges draw themselves in and then turn, a label (OPENING, BACKING UP…) with the item name, a progress line (a real percentage only when the app knows one, otherwise a shimmer), and a rotating tip. Shows after 0.15 s so quick jobs don't flash; still under reduced-motion settings; clicks still pass through so a failed job can't lock the app.
+
 ## v11.2 — Libi test gallery + shape-based part recognition
 - Library → Libi tests: 11 procedurally built reference models (separate-mesh and one-mesh helicopter, car, desk fan, windmill, tree, door, wall clock, four-legged animal, plus two traps: ball on pedestal and a bench), each in a named and an anonymous version, with the answer Libi should give (kind, which parts move, how, about which axis, around which centre; which parts stay still; no invented rotors). Code in tests/libi-gallery.js, loaded only when opened.
 - Baseline before this change: 5/11 named, 0/11 anonymous. After: 11/11 and 11/11.

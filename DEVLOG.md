@@ -4,6 +4,15 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v11.9 — UI consistency step 1: shared look and fixes
+- Fewer sizes: text sizes cut from 25 to 17 (nothing below 10 px any more; 10.5/11.5/12.5/13.5 rounded to whole pixels) and corner radii from 18 to 8 (6, 8, 10, 12, 14, 18, 20, round).
+- One main-button colour: the Library's green buttons (Import, Create backup…) now use the same blue accent as the rest of Libi.
+- One focus ring: every button, field, menu item and link shows the same blue outline when reached with the keyboard (the 3D view itself does not).
+- Dialogs all behave the same: a ✕ in the corner, Escape closes, Tab stays inside the dialog, focus returns to what you were on, and the dialog is labelled for screen readers. Libi AI's own pop-ups now also close with Escape.
+- Menus (card "…" menu and others): Escape closes them, the arrow keys move through the items, they close when you switch destination (one used to stay floating over the Viewer), and focus returns to the "…" button.
+- Materials: the Remove textures / Textures / Material buttons no longer run off the panel edge; they wrap.
+- Fullscreen button has a name for screen readers; the drag grips on the floating bars are no longer Tab stops.
+
 ## v11.8 — Restructure stage 1: Library · Viewer · Universe
 - One destination bar on every screen: top-left on desktop and tablets (LIBI · Library · Viewer · Universe), a bottom tab bar on phones. Addresses #library, #viewer, #universe, so the browser/phone Back button moves between them. The old "‹ Library" back button and the "Asset Library" heading are gone (the bar replaces them).
 - Universe: a landing page with the four planned spaces (Scene Composer, Model Theatre, Physics Playground, Game Sandbox), each clearly marked Planned and not clickable.

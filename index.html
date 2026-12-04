@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-0jkjZ8boSgWGWICRrPkinUbREvGTu2Y9b3/ymaaMrYY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-uCBd3oX/J6zV09Vkzl3aJxbkbhlSHdZ8DuTJ3jQWwXs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="11.6">
+<meta name="release" content="11.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -420,6 +420,7 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
 .grp{border-top:1px solid var(--line);margin-top:10px}
 .grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:12px 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:600;user-select:none}
 .grp>summary::-webkit-details-marker{display:none}
+.lscat{margin-bottom:10px}.lscat .aic-h em{font-style:normal;color:var(--muted);font-size:11px;margin-left:6px}.lscat .lscatfix{margin-top:8px}.aicards>summary{text-transform:none;letter-spacing:0;font-size:12px}
 .grp>summary::before{content:"▸";font-size:10px;display:inline-block;transition:transform .15s}
 .grp[open]>summary::before{transform:rotate(90deg)}.grp>summary:hover{color:var(--text)}
 .gear{position:fixed;left:12px;bottom:12px;z-index:5;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(20,23,28,.55);border:1px solid var(--line);color:var(--muted);opacity:.5;cursor:pointer;transition:opacity .15s,color .15s}
@@ -6429,7 +6430,7 @@ const LST = { anim: '', move: 'breeze', kind: 'object', rec: null, bend: null, w
 const LS_MOT = {
   spin: ['Spin', 'turns around its own centre'], bob: ['Bob', 'floats gently up and down'], sway: ['Sway', 'leans side to side from its base'],
   pulse: ['Pulse', 'softly grows and shrinks'], wobble: ['Wobble', 'tilts back and forth'], orbit: ['Orbit', 'travels in a small circle'],
-  flap: ['Flap', 'swings open and shut on an edge'], swing: ['Swing', 'swings like a pendulum from its top'], hover: ['Hover', 'drifts and turns slowly'], bend: ['Wind sway', 'bends smoothly like a tree in the wind'], none: ['Stay still', 'not animated']
+  flap: ['Flap', 'swings open and shut on an edge'], slide: ['Slide', 'slides out and back in'], swing: ['Swing', 'swings like a pendulum from its top'], hover: ['Hover', 'drifts and turns slowly'], bend: ['Wind sway', 'bends smoothly like a tree in the wind'], none: ['Stay still', 'not animated']
 };
 const LS_SYN = { rotate: 'spin', turn: 'spin', spinning: 'spin', spin: 'spin', float: 'hover', hover: 'hover', bounce: 'bob', bob: 'bob', breathe: 'pulse', breathing: 'pulse', pulse: 'pulse', pulsing: 'pulse', pulsate: 'pulse', tilt: 'wobble', wobble: 'wobble', shake: 'wobble', sway: 'sway', swaying: 'sway', orbit: 'orbit', circle: 'orbit', flap: 'flap', open: 'flap', swing: 'swing', swinging: 'swing', nod: 'wobble' };
 function lsReset(drop) {
@@ -6437,7 +6438,7 @@ function lsReset(drop) {
   if (!LST.replaying) LST.animName = ''; LST.playing = false; LST.scrub = false; lsBendOff(); lsSeqRest(); LST.seq = null; if (drop !== 'keep') LST.seqKeep = null;
   LST.anims.forEach(a => { a.n.position.copy(a.p0); a.n.quaternion.copy(a.q0); a.n.scale.copy(a.s0); });
   if (!drop) LST.restore.slice().reverse().forEach(r => { try { r.parent.add(r.mesh); r.parent.remove(r.group); r.group.children.forEach(c => c.geometry && c.geometry.dispose()); } catch {} });
-  LST.restore = []; LST.anims = []; LST.pieces = []; LST.plan = []; LST.st = 'idle'; LST.note = ''; LST.diff = []; LST.rounds = 0; LST.info = null; needsRender = shDirty = true;
+  LST.restore = []; LST.anims = []; LST.pieces = []; LST.plan = []; LST.cat = undefined; LST.found = []; LST.st = 'idle'; LST.note = ''; LST.diff = []; LST.rounds = 0; LST.info = null; needsRender = shDirty = true;
 }
 function lsComps(m, diag) {
   const g = m.geometry, pos = g.attributes.position, idx = g.index, n = pos.count, T = ((idx ? idx.count : n) / 3) | 0;
@@ -6706,6 +6707,7 @@ function lsBendStep() {
 /* what is it, and what do you want it to do */
 const LS_KIND_RE = { heli: /helicopter|apache|ah[- ]?64|chopper|black ?hawk|uh[- ]?60|huey|gunship|chinook|rotorcraft|longbow/, plant: /tree|bush|shrub|plant|palm|fern|foliage|grass|leaf|leaves|branch|trunk|bark|flower|hedge|vine|pine|oak|bamboo|conifer|willow|maple|birch|cactus|sapling/, vehicle: /\b(car|truck|bus|bike|bicycle|motorcycle|motorbike|vehicle|van|tank|tractor|jeep|taxi|train|lorry|scooter|wheelchair)\b/, animal: /\b(dog|cat|horse|animal|bird|fish|cow|deer|lion|tiger|bear|elephant|dinosaur|creature|human|person|man|woman|character|robot|pig|sheep|rabbit|wolf|fox|dragon)\b/ };
 function lsKind() {
+  if (LST.forceCat && currentModel && LST.forceFor === currentModel.uuid) return lsCatKind(LST.forceCat);   /* you said what it is */
   const txt = [LST.thing, LST.exact, lsGuess(), LST.anim, currentAsset && currentAsset.name, ...(LST.pieces || []).map(p => p.base)].join(' ').toLowerCase();
   let cut = 0; if (currentModel) currentModel.traverse(o => { if (o.isMesh && !isOv(o)) [].concat(o.material).forEach(m => { if (m && (m.alphaTest > 0 || (m.transparent && m.map))) cut++; }); });
   for (const k of ['heli', 'plant', 'vehicle', 'animal']) if (LS_KIND_RE[k].test(txt)) return k;
@@ -6726,7 +6728,7 @@ function lsIntent() {
   if (rec && rec !== 'machine' && kind !== 'object' && rec !== kind) { note = `A ${kind === 'plant' ? 'tree or plant' : kind} can’t ${rec === 'vehicle' ? 'drive' : rec === 'animal' ? 'walk like an animal' : 'do that'} — Libi used ${kind === 'plant' ? 'swaying in the wind' : 'a style that fits it'} instead.`; rec = kind; }
   if (!rec) rec = kind === 'object' ? null : kind;
   if (rec === 'animal' && kind === 'heli') rec = 'heli';
-  if ((rec === 'vehicle' || rec === 'animal') && kind !== 'plant' && kind !== 'heli') note = (note ? note + ' ' : '') + (rec === 'vehicle' ? 'Driving' : 'Walk cycles') + ' (real-life motion) comes in the next update — for now Libi animates the parts it can find.';
+  if ((rec === 'vehicle' || rec === 'animal') && kind !== 'plant' && kind !== 'heli') note = (note ? note + ' ' : '') + (rec === 'vehicle' ? 'Libi turns the wheels and opens what opens; to drive the whole vehicle forward use Sim → Drive forward.' : 'Libi swings the legs, head and tail it can find. A real walk cycle needs a skeleton, which this model does not have.');
   return { rec, wind: w, note };
 }
 const LS_MOVES = { heli: { turning: 'Rotors turning (no flight)', sequence: 'Sequence (steps proposed below)' }, plant: { breeze: 'Gentle breeze', wind: 'Strong wind', gust: 'Gusts' }, vehicle: { forward: 'Driving forward', backward: 'Reversing', stationary: 'Stationary (idle)', turning: 'Turning' }, animal: { walk: 'Walking', run: 'Running', idle: 'Idle' }, object: { subtle: 'Subtle', normal: 'Normal', lively: 'Lively' } };
@@ -6797,12 +6799,18 @@ function lsPoseAnim(a, tt, G) {
     case 'bob': LS_T.copy(a.trv).multiplyScalar(A * s); break;
     case 'orbit': LS_T.set(a.trv.x * A * Math.cos(u), 0, a.trv.x * A * Math.sin(u)); break;
     case 'pulse': sc = 1 + 0.06 * A * s; break;
+    case 'slide': LS_T.copy(a.trv).multiplyScalar(Math.min(1.5, A) * (0.5 - 0.5 * Math.cos(u))); break;
   }
   LS_Q.setFromAxisAngle(a.axL, rot); a.n.quaternion.copy(LS_Q).multiply(a.q0);
   a.n.position.copy(a.p0).sub(a.pivL).multiplyScalar(sc).applyQuaternion(LS_Q).add(a.pivL);
   if (LS_T.x || LS_T.y || LS_T.z) a.n.position.add(LS_T.applyQuaternion(a.invQ).divideScalar(a.sc));
   if (sc !== 1) a.n.scale.copy(a.s0).multiplyScalar(sc); else a.n.scale.copy(a.s0);
+  if (a.up || a.kids) {   /* jointed chain (robot arm): each link also follows the joints before it */
+    const D = a.D || (a.D = new THREE.Matrix4()); D.makeTranslation(a.pivL.x, a.pivL.y, a.pivL.z).multiply(LS_M1.makeRotationFromQuaternion(LS_Q)).multiply(LS_M2.makeTranslation(-a.pivL.x, -a.pivL.y, -a.pivL.z));
+    if (a.up && a.up.D) { D.premultiply(a.up.D); LS_M1.compose(a.p0, a.q0, a.s0).premultiply(D).decompose(a.n.position, a.n.quaternion, a.n.scale); }
+  }
 }
+const LS_M1 = new THREE.Matrix4(), LS_M2 = new THREE.Matrix4();
 const lsFrame = () => new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; setTimeout(r, 0); } }; requestAnimationFrame(f); setTimeout(f, 150); });   // a hidden tab pauses rAF: don't stall the simulation
 async function lsSimulate() {
   const N = 6, S = LST.sim = { total: N, pass: 0, log: [], seam: null, escapes: 0, ok: true }; LST.st = 'sim'; LST.cancel = false; lsRender();
@@ -6869,6 +6877,178 @@ function lsDiscAxis(m) {
   const mu2 = use.length ? cx.clone().addScaledVector(uu, (x0 + x1) / 2).addScaledVector(vv, (y0 + y1) / 2).addScaledVector(ax, hs / use.length) : cx;
   return { ax, piv: mu2, flat };
 }
+/* ===== v11.7: one analysis for every kind of model =====
+   Libi AI knows what things are and what their parts are called; Libi Studio reads what pieces look like. lsUnify puts the two together:
+   what the model is (and how sure Libi is), which parts it found, and a motion style made for that kind of thing. */
+const LS_CAT_X = { plant: { label: 'Tree / plant' }, animal: { label: 'Animal / character' } };
+const lsCatKeys = () => Object.keys(AI_CATS).concat(['plant', 'animal']);
+const lsCatLabel = k => (AI_CATS[k] || LS_CAT_X[k] || {}).label || 'Object';
+const lsCatKind = k => k === 'helicopter' ? 'heli' : k === 'plant' ? 'plant' : k === 'animal' ? 'animal' : ['car', 'truck', 'motorcycle', 'bicycle', 'train'].includes(k) ? 'vehicle' : 'object';
+function lsCatTest(k, t) {
+  if (!t) return false;
+  if (k === 'plant') return LS_KIND_RE.plant.test(t) && !/\btrunk ?lid|boot\b/.test(t);
+  if (k === 'animal') return LS_KIND_RE.animal.test(t) && !AI_CATS.robot.re.test(t);
+  const c = AI_CATS[k]; return !!c && (c.re.test(t) || !!(c.re2 && c.re2.test(t)));
+}
+const LS_UD = {
+  spinner: { t: 'spinner', label: 'Turning part', kind: 'spin', disc: true, rpm: 60, fn: 'Turns around its own centre.' },
+  joint: { t: 'joint', label: 'Arm joint', kind: 'sweep', fn: 'Swings around its joint; the joints move one after another, each carrying the next.' },
+  turn: { t: 'turn', label: 'Turning base', kind: 'sweep', fn: 'Turns the arm left and right on its base.' },
+  leg: { t: 'leg', label: 'Leg', fn: 'Swings from the hip.' }, head: { t: 'head', label: 'Head', fn: 'Nods a little.' }, tail: { t: 'tail', label: 'Tail', fn: 'Wags.' },
+  dial: { t: 'dial', label: 'Clock face' }, mrotor: { t: 'mrotor', label: 'Main rotor' }, trotor: { t: 'trotor', label: 'Tail rotor' }
+};
+const lsUnitAx = a => new THREE.Vector3(a === 'x' ? 1 : 0, a === 'y' ? 1 : 0, a === 'z' ? 1 : 0);
+/* a part definition (from Libi AI's list) turned into the numbers Studio animates with */
+function lsUParams(p, def, ctx) {
+  const k0 = AI.ctx, c0 = AI.cat; AI.ctx = ctx; AI.cat = LST.cat; let P; try { P = aiDefaults({ def, box: p.wb }); } finally { AI.ctx = k0; AI.cat = c0; }
+  const c = p.wb.getCenter(new THREE.Vector3()), s = p.wb.getSize(new THREE.Vector3());
+  p.uDef = def; p.uWhy = def.fn || '';
+  if (def.kind === 'spin') { p.uMo = 'spin'; if (!p.axisW) { p.axisW = lsUnitAx(P.axis); p.pivW = new THREE.Vector3().fromArray(P.pivot); } p.rpm = (def.t === 'rotor' && LST.cat === 'windmill') ? 20 : def.rpm || 60; return; }
+  if (def.kind === 'sweep') { p.uMo = 'swing'; p.hingeAx = lsUnitAx(P.axis); p.hingeW = new THREE.Vector3().fromArray(P.pivot); p.hingeAng = THREE.MathUtils.degToRad(P.angle || 45); p.uSp = 1 / Math.max(1, P.dur || 6); return; }
+  if (def.kind === 'hinge') { p.uMo = def.mode === 'pingpong' && def.t === 'flap' ? 'swing' : 'flap'; p.hingeAx = lsUnitAx(P.axis); p.hingeW = new THREE.Vector3().fromArray(P.pivot); p.hingeAng = THREE.MathUtils.degToRad(P.angle || 60); p.uSign = (P.sign || 1) * (P.dir || 1); p.uSp = 1 / Math.max(1, P.dur || 3); return; }
+  if (def.kind === 'slide') { const v = lsUnitAx(P.axis).multiplyScalar((P.dir || 1) * [s.x, s.y, s.z][AXN.indexOf(P.axis)] * Math.min(0.55, P.dist || 0.5)); p.uMo = 'slide'; p.slideV = v; p.uSp = 1 / Math.max(1, P.dur || 3); }
+}
+/* score every kind of thing from what was said, the names, the parts found and the shapes */
+function lsCatScore(pieces, tot) {
+  const M = currentModel;
+  if (LST.forceCat && M && LST.forceFor === M.uuid) return { cat: LST.forceCat, conf: 1, src: 'you' };
+  const S = {}, add = (k, v) => { S[k] = (S[k] || 0) + v; }, keys = lsCatKeys();
+  const told = aiNormKeep([LST.thing, LST.exact].join(' ')), nm = aiNormKeep((currentAsset && currentAsset.name) || '');
+  keys.forEach(k => { if (lsCatTest(k, told)) add(k, 8); if (lsCatTest(k, nm)) add(k, 4); });
+  const hits = {}, seen = new Set();
+  pieces.forEach(p => { if (p.whole || !p.mesh || seen.has(p.mesh)) return; seen.add(p.mesh); const mt = [].concat(p.mesh.material)[0], t = aiNormKeep((p.mesh.name || '') + ' ' + ((mt && mt.name) || '')); keys.forEach(k => { if (lsCatTest(k, t)) hits[k] = (hits[k] || 0) + 1; }); });
+  Object.entries(hits).forEach(([k, v]) => add(k, Math.min(3, 0.7 * v)));
+  const types = new Set(); pieces.forEach(p => { const d = p.uDef; if (d && d.cats && p.uSrc === 'name' && !types.has(d.t)) { types.add(d.t); d.cats.forEach(k => add(k, 1.4)); } });
+  const sz = tot.getSize(new THREE.Vector3()), H = sz.y || 1, W = Math.max(sz.x, sz.z) || 1, gY = tot.min.y, R = r => pieces.filter(p => p.sRole === r);
+  if (LST.shapeKind === 'heli' || pieces.some(p => p.role === 'main')) add('helicopter', 3.5);
+  const wheels = pieces.filter(p => p.sRole === 'wheel' || (p.uDef && p.uDef.t === 'wheel')).length;
+  if (wheels >= 3) { add('car', 2.5); if (wheels >= 8) add('train', 1.5); } else if (wheels === 2) { add('bicycle', 1.6); add('motorcycle', 1.4); }
+  if (R('dial').length) add('clock', 3.5);
+  if (R('leg').length >= 2) add('animal', 3);
+  { const up = R('rotor').concat(R('spinner').filter(p => p.shape && Math.abs(p.shape.n.y) > 0.8 && p.shape.c.y > gY + 0.5 * H)); if (up.length >= 3 && !pieces.some(p => p.role === 'main')) add('drone', 3); }   /* several rotors facing up */
+  for (const p of R('spinner')) { const s = p.shape; if (!s) continue; const vert = Math.abs(s.n.y) < 0.3, high = s.c.y > gY + 0.6 * H;
+    if (vert && high && H > 1.3 * W) add('windmill', 3); else if (s.R > 0.2 * Math.max(H, W) && s.c.y > gY + 0.25 * H) add('fan', 2.5); }
+  if (R('door').length) { add('building', 1.2); add('furniture', 1); }
+  if (lsLaptopShape(pieces, tot)) add('laptop', 3);
+  { const wing = pieces.find(p => lsFree(p) && p.wb.getSize(new THREE.Vector3()).y < 0.15 * H && Math.min(p.wb.getSize(new THREE.Vector3()).x, p.wb.getSize(new THREE.Vector3()).z) > 0 && Math.max(p.wb.getSize(new THREE.Vector3()).x, p.wb.getSize(new THREE.Vector3()).z) > 0.85 * W), lAx = sz.x >= sz.z ? 'x' : 'z';
+    const prop = R('spinner').find(p => p.shape && Math.abs(p.shape.n.y) < 0.3 && Math.abs(p.shape.n[lAx]) > 0.8 && (Math.abs(p.shape.c[lAx] - tot.max[lAx]) < 0.12 * sz[lAx] || Math.abs(p.shape.c[lAx] - tot.min[lAx]) < 0.12 * sz[lAx]));
+    if (prop && (wing || pieces.some(p => p.mesh && p.comp == null && !p.whole && p.wb.getSize(new THREE.Vector3())[lAx === 'x' ? 'z' : 'x'] > 0.85 * sz[lAx === 'x' ? 'z' : 'x'] && p !== prop))) add('airplane', 3); }   /* a propeller facing forward at the nose, wings across */
+  if (wheels < 2 && !R('leg').length && lsArmChain(pieces, tot).length >= 3) add('robot', 2.4);
+  if (lsLidShape(pieces, tot)) add('chest', 2.6);
+  if (wheels < 2) { const f = lsFrontPanels(pieces, tot); if (f && f.panels.length >= 2) add('furniture', 2.6); }
+  if (LST.kind === 'plant' || lsKind() === 'plant') add('plant', 5);
+  const rank = Object.entries(S).sort((a, b) => b[1] - a[1]);
+  if (!rank.length || rank[0][1] < 2.4) return { cat: null, conf: 0, src: 'auto' };
+  const top = rank[0][1], second = rank[1] ? rank[1][1] : 0;
+  return { cat: rank[0][0], conf: Math.min(0.97, top / (top + second + 1.6)), src: 'auto' };
+}
+const lsFree = p => !p.whole && !p.ground && !p.fixed && !p.role;
+const lsVol = b => { const s = b.getSize(new THREE.Vector3()); return s.x * s.y * s.z; };
+/* laptop: a flat base and a thin screen standing on its back edge, as wide as the base */
+function lsLaptopShape(pieces, tot) {
+  const ps = pieces.filter(p => !p.whole && !p.role && !p.fixed).sort((a, b) => lsVol(b.wb) - lsVol(a.wb) || b.tris - a.tris).slice(0, 6), H = tot.getSize(new THREE.Vector3()).y || 1;
+  for (const A of ps) { const a = A.wb.getSize(new THREE.Vector3()); if (a.y > 0.25 * Math.max(a.x, a.z) || A.wb.min.y - tot.min.y > 0.15 * H) continue;
+    for (const B of ps) { if (B === A) continue; const b = B.wb.getSize(new THREE.Vector3()), s = lsShapeOf(B); if (!s || !s.thin || Math.abs(s.n.y) > 0.75 || b.y < 0.35 * H) continue;
+      const wA = a.x >= a.z ? 'x' : 'z'; if (b[wA] < 0.75 * a[wA] || b[wA] > 1.3 * a[wA] || Math.abs(B.wb.min.y - A.wb.max.y) > 0.15 * H) continue; return { base: A, screen: B, wAx: wA }; } }
+  return null;
+}
+/* chest / box: a thin lid on top covering a box body of the same size */
+function lsLidShape(pieces, tot) {
+  const ps = pieces.filter(lsFree), sz = tot.getSize(new THREE.Vector3()), H = sz.y || 1, foot = b => { const s = b.getSize(new THREE.Vector3()); return s.x * s.z; }, F = sz.x * sz.z || 1;
+  const lid = ps.filter(p => { const s = p.wb.getSize(new THREE.Vector3()); return p.wb.min.y > tot.min.y + 0.45 * H && s.y < 0.4 * H && foot(p.wb) > 0.7 * F; }).sort((a, b) => b.wb.max.y - a.wb.max.y)[0];
+  if (!lid) return null; const body = ps.find(p => p !== lid && foot(p.wb) > 0.7 * F && p.wb.getSize(new THREE.Vector3()).y > 0.4 * H && p.wb.max.y <= lid.wb.min.y + 0.1 * H); return body ? { lid, body } : null;
+}
+/* cabinet / dresser: doors and drawers sit flush on the front face of a big box */
+function lsFrontPanels(pieces, tot) {
+  const ps = pieces.filter(lsFree), sz = tot.getSize(new THREE.Vector3()); if (ps.length < 3) return null;
+  const body = ps.slice().sort((a, b) => lsVol(b.wb) - lsVol(a.wb))[0]; if (lsVol(body.wb) < 0.35 * sz.x * sz.y * sz.z) return null;
+  const dAx = sz.x < sz.z ? 'x' : 'z', wAx = dAx === 'x' ? 'z' : 'x'; let best = null;
+  for (const side of [1, -1]) {
+    const panels = ps.filter(p => { if (p === body || ['wheel', 'rotor', 'spinner', 'hand', 'leg', 'head', 'tail'].includes(p.sRole)) return false; const s = p.wb.getSize(new THREE.Vector3()), gap = side > 0 ? tot.max[dAx] - p.wb.max[dAx] : p.wb.min[dAx] - tot.min[dAx];
+      return gap < 0.06 * sz[dAx] && s[wAx] > 0.12 * sz[wAx] && s[wAx] < 0.985 * sz[wAx] && s.y > 0.05 * sz.y && s.y < 0.9 * sz.y; });
+    if (!best || panels.length > best.panels.length) best = { side, dAx, wAx, panels, body };
+  }
+  return best && best.panels.length ? best : null;
+}
+/* robot arm: from the base up, each touching piece is the next link; every joint swings and carries the links after it */
+function lsArmChain(pieces, tot) {
+  const ps = pieces.filter(p => lsFree(p) && !p.uMo && !['wheel', 'rotor', 'spinner', 'hand', 'door', 'leg'].includes(p.sRole)), sz = tot.getSize(new THREE.Vector3()), D = sz.length() || 1, H = sz.y || 1; if (ps.length < 2) return [];
+  const base = pieces.filter(p => !p.whole && !p.role && !p.fixed && p.wb.min.y - tot.min.y < 0.08 * H).sort((a, b) => { const fa = a.wb.getSize(new THREE.Vector3()), fb = b.wb.getSize(new THREE.Vector3()); return fb.x * fb.z - fa.x * fa.z; })[0]; if (!base) return [];
+  const bc = base.wb.getCenter(new THREE.Vector3()), used = new Set([base]), chain = []; let cur = base;
+  for (let i = 0; i < 5; i++) {
+    const cc = cur.wb.getCenter(new THREE.Vector3()), dc = cc.distanceTo(bc), ex = cur.wb.clone().expandByScalar(0.03 * D);
+    const nx = ps.filter(p => !used.has(p) && ex.intersectsBox(p.wb) && p.wb.getCenter(new THREE.Vector3()).distanceTo(bc) > dc).sort((a, b) => b.tris - a.tris)[0]; if (!nx) break;
+    const ov = ex.clone().intersect(nx.wb.clone().expandByScalar(0.03 * D)), pv = ov.isEmpty() ? cc.clone() : ov.getCenter(new THREE.Vector3()), nc = nx.wb.getCenter(new THREE.Vector3()), d = nc.clone().sub(pv);
+    chain.push({ p: nx, pv, dir: d, up: cur === base ? null : cur }); used.add(nx); cur = nx;
+  }
+  return chain;
+}
+function lsUnify(pieces, tot) {
+  const sz = tot.getSize(new THREE.Vector3()), ctx = { box: tot, center: tot.getCenter(new THREE.Vector3()), size: sz };
+  LST.uWhole = null; LST.found = []; pieces.forEach(p => { p.uDef = null; p.uSrc = null; p.uMo = null; p.uPh = null; p.uUp = null; p.uStill = false; });
+  const free = pieces.filter(lsFree), nameOf = (p, cat) => { if (!p.named || !p.base) return null; let d = aiMatchName(p.base, cat); if (d && d.t === 'propeller' && (cat === 'helicopter' || cat === 'drone')) d = aiPartDef(/back|rear|tail/.test(aiNormKeep(p.base)) ? 'rotor_tail' : 'rotor'); if (/drawer/.test(aiNormKeep(p.base))) d = aiPartDef('drawer'); if (d && d.kind === 'spin' && /\b(base|stand|body|frame|housing|mount|pole|tower|stem|support|chassis|hull|fuselage|cage|guard)\b/.test(aiNormKeep(p.base))) d = null; return d; };   /* "fan base" is the fan's stand, not its blades */
+  free.forEach(p => { const d = nameOf(p, null); if (d) { p.uDef = d; p.uSrc = 'name'; } });
+  const sc = lsCatScore(pieces, tot); LST.cat = sc.cat; LST.catConf = sc.conf; LST.catSrc = sc.src; const cat = sc.cat;
+  if (cat && LST.kind !== 'heli' && LST.kind !== 'plant') LST.kind = lsCatKind(cat);
+  if (cat === 'plant' && LST.kind !== 'plant' && sc.src === 'you') LST.kind = 'plant';
+  const found = (label, n = 1) => { const f = LST.found.find(x => x.label === label); if (f) f.n += n; else LST.found.push({ label, n }); };
+  if (LST.kind === 'heli') { pieces.forEach(p => { if (p.role === 'main') found('Main rotor'); else if (p.role === 'tail') found('Tail rotor'); }); return; }
+  if (LST.kind === 'plant') { found('Trunk, branches and leaves'); return; }
+  /* parts by name (now that the kind is known, kind-only parts like clock hands or a laptop screen count too) */
+  free.forEach(p => { const d = nameOf(p, cat); p.uDef = d || null; p.uSrc = d ? 'name' : null; });
+  /* parts by shape */
+  free.forEach(p => { if (p.uDef || !p.sRole) return; const r = p.sRole;
+    let d = r === 'wheel' ? aiPartDef('wheel') : r === 'hand' ? aiPartDef('hand') : r === 'door' ? aiPartDef('door') : r === 'rotor' ? aiPartDef('rotor') : r === 'spinner' ? (cat === 'fan' ? aiPartDef('fan') : cat === 'windmill' ? aiPartDef('rotor') : ['airplane', 'boat', 'drone'].includes(cat) ? aiPartDef('propeller') : LS_UD.spinner) : LS_UD[r] || null;
+    if (d) { p.uDef = d; p.uSrc = 'shape'; } });
+  if (cat === 'laptop') { const L = lsLaptopShape(pieces, tot); if (L && !free.some(p => p !== L.screen && p.uDef && p.uDef.t === 'screen')) { const B = L.screen, ac = L.base.wb.getCenter(new THREE.Vector3()), bc = B.wb.getCenter(new THREE.Vector3()), dAx = L.wAx === 'x' ? 'z' : 'x';
+    const pv = bc.clone(); pv.y = B.wb.min.y; pv[dAx] = Math.abs(B.wb.min[dAx] - ac[dAx]) < Math.abs(B.wb.max[dAx] - ac[dAx]) ? B.wb.min[dAx] : B.wb.max[dAx];
+    const ax = lsUnitAx(L.wAx), r = bc.clone().sub(pv), to = ac.clone().sub(bc); to.y = 0; const sg = new THREE.Vector3().crossVectors(ax, r).dot(to) >= 0 ? 1 : -1, tilt = Math.atan2(B.wb.max.y - B.wb.min.y, Math.max(1e-6, B.wb.max[dAx] - B.wb.min[dAx]));
+    Object.assign(B, { uDef: aiPartDef('screen'), uSrc: 'shape', uMo: 'flap', hingeAx: ax, hingeW: pv, hingeAng: Math.max(0.6, 0.85 * tilt), uSign: sg, uSp: 0.22, uWhy: 'The screen folds shut on the hinge along the back of the base, then opens again.' }); } }
+  if (cat === 'chest') { const L = lsLidShape(pieces, tot); if (L && !free.some(p => p !== L.lid && p.uDef && p.uDef.t === 'lid')) { const dAx = sz.x < sz.z ? 'x' : 'z', wAx = dAx === 'x' ? 'z' : 'x', pv = L.lid.wb.getCenter(new THREE.Vector3()); pv.y = L.lid.wb.min.y; pv[dAx] = L.lid.wb.min[dAx];
+    const ax = lsUnitAx(wAx), r = L.lid.wb.getCenter(new THREE.Vector3()).sub(pv), sg = new THREE.Vector3().crossVectors(ax, r).y >= 0 ? 1 : -1;
+    Object.assign(L.lid, { uDef: aiPartDef('lid') || { t: 'lid', label: 'Lid' }, uSrc: 'shape', uMo: 'flap', hingeAx: ax, hingeW: pv, hingeAng: 1.75, uSign: sg, uSp: 0.25, uWhy: 'The lid swings up on the hinge along its back edge, then closes.' }); } }
+  if ((cat === 'furniture' || cat === 'building') && !free.some(p => p.uDef && ['drawer', 'door'].includes(p.uDef.t) && p.uSrc === 'name')) { const F = lsFrontPanels(pieces, tot); if (F) F.panels.forEach(p => { if (p.uDef && p.uSrc === 'name') return; const s = p.wb.getSize(new THREE.Vector3()), c = p.wb.getCenter(new THREE.Vector3());
+    if (s[F.wAx] >= 1.2 * s.y) Object.assign(p, { uDef: aiPartDef('drawer'), uSrc: 'shape', uMo: 'slide', slideV: lsUnitAx(F.dAx).multiplyScalar(F.side * Math.max(0.3 * sz[F.dAx], 0.45 * s[F.dAx])), uSp: 0.25, uWhy: 'A drawer on the front: it slides straight out and back in.' });
+    else { const out = c[F.wAx] >= ctx.center[F.wAx] ? 1 : -1, pv = c.clone(); pv[F.wAx] = out > 0 ? p.wb.max[F.wAx] : p.wb.min[F.wAx]; pv[F.dAx] = F.side > 0 ? p.wb.max[F.dAx] : p.wb.min[F.dAx];
+      Object.assign(p, { uDef: aiPartDef('door'), uSrc: 'shape', uMo: 'flap', hingeAx: new THREE.Vector3(0, 1, 0), hingeW: pv, hingeAng: 1.4, uSp: 0.25, uWhy: 'A door on the front: it swings open on its outer edge.' }); } }); }
+  if (cat === 'camera' && !free.some(p => p.uDef && p.uDef.t === 'camera')) { const H = sz.y || 1, hd = free.filter(p => !p.uDef && p.wb.getCenter(new THREE.Vector3()).y > tot.min.y + 0.35 * H).sort((a, b) => lsVol(b.wb) - lsVol(a.wb))[0]; if (hd) { hd.uDef = aiPartDef('camera'); hd.uSrc = 'shape'; } }
+  if (cat === 'robot') lsArmChain(pieces, tot).forEach((L, i) => { const p = L.p, vert = i === 0 && L.dir.y > 0.7 * L.dir.length();
+    let ax = vert ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), L.dir); if (ax.lengthSq() < 1e-6) ax = lsUnitAx(sz.x <= sz.z ? 'x' : 'z'); ax.normalize();
+    Object.assign(p, { uDef: vert ? LS_UD.turn : LS_UD.joint, uSrc: 'shape', uMo: 'swing', hingeAx: ax, hingeW: L.pv, hingeAng: vert ? 0.6 : 0.35, uSp: 0.18, uPh: 0.001 + i * 0.2, uUp: L.up, uWhy: vert ? LS_UD.turn.fn : LS_UD.joint.fn }); });
+  /* numbers for every part that has a type but no motion yet */
+  free.forEach(p => { if (!p.uDef || p.uMo) return; if (p.sRole && !['wheel', 'rotor', 'spinner'].includes(p.sRole)) { p.uWhy = p.sWhy; return; } if (p.uDef.kind) lsUParams(p, p.uDef, ctx); });
+  /* wheels share one axle */
+  { const wh = free.filter(p => p.uDef && p.uDef.t === 'wheel'); if (wh.length >= 2) { const A = lsUnitAx(aiAxle(wh.map(p => p.wb), sz));
+    let avg = new THREE.Vector3(); wh.forEach(p => { const n = p.shape && p.sRole === 'wheel' ? p.shape.n.clone() : null; if (n) { n.y = 0; if (n.dot(A) < 0) n.negate(); avg.add(n); } });
+    const use = avg.lengthSq() > 1e-6 && wh.every(p => !(p.shape && p.sRole === 'wheel') || Math.abs(p.shape.n.clone().setY(0).normalize().dot(avg.clone().normalize())) > 0.9) ? avg.normalize() : A;
+    wh.forEach(p => { p.axisW = use.clone(); if (!p.pivW) p.pivW = p.wb.getCenter(new THREE.Vector3()); p.rpm = 60; p.uMo = 'spin'; }); } }
+  /* openings play one after another (doors, then hood and trunk, lids, drawers) */
+  { const ord = ['door', 'hood', 'trunk', 'canopy', 'screen', 'lid', 'drawer'], seq = free.filter(p => p.uDef && ord.includes(p.uDef.t) && (p.uMo === 'flap' || p.uMo === 'slide'));
+    seq.sort((a, b) => ord.indexOf(a.uDef.t) - ord.indexOf(b.uDef.t) || a.wb.getCenter(new THREE.Vector3()).x - b.wb.getCenter(new THREE.Vector3()).x);
+    if (seq.length > 1) seq.forEach((p, i) => { p.uSp = 0.2; p.uPh = 0.001 + (i / seq.length) * 0.6; }); }
+  if (cat && free.some(p => p.uMo || ['wheel', 'rotor', 'spinner', 'hand', 'door', 'leg'].includes(p.sRole))) free.forEach(p => { if (!p.uMo && !p.uDef && !p.sRole) p.uStill = true; });   /* the moving parts work on a still body */
+  if (cat === 'boat') LST.uWhole = { m: 'wobble', why: 'rocks gently, the way a boat sits on water' };
+  else if (cat === 'drone') LST.uWhole = { m: 'hover', why: 'hovers in place while the rotors turn' };
+  /* readable names for unnamed parts, and the list of what was found */
+  const cnt = {}, idx = {}; free.forEach(p => { if (p.uDef && !p.named) cnt[p.uDef.label] = (cnt[p.uDef.label] || 0) + 1; });
+  free.forEach(p => { if (!p.uDef) return; const lb = p.uDef.t === 'rotor' && cat === 'windmill' ? 'Sails' : p.uDef.label; if (!p.named) { idx[lb] = (idx[lb] || 0) + 1; p.name = lb + (cnt[p.uDef.label] > 1 ? ' ' + idx[lb] : ''); } if (p.uDef.t !== 'dial') found(lb); });
+}
+const lsPlural = (w, n) => { w = w.split(' / ')[0].toLowerCase(); return n > 1 ? n + ' ' + (/(s|x|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's') : w; };
+function lsCatHTML(run) {
+  if (!LST.info || LST.cat === undefined) return '';
+  const lab = LST.cat ? lsCatLabel(LST.cat) : 'Not sure what this is', conf = LST.catSrc === 'you' ? 'told by you' : LST.cat ? Math.round(LST.catConf * 100) + '% sure' : '';
+  const fnd = (LST.found || []).map(f => lsPlural(f.label, f.n)), ask = LST.catSrc !== 'you' && !LST.catOk && (!LST.cat || LST.catConf < 0.7) && !run;
+  const opts = lsCatKeys().map(k => `<option value="${k}"${k === LST.cat ? ' selected' : ''}>${aiEsc(lsCatLabel(k))}</option>`).join('');
+  return `<div class="aic lscat"><div class="aic-h"><span>Libi sees</span><b>${aiEsc(lab)}</b>${conf ? ` <em>${conf}</em>` : ''}</div>
+    <p>${fnd.length ? 'Found: ' + aiEsc(fnd.join(', ')) + '.' : 'No moving parts recognised yet.'}</p>
+    ${ask ? `<p><b>Is this right?</b></p><div class="aic-btns"><button class="btn" data-cat="yes">Correct</button><button class="btn" data-cat="partly">Partly</button><button class="btn" data-cat="no">Wrong</button></div>` : `<div class="aic-btns"><button class="btn" data-cat="no">Not right?</button></div>`}
+    <div class="lscatfix"${LST.catFix ? '' : ' hidden'}><div class="row"><label>It is</label><select id="lsCatSel">${opts}</select></div><p class="hint">${LST.catFix === 'partly' ? 'Fix the kind here, or change single parts under Details below.' : 'Pick what it really is and Libi looks again.'}</p><div class="aic-btns"><button class="btn primary" id="lsCatGo">Look again</button></div></div></div>`;
+}
+function lsCatBind(h) {
+  h.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { const v = b.dataset.cat;
+    if (v === 'yes') { LST.catOk = true; LST.catFix = null; } else if (v === 'partly') { LST.catFix = 'partly'; LST.detOpen = true; } else LST.catFix = 'no'; lsRender(); });
+  const go = h.querySelector('#lsCatGo'); if (go) go.onclick = async () => { const k = h.querySelector('#lsCatSel').value; LST.forceCat = k; LST.forceFor = currentModel && currentModel.uuid; LST.catOk = true; LST.catFix = null; const run = LST.st === 'run'; await lsAnalyze(); if (LST.st === 'plan' && run) lsApply(); };
+}
 async function lsAnalyze() {
   if (!currentModel) return; lsReset(false); LST.shapeKind = null; LST.cancel = false; LST.st = 'busy'; LST.note = 'Looking at the model…'; lsRender();
   currentModel.updateMatrixWorld(true);
@@ -6900,7 +7080,7 @@ async function lsAnalyze() {
   if (!pieces.some(p => p.role)) { const sk = lsShapeRoles(pieces, tot); if (sk) LST.shapeKind = sk; }
   { const mp = pieces.find(p => p.role === 'main'), tp = pieces.find(p => p.role === 'tail'); LST.fwd = null; if (mp && tp) { const d = new THREE.Vector3().subVectors(mp.pivW, tp.pivW); d.y = 0; if (d.lengthSq() > 1e-6) LST.fwd = d.normalize(); } }
   LST.pieces = pieces; LST.info = { cat: AI.cat && AI_CATS[AI.cat] ? AI_CATS[AI.cat].label : '', meshes: meshes.length, splitMeshes, pieces: pieces.length, tris: allT, shape, tot, diag };
-  LST.limit = 8; LST.speed = 1; LST.rounds = 0; LST.diff = []; { const pr = LS_PROF[LST.profile] || LS_PROF.real, am = { subtle: [0.8, 0.6], normal: [1, 1], lively: [1.3, 1.4] }[LST.amount || 'normal']; LST.mul = Math.max(0.25, Math.min(3, +(pr.mul * am[0]).toFixed(2))); LST.amp = Math.max(0.3, Math.min(2.5, +(pr.amp * am[1]).toFixed(2))); } LST.kind = lsKind(); const it = lsIntent(); LST.rec = it.rec; LST.wind.level = it.wind || (['breeze', 'wind', 'gust'].includes(LST.move) ? LST.move : 'breeze'); if (LST.rec === 'plant' && LST.wind.level === 'wind') LST.amp = Math.max(LST.amp, 1.2);
+  LST.limit = 8; LST.speed = 1; LST.rounds = 0; LST.diff = []; { const pr = LS_PROF[LST.profile] || LS_PROF.real, am = { subtle: [0.8, 0.6], normal: [1, 1], lively: [1.3, 1.4] }[LST.amount || 'normal']; LST.mul = Math.max(0.25, Math.min(3, +(pr.mul * am[0]).toFixed(2))); LST.amp = Math.max(0.3, Math.min(2.5, +(pr.amp * am[1]).toFixed(2))); } LST.kind = lsKind(); try { lsUnify(pieces, tot); } catch (e) { logErr('lsUnify', e); } const it = lsIntent(); LST.rec = it.rec; LST.wind.level = it.wind || (['breeze', 'wind', 'gust'].includes(LST.move) ? LST.move : 'breeze'); if (LST.rec === 'plant' && LST.wind.level === 'wind') LST.amp = Math.max(LST.amp, 1.2);
   lsMakePlan();
   LST.note = it.note || ''; if (LST.kind === 'heli' && !(LST.heliFound && LST.heliFound.length) && !LST.pieces.some(p => /rotor|blade/i.test(p.base || ''))) LST.note = (LST.note ? LST.note + ' ' : '') + 'Libi could not find the rotors by shape in this model, so nothing is set to spin yet. Pick a piece in Details and choose Spin.'; LST.st = 'plan'; lsRender();
 }
@@ -6934,6 +7114,10 @@ function lsItemFor(p, i, n) {
   const prof = LS_PROF[LST.profile] || LS_PROF.real; let m, why;
   if (p.role) return { key: p.key, name: p.name, motion: 'spin', why: p.role === 'main' ? 'found above the cabin: a flat set of blades around the mast — turns around the mast, the body stays still' : 'found at the tail, facing sideways — turns around a sideways axis', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
   if (p.fixed) return { key: p.key, name: p.name, motion: 'none', why: 'the airframe stays still while the rotors turn', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
+  if (p.uMo) return { key: p.key, name: p.name, motion: p.uMo, why: (p.uWhy || '').replace(/\.$/, ''), speed: 1, amp: 1, phase: p.uPh, axis: 'auto', whole: false };
+  if (p.uStill) return { key: p.key, name: p.name, motion: 'none', why: 'part of the body the moving parts work on — stays still', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
+  if (p.whole && !LST.uWhole && LST.cat && (LST.found || []).length && LST.profile !== 'product' && LST.kind !== 'plant') return { key: p.key, name: p.name, motion: 'none', why: 'the model stays in place while its parts move', speed: 1, amp: 1, phase: null, axis: 'auto', whole: true };
+  if (p.whole && LST.uWhole && LST.profile !== 'product') return { key: p.key, name: p.name, motion: LST.uWhole.m, why: LST.uWhole.why, speed: 1, amp: 0.6, phase: null, axis: 'auto', whole: true };
   if (p.sRole) { const mo = { hand: 'spin', wheel: 'spin', rotor: 'spin', spinner: 'spin', door: 'flap', leg: 'swing', head: 'wobble', tail: 'wobble' }[p.sRole] || 'none'; return { key: p.key, name: p.name, motion: mo, why: p.sWhy || '', speed: 1, amp: 1, phase: p.sRole === 'leg' ? null : null, axis: 'auto', whole: false }; }
   if (LST.kind === 'heli') { const rot = /rotor|blade|propel|prop\b|fan/.test((p.name || '').toLowerCase()); return { key: p.key, name: p.name, motion: rot && !p.whole ? 'spin' : 'none', why: rot && !p.whole ? 'named like a rotating part' : 'a helicopter’s body stays put', speed: 1, amp: 1, phase: null, axis: 'auto', whole: !!p.whole }; }
   const plant = LST.rec === 'plant' && LST.kind === 'plant';
@@ -6982,7 +7166,7 @@ function lsPlanHTML() {
   const I = LST.info, P = LS_PROF[LST.profile] || LS_PROF.real;
   return `<div class="ls-x" id="lsX" title="Cancel — change nothing">✕</div><div class="aic-h"><span>Libi Studio · generated${LST.rounds ? ' (corrected ×' + LST.rounds + ')' : ''}</span><b>${aiEsc(LST.thing || lsGuess())}</b></div>
     <p>Style: <b>${aiEsc(P.label)}</b>. ${I.meshes} mesh${I.meshes === 1 ? '' : 'es'}${I.splitMeshes ? ' (' + I.splitMeshes + ' cut into pieces — the look stays identical)' : ''} → ${I.pieces} piece${I.pieces === 1 ? '' : 's'}. Nothing has moved yet. Libi generated this:</p>
-    ${LST.note ? `<p class="lsnote">${aiEsc(LST.note)}</p>` : ''}${LST.facts ? `<p class="hint">From Wikipedia: ${aiEsc(LST.facts)}</p>` : ''}${lsSummary()}
+    ${lsCatHTML(false)}${LST.note ? `<p class="lsnote">${aiEsc(LST.note)}</p>` : ''}${LST.facts ? `<p class="hint">From Wikipedia: ${aiEsc(LST.facts)}</p>` : ''}${lsSummary()}
     <div class="aip-fb"><input id="lsC" placeholder="Correct it… “slower”, “no pulsing”, “more mechanical”, “make the top piece sway”" maxlength="160"><button id="lsU">Update</button></div>
     <details class="grp" data-g="lsdet"${LST.detOpen ? ' open' : ''}><summary>Details — every piece (${LST.plan.length})</summary>${lsWindHTML()}<div id="lsDet">${LST.plan.map(lsDetailRow).join('')}</div></details>
     <div class="aic-btns"><button class="btn primary" id="lsOK">${LST.rounds ? 'Looks right — animate' : 'Looks good — animate'}</button><button class="btn" id="lsAsk">Change use…</button></div>`;
@@ -7017,10 +7201,11 @@ function lsRender() {
   else if (LST.st === 'sim') { const S = LST.sim || { pass: 0, total: 6, log: [] }; h.innerHTML = `<div class="ls-x" id="lsX" title="Cancel the simulation">✕</div><div class="aic-h"><span>Libi Studio</span><b>Testing the animation…</b></div><p>Simulation ${S.pass} of ${S.total} — turning every moving part through its whole cycle, checking seams and that nothing leaves the model.</p><div class="lsprog"><i style="width:${Math.round(S.pass / S.total * 100)}%"></i></div><ul class="lsul">${S.log.map(x => '<li>' + aiEsc(x) + '</li>').join('')}</ul>`; }
   else if (LST.st === 'busy') h.innerHTML = `<div class="ls-x" id="lsX" title="Cancel">✕</div><div class="aic-h"><span>Libi Studio</span><b>Studying the model…</b></div><p>${aiEsc(LST.note)}</p>`;
   else if (LST.st === 'plan') h.innerHTML = lsPlanHTML();
-  else h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>${LST.anims.length + (LST.bend ? 1 : 0)} part${LST.anims.length + (LST.bend ? 1 : 0) === 1 ? '' : 's'} animated</b></div><div class="aip-bar"><button class="btn primary" id="lsPlay">${LST.playing ? 'Pause' : 'Play'}</button><button class="btn" id="lsRe">Edit</button><button class="btn" id="lsSaveAnim" title="Save this animation to Sim → Animations, to play on any model of the same kind">Save animation</button><button class="btn" id="lsOff">Remove</button></div><div class="row"><label for="lsBones">Show bones</label><span class="sw2"><input type="checkbox" id="lsBones"${LSB.on ? ' checked' : ''}><i></i></span></div>${LST.sim ? `<p class="hint">Libi ran ${LST.sim.total} simulations${LST.sim.cancelled ? ' (stopped early)' : ''}: ${LST.sim.seam == null ? '' : 'seam gap ' + (LST.sim.seam * 100).toFixed(2) + '% of model size · '}${LST.sim.escapes ? LST.sim.escapes + ' pose(s) flagged' : 'nothing left the model'}.</p>` : ''}
+  else h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>${LST.anims.length + (LST.bend ? 1 : 0)} part${LST.anims.length + (LST.bend ? 1 : 0) === 1 ? '' : 's'} animated</b></div>${lsCatHTML(true)}<div class="aip-bar"><button class="btn primary" id="lsPlay">${LST.playing ? 'Pause' : 'Play'}</button><button class="btn" id="lsRe">Edit</button><button class="btn" id="lsSaveAnim" title="Save this animation to Sim → Animations, to play on any model of the same kind">Save animation</button><button class="btn" id="lsOff">Remove</button></div><div class="row"><label for="lsBones">Show bones</label><span class="sw2"><input type="checkbox" id="lsBones"${LSB.on ? ' checked' : ''}><i></i></span></div>${LST.sim ? `<p class="hint">Libi ran ${LST.sim.total} simulations${LST.sim.cancelled ? ' (stopped early)' : ''}: ${LST.sim.seam == null ? '' : 'seam gap ' + (LST.sim.seam * 100).toFixed(2) + '% of model size · '}${LST.sim.escapes ? LST.sim.escapes + ' pose(s) flagged' : 'nothing left the model'}.</p>` : ''}
     <div class="row lgrow"><label>Speed</label><input type="range" id="lsMul" min="0.25" max="3" step="0.05" value="${LST.mul}"><span class="lgv">${LST.mul}×</span></div><div class="row lgrow"><label>Strength</label><input type="range" id="lsAmp" min="0.3" max="2.5" step="0.05" value="${LST.amp}"><span class="lgv">${LST.amp}×</span></div>
     <p class="hint">${(LST.bend ? ['whole model — wind sway (smooth bending, ground still)'] : []).concat(LST.anims.map(a => aiEsc(a.name) + ' — ' + LS_MOT[a.motion][0].toLowerCase())).join(' · ')}</p>${lsSeqHTML()}
     <details class="grp" data-g="lsdet"${LST.detOpen ? ' open' : ''}><summary>Details — moving pieces (${LST.plan.filter(q => q.motion !== 'none').length})</summary>${lsWindHTML()}<div id="lsDet">${LST.plan.filter(q => LST.showStill || q.motion !== 'none').map(lsDetailRow).join('')}</div>${LST.plan.some(q => q.motion === 'none') ? `<button class="btn" data-a="still">${LST.showStill ? 'Hide' : 'Show'} ${LST.plan.filter(q => q.motion === 'none').length} still pieces</button>` : ''}</details>`;
+  lsCatBind(h);
   const g = id => h.querySelector('#' + id);
   if (g('lsGo')) g('lsGo').onclick = () => { LST.q.thing = LST.q.thing || ''; LST.st = 'ask'; lsRender(); };
   if (g('lsUse')) g('lsUse').onchange = e => { LST.q.use = e.target.value; g('lsUseHint').textContent = LS_PROF[LST.q.use].hint; };
@@ -7030,7 +7215,7 @@ function lsRender() {
   if (g('lsGen')) g('lsGen').onclick = async () => { const q = LST.q; LST.thing = (g('lsThing').value || '').trim(); q.thing = LST.thing; LST.profile = q.use; LST.anim = (g('lsAnim').value || '').trim(); q.anim = LST.anim; LST.exact = (g('lsExact').value || '').trim(); q.exact = LST.exact; LST.move = q.move; LST.amount = ['subtle', 'normal', 'lively'].includes(q.move) ? q.move : 'normal'; LST.pieces = []; LST.kind = lsKind();
     LST.seqBuild = (LST.kind === 'heli' && q.move === 'sequence' && q.steps && q.steps.length) ? lsSeqBuild(q.steps) : null; LST.seqParams = null; LST.seqKeep = null; LST.facts = '';
     if (LST.exact) { LST.cancel = false; LST.st = 'busy'; LST.note = 'Reading about “' + LST.exact + '” on Wikipedia…'; lsRender(); try { const w = await aiWeb(LST.exact), pg = w.pages.find(p => p.src === 'Wikipedia'); if (pg) LST.facts = pg.text.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').slice(0, 320); } catch {} if (LST.cancel || LST.st !== 'busy') return; }
-    lsAnalyze(); };
+    LST.catOk = false; LST.catFix = null; await lsAnalyze(); if (LST.st === 'plan' && LST.cat && (LST.catSrc === 'you' || LST.catConf >= 0.7)) lsApply(); };   /* sure enough: animate now; the analysis stays on screen to fix */
   const lsPropSync = () => { const q = LST.q; q.steps = lsParseSeq(q.anim, lsKindNow(q)); q.moveSet = false; const sl = g('lsAmt'); if (sl) sl.innerHTML = lsMoveOpts(q); const pr = g('lsProp'); if (pr) pr.innerHTML = lsPropHTML(); };
   if (g('lsExact')) g('lsExact').oninput = e => { LST.q.exact = e.target.value; lsPropSync(); };
   if (g('lsAsk')) g('lsAsk').onclick = () => { LST.st = 'ask'; lsRender(); };
@@ -7326,13 +7511,17 @@ function lsApply() {
     else if (mo === 'orbit') { trv.set(0.06 * diag, 0, 0); sp = 0.4; }
     else if (mo === 'pulse') { sp = 0.55; }
     if (mo === 'spin' && p.axisW) { ax.copy(p.axisW); pv.copy(p.pivW); sp = (p.rpm || 150) / 60; }
-    if ((mo === 'flap' || mo === 'swing') && p.hingeAx) { ax.copy(p.hingeAx); pv.copy(p.hingeW); }
+    if ((mo === 'flap' || mo === 'swing') && p.hingeAx) { ax.copy(p.hingeAx); pv.copy(p.hingeW); if (p.hingeAng) ang = p.hingeAng; if (mo === 'flap') { if (p.uSign) sign = p.uSign; else { const o = c.clone().sub(I.tot.getCenter(new THREE.Vector3())); o.addScaledVector(ax, -o.dot(ax)); const r = c.clone().sub(pv); sign = new THREE.Vector3().crossVectors(ax, r).dot(o) >= 0 ? 1 : -1; } } }   /* the free edge swings outward, away from the model */
+    if (mo === 'slide') { if (p.slideV) trv.copy(p.slideV); else { const o = c.clone().sub(I.tot.getCenter(new THREE.Vector3())); o.y = 0; if (o.lengthSq() < 1e-9) o.set(0, 0, 1); trv.copy(o.normalize().multiplyScalar(0.4 * Math.max(d.x, d.z))); } sp = 0.3; }
+    if (p.uSp && mo !== 'spin') sp = p.uSp;
     const par = n.parent; par.updateWorldMatrix(true, false); const pq = new THREE.Quaternion(); par.getWorldQuaternion(pq); const inv = new THREE.Matrix4().copy(par.matrixWorld).invert(), invQ = pq.clone().invert();
     if (q.axis && q.axis !== 'auto' && (mo === 'spin' || mo === 'sway' || mo === 'swing')) { ax.set(0, 0, 0); ax[q.axis] = 1; }
     const ax0 = ax.clone(); if (mo === 'spin') ax.copy(lsTiltAxis(ax0, q));
     anims.push({ n, name: q.name, piece: p, axBase: ax0, qk: q.key, sp0: sp * LST.speed, seq: false, pivW: pv.clone(), axW: ax.clone(), ramp: 0, motion: mo, amp: q.amp || 1, kind, pivL: pv.clone().applyMatrix4(inv), axL: ax.clone().applyQuaternion(invQ).normalize(), invQ, sc: par.getWorldScale(new THREE.Vector3()).x || 1, trv, ang, sign, sp: sp * LST.speed * (q.speed || 1), ph: q.phase != null && q.phase > 0 ? q.phase : (LST.profile === 'mech' ? 0 : i * 1.3), p0: n.position.clone(), q0: n.quaternion.clone(), s0: n.scale.clone() });
   });
   if (bendQ) { try { lsBendOn(); } catch (e) { logErr('lsBendOn', e); toast('Could not bend this model: ' + e.message); } }
+  anims.forEach(a => { const u = a.piece && a.piece.uUp, up = u && anims.find(b => b.piece === u); if (up && up.n.parent === a.n.parent) { a.up = up; up.kids = true; } });
+  { const dep = a => (a.up ? 1 + dep(a.up) : 0); anims.sort((x, y) => dep(x) - dep(y)); }   /* parents before the links they carry */
   LST.anims = anims; LST.t = 0; LST.diff = []; LST.sim = null;
   if (LST.seq) lsSeqRest(); LST.seq = (LST.kind === 'heli' && LST.seqBuild && LST.seqBuild.length && anims.length) ? Object.assign(LST.seqKeep || lsSeqMake(LST.seqBuild, LST.seqParams), { p0: currentModel.position.clone(), q0: currentModel.quaternion.clone(), c: LST.info.tot.getCenter(new THREE.Vector3()), on: true }) : null; LST.seqKeep = LST.seq; LST.seqE = null;
   if (anims.length) { LST.playing = false; lsSimulate(); } else { LST.playing = true; LST.st = 'run'; lsRender(); }
@@ -7568,12 +7757,18 @@ function aiAnalyze(keepUser) {
   const idx = {};
   AI.parts.forEach(p => { idx[p.def.t] = (idx[p.def.t] || 0) + 1; p.label = (p.def.t === 'rotor' && AI.cat === 'helicopter' ? 'Main rotor' : p.def.label) + (p.side ? ' (' + p.side + ')' : (cnt[p.def.t] > 1 ? ' ' + idx[p.def.t] : '')); });
   AI.parts.forEach((p, i) => { p.key = aiNodeKey(p.nodes[0]) + '#' + p.def.t; p.box = aiBox(p.nodes); aiBuildRest(p); const saved = AI.data.params[p.key]; p.P = saved ? Object.assign(aiDefaults(p), saved) : aiDefaults(p); p.t = 0; p.on = true; aiRig(p); });
+  { const wh = AI.parts.filter(p => p.def.t === 'wheel'); if (wh.length) { const A = aiAxle(wh.map(p => p.box), ctx.size); wh.forEach(p => { const sv = AI.data.params[p.key]; if (sv && sv.axis && sv.axis !== 'y' && sv.axleOk) return; p.P.axis = A; p.P.axleOk = true; aiRig(p); }); } }   /* every wheel turns on the same horizontal axle, never around Y */
   // meshes that nothing recognised (largest first)
   const covered = new Set(); AI.parts.forEach(p => p.nodes.forEach(n => n.traverse(c => covered.add(c))));
   AI.excluded = []; currentModel.traverse(n => { if (!isOv(n) && aiExcl().has(aiNodeKey(n))) { AI.excluded.push(n); n.traverse(c => covered.add(c)); } });
   const unk = [];
   currentModel.traverse(n => { if (isOv(n) || !n.isMesh || covered.has(n)) return; const b = new THREE.Box3().setFromObject(n); const s = b.getSize(new THREE.Vector3()); unk.push({ node: n, vol: s.x * s.y * s.z + 1e-12 }); });
   unk.sort((a, b) => b.vol - a.vol); AI.unknown = unk.slice(0, 40).map(u => u.node);
+}
+/* the axle the wheels share: each wheel that is clearly thin across one horizontal axis votes for it; with no clear majority, the model's width (its shorter horizontal side) */
+function aiAxle(boxes, size) {
+  const v = { x: 0, z: 0 }; boxes.forEach(b => { const s = b.getSize(new THREE.Vector3()), lo = s.x < s.z ? 'x' : 'z', hi = lo === 'x' ? 'z' : 'x'; if (s[lo] < 0.7 * Math.min(s[hi], s.y)) v[lo]++; });
+  const n = boxes.length; if (v.x > v.z && v.x >= n / 2) return 'x'; if (v.z > v.x && v.z >= n / 2) return 'z'; return size.x <= size.z ? 'x' : 'z';
 }
 function aiGeometryGuess(cat, taken, ctx) {
   if (!cat) return;
@@ -7903,6 +8098,7 @@ function aiCardHTML(p, i) {
       <div class="aip-fb"><input placeholder="Not right? Tell Libi what’s wrong…" maxlength="140"><button data-a="fix">Fix</button></div>
       <div class="aip-row"><button data-a="variant">Try another variation</button><button data-a="reset">Reset</button></div></div></details>`;
 }
+const aiCardsOpen = () => { try { return localStorage.getItem('ai.cardsOpen') !== '0'; } catch { return true; } };   /* the moving-parts list opens and closes; Libi remembers which */
 function aiRender() {
   lsAnimsRender();
   const box = $('aiBody'); if (!box) return;
@@ -7917,11 +8113,12 @@ function aiRender() {
     ${AI.parts.length ? `<div class="aip-bar"><button class="btn primary" id="aiPlayAll">${AI.sim.playing ? 'Pause all' : 'Play all'}</button><button class="btn" id="aiRst">Reset</button><button class="btn" id="aiTour">Explore parts</button></div>
     <div class="row lgrow"><label>Speed</label><input type="range" id="aiMul" min="0.25" max="3" step="0.05" value="${AI.sim.mul}"><span class="lgv" id="aiMulV">${AI.sim.mul}×</span></div>
     ${AI.parts.some(p => p.def.t === 'wheel') ? `<div class="row"><label>Drive forward</label><span class="sw2"><input type="checkbox" id="aiDrive" ${AI.sim.drive.on ? 'checked' : ''}><i></i></span></div><div class="row"><label>Flip direction</label><span class="sw2"><input type="checkbox" id="aiFlip" ${AI.sim.drive.flip ? 'checked' : ''}><i></i></span></div>` : ''}
-    <div id="aiCards">${AI.parts.map((p, i) => aiCardHTML(p, i)).join('')}</div>
+    <details class="grp aicards" id="aiCardsG"${aiCardsOpen() ? ' open' : ''}><summary>Moving parts (${AI.parts.length})</summary><div id="aiCards">${AI.parts.map((p, i) => aiCardHTML(p, i)).join('')}</div></details>
     <p class="hint">Tip: click and hold on a moving part in the 3D view to see what it is.</p>`
     : `<p class="hint">I could not find parts that can be animated${AI.cat ? '' : ' yet'}. Label a mesh below and I’ll animate it.</p><div class="aip-bar"><button class="btn" id="aiTour">Explore meshes</button></div>`}
     ${AI.unknown.length ? `<details class="grp" data-g="aiunk"><summary>Unrecognised meshes (${AI.unknown.length})</summary><p class="hint">What is each one? Type a part name (wheel, door, propeller, drawer, lid…).</p><div id="aiUnk">${AI.unknown.slice(0, 20).map((n, i) => `<div class="aiu" data-i="${i}"><span title="${aiEsc(n.name)}">${aiEsc(n.name || '(unnamed mesh)')}</span><input placeholder="What is it?" maxlength="40"><button>Set</button></div>`).join('')}</div></details>` : ''}`;
   $('aiWrong').onclick = () => aiAskCategory(false);
+  { const cg = $('aiCardsG'); if (cg) cg.ontoggle = () => { try { localStorage.setItem('ai.cardsOpen', cg.open ? '1' : '0'); } catch {} }; }
   aiPickMount(box);
   aiTeachMount(box);
   const pa = $('aiPlayAll'); if (pa) pa.onclick = () => aiSetPlaying(!AI.sim.playing);

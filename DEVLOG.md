@@ -4,6 +4,14 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v11.7 — Libi Studio understands every kind of model
+- One analysis before Studio animates: Libi AI's knowledge (18 kinds of things and their part names) is combined with Studio's shape reading, plus trees/plants and animals — 20 kinds. Studio shows what it thinks the model is, how sure it is and the parts it found ("Car — 82% sure. Found: 4 wheels."). Under 70% sure it asks Correct / Partly / Wrong before anything moves; otherwise it animates straight away and the card stays on screen with "Not right?". Picking the right kind re-analyses the model (Libi then treats it as told by you).
+- Shape clues for models without useful names: several upward rotors = drone, a forward propeller with wings = airplane, a flat base with a screen standing on its back edge = laptop, a lid on a box = chest, doors/drawers flush on a cabinet front = furniture, a chain of linked pieces on a base = robot arm, plus the existing wheels, rotors, clock dial and legs.
+- Motion styles per kind: wheels share one axle; doors, hood, trunk, lids, screens and drawers open one after another; drawers slide (new Slide motion); a laptop screen folds shut and opens; chest lids swing up; cabinet doors swing on their outer edge; camera heads pan; robot arms turn on the base and each joint carries the links after it; windmill sails turn slowly; boats rock and drones hover while their parts move. Once parts are found, the rest of the model stays still. Animals still only swing the legs/head/tail Libi finds — a real walk cycle needs a skeleton.
+- Sim → Simulation: the moving-parts list opens and closes ("Moving parts (6)"); Libi remembers the choice.
+- Fix: wheels found by Libi AI all turn on one horizontal axle (vote from the wheels that are clearly thin across one side, otherwise the model's width) — before, each wheel guessed from its own box and could end up turning around Y or Z.
+- Test gallery: 8 new reference models (laptop, treasure chest, cabinet, security camera, robot arm, drone, airplane, boat) that also check what Libi thinks the model is; all 36 runs pass (named and anonymous; the camera and boat are named-only because nothing in their shape says what they are).
+
 ## v11.6 — Bones on the time bar, animations stay with their model
 - The animation time bar has a Bones button (lit when on); it is the same switch as Libi Studio → Show bones, so both stay in step.
 - Sim → Animations lists only the animations made on the open model, and refreshes when another model opens. New saves store the model's library id (renaming a model keeps its animations); older saves are matched by model name and get the id the first time they match. A model without animations says so.

@@ -87,6 +87,60 @@ const B = {
     g.add(part('Bench', merge([box(2, 0.06, 0.45, { p: [0, 0.45, 0] }), lg(-0.9, 0.18), lg(0.9, 0.18), lg(-0.9, -0.18), lg(0.9, -0.18)]), M(0x9a7b55)));
     return { root: g, expect: { kind: 'object', noRoles: true } };
   },
+  laptop() {
+    const g = new THREE.Group(), scr = box(1.4, 0.9, 0.04, { p: [0, 0.45, 0] }); scr.rotateX(-0.3); scr.translate(0, 0.06, -0.5);
+    g.add(part('Laptop base', box(1.4, 0.06, 1.0, { p: [0, 0.03, 0] }), M(0x9aa0a6)));
+    g.add(part('Screen', scr, M(0x30343a)));
+    return { root: g, expect: { kind: 'object', cat: 'laptop', parts: [{ id: 'Screen', motions: ['flap'], axis: [1, 0, 0] }], still: ['Laptop base'] } };
+  },
+  'treasure chest'() {
+    const g = new THREE.Group();
+    g.add(part('Chest body', box(1.2, 0.6, 0.7, { p: [0, 0.3, 0] }), M(0x7a4a22)));
+    g.add(part('Lid', box(1.22, 0.15, 0.72, { p: [0, 0.68, 0] }), M(0x8a5a2a)));
+    return { root: g, expect: { kind: 'object', cat: 'chest', parts: [{ id: 'Lid', motions: ['flap'], axis: [1, 0, 0] }], still: ['Chest body'] } };
+  },
+  cabinet() {
+    const g = new THREE.Group();
+    g.add(part('Cabinet body', box(1.2, 1.6, 0.5, { p: [0, 0.8, 0] }), M(0xc8a070)));
+    g.add(part('Door left', box(0.58, 0.8, 0.03, { p: [-0.3, 1.15, 0.265] }), M(0xb08850)));
+    g.add(part('Door right', box(0.58, 0.8, 0.03, { p: [0.3, 1.15, 0.265] }), M(0xb08850)));
+    g.add(part('Drawer top', box(1.16, 0.3, 0.45, { p: [0, 0.55, 0.055] }), M(0xb08850)));
+    g.add(part('Drawer bottom', box(1.16, 0.3, 0.45, { p: [0, 0.2, 0.055] }), M(0xb08850)));
+    return { root: g, expect: { kind: 'object', cat: 'furniture', parts: [{ id: 'Door left', motions: ['flap'], axis: [0, 1, 0] }, { id: 'Door right', motions: ['flap'], axis: [0, 1, 0] }, { id: 'Drawer top', motions: ['slide'] }, { id: 'Drawer bottom', motions: ['slide'] }], still: ['Cabinet body'] } };
+  },
+  'security camera'() {
+    const g = new THREE.Group();
+    g.add(part('Wall mount', merge([box(0.3, 0.4, 0.05, { p: [0, 0, 0] }), box(0.06, 0.06, 0.3, { p: [0, 0, 0.17] })]), M(0xdddddd)));
+    g.add(part('Camera head', merge([box(0.25, 0.22, 0.5, { p: [0, 0.05, 0.5] }), cyl(0.08, 0.05, { r: [Math.PI / 2, 0, 0], p: [0, 0.05, 0.77] })]), M(0xf0f0f0)));
+    return { root: g, expect: { namedOnly: true, kind: 'object', cat: 'camera', parts: [{ id: 'Camera head', motions: ['swing'], axis: [0, 1, 0] }], still: ['Wall mount'] } };
+  },
+  'robot arm'() {
+    const g = new THREE.Group();
+    g.add(part('Robot base', cyl(0.45, 0.2, { p: [0, 0.1, 0] }, 32), M(0x444a55)));
+    g.add(part('Turret', cyl(0.22, 0.4, { p: [0, 0.4, 0] }, 24), M(0xe0a020)));
+    g.add(part('Upper arm', box(0.16, 0.9, 0.16, { p: [0, 1.05, 0] }), M(0xe0a020)));
+    g.add(part('Forearm', box(0.8, 0.13, 0.13, { p: [0.38, 1.5, 0] }), M(0xe0a020)));
+    g.add(part('Gripper', box(0.14, 0.22, 0.14, { p: [0.85, 1.42, 0] }), M(0x444a55)));
+    return { root: g, expect: { kind: 'object', cat: 'robot', parts: [{ id: 'Turret', motions: ['swing'], axis: [0, 1, 0] }, { id: 'Upper arm', motions: ['swing'] }, { id: 'Forearm', motions: ['swing'] }], still: ['Robot base'] } };
+  },
+  drone() {
+    const g = new THREE.Group(), rot = (id, x, z) => g.add(part(id, merge([box(0.5, 0.02, 0.07, { p: [x, 0.34, z] }), box(0.07, 0.02, 0.5, { p: [x, 0.34, z] }), cyl(0.04, 0.06, { p: [x, 0.33, z] })]), M(0x222222)));
+    g.add(part('Drone body', merge([box(0.45, 0.16, 0.45, { p: [0, 0.18, 0] }), box(1.3, 0.05, 0.08, { r: [0, Math.PI / 4, 0], p: [0, 0.27, 0] }), box(1.3, 0.05, 0.08, { r: [0, -Math.PI / 4, 0], p: [0, 0.27, 0] })]), M(0xeeeeee)));
+    const d = 0.46; rot('Propeller 1', d, d); rot('Propeller 2', -d, d); rot('Propeller 3', d, -d); rot('Propeller 4', -d, -d);
+    return { root: g, expect: { kind: 'object', cat: 'drone', parts: ['Propeller 1', 'Propeller 2', 'Propeller 3', 'Propeller 4'].map(id => ({ id, motions: ['spin'], axis: [0, 1, 0], pivot: true })) } };
+  },
+  airplane() {
+    const g = new THREE.Group();
+    g.add(part('Fuselage', merge([geo(new THREE.CapsuleGeometry(0.25, 2.6, 6, 16), { r: [Math.PI / 2, 0, 0], p: [0, 0.6, 0] }), box(3.2, 0.06, 0.6, { p: [0, 0.6, 0.2] }), box(1.2, 0.05, 0.35, { p: [0, 0.7, -1.4] }), box(0.05, 0.45, 0.35, { p: [0, 0.95, -1.4] })]), M(0xd8dde3)));
+    g.add(part('Propeller', merge([box(0.08, 0.9, 0.03, { p: [0, 0.6, 1.62] }), box(0.9, 0.08, 0.03, { p: [0, 0.6, 1.62] }), cyl(0.07, 0.1, { r: [Math.PI / 2, 0, 0], p: [0, 0.6, 1.6] })]), M(0x222222)));
+    return { root: g, expect: { kind: 'object', cat: 'airplane', parts: [{ id: 'Propeller', motions: ['spin'], axis: [0, 0, 1], pivot: true }], still: ['Fuselage'] } };
+  },
+  boat() {
+    const g = new THREE.Group();
+    g.add(part('Hull', merge([box(1, 0.5, 3, { p: [0, 0.35, 0] }), box(0.7, 0.45, 0.9, { p: [0, 0.82, -0.3] })]), M(0xf2f2f2)));
+    g.add(part('Propeller', merge([box(0.05, 0.3, 0.02, { p: [0, 0.18, -1.55] }), box(0.3, 0.05, 0.02, { p: [0, 0.18, -1.55] })]), M(0xb08d57)));
+    return { root: g, expect: { namedOnly: true, kind: 'object', cat: 'boat', parts: [{ id: 'Propeller', motions: ['spin'], axis: [0, 0, 1], pivot: true }], still: ['Hull'] } };
+  },
 };
 
 export const CASES = Object.keys(B);
@@ -112,6 +166,7 @@ export async function runCase(name, anonymous, { keep = false } = {}) {
   const partBox = id => { let m = null; root.traverse(o => { if (o.userData.tid === id) m = o; }); return m ? new THREE.Box3().setFromObject(m) : null; };
   const fmt = v => v.toArray().map(x => +x.toFixed(2)).join(',');
   out.checks.push({ what: 'kind', want: expect.kind, got: LST.kind, ok: LST.kind === expect.kind });
+  if (expect.cat) out.checks.push({ what: 'what it is', want: expect.cat, got: (LST.cat || 'not sure') + (LST.cat ? ' (' + Math.round(LST.catConf * 100) + '%)' : ''), ok: LST.cat === expect.cat });
   for (const e of expect.parts || []) {
     const ids = piecesOf(e.id), bb = partBox(e.id), diag = bb ? bb.getSize(new THREE.Vector3()).length() : 1, c = bb ? bb.getCenter(new THREE.Vector3()) : null;
     let ok = ids.length > 0, got = [];
@@ -130,6 +185,6 @@ export async function runCase(name, anonymous, { keep = false } = {}) {
 }
 export async function runAll(onProgress) {
   const res = [];
-  for (const n of CASES) for (const anon of [false, true]) { const r = await runCase(n, anon); res.push(r); if (onProgress) onProgress(r, res.length, CASES.length * 2); await new Promise(z => setTimeout(z, 30)); }
+  for (const n of CASES) for (const anon of [false, true]) { if (anon && B[n]().expect.namedOnly) continue; const r = await runCase(n, anon); res.push(r); if (onProgress) onProgress(r, res.length, CASES.length * 2 - CASES.filter(n => B[n]().expect.namedOnly).length); await new Promise(z => setTimeout(z, 30)); }
   return res;
 }

@@ -4,6 +4,13 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v11.8 — Restructure stage 1: Library · Viewer · Universe
+- One destination bar on every screen: top-left on desktop and tablets (LIBI · Library · Viewer · Universe), a bottom tab bar on phones. Addresses #library, #viewer, #universe, so the browser/phone Back button moves between them. The old "‹ Library" back button and the "Asset Library" heading are gone (the bar replaces them).
+- Universe: a landing page with the four planned spaces (Scene Composer, Model Theatre, Physics Playground, Game Sandbox), each clearly marked Planned and not clickable.
+- Viewer with no model open: a card with your six most recently opened models (tap to open), Go to Library and Import; the Viewer's menus are hidden until a model is open.
+- Phone layout: the 3D view, the Viewer's section bar, panels, camera bar, settings button and performance badge all sit above the new bottom tab bar.
+- Nothing else moved yet; stages 2–5 (Viewer inspector, Libi assistant, Library Manage menu, final pass) follow.
+
 ## v11.7 — Libi Studio understands every kind of model
 - One analysis before Studio animates: Libi AI's knowledge (18 kinds of things and their part names) is combined with Studio's shape reading, plus trees/plants and animals — 20 kinds. Studio shows what it thinks the model is, how sure it is and the parts it found ("Car — 82% sure. Found: 4 wheels."). Under 70% sure it asks Correct / Partly / Wrong before anything moves; otherwise it animates straight away and the card stays on screen with "Not right?". Picking the right kind re-analyses the model (Libi then treats it as told by you).
 - Shape clues for models without useful names: several upward rotors = drone, a forward propeller with wings = airplane, a flat base with a screen standing on its back edge = laptop, a lid on a box = chest, doors/drawers flush on a cabinet front = furniture, a chain of linked pieces on a base = robot arm, plus the existing wheels, rotors, clock dial and legs.

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-kAXPt610tudrdKeSDQpr5Gxmvy3ga+MhOjttW/kabN8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-2G9nlU+FCeW4a6mEQrHKVDBIwo+9+izMcKAmpt7hyQc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="11.7">
+<meta name="release" content="11.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1003,6 +1003,64 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   #pfHud.good .fp{color:#6ee7a0}#pfHud.mid .fp{color:#fbbf24}#pfHud.bad .fp{color:#f87171}
   #optBar{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;min-width:200px;padding:8px 14px;border-radius:12px;background:rgba(18,24,34,.92);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;box-shadow:0 6px 24px rgba(0,0,0,.4)}#optBar[hidden]{display:none}#optBar i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#optBar b{display:block;height:100%;width:0;background:#4b9bff;transition:width .2s}
   #optShot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0f1115;z-index:6;display:none}#optShot.on{display:block}#optShotCap{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:7;padding:6px 12px;border-radius:10px;background:rgba(18,24,34,.9);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#cfe0ff;display:none;pointer-events:none}#optShotCap.on{display:block}
+
+/* ===================== v12.0: three destinations — Library · Viewer · Universe ===================== */
+:root{--dnw:0px;--bnav:0px}
+#dnav{position:fixed;z-index:30;top:max(8px,env(safe-area-inset-top));left:12px;display:flex;align-items:center;gap:10px;padding:4px 4px 4px 12px;border-radius:12px;background:rgba(16,20,27,.82);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#dnav .dn-brand{font-weight:800;letter-spacing:3px;font-size:12px;color:#c6d4df}
+#dnav .dn-tabs{display:flex;gap:2px}
+#dnav button{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;border-radius:9px;padding:6px 11px;min-height:32px;color:var(--muted);cursor:pointer;font:inherit;font-size:13px}
+#dnav button svg{width:16px;height:16px;flex:none}
+#dnav button:hover{color:var(--text);background:rgba(255,255,255,.06)}
+#dnav button.on{color:#0b1a26;background:#66c0f4;font-weight:600}
+body:not(.in-lib) #library .lib-head,#library .lib-head{padding-left:calc(var(--dnw) + 24px)}
+#library .lib-title{display:none}
+.topbar{padding-left:calc(var(--dnw) + 24px)}
+#backBtn{display:none}
+#universe{position:fixed;inset:0;z-index:8;display:none;overflow:auto;background:radial-gradient(1100px 560px at 18% -12%,#2a475e 0%,transparent 62%),radial-gradient(900px 500px at 100% 110%,#1d3a52 0%,transparent 60%),#171a21;color:#dbe7f1}
+body.in-uni #universe{display:block}body.in-uni #library{display:none}
+.uni-wrap{max-width:980px;margin:0 auto;padding:84px 24px 40px}
+.uni-head h1{margin:0 0 6px;font-size:28px;letter-spacing:.5px}.uni-head p{margin:0 0 22px;color:#9fb1c1;max-width:640px}
+.uni-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.uni-card{display:flex;gap:14px;padding:16px;border-radius:10px;background:rgba(10,15,22,.55);border:1px solid rgba(255,255,255,.06)}
+.uni-ic{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:rgba(102,192,244,.12);color:#66c0f4}.uni-ic svg{width:22px;height:22px}
+.uni-card h2{margin:2px 0 6px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.uni-card h2 em{font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#8f98a0;border:1px solid rgba(143,152,160,.4);border-radius:20px;padding:1px 8px}
+.uni-card p{margin:0;color:#9fb1c1;font-size:13px}
+.uni-note{margin-top:18px;color:#8f98a0;font-size:12.5px}
+.vempty{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 32px));padding:20px;border-radius:14px;background:rgba(16,20,27,.86);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:center}
+.vempty h2{margin:0 0 4px;font-size:18px}.vempty p{margin:0 0 14px;color:var(--muted)}
+.ve-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:14px}
+.ve-it{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid transparent;cursor:pointer;color:var(--text);font:inherit;font-size:12px}
+.ve-it:hover{border-color:#66c0f4}.ve-it img,.ve-it i{width:100%;aspect-ratio:1;border-radius:7px;object-fit:cover;background:#16202c;display:block}.ve-it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ve-btns{display:flex;gap:8px;justify-content:center}
+body.in-lib .vempty{display:none}
+body.no-model .rail,body.no-model .railshow,body.no-model #panel,body.no-model #lpanel,body.no-model #lgPanel,body.no-model .phandle,body.no-model .lhandle,body.no-model .rz{display:none!important}
+/* phone: the destinations become a bottom tab bar */
+html[data-lay=phone]{--bnav:calc(56px + env(safe-area-inset-bottom))}
+html[data-lay=phone] #dnav{top:auto;bottom:0;left:0;right:0;border-radius:0;border-width:1px 0 0;padding:4px 6px env(safe-area-inset-bottom);height:var(--bnav);gap:0}
+html[data-lay=phone] #dnav .dn-brand{display:none}
+html[data-lay=phone] #dnav .dn-tabs{flex:1;justify-content:space-around}
+html[data-lay=phone] #dnav button{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:5px 2px;min-height:46px}
+html[data-lay=phone] #dnav button svg{width:20px;height:20px}
+html[data-lay=phone] #dnav button.on{background:transparent;color:#66c0f4}
+html[data-lay=phone] #library .lib-head{padding-left:10px}
+html[data-lay=phone] .topbar{padding-left:8px}
+html[data-lay=phone] #library,html[data-lay=phone] #universe{bottom:var(--bnav)}
+html[data-lay=phone] #stage{bottom:calc(var(--bh,0px) + var(--bnav))}
+html[data-lay=phone] .panel{bottom:var(--bnav)}
+html[data-lay=phone] #panel{bottom:calc(var(--bnav) + 68px)}
+html[data-lay=phone].rail-off #panel{bottom:calc(var(--bnav) + 8px)}
+html[data-lay=phone] #pfHud:not(.moved){bottom:calc(var(--bh,0px) + var(--bnav) + 8px)}
+html[data-lay=phone] .camdock{bottom:calc(var(--bh,0px) + var(--bnav) + 8px)}
+html[data-lay=phone] .empty{bottom:calc(var(--bh,0px) + var(--bnav) + 16px)}
+html[data-lay=phone] .gear{bottom:calc(var(--bnav) + 10px)}
+html[data-lay=phone] .uni-wrap{padding:24px 16px 28px}
+html[data-lay] .topbar{padding-left:calc(var(--dnw) + 24px)}
+html[data-lay=phone] .topbar{padding-left:8px}
+html[data-lay=phone] .rail{bottom:calc(var(--bnav) + 6px)}
+html[data-lay=phone] .railshow{bottom:var(--bnav)!important}
+html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + var(--bnav) + 12px)}
 </style>
 </head>
 <body class="in-lib">
@@ -1055,6 +1113,26 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   </div>
 </section>
 
+<nav id="dnav" aria-label="Libi">
+  <span class="dn-brand" aria-hidden="true">LIBI</span>
+  <div class="dn-tabs" role="tablist">
+    <button role="tab" data-d="lib" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Library</span></button>
+    <button role="tab" data-d="viewer" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg><span>Viewer</span></button>
+    <button role="tab" data-d="uni" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-20 12 12)"/></svg><span>Universe</span></button>
+  </div>
+</nav>
+<section id="universe" aria-label="Universe">
+  <div class="uni-wrap">
+    <div class="uni-head"><h1>Universe</h1><p>Spaces for doing more with your models than looking at them. They will arrive one at a time, and each will use the models already in your Library.</p></div>
+    <div class="uni-grid">
+      <article class="uni-card"><div class="uni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg></div><div><h2>Scene Composer <em>Planned</em></h2><p>Arrange several models from your Library into one scene, with lights, a ground and a camera.</p></div></article>
+      <article class="uni-card"><div class="uni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2z"/><path d="M8 21h8"/></svg></div><div><h2>Model Theatre <em>Planned</em></h2><p>Play a model’s animations full-screen with camera moves, like a short film you can share.</p></div></article>
+      <article class="uni-card"><div class="uni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M9 10v3M4 21h16M14 21l2.5-7 2.5 7"/><path d="M5 16h8"/></svg></div><div><h2>Physics Playground <em>Planned</em></h2><p>Drop models into a space with gravity and collisions and watch how they fall, roll and stack.</p></div></article>
+      <article class="uni-card"><div class="uni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r=".6"/><circle cx="18" cy="13" r=".6"/></svg></div><div><h2>Game Sandbox <em>Planned</em></h2><p>Walk, drive or fly a model around a small playable space.</p></div></article>
+    </div>
+    <p class="uni-note">These are plans, not buttons — nothing here can be opened yet.</p>
+  </div>
+</section>
 <div class="topbar">
   <button class="btn" id="backBtn" title="Back to library">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -1314,6 +1392,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
 </aside>
 
 <div class="empty" id="empty">Drop 3D files here, or tap <b>Open</b></div>
+<div class="vempty" id="vEmpty" hidden><h2>No model open</h2><p>Pick one of your recent models, open the Library, or import a file.</p><div class="ve-list" id="veList"></div><div class="ve-btns"><button class="btn" id="veLib">Go to Library</button><label class="btn primary" for="fileInput">Import</label></div></div>
 <div class="drop" id="drop">Drop to import into library</div>
 <div class="loading" id="loading" role="status" aria-live="polite"><div class="lc-wrap"><svg class="lcube" id="lcube" viewBox="-60 -60 120 120" aria-hidden="true"><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/><line/></svg><b class="lcore"></b></div><div class="lt"><small id="loadKind"></small><div id="loadMsg"></div></div><div class="lbar"><i id="loadBar"></i></div><span id="loadPct"></span><p class="ltip"><b>TIP</b><span id="loadTip"></span></p></div>
 <div class="toast" id="toast"></div>
@@ -2032,7 +2111,7 @@ function show(obj, anims, name, bytes, asset = null) {
   curStats = { name, bytes, st, size }; renderStats();
   renderThumbStrip(asset); renderInfo(); toolsAfterShow(); perfAfterShow(obj);
   $('subtitle').textContent = name;
-  $('empty').style.display = 'none';
+  $('empty').style.display = 'none'; try { vEmptySync(); } catch {}
   $('shading').disabled = hasPoints; if (hasPoints) { $('shading').value = 'orig'; }
   applyShading(); applyWire(); reapplyPreset(); lightsAfterShow(asset);
   currentTris = st.tris;
@@ -2090,7 +2169,7 @@ function clearViewer() {
   toolsReset(); if (typeof rig !== 'undefined') lightsReset(); resetOverlays(); buildInspectors(new THREE.Group()); buildScene(null);
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   currentAsset = null; clips = []; $('animBox').hidden = true;
-  curStats = null; $('stats').textContent = ''; $('statBar').hidden = $('camDock').hidden = true; $('tstrip').textContent = ''; renderInfo(); $('subtitle').textContent = 'No model loaded';
+  curStats = null; $('stats').textContent = ''; $('statBar').hidden = $('camDock').hidden = true; $('tstrip').textContent = ''; renderInfo(); $('subtitle').textContent = 'No model loaded'; try { vEmptySync(); } catch {}
   needsRender = shDirty = true;
 }
 
@@ -3430,15 +3509,36 @@ function registerThumbs(rec) {
 
 /* ---- views ---- */
 let currentView = 'lib';
+const VIEW_HASH = { lib: 'library', viewer: 'viewer', uni: 'universe' };
 function showView(v) {
+  if (!VIEW_HASH[v]) v = 'lib';
   currentView = v;
-  document.body.classList.toggle('in-lib', v === 'lib');
-  if (v === 'viewer') { resize(); needsRender = shDirty = true; if (location.hash !== '#viewer') location.hash = 'viewer'; }
-  else if (location.hash === '#viewer') location.hash = 'library';
+  document.body.classList.toggle('in-lib', v !== 'viewer');   /* Library and Universe both cover the 3D view, which then stops drawing */
+  document.body.classList.toggle('in-uni', v === 'uni');
+  if (v === 'viewer') { resize(); needsRender = shDirty = true; }
+  const hh = '#' + VIEW_HASH[v]; if (location.hash !== hh) { if (!location.hash) history.replaceState(null, '', hh); else location.hash = VIEW_HASH[v]; }
+  navSync();
 }
+/* the destination bar: Library · Viewer · Universe (top-left on desktop, bottom tabs on phones) */
+function navSync() {
+  document.querySelectorAll('#dnav [data-d]').forEach(b => { const on = b.dataset.d === currentView; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  vEmptySync();
+}
+function vEmptySync() {
+  document.body.classList.toggle('no-model', !currentModel);
+  const el = $('vEmpty'); if (!el) return; const show = currentView === 'viewer' && !currentModel; el.hidden = !show; $('empty').style.display = show ? 'none' : (currentModel ? 'none' : '');
+  if (!show) return;
+  const L = $('veList'); L.textContent = '';
+  const rec = lib.assets.slice().sort((a, b) => (b.lastOpenedAt || b.importedAt || 0) - (a.lastOpenedAt || a.importedAt || 0)).slice(0, 6);
+  if (!rec.length) { L.hidden = true; return; } L.hidden = false;
+  rec.forEach(a => { const t = thumbURLs.get(a.id), u = t && (t.hero || Object.values(t)[0]); const b = h('button', { class: 've-it', title: 'Open ' + a.name }, u ? h('img', { src: u, alt: '' }) : h('i'), h('span', {}, a.name)); b.onclick = () => openAsset(a.id); L.append(b); });
+}
+document.querySelectorAll('#dnav [data-d]').forEach(b => b.onclick = () => showView(b.dataset.d));
+$('veLib').onclick = () => showView('lib');
+{ const dn = $('dnav'), setW = () => document.documentElement.style.setProperty('--dnw', document.documentElement.dataset.lay === 'phone' ? '0px' : dn.offsetWidth + 'px'); try { new ResizeObserver(setW).observe(dn); } catch {} window.addEventListener('resize', setW); setW(); }
 window.addEventListener('hashchange', () => {
-  if (location.hash === '#viewer' && currentModel) { if (currentView !== 'viewer') showView('viewer'); }
-  else if (currentView !== 'lib') showView('lib');
+  const want = location.hash === '#viewer' ? 'viewer' : location.hash === '#universe' ? 'uni' : 'lib';
+  if (want !== currentView) showView(want);
 });
 $('backBtn').onclick = () => showView('lib');
 
@@ -6300,7 +6400,7 @@ $('testBtn').onclick = async () => {
   modal({ title: 'Libi test gallery', body: box, buttons: [{ label: 'Close', value: null }] });
 };
 // expose for quick debugging
-window.__viewer = { loading, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, LSB, lsBonesBuild, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, LSB, lsBonesBuild, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */

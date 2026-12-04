@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-Fo9v7GxnOvJb/d1GPKbqB68xTE7ChA3ltZ2pDXjNd70='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-kAXPt610tudrdKeSDQpr5Gxmvy3ga+MhOjttW/kabN8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6922,7 +6922,8 @@ function lsCatScore(pieces, tot) {
   const sz = tot.getSize(new THREE.Vector3()), H = sz.y || 1, W = Math.max(sz.x, sz.z) || 1, gY = tot.min.y, R = r => pieces.filter(p => p.sRole === r);
   if (LST.shapeKind === 'heli' || pieces.some(p => p.role === 'main')) add('helicopter', 3.5);
   const wheels = pieces.filter(p => p.sRole === 'wheel' || (p.uDef && p.uDef.t === 'wheel')).length;
-  if (wheels >= 3) { add('car', 2.5); if (wheels >= 8) add('train', 1.5); } else if (wheels === 2) { add('bicycle', 1.6); add('motorcycle', 1.4); }
+  const heliSeen = LST.shapeKind === 'heli' || pieces.some(p => p.role === 'main');   /* a helicopter's landing-gear wheels don't make it a car */
+  if (heliSeen) {} else if (wheels >= 3) { add('car', 2.5); if (wheels >= 8) add('train', 1.5); } else if (wheels === 2) { add('bicycle', 1.6); add('motorcycle', 1.4); }
   if (R('dial').length) add('clock', 3.5);
   if (R('leg').length >= 2) add('animal', 3);
   { const up = R('rotor').concat(R('spinner').filter(p => p.shape && Math.abs(p.shape.n.y) > 0.8 && p.shape.c.y > gY + 0.5 * H)); if (up.length >= 3 && !pieces.some(p => p.role === 'main')) add('drone', 3); }   /* several rotors facing up */

@@ -11,5 +11,6 @@ One short, plain-language paragraph per working day: what we built or fixed, and
 **Notes so far**
 - [2026-12-01](2026-12-01.md): v0.1 – v2.0
 - [2026-12-02](2026-12-02.md): v2.1 – v8.6
+- [2026-12-03](2026-12-03.md): v8.7 – v11.2
 
-**Next draft starts at:** v8.7 (everything after v8.6, including 3 December's work). After each new daily note, update this line to the last version it covered.
+**Next draft starts at:** v11.3 (everything after v11.2). After each new daily note, update this line to the last version it covered.

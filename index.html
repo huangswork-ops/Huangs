@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-pdGWK8GVhMooNf2MIhPorTdXLQpsQcXMS9yk6wuOYW0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-TA10XsutVGCdNnlEmw8I+zBk9AfimEWmJF6QNOAoLKo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="11.1">
+<meta name="release" content="11.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -292,6 +292,7 @@ body.in-lib #library{display:flex}
 .lrow .ck{width:20px;height:20px;top:4px;left:4px;border-radius:6px;font-size:13px}
 .star{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:8px;border:0;background:rgba(0,0,0,.4);color:#c9ced8;font-size:18px;line-height:1;cursor:pointer;opacity:0;padding:0;z-index:2}
 .card:hover .star,.star.on,.star:focus-visible{opacity:1}.star.on{color:#ffc94d}.star:hover{background:rgba(0,0,0,.65)}
+.tgal{max-height:55vh;overflow:auto;font-size:12px}.tg-r{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}.tg-r.ok b{color:#5bd18b}.tg-r.bad b{color:#ff8a7a}.tg-c{opacity:.8;margin:2px 0 2px 12px}
 .lrow .star{position:static;width:26px;height:26px;flex:none;background:none;opacity:.35}.lrow:hover .star,.lrow .star.on{opacity:1}
 .lrow .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:#1b2437;border-bottom:1px solid var(--line)}
@@ -1026,7 +1027,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
     <div class="lib-main">
       <div class="bulk" id="bulk" hidden></div>
       <div class="lib-scroll" id="libScroll"><div id="libGrid"></div></div>
-      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="setBtn">Settings</button><button class="linkbtn" id="storBtn" style="margin-left:14px">Storage</button><button class="linkbtn" id="bkBtn" style="margin-left:14px">Backup &amp; restore</button><button class="linkbtn" id="diagBtn" style="margin-left:14px">Diagnostics</button></div>
+      <div class="lib-foot"><span id="libStat"></span><span id="libWarn" class="warn"></span><button class="linkbtn" id="setBtn">Settings</button><button class="linkbtn" id="storBtn" style="margin-left:14px">Storage</button><button class="linkbtn" id="bkBtn" style="margin-left:14px">Backup &amp; restore</button><button class="linkbtn" id="diagBtn" style="margin-left:14px">Diagnostics</button><button class="linkbtn" id="testBtn" style="margin-left:14px">Libi tests</button></div>
     </div>
   </div>
 </section>
@@ -6178,8 +6179,23 @@ $('pfHudProbe').onclick = async () => {
   const say = () => { note.textContent = 'Now using ' + (IS_GPU ? 'WebGPU' : 'WebGL' + (GPU.why && GPU.want !== 'webgl' ? ' (' + GPU.why + ')' : '')) + '.' + ((sel.value === 'webgl') !== (GPU.want === 'webgl') ? ' Reload the page to switch.' : ''); };
   sel.onchange = () => { try { localStorage.setItem('render.api', sel.value); } catch {} say(); toast('Graphics engine changes after a reload.', 'ok', 4000); }; say(); }
 performance.mark('libi-ready');
+/* Libi test gallery (tests/libi-gallery.js, loaded on demand): reference models with the answer Libi should give, named and anonymous */
+$('testBtn').onclick = async () => {
+  let G; try { G = await import(new URL('tests/libi-gallery.js', location.href).href); } catch (e) { toast('Could not load the test gallery: ' + e.message, 'err'); return; }
+  const sum = h('p', { class: 'hint', text: G.CASES.length + ' models × 2 (with part names / anonymous). Each run opens the model in the viewer.' }), tb = h('div', { class: 'tgal' });
+  const row = r => h('div', { class: 'tg-r' + (r.pass ? ' ok' : ' bad') }, h('b', { text: (r.pass ? '✓ ' : '✗ ') + r.name + (r.anonymous ? ' (anonymous)' : '') }), h('span', { text: ' ' + (r.score || '') + ' · kind: ' + r.kind + ' · ' + r.ms + ' ms' }),
+    h('div', { class: 'tg-c' }, r.checks.filter(c => !c.ok).map(c => h('div', { text: '✗ ' + c.what + ': wanted ' + (c.want || '?') + ', got ' + c.got }))),
+    h('button', { class: 'linkbtn', text: 'Show', onclick: async () => { document.querySelector('.modal-ov') && document.querySelector('.modal-ov').remove(); await G.runCase(r.name, r.anonymous, { keep: true }); } }));
+  let last = null;
+  const run = async () => { tb.textContent = ''; sum.textContent = 'Running…'; const res = await G.runAll((r, i, n) => { tb.append(row(r)); sum.textContent = 'Running… ' + i + ' / ' + n; }); last = res;
+    const named = res.filter(r => !r.anonymous), anon = res.filter(r => r.anonymous), pc = a => a.filter(r => r.pass).length + ' / ' + a.length;
+    sum.textContent = 'With part names: ' + pc(named) + ' pass · Anonymous: ' + pc(anon) + ' pass'; try { localStorage.setItem('libi.tests.last', JSON.stringify({ at: Date.now(), res: res.map(r => ({ n: r.name, a: r.anonymous, p: r.pass, s: r.score })) })); } catch {} };
+  const go = h('button', { class: 'btn primary', text: 'Run all', onclick: async () => { go.disabled = true; try { await run(); } finally { go.disabled = false; } } }), cp = h('button', { class: 'btn', text: 'Copy results', onclick: () => { try { navigator.clipboard.writeText(JSON.stringify(last, null, 1)); toast('Copied', 'info', 1200); } catch {} } });
+  const box = h('div', {}, h('div', { style: 'display:flex;gap:8px;margin-bottom:8px' }, go, cp), sum, tb);
+  modal({ title: 'Libi test gallery', body: box, buttons: [{ label: 'Close', value: null }] });
+};
 // expose for quick debugging
-window.__viewer = { gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, lsShapeOf, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
@@ -6334,6 +6350,95 @@ function lsComps(m, diag) {
   return { comp, list };
 }
 const LS_V = new THREE.Vector3();
+/* ---------- Libi shape recognition (v11.2): what a piece is from its geometry and how it sits against the others, not its name ----------
+   lsShapeOf: main directions (PCA), extents, flatness, how round its outline is, how much of its circle it fills (blades fill little,
+   discs a lot) and whether it has a hub at the centre. lsShapeRoles: dial + hands, base, wheels, rotors, fans/sails, door in a frame,
+   legs under a body (+ head, tail); from the roles, the kind of object (vehicle, animal, helicopter, plant). Roles win over names because
+   they are checked against the rest of the model; tests/libi-gallery.js measures both. */
+function lsEig3(m) {   // Jacobi eigen-decomposition of a symmetric 3×3 (row-major array of 9); returns [{val, vec}] sorted by value desc
+  const a = m.slice(), v = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  for (let it = 0; it < 24; it++) {
+    let p = 0, q = 1; if (Math.abs(a[2]) > Math.abs(a[p * 3 + q])) { p = 0; q = 2; } if (Math.abs(a[5]) > Math.abs(a[p * 3 + q])) { p = 1; q = 2; }
+    const apq = a[p * 3 + q]; if (Math.abs(apq) < 1e-12) break;
+    const th = (a[q * 3 + q] - a[p * 3 + p]) / (2 * apq), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+    for (let k = 0; k < 3; k++) { const akp = a[k * 3 + p], akq = a[k * 3 + q]; a[k * 3 + p] = c * akp - s * akq; a[k * 3 + q] = s * akp + c * akq; }
+    for (let k = 0; k < 3; k++) { const apk = a[p * 3 + k], aqk = a[q * 3 + k]; a[p * 3 + k] = c * apk - s * aqk; a[q * 3 + k] = s * apk + c * aqk; }
+    for (let k = 0; k < 3; k++) { const vkp = v[k * 3 + p], vkq = v[k * 3 + q]; v[k * 3 + p] = c * vkp - s * vkq; v[k * 3 + q] = s * vkp + c * vkq; }
+  }
+  return [0, 1, 2].map(i => ({ val: a[i * 4], vec: new THREE.Vector3(v[i], v[3 + i], v[6 + i]).normalize() })).sort((x, y) => y.val - x.val);
+}
+function lsShapeOf(p) {
+  if (p.shape !== undefined) return p.shape; p.shape = null;
+  const m = p.mesh; if (!m || !m.isMesh || p.whole) return null;
+  const g = m.geometry, pa = g.attributes.position, idx = g.index, T = ((idx ? idx.count : pa.count) / 3) | 0; if (!T) return null;
+  m.updateWorldMatrix(true, false); const mw = m.matrixWorld, vi = j => idx ? idx.getX(j) : j, cmp = p.comp != null && p.cs ? p.cs.comp : null;
+  const step = Math.max(1, Math.floor(T / 6000)), P = [], tri = [], v = new THREE.Vector3();
+  for (let t = 0; t < T; t += step) { if (cmp && cmp[t] !== p.comp) continue; const o = P.length / 3; for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pa, vi(t * 3 + k)).applyMatrix4(mw); P.push(v.x, v.y, v.z); } tri.push(o); }
+  const n = P.length / 3; if (n < 3) return null;
+  let cx = 0, cy = 0, cz = 0; for (let i = 0; i < n; i++) { cx += P[i * 3]; cy += P[i * 3 + 1]; cz += P[i * 3 + 2]; } cx /= n; cy /= n; cz /= n;
+  const C = [0, 0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < n; i++) { const d = [P[i * 3] - cx, P[i * 3 + 1] - cy, P[i * 3 + 2] - cz]; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) C[r * 3 + c] += d[r] * d[c]; }
+  const E = lsEig3(C.map(x => x / n)), ax = E.map(e => e.vec), lo = [1e30, 1e30, 1e30], hi = [-1e30, -1e30, -1e30];
+  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const d = P[i * 3] * ax[k].x + P[i * 3 + 1] * ax[k].y + P[i * 3 + 2] * ax[k].z; if (d < lo[k]) lo[k] = d; if (d > hi[k]) hi[k] = d; }
+  let e = [0, 1, 2].map(k => hi[k] - lo[k]);
+  // the two in-plane axes may come out in either order for discs; keep the thinnest last
+  const ord = [0, 1, 2].sort((a, b) => e[b] - e[a]); const A = ord.map(k => ax[k]), L = ord.map(k => lo[k]), H = ord.map(k => hi[k]); e = ord.map(k => e[k]);
+  const ctr = new THREE.Vector3(); for (let k = 0; k < 3; k++) ctr.addScaledVector(A[k], (L[k] + H[k]) / 2);
+  const nrm = A[2].clone(), R = Math.max(e[0], e[1]) / 2 || 1e-9, bins = new Float32Array(24), u = A[0], w = A[1];
+  let hub = false;
+  for (let i = 0; i < n; i++) { const dx = P[i * 3] - ctr.x, dy = P[i * 3 + 1] - ctr.y, dz = P[i * 3 + 2] - ctr.z, a = dx * u.x + dy * u.y + dz * u.z, b = dx * w.x + dy * w.y + dz * w.z, r = Math.hypot(a, b);
+    if (r < 0.2 * R) hub = true; const bi = Math.min(23, Math.floor((Math.atan2(b, a) + Math.PI) / (2 * Math.PI) * 24)); if (r > bins[bi]) bins[bi] = r; }
+  let bmax = 0, bmin = 1e30; for (const r of bins) { bmax = Math.max(bmax, r); bmin = Math.min(bmin, r); }
+  let area = 0; for (const o of tri) { const q = k => { const dx = P[(o + k) * 3] - ctr.x, dy = P[(o + k) * 3 + 1] - ctr.y, dz = P[(o + k) * 3 + 2] - ctr.z; return [dx * u.x + dy * u.y + dz * u.z, dx * w.x + dy * w.y + dz * w.z]; }; const [a0, b0] = q(0), [a1, b1] = q(1), [a2, b2] = q(2); area += Math.abs((a1 - a0) * (b2 - b0) - (a2 - a0) * (b1 - b0)) / 2; }
+  const cover = area * step / 2 / (Math.PI * R * R);   // closed thin solids show both faces, hence /2
+  const s = { c: ctr, ax: A, e, n: nrm, R, round: bmax ? bmin / bmax : 0, cover, hub, flat: e[2] < 0.25 * e[1], thin: e[2] < 0.6 * e[1], discish: e[1] > 0.6 * e[0], slender: e[0] > 2.5 * e[1] };
+  s.spinner = s.discish && ((s.round > 0.85 && s.thin) || (s.flat && s.hub && s.cover < 0.5 && s.round < 0.85));   // a wheel/disc, or blades around a hub
+  return (p.shape = s);
+}
+function lsShapeRoles(pieces, tot) {
+  const ps = pieces.filter(p => !p.whole && !p.role && !p.fixed && !p.ground), up = new THREE.Vector3(0, 1, 0), sz = tot.getSize(new THREE.Vector3()), D = sz.length() || 1, gY = tot.min.y, H = sz.y || 1;
+  ps.forEach(p => lsShapeOf(p)); const S = p => p.shape;
+  const setSpin = (p, ax, piv, rpm, role, why) => { const a = ax.clone().normalize(); p.sRole = role; p.axisW = a; p.pivW = piv.clone(); p.rpm = rpm; p.sWhy = why; };
+  const touches = (a, b, tol) => a.wb.clone().expandByScalar(tol).intersectsBox(b.wb);
+  // 1 dial and hands: slim flat pieces lying on a round flat disc, one end near its centre
+  for (const f of ps) { const F = S(f); if (!F || !F.flat || F.round < 0.85 || F.R < 0.05 * D) continue;
+    const hands = ps.filter(h => { const Hs = S(h); if (h === f || !Hs || !Hs.slender || h.sRole) return false; const d = Hs.c.clone().sub(F.c), off = Math.abs(d.dot(F.n)), inPl = d.clone().addScaledVector(F.n, -d.dot(F.n)).length();
+      const tipNear = Math.min(...[-1, 1].map(sg => Hs.c.clone().addScaledVector(Hs.ax[0], sg * Hs.e[0] / 2).sub(F.c).projectOnPlane(F.n).length())); return off < 0.25 * F.R && inPl < F.R && tipNear < 0.3 * F.R; });
+    if (hands.length) { f.sRole = 'dial'; f.sWhy = 'a round face with hands on it — the face stays still'; hands.sort((a, b) => S(b).e[0] - S(a).e[0]).forEach((h, j) => setSpin(h, F.n, F.c, j === 0 ? 6 : 0.5, 'hand', 'a hand lying on the dial — turns around the dial centre')); } }
+  // 2 base: a flat round-ish slab on the ground that is wide compared with the model
+  for (const p of ps) { const s = S(p); if (p.sRole || !s || !s.thin || Math.abs(s.n.y) < 0.9) continue; if (p.wb.min.y - gY < 0.05 * H && s.R > 0.3 * Math.max(sz.x, sz.z) / 2) { p.sRole = 'base'; p.sWhy = 'a wide slab on the ground — the stand stays still'; } }
+  // 3 spinners: wheels (horizontal axle, at ground level), rotors (vertical, on top), other blade sets
+  for (const p of ps) { const s = S(p); if (p.sRole || !s || !s.spinner || s.R < 0.04 * D) continue;
+    const horizAxle = Math.abs(s.n.y) < 0.3, low = p.wb.min.y - gY < 0.08 * H, top = s.c.y > tot.max.y - 0.3 * H;
+    if (horizAxle && low && s.round > 0.85) setSpin(p, s.n, s.c, 60, 'wheel', 'round, upright and touching the ground — a wheel turning on its axle');
+    else if (!horizAxle && top && s.cover < 0.5) setSpin(p, s.n.y < 0 ? s.n.clone().negate() : s.n, s.c, 150, 'rotor', 'thin blades around a hub on top — a rotor turning around its mast');
+    else if (s.cover < 0.5 || s.round > 0.85) setSpin(p, s.n, s.c, 60, 'spinner', 'blades or a disc around a centre — turns around it'); }
+  // 4 door in a frame: a thin upright panel whose outline sits inside another piece's outline
+  for (const p of ps) { const s = S(p); if (p.sRole || !s || s.e[2] > 0.12 * s.e[1] || Math.abs(s.n.y) > 0.3) continue;
+    const fr = ps.find(q => q !== p && !q.shape?.spinner && q.wb.clone().expandByScalar(0.02 * D).containsBox(p.wb) && q.wb.getSize(new THREE.Vector3()).length() < 1.6 * p.wb.getSize(new THREE.Vector3()).length());
+    if (fr) { const side = new THREE.Vector3().crossVectors(up, s.n).normalize(), half = Math.abs(side.dot(new THREE.Vector3(...p.wb.getSize(new THREE.Vector3()).toArray()))) / 2 || s.e[0] / 2;
+      p.sRole = 'door'; p.hingeAx = up.clone(); p.hingeW = s.c.clone().addScaledVector(side, -half); p.sWhy = 'a thin panel set inside a frame — it swings open on its side edge'; if (!fr.sRole) { fr.sRole = 'frame'; fr.sWhy = 'the frame around the door stays still'; } } }
+  // 5 body + legs (+ head, tail): slim upright pieces from the ground up to the underside of a raised body
+  const raised = ps.filter(p => !p.sRole && p.wb.min.y - gY > 0.2 * H && S(p) && S(p).e[2] > 0.25 * S(p).e[1])   /* a body has depth; a thin seat or shelf does not */.sort((a, b) => b.wb.getSize(new THREE.Vector3()).length() - a.wb.getSize(new THREE.Vector3()).length()), body = raised[0];
+  if (body) { const bs = body.wb.getSize(new THREE.Vector3()), long = bs.x >= bs.z ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+    const legs = ps.filter(p => { const s = S(p); if (p === body || p.sRole || !s || !s.slender || Math.abs(s.ax[0].y) < 0.8) return false; return p.wb.min.y - gY < 0.1 * H && Math.abs(p.wb.max.y - body.wb.min.y) < 0.15 * H && touches(p, body, 0.05 * D); });
+    if (legs.length >= 2) { const hingeAx = new THREE.Vector3().crossVectors(up, long).normalize();
+      legs.forEach(p => { p.sRole = 'leg'; p.hingeAx = hingeAx.clone(); p.hingeW = new THREE.Vector3((p.wb.min.x + p.wb.max.x) / 2, p.wb.max.y, (p.wb.min.z + p.wb.max.z) / 2); p.sWhy = 'a slim upright piece holding up the body — swings from the hip'; });
+      body.sRole = 'body'; body.sWhy = 'the body the legs hold up stays level';
+      const bc = body.wb.getCenter(new THREE.Vector3()), along = q => q.wb.getCenter(new THREE.Vector3()).sub(bc).dot(long), ends = ps.filter(p => !p.sRole && touches(p, body, 0.05 * D));
+      const head = ends.filter(p => p.wb.getCenter(new THREE.Vector3()).y > bc.y).sort((a, b) => Math.abs(along(b)) - Math.abs(along(a)))[0];
+      if (head) { head.sRole = 'head'; head.sWhy = 'sits at the front end, above the body — nods a little'; const tail = ends.find(p => p !== head && Math.sign(along(p)) === -Math.sign(along(head))); if (tail) { tail.sRole = 'tail'; tail.sWhy = 'at the back end — wags'; } } } }
+  // 6 a mechanism moves on a still structure: once moving parts are found, every other piece stays put
+  if (ps.some(p => ['hand', 'wheel', 'rotor', 'spinner', 'door', 'leg'].includes(p.sRole))) ps.forEach(p => { if (!p.sRole) { p.sRole = 'support'; p.sWhy = 'part of the structure the moving parts turn or swing on — stays still'; } });
+  // kind from structure
+  const roles = r => ps.filter(p => p.sRole === r), wheels = roles('wheel'), rotors = roles('rotor'), legs = roles('leg');
+  let kind = null; const bigRotor = rotors.find(p => S(p).R * 2 > 0.45 * Math.max(sz.x, sz.z));
+  if (bigRotor) { const tailR = ps.find(p => p !== bigRotor && p.sRole === 'spinner' && Math.abs(S(p).n.y) < 0.3 && p.wb.min.y - gY > 0.1 * H);
+    kind = 'heli'; bigRotor.role = 'main'; bigRotor.rpm = 150; if (tailR) { tailR.role = 'tail'; tailR.rpm = 300; }
+    ps.forEach(p => { if (!p.role) { p.fixed = true; } }); }
+  else if (wheels.length >= 3) kind = 'vehicle';
+  else if (legs.length >= 4 || (legs.length >= 2 && roles('head').length)) kind = 'animal';
+  return kind;
+}
 /* lsComps in a web worker (workers/geo.js): same result, but the page stays responsive on big models. Falls back to lsComps if workers are unavailable. */
 let LS_GW = null, LS_GWid = 0; const LS_GWq = new Map();
 function lsGeoWorker() {
@@ -6472,7 +6577,10 @@ function lsKind() {
   const txt = [LST.thing, LST.exact, lsGuess(), LST.anim, currentAsset && currentAsset.name, ...(LST.pieces || []).map(p => p.base)].join(' ').toLowerCase();
   let cut = 0; if (currentModel) currentModel.traverse(o => { if (o.isMesh && !isOv(o)) [].concat(o.material).forEach(m => { if (m && (m.alphaTest > 0 || (m.transparent && m.map))) cut++; }); });
   for (const k of ['heli', 'plant', 'vehicle', 'animal']) if (LS_KIND_RE[k].test(txt)) return k;
-  return cut > 0 && /leaf|tree|grass|plant/.test(txt) ? 'plant' : 'object';
+  if (cut > 0 && /leaf|tree|grass|plant/.test(txt)) return 'plant';
+  if (LST.shapeKind) return LST.shapeKind;   // no telling name: go by the shapes (lsShapeRoles)
+  let cutT = 0, allT = 0; if (currentModel) currentModel.traverse(o => { if (o.isMesh && !isOv(o)) { const t = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; allT += t; if ([].concat(o.material).some(m => m && (m.alphaTest > 0 || (m.transparent && m.map)))) cutT += t; } });
+  return allT && cutT > 0.2 * allT ? 'plant' : 'object';   // lots of cut-out cards = foliage
 }
 function lsIntent() {
   const t = ' ' + String(LST.anim || '').toLowerCase() + ' ', kind = LST.kind; let rec = null;
@@ -6630,7 +6738,7 @@ function lsDiscAxis(m) {
   return { ax, piv: mu2, flat };
 }
 async function lsAnalyze() {
-  if (!currentModel) return; lsReset(false); LST.cancel = false; LST.st = 'busy'; LST.note = 'Looking at the model…'; lsRender();
+  if (!currentModel) return; lsReset(false); LST.shapeKind = null; LST.cancel = false; LST.st = 'busy'; LST.note = 'Looking at the model…'; lsRender();
   currentModel.updateMatrixWorld(true);
   const meshes = []; currentModel.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.geometry && o.geometry.attributes.position && o.visible) meshes.push(o); });
   const tot = new THREE.Box3().setFromObject(currentModel), diag = tot.getSize(new THREE.Vector3()).length() || 1;
@@ -6642,9 +6750,10 @@ async function lsAnalyze() {
     if (LST.cancel) { LST.st = 'idle'; lsRender(); return; }
     await lsWait();
     if (rotorMeshes.has(m)) { const d = lsDiscAxis(m), tail = /back|tail|rear/i.test(m.name || '') || Math.abs(d.ax.y) < 0.5; if (!tail && d.ax.y < 0) d.ax.negate(); splitMeshes += 0; pieces.push({ mesh: m, comp: null, tris: trisOf(m), wb: new THREE.Box3().setFromObject(m), base: tail ? 'Tail rotor' : 'Main rotor', role: tail ? 'tail' : 'main', rpm: tail ? 300 : 150, axisW: d.ax, pivW: d.piv, tilt: Math.round(Math.acos(Math.min(1, Math.abs(d.ax.y))) * 180 / Math.PI), sim: null }); LST.heliFound = (LST.heliFound || []).concat(tail ? 'Tail rotor' : 'Main rotor'); continue; }
-    if (LST.kind === 'heli' && !heliDone && (meshes.length <= 6 || trisOf(m) > allT * 0.4)) { const hr = lsHeliSplit(m, tot); if (hr) { heliDone = true; splitMeshes++; const wholeB = new THREE.Box3().setFromObject(m); hr.parts.forEach(pt => pieces.push({ mesh: m, comp: pt.id, cs: hr.cs, tris: pt.tris, wb: pt.wb, base: pt.name, role: pt.role, rpm: pt.rpm, axisW: pt.axisW, pivW: pt.pivW, sim: pt.sim, Ls: hr.Ls })); pieces.push({ mesh: m, comp: 0, cs: hr.cs, tris: hr.restTris, wb: wholeB, base: 'Fuselage and fixed parts', fixed: true }); LST.heliFound = hr.parts.map(p => p.name); continue; } else LST.heliFound = []; }
+    if ((LST.kind === 'heli' || (LST.kind === 'object' && !LST.thing)) && !heliDone && (meshes.length <= 6 || trisOf(m) > allT * 0.4)) { let hr = lsHeliSplit(m, tot);
+      if (hr && LST.kind !== 'heli') { const mp = hr.parts.find(x => x.role === 'main'), sh = mp && lsShapeOf({ mesh: m, comp: mp.id, cs: hr.cs }); if (sh && sh.flat && sh.cover < 0.3 && sh.round < 0.6) { LST.shapeKind = 'heli'; LST.kind = 'heli'; } else hr = null; }   /* no helicopter name: only accept real blades (thin, mostly empty circle with gaps between blades), not a disc, ring or slice of a ball */ if (hr) { heliDone = true; splitMeshes++; const wholeB = new THREE.Box3().setFromObject(m); hr.parts.forEach(pt => pieces.push({ mesh: m, comp: pt.id, cs: hr.cs, tris: pt.tris, wb: pt.wb, base: pt.name, role: pt.role, rpm: pt.rpm, axisW: pt.axisW, pivW: pt.pivW, sim: pt.sim, Ls: hr.Ls })); pieces.push({ mesh: m, comp: 0, cs: hr.cs, tris: hr.restTris, wb: wholeB, base: 'Fuselage and fixed parts', fixed: true }); LST.heliFound = hr.parts.map(p => p.name); continue; } else LST.heliFound = []; }
     const big = meshes.length <= 6 || trisOf(m) > allT * 0.4, single = !m.geometry.groups || m.geometry.groups.length <= 1, whole = new THREE.Box3().setFromObject(m);
-    let cs = (big && single && !Array.isArray(m.material) && !m.morphTargetInfluences) ? await lsCompsAsync(m, diag) : null; if (LST.cancel) { LST.st = 'idle'; lsRender(); return; }
+    let cs = (big && single && !Array.isArray(m.material) && !m.morphTargetInfluences && !(lsShapeOf({ mesh: m, comp: null }) || {}).spinner) ? await lsCompsAsync(m, diag) : null;   // a blade set or wheel stays one rigid piece if (LST.cancel) { LST.st = 'idle'; lsRender(); return; }
     if (cs && cs.list.length > 1) {
       const sorted = cs.list.slice().sort((a, b) => b.n - a.n), minN = Math.max(8, trisOf(m) * 0.004), keep = sorted.filter(c => c.n >= minN).slice(0, 40);
       if (keep.length > 1) { splitMeshes++; keep.forEach((c, i) => pieces.push({ mesh: m, comp: c.id, cs, tris: c.n, wb: c.wb, base: m.name || '' })); continue; }
@@ -6656,6 +6765,7 @@ async function lsAnalyze() {
   const cnt = {}; pieces.forEach((p, i) => { const w = lsWord(p.wb, tot); p.size = w.size; p.where = w.where; p.r = w.r; const nm = p.whole ? 'whole model' : p.base && !/^(mesh|object|node|geom|cube|plane|sphere|group)[._ -]?\d*$/i.test(p.base) ? p.base.replace(/[_.]+/g, ' ') : ''; p.named = !!nm; const key = nm || `${w.size} ${w.where} piece`; cnt[key] = (cnt[key] || 0) + 1; p.name = key + (cnt[key] > 1 ? ' ' + cnt[key] : ''); p.key = i; });
   const sz = tot.getSize(new THREE.Vector3()), shape = sz.y > 1.6 * Math.max(sz.x, sz.z) ? 'tall' : Math.max(sz.x, sz.z) > 1.8 * sz.y ? 'wide and low' : 'compact';
   { const ts = tot.getSize(new THREE.Vector3()); LST.groundMeshes = new Set(); pieces.forEach(p => { const d = p.wb.getSize(new THREE.Vector3()), nm0 = (p.base || '').toLowerCase(); p.ground = !p.whole && (/ground|grass|floor|terrain|soil|dirt|lawn|turf|platform|pedestal|plane|base|pad/.test(nm0) || (d.y < 0.12 * Math.max(d.x, d.z) && (p.wb.max.y - tot.min.y) < 0.2 * ts.y && Math.max(d.x, d.z) > 0.45 * Math.max(ts.x, ts.z))); if (p.ground && p.comp === null) LST.groundMeshes.add(p.mesh); }); }
+  if (!pieces.some(p => p.role)) { const sk = lsShapeRoles(pieces, tot); if (sk) LST.shapeKind = sk; }
   { const mp = pieces.find(p => p.role === 'main'), tp = pieces.find(p => p.role === 'tail'); LST.fwd = null; if (mp && tp) { const d = new THREE.Vector3().subVectors(mp.pivW, tp.pivW); d.y = 0; if (d.lengthSq() > 1e-6) LST.fwd = d.normalize(); } }
   LST.pieces = pieces; LST.info = { cat: AI.cat && AI_CATS[AI.cat] ? AI_CATS[AI.cat].label : '', meshes: meshes.length, splitMeshes, pieces: pieces.length, tris: allT, shape, tot, diag };
   LST.limit = 8; LST.speed = 1; LST.rounds = 0; LST.diff = []; { const pr = LS_PROF[LST.profile] || LS_PROF.real, am = { subtle: [0.8, 0.6], normal: [1, 1], lively: [1.3, 1.4] }[LST.amount || 'normal']; LST.mul = Math.max(0.25, Math.min(3, +(pr.mul * am[0]).toFixed(2))); LST.amp = Math.max(0.3, Math.min(2.5, +(pr.amp * am[1]).toFixed(2))); } LST.kind = lsKind(); const it = lsIntent(); LST.rec = it.rec; LST.wind.level = it.wind || (['breeze', 'wind', 'gust'].includes(LST.move) ? LST.move : 'breeze'); if (LST.rec === 'plant' && LST.wind.level === 'wind') LST.amp = Math.max(LST.amp, 1.2);
@@ -6692,6 +6802,7 @@ function lsItemFor(p, i, n) {
   const prof = LS_PROF[LST.profile] || LS_PROF.real; let m, why;
   if (p.role) return { key: p.key, name: p.name, motion: 'spin', why: p.role === 'main' ? 'found above the cabin: a flat set of blades around the mast — turns around the mast, the body stays still' : 'found at the tail, facing sideways — turns around a sideways axis', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
   if (p.fixed) return { key: p.key, name: p.name, motion: 'none', why: 'the airframe stays still while the rotors turn', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
+  if (p.sRole) { const mo = { hand: 'spin', wheel: 'spin', rotor: 'spin', spinner: 'spin', door: 'flap', leg: 'swing', head: 'wobble', tail: 'wobble' }[p.sRole] || 'none'; return { key: p.key, name: p.name, motion: mo, why: p.sWhy || '', speed: 1, amp: 1, phase: p.sRole === 'leg' ? null : null, axis: 'auto', whole: false }; }
   if (LST.kind === 'heli') { const rot = /rotor|blade|propel|prop\b|fan/.test((p.name || '').toLowerCase()); return { key: p.key, name: p.name, motion: rot && !p.whole ? 'spin' : 'none', why: rot && !p.whole ? 'named like a rotating part' : 'a helicopter’s body stays put', speed: 1, amp: 1, phase: null, axis: 'auto', whole: !!p.whole }; }
   const plant = LST.rec === 'plant' && LST.kind === 'plant';
   if (p.ground) return { key: p.key, name: p.name, motion: 'none', why: 'the ground stays still', speed: 1, amp: 1, phase: null, axis: 'auto', whole: false };
@@ -7028,6 +7139,7 @@ function lsApply() {
     else if (mo === 'orbit') { trv.set(0.06 * diag, 0, 0); sp = 0.4; }
     else if (mo === 'pulse') { sp = 0.55; }
     if (mo === 'spin' && p.axisW) { ax.copy(p.axisW); pv.copy(p.pivW); sp = (p.rpm || 150) / 60; }
+    if ((mo === 'flap' || mo === 'swing') && p.hingeAx) { ax.copy(p.hingeAx); pv.copy(p.hingeW); }
     const par = n.parent; par.updateWorldMatrix(true, false); const pq = new THREE.Quaternion(); par.getWorldQuaternion(pq); const inv = new THREE.Matrix4().copy(par.matrixWorld).invert(), invQ = pq.clone().invert();
     if (q.axis && q.axis !== 'auto' && (mo === 'spin' || mo === 'sway' || mo === 'swing')) { ax.set(0, 0, 0); ax[q.axis] = 1; }
     const ax0 = ax.clone(); if (mo === 'spin') ax.copy(lsTiltAxis(ax0, q));

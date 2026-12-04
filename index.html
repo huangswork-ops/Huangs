@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-uCBd3oX/J6zV09Vkzl3aJxbkbhlSHdZ8DuTJ3jQWwXs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-Fo9v7GxnOvJb/d1GPKbqB68xTE7ChA3ltZ2pDXjNd70='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="release" content="11.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -6937,7 +6937,7 @@ function lsCatScore(pieces, tot) {
   if (lsLidShape(pieces, tot)) add('chest', 2.6);
   if (wheels < 2) { const f = lsFrontPanels(pieces, tot); if (f && f.panels.length >= 2) add('furniture', 2.6); }
   if (LST.kind === 'plant' || lsKind() === 'plant') add('plant', 5);
-  const rank = Object.entries(S).sort((a, b) => b[1] - a[1]);
+  const rank = Object.entries(S).sort((a, b) => b[1] - a[1]); LST.catRank = rank.slice(0, 4).map(r => r[0] + ' ' + r[1].toFixed(1));   /* shown in Diagnostics-style debugging */
   if (!rank.length || rank[0][1] < 2.4) return { cat: null, conf: 0, src: 'auto' };
   const top = rank[0][1], second = rank[1] ? rank[1][1] : 0;
   return { cat: rank[0][0], conf: Math.min(0.97, top / (top + second + 1.6)), src: 'auto' };
@@ -6948,8 +6948,8 @@ const lsVol = b => { const s = b.getSize(new THREE.Vector3()); return s.x * s.y 
 function lsLaptopShape(pieces, tot) {
   const ps = pieces.filter(p => !p.whole && !p.role && !p.fixed).sort((a, b) => lsVol(b.wb) - lsVol(a.wb) || b.tris - a.tris).slice(0, 6), H = tot.getSize(new THREE.Vector3()).y || 1;
   for (const A of ps) { const a = A.wb.getSize(new THREE.Vector3()); if (a.y > 0.25 * Math.max(a.x, a.z) || A.wb.min.y - tot.min.y > 0.15 * H) continue;
-    for (const B of ps) { if (B === A) continue; const b = B.wb.getSize(new THREE.Vector3()), s = lsShapeOf(B); if (!s || !s.thin || Math.abs(s.n.y) > 0.75 || b.y < 0.35 * H) continue;
-      const wA = a.x >= a.z ? 'x' : 'z'; if (b[wA] < 0.75 * a[wA] || b[wA] > 1.3 * a[wA] || Math.abs(B.wb.min.y - A.wb.max.y) > 0.15 * H) continue; return { base: A, screen: B, wAx: wA }; } }
+    for (const B of ps) { if (B === A) continue; const b = B.wb.getSize(new THREE.Vector3()), s = lsShapeOf(B); if (!s || !s.flat || s.cover < 0.5 || Math.abs(s.n.y) > 0.75 || b.y < 0.35 * H) continue;   /* a screen is a flat solid panel */
+      const wA = a.x >= a.z ? 'x' : 'z', dA = wA === 'x' ? 'z' : 'x'; if (b.y < 0.45 * a[dA] || b.y > 1.6 * a[dA]) continue; if (b[wA] < 0.75 * a[wA] || b[wA] > 1.3 * a[wA] || Math.abs(B.wb.min.y - A.wb.max.y) > 0.15 * H) continue; return { base: A, screen: B, wAx: wA }; } }
   return null;
 }
 /* chest / box: a thin lid on top covering a box body of the same size */

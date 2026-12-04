@@ -87,6 +87,13 @@ const B = {
     g.add(part('Bench', merge([box(2, 0.06, 0.45, { p: [0, 0.45, 0] }), lg(-0.9, 0.18), lg(0.9, 0.18), lg(-0.9, -0.18), lg(0.9, -0.18)]), M(0x9a7b55)));
     return { root: g, expect: { kind: 'object', noRoles: true } };
   },
+  'knot on pedestal'() {
+    const g = new THREE.Group();
+    g.add(part('Pedestal', cyl(0.95, 0.2, { p: [0, 0.1, 0] }, 64), M(0xcccccc)));
+    g.add(part('Knot', geo(new THREE.TorusKnotGeometry(0.6, 0.2, 256, 40), { p: [0, 1.1, 0] }), M(0x4f8cff)));
+    g.add(part('Ball', geo(new THREE.SphereGeometry(0.22, 48, 32), { p: [0.95, 0.31, 0.2] }), M(0xff6b4a)));
+    return { root: g, expect: { kind: 'object', notCat: ['laptop', 'chest', 'furniture', 'robot'], noRoles: true } };
+  },
   laptop() {
     const g = new THREE.Group(), scr = box(1.4, 0.9, 0.04, { p: [0, 0.45, 0] }); scr.rotateX(-0.3); scr.translate(0, 0.06, -0.5);
     g.add(part('Laptop base', box(1.4, 0.06, 1.0, { p: [0, 0.03, 0] }), M(0x9aa0a6)));
@@ -166,6 +173,7 @@ export async function runCase(name, anonymous, { keep = false } = {}) {
   const partBox = id => { let m = null; root.traverse(o => { if (o.userData.tid === id) m = o; }); return m ? new THREE.Box3().setFromObject(m) : null; };
   const fmt = v => v.toArray().map(x => +x.toFixed(2)).join(',');
   out.checks.push({ what: 'kind', want: expect.kind, got: LST.kind, ok: LST.kind === expect.kind });
+  if (expect.notCat) out.checks.push({ what: 'not mistaken', want: 'not ' + expect.notCat.join('/'), got: LST.cat || 'not sure', ok: !expect.notCat.includes(LST.cat) });
   if (expect.cat) out.checks.push({ what: 'what it is', want: expect.cat, got: (LST.cat || 'not sure') + (LST.cat ? ' (' + Math.round(LST.catConf * 100) + '%)' : ''), ok: LST.cat === expect.cat });
   for (const e of expect.parts || []) {
     const ids = piecesOf(e.id), bb = partBox(e.id), diag = bb ? bb.getSize(new THREE.Vector3()).length() : 1, c = bb ? bb.getCenter(new THREE.Vector3()) : null;

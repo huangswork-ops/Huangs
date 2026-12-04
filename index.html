@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-E5SzEJDfk1Q0ziTKL6h2FhW4DtNj9WjlWeRMbdJ0CDM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-2ikoOOpCSO/vDr+/DCLNyww/pTF28pMWgblR3pw+cS8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="11.4">
+<meta name="release" content="11.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -111,7 +111,8 @@
   .lt{text-align:center;max-width:82vw}
   #loadKind{display:block;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#8db8ea;margin-bottom:4px}
   .lbar{position:relative;width:min(260px,64vw);height:2px;border-radius:2px;background:rgba(120,186,255,.16);overflow:hidden}
-  .lbar i{position:absolute;left:0;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,#7fbaff,transparent);animation:lshim 1.3s ease-in-out infinite}
+  .lbar i{position:absolute;left:0;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,#7fbaff,transparent)}
+  .loading.show .lbar i{animation:lshim 1.3s ease-in-out infinite}   /* only animates while visible */
   .lbar.det i{width:var(--p,0%);background:#7fbaff;box-shadow:0 0 8px rgba(88,160,255,.7);animation:none;transition:width .3s}
   @keyframes lshim{from{transform:translateX(-110%)}to{transform:translateX(360%)}}
   #loadPct{font-size:11px;color:#8db8ea;letter-spacing:.12em;min-height:13px}
@@ -313,6 +314,7 @@ body.in-lib #library{display:flex}
 .star{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:8px;border:0;background:rgba(0,0,0,.4);color:#c9ced8;font-size:18px;line-height:1;cursor:pointer;opacity:0;padding:0;z-index:2}
 .card:hover .star,.star.on,.star:focus-visible{opacity:1}.star.on{color:#ffc94d}.star:hover{background:rgba(0,0,0,.65)}
 .tgal{max-height:55vh;overflow:auto;font-size:12px}.tg-r{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}.tg-r.ok b{color:#5bd18b}.tg-r.bad b{color:#ff8a7a}.tg-c{opacity:.8;margin:2px 0 2px 12px}
+html.gfx-low *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.gfx-low .loading{background:rgba(6,9,14,.86)}
 .lrow .star{position:static;width:26px;height:26px;flex:none;background:none;opacity:.35}.lrow:hover .star,.lrow .star.on{opacity:1}
 .lrow .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:#1b2437;border-bottom:1px solid var(--line)}
@@ -1240,7 +1242,7 @@ html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + 12px)}
   </div>
   <div class="tab" id="tab-work">
   <details class="grp" data-g="perf"><summary>Performance</summary>
-    <div class="row"><label for="pfMode">Profile</label><select id="pfMode"><option value="auto">Auto (this device)</option><option value="light">Light</option><option value="balanced">Balanced</option><option value="quality">Quality</option></select></div>
+    <div class="row"><label for="pfMode">Graphics quality</label><select id="pfMode"><option value="auto">Auto (this device)</option><option value="light">Low — budget phones</option><option value="balanced">Medium</option><option value="quality">High</option></select></div>
     <div class="row"><label for="pfLod">Smart detail (simplify distant heavy meshes)</label><span class="sw2"><input type="checkbox" id="pfLod" checked><i></i></span></div>
     <div class="row"><label for="pfOpt">Optimize big models on import</label><span class="sw2"><input type="checkbox" id="pfOpt" checked><i></i></span></div>
     <div class="row lgrow"><label for="pfKeep">Keep</label><input type="range" id="pfKeep" min="10" max="30" step="1" value="15"><span class="lgv" id="pfKeepV">15%</span></div>
@@ -1326,9 +1328,10 @@ const stage = $('stage');
 
 /* ---------- v8.9: performance (device tier, modes) ---------- */
 const PF_MODES = {
-  light:    { cap: 1,   optTotal: 150000, lodTotal: 60000,  lodMesh: 4000,  detail: 0.6, minScale: 0.5,  shadow: 2048 },
-  balanced: { cap: 1.5, optTotal: 300000, lodTotal: 200000, lodMesh: 8000,  detail: 1,   minScale: 0.6,  shadow: 4096 },
-  quality:  { cap: 2,   optTotal: 300000, lodTotal: 400000, lodMesh: 12000, detail: 1.6, minScale: 0.75, shadow: 4096 },
+  // Graphics quality (Settings → Graphics, Tools → Performance): light = Low, balanced = Medium, quality = High
+  light:    { cap: 0.75, optTotal: 120000, lodTotal: 50000,  lodMesh: 3000,  detail: 0.5, minScale: 0.5,  shadow: 1024, fps: 30, shadows: 'off', aa: false, blur: false, label: 'Low' },
+  balanced: { cap: 1.5,  optTotal: 300000, lodTotal: 200000, lodMesh: 8000,  detail: 1,   minScale: 0.6,  shadow: 2048, fps: 60, shadows: 'one', aa: true,  blur: true,  label: 'Medium' },
+  quality:  { cap: 2,    optTotal: 300000, lodTotal: 400000, lodMesh: 12000, detail: 1.6, minScale: 0.75, shadow: 4096, fps: 0,  shadows: 'all', aa: true,  blur: true,  label: 'High' },
 };
 function perfDetect() {
   const n = navigator, mem = n.deviceMemory || 4, cores = n.hardwareConcurrency || 4;
@@ -1354,7 +1357,7 @@ const perfParams = () => PF_MODES[PERF.mode === 'auto' ? (PERF.tier === 'low' ? 
 const GPU_DEFAULT = 'auto';   // WebGPU when available (verified on an Intel UHD GPU in Chrome); ?engine=webgl or Settings forces WebGL
 const GPU = { want: (() => { const q = new URLSearchParams(location.search).get('engine'); if (q === 'webgpu') return 'auto'; if (q === 'webgl') return 'webgl'; try { return localStorage.getItem('render.api') || GPU_DEFAULT; } catch { return GPU_DEFAULT; } })(), mod: null, tsl: null, why: '' };
 async function makeRenderer() {
-  const opts = { antialias: PERF.tier !== 'low', alpha: true, powerPreference: 'high-performance' };
+  const opts = { antialias: perfParams().aa !== false, alpha: true, powerPreference: perfParams().label === 'Low' ? 'low-power' : 'high-performance' };   /* edge smoothing and GPU choice follow the quality level (applies at start) */
   if (GPU.want === 'webgl') GPU.why = 'WebGL selected';
   else if (!navigator.gpu) GPU.why = 'this browser has no WebGPU';
   else {
@@ -1380,7 +1383,7 @@ function gpuCaps() {
 const maxAniso = () => (IS_GPU ? renderer.getMaxAnisotropy() : renderer.capabilities.getMaxAnisotropy());
 /* wait until the GPU has finished the frames submitted so far (used to time frames honestly) */
 const gpuSync = IS_GPU ? () => renderer.backend.device.queue.onSubmittedWorkDone() : (() => { const px = new Uint8Array(4); return () => { const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; })();
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, perfParams().cap));
+renderer.setPixelRatio(Math.max(0.5, perfParams().cap < 1 ? perfParams().cap : Math.min(window.devicePixelRatio || 1, perfParams().cap)));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -4504,7 +4507,9 @@ function applySettings() {
   bgCP.set(settings.bg);
   setPreset(settings.preset);
 }
-function openSettings() {
+function gfxHint() { const L = perfParams().label; return L === 'Low' ? 'Low: 30 fps cap, renders at 75% resolution, no shadows, no edge smoothing, no glass blur, big models simplified sooner. Coolest and longest battery.'
+  : L === 'Medium' ? 'Medium: up to 60 fps, sharp on most screens (up to 1.5×), one soft-edged shadow, edge smoothing.' : 'High: no frame cap, full sharpness (up to 2×), soft shadows from every light, most detail kept.'; }
+function openSettings() { let qh;
   const ov = h('div', { class: 'modal-ov' }), close = () => { ov.remove(); window.removeEventListener('keydown', onKey, true); };
   const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
   window.addEventListener('keydown', onKey, true); ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
@@ -4524,6 +4529,9 @@ function openSettings() {
     row('Secondary glow', color(settings.hudColor2, v => set('hudColor2', v, applyHud))),
     h('div', { class: 'hudpre' }, [['Cyan', '#35e0ff', '#8b5cff'], ['Emerald', '#3dff9a', '#00b3a4'], ['Magenta', '#ff4fd8', '#7a5cff'], ['Amber', '#ffb43d', '#ff5c3d'], ['Crimson', '#ff4d5e', '#b34dff'], ['Ice', '#9ad7ff', '#e0f2ff']].map(([n, c1, c2]) =>
       h('button', { class: 'btn', title: n, style: `background:linear-gradient(90deg,${c1},${c2});color:#041018;font-weight:600`, onclick: () => { settings.hudColor = c1; settings.hudColor2 = c2; saveSettings(); applyHud(); close(); openSettings(); } }, n))),
+    sec('Graphics'),
+    row('Quality', sel([['auto', 'Auto (' + PF_MODES[PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced'].label + ')'], ['light', 'Low — budget phones'], ['balanced', 'Medium'], ['quality', 'High']], PERF.mode, v => { perfSetMode(v); const pm = $('pfMode'); if (pm) pm.value = v; qh.textContent = gfxHint(); })),
+    (qh = h('p', { class: 'hint', text: gfxHint() })),
     sec('Import'),
     row('Assume imported models are in', sel([['', 'By file type (default)'], ['mm', 'Millimeters'], ['cm', 'Centimeters'], ['m', 'Meters']], settings.defUnit, v => set('defUnit', v)), 'Applies to models imported from now on. Dimensions are always shown in centimeters.'),
     h('div', { class: 'macts', style: 'justify-content:space-between' },
@@ -5431,6 +5439,8 @@ function ensureRect() {
   rectReady = (IS_GPU ? import('three/addons/lights/RectAreaLightTexturesLib.js').then(m => { GPU.mod.RectAreaLightNode.setLTC(m.RectAreaLightTexturesLib.init()); }) : import('three/addons/lights/RectAreaLightUniformsLib.js').then(m => { m.RectAreaLightUniformsLib.init(); })).then(() => { rectOK = true; needsRender = shDirty = true; }).catch(err => { logErr('rect area lights', err); toast('Rect lights could not load.', 'err'); });
   return rectReady;
 }
+/* Medium quality: only the strongest shadow-casting light casts */
+function gfxShadowLight() { const c = rig.lights.filter(x => x.on && x.shadow).sort((a, b) => b.intensity - a.intensity)[0]; return c ? c.id : null; }
 function applyLight(l) {
   const g = rigGeo(); let e = LOBJ.get(l.id);
   if (e && e.type !== l.type) { disposeLightObj(l.id); e = null; }
@@ -5445,7 +5455,7 @@ function applyLight(l) {
   else if (l.type === 'sky') { o.groundColor.set(l.color2); o.intensity = l.intensity * k; o.position.set(0, 1, 0); }
   else o.intensity = l.intensity * k;
   if (o.shadow) {
-    const sh = o.shadow, want = !!l.shadow && !SHQ.off && (!SHQ.limit || l.id === SHQ.keep); o.castShadow = want && rig.on && l.on;
+    const sh = o.shadow, gs = perfParams().shadows, want = !!l.shadow && !SHQ.off && gs !== 'off' && (!SHQ.limit || l.id === SHQ.keep) && (gs !== 'one' || l.id === gfxShadowLight()); o.castShadow = want && rig.on && l.on;
     if (want) {
       sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? (perfShadowFast() ? 512 : 1024) : l.type === 'directional' ? Math.min(4096, perfParams().shadow) : Math.min(2048, perfParams().shadow); if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
       const cam = sh.camera;
@@ -6102,9 +6112,9 @@ function perfSwapOut() { if (!LOD.swapped.length) return; for (const e of LOD.sw
 /* adaptive resolution: drop resolution while moving if the device cannot keep up, restore full sharpness when still */
 PERF.interacting = false; let pfIdle = 0, pfLast = 0, pfAvg = 16.7, pfBad = 0, pfGood = 0, pfRendered = false, pfRestore = 0, gCool = 0; PERF.want = 1; PERF.period = 16.7; let pfTickT = 0;   // period = how often the screen can show a frame (60 Hz, 30 Hz battery saver…), measured from idle ticks so the governor never fights the display's own limit
 function perfApplyRatio() {
-  const pr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, perfParams().cap) * PERF.scale);
-  if (Math.abs(renderer.getPixelRatio() - pr) < 0.02) return;
-  renderer.setPixelRatio(pr); renderer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight, false); if (ao.composer) ao.composer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight);
+  const pr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, perfParams().cap) * PERF.scale), lo = perfParams().cap < 1 ? perfParams().cap * PERF.scale : pr;   /* Low renders below native resolution */
+  const want = Math.min(pr, Math.max(0.5, lo)); if (Math.abs(renderer.getPixelRatio() - want) < 0.02) return;
+  renderer.setPixelRatio(want); renderer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight, false); if (ao.composer) ao.composer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight);
   needsRender = true;
   if (currentModel && currentView === 'viewer') { try { drawScene(); needsRender = false; } catch (e) { logErr('redraw after resize', e); } }   // resizing clears the canvas: draw again in the same step so the model never blinks out
 }
@@ -6129,15 +6139,18 @@ function perfFrame(rendered) {
     if (did) pfAvg = 16.7;
   } else if (pfGood > 90 && PERF.adapt && PERF.scale < 1) { PERF.scale = Math.min(1, +(PERF.scale + 0.05).toFixed(2)); PERF.want = PERF.scale; pfGood = 0; perfApplyRatio(); }
 }
-function perfSetMode(m) { PERF.mode = m; PERF.scale = 1; PERF.want = 1; perfSave(); perfApplyRatio(); perfRebuild(); perfUI(); }
+function perfSetMode(m) { const aa0 = perfParams().aa; PERF.mode = m; PERF.scale = 1; PERF.want = 1; perfSave(); gfxApply(); perfApplyRatio(); perfRebuild(); perfUI(); if (perfParams().aa !== aa0) toast('Edge smoothing changes after a reload — everything else applies now.', 'info', 5000); }
+/* apply the parts of the quality level that are not read every frame */
+function gfxApply() { const P = perfParams(); document.documentElement.classList.toggle('gfx-low', P.label === 'Low'); try { rig.lights.forEach(applyLight); } catch {} needsRender = shDirty = true; }
+const gfxName = () => perfParams().label + (PERF.mode === 'auto' ? ' (Auto)' : '');
 function perfRebuild() { const m = currentModel; perfReset(); if (m) perfAfterShow(m); needsRender = shDirty = true; }
 function perfReopt() { const aid = optKey(); if (aid) { try { db.delMany([['extras', aid]]); } catch {} } perfRebuild(); }
 function perfUI() {
   const el = $('pfInfo'); if (!el) return;
   const P = perfParams(), nm = PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode;
-  el.textContent = `Device: ${PERF.tier}${PERF.gpu ? ' · ' + PERF.gpu.replace(/ANGLE \(|\)$/g, '').slice(0, 44) : ''}\nProfile: ${nm} · max resolution ${P.cap}× · ${PERF.fps ? PERF.fps + ' fps' : 'idle'}${PERF.scale < 1 ? ' · scaled ' + Math.round(PERF.scale * 100) + '%' : ''}\n` + (OPT.state === 'ready' ? `Showing ${PERF.view === 'opt' ? 'optimized' : 'original'} model · ${Math.round(PERF.view === 'opt' ? OPT.shown : PERF.total).toLocaleString('en-US')} triangles` : PERF.total ? `Triangles: ${Math.round(PERF.drawn || PERF.total).toLocaleString('en-US')} drawn of ${Math.round(PERF.total).toLocaleString('en-US')} · ${PERF.simplified} meshes with simplified distant copies` : 'Model is light — nothing needs simplifying.');
+  el.textContent = `Device: ${PERF.tier}${PERF.gpu ? ' · ' + PERF.gpu.replace(/ANGLE \(|\)$/g, '').slice(0, 44) : ''}\nQuality: ${PF_MODES[nm].label}${PERF.mode === 'auto' ? ' (Auto)' : ''} · resolution ${P.cap}×${P.fps ? ' · ' + P.fps + ' fps cap' : ''} · ${PERF.fps ? PERF.fps + ' fps' : 'idle'}${PERF.scale < 1 ? ' · scaled ' + Math.round(PERF.scale * 100) + '%' : ''}\n` + (OPT.state === 'ready' ? `Showing ${PERF.view === 'opt' ? 'optimized' : 'original'} model · ${Math.round(PERF.view === 'opt' ? OPT.shown : PERF.total).toLocaleString('en-US')} triangles` : PERF.total ? `Triangles: ${Math.round(PERF.drawn || PERF.total).toLocaleString('en-US')} drawn of ${Math.round(PERF.total).toLocaleString('en-US')} · ${PERF.simplified} meshes with simplified distant copies` : 'Model is light — nothing needs simplifying.');
 }
-$('pfMode').value = PERF.mode; $('pfLod').checked = PERF.lod; $('pfAdapt').checked = PERF.adapt;
+gfxApply(); $('pfMode').value = PERF.mode; $('pfLod').checked = PERF.lod; $('pfAdapt').checked = PERF.adapt;
 $('pfMode').onchange = e => perfSetMode(e.target.value);
 $('pfLod').onchange = e => { PERF.lod = e.target.checked; perfSave(); perfRebuild(); perfUI(); };
 $('pfOpt').checked = PERF.opt; $('pfKeep').value = Math.round(PERF.keep * 100); $('pfKeepV').textContent = Math.round(PERF.keep * 100) + '%';
@@ -6151,8 +6164,10 @@ $('pfAdapt').onchange = e => { PERF.adapt = e.target.checked; perfSave(); if (!P
 typeof setInterval === 'function' && setInterval(() => { if (!$('tab-work').classList.contains('on') && !$('tab-work').offsetParent) return; perfUI(); }, 1000);
 
 /* ---------- main loop ---------- */
+const GFXF = { last: 0 };
 function tick() {
   requestAnimationFrame(tick);
+  { const cap = perfParams().fps; if (cap && cap < 55) { const now = performance.now(); if (now - GFXF.last < 1000 / cap - 2) return; GFXF.last = now; } }   /* Low: 30 fps cap — half the GPU work and heat */
   const dt = Math.min(clock.getDelta(), 0.1);
   if (currentView !== 'viewer') return;            // library is showing: no rendering needed
   if (tween) {

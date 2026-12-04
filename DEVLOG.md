@@ -4,6 +4,15 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v11.5 — Graphics quality: Low / Medium / High
+- Settings (Library) → Graphics → Quality, also Tools → Performance → Graphics quality: Auto, Low (budget phones), Medium, High. Auto picks from the device (weak mobile GPUs such as Mali-G52 → Low).
+  - Low: 30 fps cap, renders at 75% resolution, no shadows, no edge smoothing, no glass blur in the UI, big models simplified sooner, asks the browser for the low-power GPU.
+  - Medium: up to 60 fps, up to 1.5× resolution, one shadow (the strongest light), edge smoothing.
+  - High: no cap, up to 2× resolution, shadows from every light, most detail kept.
+  - Edge smoothing changes after a reload; everything else applies at once.
+- The loading screen's shimmer no longer animates while hidden.
+- Simulated budget-phone test (Infinix Hot 30 screen 720×1612, phone browser, CPU slowed 4×; graphics run in software on the test server, so fps is relative, not the real phone's): see the report in the conversation of 4 December. Old automatic profile: 26–40 fps with the (software) GPU pegged at 84–87% in every moving scene. New Low: steady 30 fps with GPU load 24–68%. Medium/High: 7–27 fps on heavy scenes — meant for desktops and newer phones.
+
 ## v11.4 — Libi bones view, calmer leaves, texture-map views
 - Libi Studio → Show bones: joints at every moving part's pivot (cyan = spins, orange = hinge/swing/flap, green = wobble/sway), a bone from each pivot to its part's centre, a yellow line along each turning axis, faint links to the model's root; for wind bending, a trunk spine whose joints bend with the same maths as the wind shader; rigged models also show their own skeleton. Drawn on top of the model and follows the animation (also during a helicopter flight sequence).
 - Trees: fewer leaves flutter by default (15% instead of 33%), and the flutter is half as large and about 30% slower, so the crown no longer looks like "a bunch of butterflies". Saved animations keep their own settings; the Details sliders still go from 0 to 100%.

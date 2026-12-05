@@ -4657,4 +4657,4 @@ function slice( a, b, from, to ) {
 }
 
 
-export { FBXLoader };
+export { FBXLoader, BinaryParser, TextParser, isFbxFormatBinary, isFbxFormatASCII, convertArrayBufferToString };   /* Libi: the parsers are also used by Mesh check to read the original polygons */

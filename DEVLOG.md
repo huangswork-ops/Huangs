@@ -4,6 +4,14 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v12.4 — Mesh check
+- View → Mesh check (also a ✦ Libi tool, "Check the mesh for errors"): finds n-gons, open edges (holes), non-manifold edges and vertices, flipped faces, zero-area faces, duplicate vertices, loose vertices, collapsed UVs, meshes without UVs and negative scale. Each problem type is drawn on the model in its own colour (edges and points show through the model), can be shown or hidden, and "Next ›" frames each spot in turn. "Check every model automatically when it opens" is a setting.
+- Topology runs in a new worker (workers/meshcheck.js), on vertices welded by position, so UV seams and hard edges (split on purpose) are not reported as holes. Faces wound against their neighbours are found per connected patch (the minority counts as flipped). Duplicate vertices are only checked on indexed meshes (loaders that store each triangle separately duplicate every corner on purpose — Libi says so).
+- N-gons are read from the original file, because every loader turns polygons into triangles: OBJ face lines, and FBX PolygonVertexIndex (the worker copy of FBXLoader now also exports its parsers; tools/vendor-three.mjs keeps that). The panel shows the file's tris / quads / n-gons; n-gons are highlighted when the triangle counts line up. GLB, glTF, STL and 3MF store triangles only — Libi says n-gons cannot be detected rather than showing 0.
+- Fix: overlay groups outside the old overlay lists (mesh-check marks, the rig's "Show bones" skeleton) were never drawn, because the overlay pass only ran for the built-in lists. They are now registered and drawn.
+- Tested with a purpose-built OBJ (1 n-gon, 20 open edges, 1 non-manifold edge, 2 bow-tie vertices, 1 flipped and 1 zero-area face — all found), the glTF duck, and three.js FBX samples (Suzanne: 32 tris + 469 quads and the open eye rims; cube: 6 quads).
+- Roadmap: rig editing (bone controls + keyframes) → FBX export → Live link with Maya and Blender (live mesh check while modelling) → zip / Sketchfab import revamp.
+
 ## v12.3 — Libi rigs first, then animates (machines)
 - Libi Studio's plan now offers "Rig it, then animate" (the old direct motion stays as "Quick preview (no rig)"; plants keep their wind animation).
 - Rig step: Studio cuts out the moving parts as before and shows one joint per part (dots + axis lines). Each joint can be moved with its own gizmo (separate from the lights gizmo) and its axis set to X/Y/Z. "Start over" returns to the analysis.

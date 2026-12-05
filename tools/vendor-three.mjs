@@ -29,6 +29,7 @@ const fx = [['loaders/FBXLoader.js', [["'../libs/fflate.module.js'", "'../../ven
 for (const [f, reps] of fx) {
   let src = fs.readFileSync(path.join(OUT, 'examples/jsm', f), 'utf8'); const o0 = src; src = src.replace(/\} from 'three';/, "} from '../../vendor/three/build/three.core.js';");
   for (const [a, b] of reps) { if (!src.includes(a)) throw new Error('missing import ' + a + ' in ' + f); src = src.replace(a, b); }
+  if (f === 'loaders/FBXLoader.js') { if (!src.includes('export { FBXLoader };')) throw new Error('FBXLoader export changed'); src = src.replace('export { FBXLoader };', 'export { FBXLoader, BinaryParser, TextParser, isFbxFormatBinary, isFbxFormatASCII, convertArrayBufferToString };   /* Libi: the parsers are also used by Mesh check to read the original polygons */'); }
   if (src === o0) throw new Error('could not rewrite ' + f); fs.writeFileSync(path.join(WL, path.basename(f)), src);
 }
 console.log('worker loaders written');

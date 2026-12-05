@@ -4,6 +4,16 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v12.3 — Libi rigs first, then animates (machines)
+- Libi Studio's plan now offers "Rig it, then animate" (the old direct motion stays as "Quick preview (no rig)"; plants keep their wind animation).
+- Rig step: Studio cuts out the moving parts as before and shows one joint per part (dots + axis lines). Each joint can be moved with its own gizmo (separate from the lights gizmo) and its axis set to X/Y/Z. "Start over" returns to the analysis.
+- Build: a real skeleton — Libi_root at the model origin, a body bone when the whole model moves (drone hover, boat rock), and one bone per moving part at its joint; robot-arm links are chained (each bone a child of the previous link). Every mesh becomes a skinned mesh bound 100 % to its bone (same objects, so selection, materials and highlights keep working).
+- The motions are baked into a real keyframed AnimationClip ("Libi — Helicopter", 4–12 s, each part doing a whole number of turns or cycles so it loops seamlessly; rotation, translation and scale tracks). It plays in the Viewer's animation controls next to any clips from the file.
+- Saved with the model as a change on top of the original file; reopening the model rebuilds the rig and clip. "Remove rig" (asks first) takes it away; "Revert last material change" ignores the rig.
+- Export GLB (rig + animation): checked by re-importing the export — skinned meshes, bones and the clip survive (Blender, Unity, Unreal open GLB).
+- Tested on the gallery helicopter, car, robot arm (4 chained bones), cabinet (doors + sliding drawers), drone (rotors under a hovering body bone) and a library model (rig rebuilt after reopening).
+- Next: per-bone controls and keyframe editing, then FBX export for Maya.
+
 ## v12.2 — Simpler: no Ask bar, no Universe, Sim is now Studio
 - Removed the "Ask the model" bar (and its code). Libi Core, the ✦ Libi panel and all its tools stay; L opens ✦ Libi everywhere again. The underside camera view stays (✦ Libi and code can use it).
 - Removed Universe: the destination bar is now Library · Viewer · ✦ Libi (phones: three bottom tabs). Old #universe links open the Library.

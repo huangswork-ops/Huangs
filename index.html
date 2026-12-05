@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-3HeQnRd2bbqBw2jFUbnNgwAvm5C6ksxO1q/471ez6q4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-JQC5dhsvn7lHXo2VICUBkpSPujeI+LqOSnPFCq+xPH8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="12.2">
+<meta name="release" content="12.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1092,6 +1092,11 @@ html[data-lay=phone] #dnav .dn-libi{flex:1;flex-direction:column;gap:2px;font-si
 html[data-lay=phone] #dnav .dn-libi.on{background:transparent;color:#66c0f4}
 html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;height:min(78vh,640px);border-radius:16px 16px 0 0}
 
+
+.lrg-list{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;max-height:260px;overflow:auto}
+.lrg-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.lrg-row.on{border-color:#66c0f4}.lrg-row>div{flex:1;min-width:0}.lrg-row b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lrg-row small{color:var(--muted);font-size:11px}
+.lrg-row select{max-width:110px}.lrg-row .btn{min-height:28px;padding:3px 10px}
 </style>
 </head>
 <body class="in-lib">
@@ -2120,6 +2125,7 @@ let currentAsset = null;
 function show(obj, anims, name, bytes, asset = null) {
   shDirty = true;
   perfReset();
+  try { if (LRG.jtc) LRG.jtc.detach(); lrgHelper(false); Object.assign(LRG, { on: false, root: null, bones: [], skel: null, skinned: [], clip: null, sel: -1 }); } catch {}   /* a rig belongs to the model that is closing */
   if (currentModel) { holder.remove(currentModel); disposeObject(currentModel); }
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   action = null; clips = anims || [];
@@ -3309,7 +3315,7 @@ function applyClear(it) {
   for (const i of targetIdxs(it.target)) { const m = curMat[i]; if (!m) continue; (it.slots || aiTexKeys(m)).forEach(k => { if (k.startsWith('x:')) { const x = extraMaps.get(m); if (x) delete x[k.slice(2)]; } else if (m[k] && m[k].isTexture) m[k] = null; }); m.needsUpdate = true; }
 }
 async function applyItems(items) {
-  unapplyPreset();
+  unapplyPreset(); let rigIt = null;
   const doneG = new Set();
   for (const it of items) {          // in the order they were made, so a later "remove textures" wins over an earlier import
     if (it.kind === 'mat') { if (doneG.has(it.groupId)) continue; doneG.add(it.groupId); await applyMatGroup(items.filter(x => x.kind === 'mat' && x.groupId === it.groupId)); }
@@ -3318,9 +3324,11 @@ async function applyItems(items) {
     else if (it.kind === 'link') applyLink(it);
     else if (it.kind === 'tprop') applyTprop(it);
     else if (it.kind === 'mprop') applyMprop(it);
+    else if (it.kind === 'rig') rigIt = it;   /* the Libi rig is rebuilt last, after every material change */
     else await applyTexItem(it);
   }
   refreshAfterImport();
+  if (rigIt) { try { await lrgRestore(rigIt.rig); } catch (e) { logErr('rig restore', e); toast('The saved Libi rig could not be rebuilt: ' + e.message, 'err', 6000); } }
 }
 function refreshAfterImport() {
   buildInspectors(currentModel);                       // same traversal order -> indices stay valid
@@ -6488,7 +6496,7 @@ LC.provide('operations', ctx => {
 async function lcReopen() {   // replays the saved changes on the original file, keeping the camera where it was
   if (!currentAsset) return; const p = camera.position.clone(), t = controls.target.clone(); await openAsset(currentAsset.id); camera.position.copy(p); controls.target.copy(t); controls.update(); needsRender = shDirty = true;
 }
-const LC_EXTRA = { mat: 'imported material', clear: 'removed textures', look: 'realistic materials', link: 'texture link', tprop: 'texture setting', mprop: 'material setting' };
+const LC_EXTRA = { rig: 'Libi rig', mat: 'imported material', clear: 'removed textures', look: 'realistic materials', link: 'texture link', tprop: 'texture setting', mprop: 'material setting' };
 const lcNeedModel = () => currentModel ? true : 'Open a model first.';
 const lcNeedAsset = () => currentModel && currentAsset && currentAsset.id ? true : 'Open a model from your Library first (test models cannot be edited).';
 /* ---- Viewer tools ---- */
@@ -6523,12 +6531,13 @@ LC.register({ id: 'looks', group: 'Materials', where: ['viewer'], kind: 'edit', 
     return { text: (sel.length ? 'For the selected materials' : 'For all materials') + ', Libi matches names (a guess from the name, not the look):', changes: ch.length ? ch : ['no material name matches a known look'], empty: !ch.length, model: currentAsset.id }; },
   apply: async () => { const before = extrasItems.length, id = currentAsset.id; await aiLookAsk(); if (extrasItems.length === before) throw new Error('Nothing was changed.');
     return { undo: async () => { if (!currentAsset || currentAsset.id !== id) throw new Error('Open that model again to undo this.'); extrasItems.splice(before); await saveExtras(); await lcReopen(); }, undoLabel: 'Realistic materials' }; } });
-LC.register({ id: 'revert', group: 'Materials', where: ['viewer'], kind: 'edit', title: 'Revert last material change', summary: 'Takes back the most recent saved material or texture change, made anywhere in Libi.', available: () => lcNeedAsset() === true ? (extrasItems.length ? true : 'No saved material changes on this model.') : lcNeedAsset(),
-  plan: () => { const last = extrasItems[extrasItems.length - 1], grp = last.groupId ? extrasItems.filter(x => x.groupId === last.groupId) : [last];
+const lcLastMat = () => { for (let i = extrasItems.length - 1; i >= 0; i--) if (extrasItems[i].kind !== 'rig') return extrasItems[i]; return null; };   /* the Libi rig is not a material change */
+LC.register({ id: 'revert', group: 'Materials', where: ['viewer'], kind: 'edit', title: 'Revert last material change', summary: 'Takes back the most recent saved material or texture change, made anywhere in Libi.', available: () => lcNeedAsset() === true ? (lcLastMat() ? true : 'No saved material changes on this model.') : lcNeedAsset(),
+  plan: () => { const last = lcLastMat(), grp = last.groupId ? extrasItems.filter(x => x.groupId === last.groupId) : [last];
     return { text: 'This removes the most recent change and rebuilds the model from the original file plus your other changes:', changes: grp.map(x => `${LC_EXTRA[x.kind] || x.kind}${x.name ? ' — ' + x.name : ''}`), model: currentAsset.id }; },
-  apply: async () => { const last = extrasItems[extrasItems.length - 1], start = last.groupId ? extrasItems.findIndex(x => x.groupId === last.groupId) : extrasItems.length - 1, id = currentAsset.id;
-    const removed = extrasItems.splice(start); await saveExtras(); await lcReopen();
-    return { undo: async () => { if (!currentAsset || currentAsset.id !== id) throw new Error('Open that model again to undo this.'); extrasItems.push(...removed); await saveExtras(); await lcReopen(); }, undoLabel: 'Revert of ' + (LC_EXTRA[last.kind] || 'a change') }; } });
+  apply: async () => { const last = lcLastMat(), id = currentAsset.id, idx = extrasItems.map((x, i) => (last.groupId ? x.groupId === last.groupId : x === last) ? i : -1).filter(i => i >= 0);
+    const removed = idx.map(i => [i, extrasItems[i]]); idx.slice().reverse().forEach(i => extrasItems.splice(i, 1)); await saveExtras(); await lcReopen();
+    return { undo: async () => { if (!currentAsset || currentAsset.id !== id) throw new Error('Open that model again to undo this.'); removed.forEach(([i, it]) => extrasItems.splice(i, 0, it)); await saveExtras(); await lcReopen(); }, undoLabel: 'Revert of ' + (LC_EXTRA[last.kind] || 'a change') }; } });
 LC.register({ id: 'textures', group: 'Materials', where: ['viewer'], kind: 'read', title: 'Smart texture import…', summary: 'Pick texture files; Libi sorts them into the right materials and shows you before applying.', available: lcNeedAsset,
   run: () => { impMode = 'smart'; $('impInput').click(); return { title: 'Smart texture import', items: [], note: 'Choose the texture files in the window that opened. Libi shows its plan before anything is applied, and “Revert last material change” takes it back.' }; } });
 /* ---- Library tools ---- */
@@ -6630,7 +6639,154 @@ window.addEventListener('keydown', e => {
 LC.on(w => { if (LCP.open && (w === 'history' || w === 'tools')) lcRender(); });
 window.addEventListener('online', () => LCP.open && lcRender()); window.addEventListener('offline', () => LCP.open && lcRender());
 
-window.__viewer = { core: LC, loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, LSB, lsBonesBuild, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+/* ===================== v12.3: Libi rigs first, then animates =====================
+   From Libi Studio's plan: cut out the moving parts (as before), place one joint per moving part (you can drag a joint or change its axis),
+   then build a real skeleton — a root bone, one bone per moving part (robot-arm links chained), every piece bound 100 % to its bone, which
+   is the clean way to rig machines — and bake the motions into a real keyframed AnimationClip on those bones. The clip plays in the
+   Viewer's animation controls, is saved with the model (as a change on top of the file) and exports with the rig as GLB. */
+const LRG = { on: false, root: null, bones: [], skel: null, skinned: [], clip: null, defs: null, diag: 0, cat: null, helper: null, jtc: null, jh: null, sel: -1 };
+const lrgKids = o => o.children.filter(c => !isOv(c) && !(c.userData && c.userData.libiRig));
+function lrgPath(n) { const p = []; for (let o = n; o && o !== currentModel; o = o.parent) { if (!o.parent) return null; p.unshift(lrgKids(o.parent).indexOf(o)); } return p; }
+function lrgAt(path) { let o = currentModel; for (const i of path || []) o = o && lrgKids(o)[i]; return o || null; }
+const lrgName = (s, used) => { let b = 'libi_' + (String(s || 'part').replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'part'), n = b, k = 2; while (used.has(n)) n = b + '_' + k++; used.add(n); return n; };
+/* Studio plan → joints (Studio cuts the pieces out; nothing moves yet) */
+function lrgStart() {
+  LST.pieces.forEach(p => { if (p.mesh && !p.whole) p.path = lrgPath(p.mesh); });
+  LST.rigMode = true; try { lsApply(); } finally { LST.rigMode = false; }
+}
+function lrgDefs() {
+  currentModel.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(currentModel.matrixWorld).invert(), iq = currentModel.getWorldQuaternion(new THREE.Quaternion()).invert(), ws = currentModel.getWorldScale(new THREE.Vector3()).x || 1, used = new Set(['Libi_root']);
+  const D = LST.anims.map(a => { const p = a.piece || {}; return { name: lrgName(a.name, used), label: a.name, whole: !!p.whole || a.n === currentModel, path: p.path || [], comp: p.comp ?? null,
+    pivot: a.pivW.clone().applyMatrix4(inv).toArray(), axis: a.axW.clone().applyQuaternion(iq).normalize().toArray(), motion: a.motion, ang: a.ang || 0, sign: a.sign || 1, sp: a.sp0 || a.sp || 0.5, ph: a.ph || 0,
+    amp: (a.amp || 1) * (LST.amp || 1), trv: (a.trv || new THREE.Vector3()).clone().applyQuaternion(iq).divideScalar(ws).toArray(), up: -1, _a: a, _node: a.n }; });
+  D.forEach(d => { if (d._a.up) d.up = D.indexOf(D.find(x => x._a === d._a.up)); });
+  return D;
+}
+const lrgClean = D => D.map(d => { const o = Object.assign({}, d); delete o._a; delete o._node; return o; });
+/* the skeleton: Libi_root at the model origin, a body bone for whole-model motion, one bone per moving part at its joint */
+function lrgBuild(defs) {
+  lrgTeardown(); currentModel.updateMatrixWorld(true);
+  const root = new THREE.Bone(); root.name = 'Libi_root'; root.userData.libiRig = true; currentModel.add(root);
+  const bones = defs.map(d => { const b = new THREE.Bone(); b.name = d.name; b.userData.libiRig = true; return b; }), body = defs.findIndex(d => d.whole);
+  const V = a => new THREE.Vector3().fromArray(a);
+  defs.forEach((d, i) => { const pi = d.up >= 0 ? d.up : (body >= 0 && i !== body ? body : -1), par = pi >= 0 ? bones[pi] : root; par.add(bones[i]); bones[i].position.copy(V(d.pivot).sub(pi >= 0 ? V(defs[pi].pivot) : new THREE.Vector3())); });
+  bones.forEach(b => { b.userData.rest = { p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone() }; });
+  currentModel.updateMatrixWorld(true);
+  const skel = new THREE.Skeleton([root, ...bones]);
+  const owner = new Map(); defs.forEach((d, i) => { if (d.whole || !d._node) return; d._node.traverse(c => { if (c.isMesh) owner.set(c, i + 1); }); });
+  const baseIdx = body >= 0 ? body + 1 : 0, meshes = [], useG = new Map();
+  currentModel.traverse(c => { if (c.isMesh && !c.isSkinnedMesh && !c.isInstancedMesh && !isOv(c) && !(c.userData && c.userData.ov)) { meshes.push(c); useG.set(c.geometry, (useG.get(c.geometry) || 0) + 1); } });
+  meshes.forEach(c => {
+    let g = c.geometry; if (useG.get(g) > 1) { c.userData.lrgGeo0 = g; g = c.geometry = g.clone(); }
+    const n = g.attributes.position.count, bi = owner.get(c) ?? baseIdx, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = bi; sw[i * 4] = 1; }
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+    c.userData.lrgFc = c.frustumCulled; Object.setPrototypeOf(c, THREE.SkinnedMesh.prototype);   /* same object, now skinned: selection, materials and highlights keep working */
+    Object.assign(c, { isSkinnedMesh: true, type: 'SkinnedMesh', bindMode: THREE.AttachedBindMode, bindMatrix: new THREE.Matrix4(), bindMatrixInverse: new THREE.Matrix4(), boundingBox: null, boundingSphere: null });
+    c.updateMatrixWorld(true); c.bind(skel, c.matrixWorld); c.frustumCulled = false; matList(c.material).forEach(m => { m.needsUpdate = true; });
+  });
+  Object.assign(LRG, { on: true, root, bones, skel, skinned: meshes, defs });
+  LRG.clip = lrgClip(defs, bones); clips.push(LRG.clip); lrgClipUI(clips.length - 1);
+  needsRender = shDirty = true;
+}
+/* bake the motions into keyframes; each loop is a whole number of turns / cycles so the clip repeats seamlessly */
+function lrgClip(defs, bones) {
+  const per = defs.filter(d => d.motion !== 'spin' && d.sp > 0).map(d => 1 / d.sp), D = Math.min(12, Math.max(4, Math.ceil(Math.max(0, ...per)))), fps = 30, tracks = [], q = new THREE.Quaternion();
+  defs.forEach((d, i) => {
+    const b = bones[i], cyc = Math.max(1, Math.round(d.sp * D)), sp = cyc / D, ax = new THREE.Vector3().fromArray(d.axis).normalize(), trv = new THREE.Vector3().fromArray(d.trv), rest = b.userData.rest.p, A = d.amp;
+    const steps = d.motion === 'spin' ? Math.max(Math.round(D * fps), cyc * 24) : Math.round(D * fps), times = [], qv = [], pv = [], sv = [];
+    for (let k = 0; k <= steps; k++) { const t = D * k / steps, u = (t * sp + d.ph) * Math.PI * 2, s = Math.sin(u), T = new THREE.Vector3(); let rot = 0, sc = 1;
+      switch (d.motion) { case 'spin': rot = u - d.ph * Math.PI * 2; break; case 'sway': case 'swing': case 'wobble': rot = d.ang * A * s; break; case 'flap': rot = d.sign * d.ang * A * (0.5 - 0.5 * Math.cos(u)); break;
+        case 'hover': rot = d.ang * A * s; T.copy(trv).multiplyScalar(A * Math.sin(2 * u)); break; case 'bob': T.copy(trv).multiplyScalar(A * s); break; case 'orbit': T.set(trv.x * A * Math.cos(u), 0, trv.x * A * Math.sin(u)); break;
+        case 'pulse': sc = 1 + 0.06 * A * s; break; case 'slide': T.copy(trv).multiplyScalar(Math.min(1.5, A) * (0.5 - 0.5 * Math.cos(u))); break; }
+      times.push(t); q.setFromAxisAngle(ax, rot); qv.push(q.x, q.y, q.z, q.w); pv.push(rest.x + T.x, rest.y + T.y, rest.z + T.z); sv.push(sc, sc, sc); }
+    tracks.push(new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', times, qv));
+    if (['hover', 'bob', 'orbit', 'slide'].includes(d.motion)) tracks.push(new THREE.VectorKeyframeTrack(b.name + '.position', times, pv));
+    if (d.motion === 'pulse') tracks.push(new THREE.VectorKeyframeTrack(b.name + '.scale', times, sv));
+  });
+  const c = new THREE.AnimationClip('Libi — ' + (LRG.cat ? lsCatLabel(LRG.cat) : 'animation'), D, tracks); c.userData = { libi: true }; return c;
+}
+function lrgClipUI(sel) {
+  $('animBox').hidden = !clips.length; if (!clips.length) return;
+  if (!mixer) mixer = new THREE.AnimationMixer(currentModel);
+  $('clip').innerHTML = clips.map((c, i) => `<option value="${i}"></option>`).join(''); [...$('clip').options].forEach((o, i) => o.textContent = clips[i].name || ('Clip ' + (i + 1)));
+  if (sel != null) { $('clip').value = String(sel); playing = true; playClip(sel); }
+}
+function lrgRest() { LRG.bones.forEach(b => { const r = b.userData.rest; b.position.copy(r.p); b.quaternion.copy(r.q); b.scale.copy(r.s); }); if (LRG.root) LRG.root.position.set(0, 0, 0); }
+function lrgTeardown() {
+  if (!LRG.on) return;
+  if (LRG.clip) { if (action && action.getClip() === LRG.clip) { action.stop(); action = null; } if (mixer) { mixer.stopAllAction(); mixer.uncacheClip(LRG.clip); } const i = clips.indexOf(LRG.clip); if (i >= 0) clips.splice(i, 1); lrgClipUI(clips.length ? 0 : null); }
+  lrgRest();
+  LRG.skinned.forEach(c => { Object.setPrototypeOf(c, THREE.Mesh.prototype); ['isSkinnedMesh', 'bindMode', 'bindMatrix', 'bindMatrixInverse', 'skeleton', 'boundingBox', 'boundingSphere'].forEach(k => { delete c[k]; }); c.type = 'Mesh';
+    if (c.userData.lrgGeo0) { c.geometry.dispose(); c.geometry = c.userData.lrgGeo0; delete c.userData.lrgGeo0; } else { c.geometry.deleteAttribute('skinIndex'); c.geometry.deleteAttribute('skinWeight'); }
+    c.frustumCulled = c.userData.lrgFc !== false; delete c.userData.lrgFc; matList(c.material).forEach(m => { m.needsUpdate = true; }); });
+  if (LRG.root) LRG.root.removeFromParent(); lrgHelper(false);
+  Object.assign(LRG, { on: false, root: null, bones: [], skel: null, skinned: [], clip: null }); needsRender = shDirty = true;
+}
+function lrgHelper(on) { if (LRG.helper) { scene.remove(LRG.helper); LRG.helper.dispose && LRG.helper.dispose(); LRG.helper = null; } if (on && LRG.root) { const hh = new THREE.SkeletonHelper(LRG.root); markOv(hh, true); hh.material.depthTest = false; hh.material.transparent = true; hh.renderOrder = 999; scene.add(hh); LRG.helper = hh; } needsRender = shDirty = true; }
+/* save / restore with the model: an extras item replayed on the original file */
+async function lrgSave() { if (!currentAsset || !currentAsset.id) return; const keep = extrasItems.filter(x => x.kind !== 'rig'); extrasItems.length = 0; extrasItems.push(...keep);
+  extrasItems.push({ id: uid(), kind: 'rig', name: 'Libi rig', type: '', data: new ArrayBuffer(0), rig: { v: 1, defs: lrgClean(LRG.defs), diag: LRG.diag, cat: LRG.cat } }); await saveExtras(); }
+async function lrgForget() { const n = extrasItems.length, keep = extrasItems.filter(x => x.kind !== 'rig'); if (keep.length === n) return; extrasItems.length = 0; extrasItems.push(...keep); await saveExtras(); }
+async function lrgRestore(R) {
+  if (!R || !R.defs || !R.defs.length || !currentModel) return;
+  const groups = new Map(); R.defs.forEach(d => { if (d.whole) return; const k = d.path.join('/'); if (!groups.has(k)) groups.set(k, { comps: new Set(), m: lrgAt(d.path) }); if (d.comp != null) groups.get(k).comps.add(d.comp); });
+  for (const [k, g] of groups) { if (!g.m || !g.m.isMesh) throw new Error('part ' + k + ' not found'); if (g.comps.size) { const cs = await lsCompsAsync(g.m, R.diag); if (!cs) throw new Error('could not cut ' + (g.m.name || 'a mesh')); g.nodes = lsSplit(g.m, cs, g.comps); } }
+  const defs = R.defs.map(d => Object.assign({}, d, { _node: d.whole ? currentModel : (d.comp != null ? groups.get(d.path.join('/')).nodes.get(d.comp) : groups.get(d.path.join('/')).m) }));
+  LRG.diag = R.diag; LRG.cat = R.cat || null; lrgBuild(defs); LST.st = 'rigged'; lsRender();
+}
+async function lrgExport() {
+  if (!LRG.on) return; loading(true, 'Exporting the rigged model…'); const was = playing; playing = false;
+  try { lrgRest(); currentModel.updateMatrixWorld(true); const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+    const buf = await new GLTFExporter().parseAsync(currentModel, { binary: true, animations: [LRG.clip] });
+    dlBlob(new Blob([buf], { type: 'model/gltf-binary' }), ((currentAsset && currentAsset.name) || 'model').replace(/[^\w .-]+/g, '') + ' (rigged).glb');
+    toast(`Exported ${LRG.bones.length + 1} bones and the “${LRG.clip.name}” animation as GLB — opens in Blender, Unity and Unreal.`, 'ok', 5000);
+  } catch (e) { logErr('rig export', e); toast('Could not export: ' + e.message); } finally { playing = was; loading(false); }
+}
+/* ---- the joint gizmo (its own, so the lights gizmo is untouched) ---- */
+async function lrgGizmo(i) {
+  const a = LST.anims[i]; if (!a) return; LRG.sel = i;
+  if (!LRG.jtc) { const { TransformControls } = await import('three/addons/controls/TransformControls.js'); const t = new TransformControls(camera, renderer.domElement); t.setSize(0.7); t.setMode('translate');
+    const hh = t.getHelper ? t.getHelper() : t; markOv(hh, true); hh.raycast = () => {}; scene.add(hh); LRG.jh = new THREE.Object3D(); scene.add(LRG.jh); LRG.jtc = t; LRG.jhh = hh;
+    t.addEventListener('dragging-changed', e => { controls.enabled = !e.value; needsRender = shDirty = true; });
+    t.addEventListener('objectChange', () => { const x = LST.anims[LRG.sel]; if (!x) return; x.pivW.copy(LRG.jh.position); const par = x.n.parent; par.updateWorldMatrix(true, false); x.pivL = x.pivW.clone().applyMatrix4(new THREE.Matrix4().copy(par.matrixWorld).invert()); x.moved = true; lsBonesClear(); lrgJoints(); needsRender = shDirty = true; }); }
+  LRG.jh.position.copy(a.pivW); LRG.jtc.attach(LRG.jh); needsRender = shDirty = true; lsRender();
+}
+function lrgGizmoOff() { if (LRG.jtc) LRG.jtc.detach(); LRG.sel = -1; needsRender = shDirty = true; }
+function lrgJoints() { const was = LST.st, on = LSB.on; LST.st = 'run'; LSB.on = true; try { lsBonesBuild(); } finally { LST.st = was; LSB.on = on; } }   /* Studio's joint markers, shown while checking the rig */
+/* ---- Studio views for the rig ---- */
+function lrgHTML() {
+  const MO = m => (LS_MOT[m] || [m])[0];
+  if (LST.st === 'rig') return `<div class="aic-h"><span>Libi Studio · Rig</span><b>Check the joints</b></div>
+    <p>Libi placed one joint per moving part (the dots and axis lines). If a joint sits in the wrong place, press <b>Move</b> and drag it; if a part turns the wrong way, change its axis. Then build the rig.</p>
+    <div class="lrg-list">${LST.anims.map((a, i) => `<div class="lrg-row${i === LRG.sel ? ' on' : ''}"><div><b>${aiEsc(a.name)}</b><small>${MO(a.motion)}${a.up ? ' · follows ' + aiEsc(a.up.name) : ''}${a.moved ? ' · moved by you' : ''}</small></div>
+      ${['spin', 'sway', 'swing', 'flap', 'wobble'].includes(a.motion) ? `<select data-ax="${i}" aria-label="Axis for ${aiEsc(a.name)}">${['keep', 'x', 'y', 'z'].map(v => `<option value="${v}">${v === 'keep' ? 'axis: as found' : 'axis ' + v.toUpperCase()}</option>`).join('')}</select>` : ''}
+      <button class="btn" data-mv="${i}">${i === LRG.sel ? 'Done' : 'Move'}</button></div>`).join('')}</div>
+    <div class="aic-btns"><button class="btn primary" id="lrgBuild">Build rig &amp; animate</button><button class="btn" id="lrgBack">Start over</button></div>`;
+  const D = LRG.defs || [];
+  return `<div class="aic-h"><span>Libi Studio · Rigged</span><b>${D.length + 1} bones · ${aiEsc(LRG.clip ? LRG.clip.name : '')}</b></div>
+    <p>A real skeleton: <b>Libi_root</b> plus one bone per moving part, each part bound fully to its bone. The animation is a keyframed clip (${LRG.clip ? LRG.clip.duration.toFixed(0) : 0} s, loops) — it plays with the animation controls at the bottom and is saved with the model. The original file is unchanged.</p>
+    <div class="lrg-list">${D.map(d => `<div class="lrg-row"><div><b>${aiEsc(d.label)}</b><small>${aiEsc(d.name)} · ${MO(d.motion)}${d.up >= 0 ? ' · child of ' + aiEsc(D[d.up].label) : ''}</small></div></div>`).join('')}</div>
+    <div class="aic-btns"><button class="btn primary" id="lrgExp">Export GLB (rig + animation)</button><button class="btn" id="lrgBones">${LRG.helper ? 'Hide bones' : 'Show bones'}</button></div>
+    <div class="aic-btns"><button class="btn" id="lrgEdit">Edit joints</button><button class="btn" id="lrgDel">Remove rig</button></div>
+    <p class="hint">FBX export (for Maya) and per-bone keyframe editing come next.</p>`;
+}
+async function lrgFinish() { lrgGizmoOff(); lsBonesClear(); LRG.diag = LST.info ? LST.info.diag : 0; LRG.cat = LST.cat || null;
+  try { const D = lrgDefs(); lrgBuild(D); LST.st = 'rigged'; lsRender(); await lrgSave(); toast(`Rig built: ${D.length + 1} bones, animation “${LRG.clip.name}”.`, 'ok', 4000); } catch (e) { logErr('rig build', e); lrgTeardown(); toast('Could not build the rig: ' + e.message); } }
+function lrgBind(h) {
+  const g = id => h.querySelector('#' + id);
+  h.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const i = +b.dataset.mv; if (LRG.sel === i) { lrgGizmoOff(); lsRender(); } else lrgGizmo(i); });
+  h.querySelectorAll('[data-ax]').forEach(s => s.onchange = () => { const a = LST.anims[+s.dataset.ax]; if (!a || s.value === 'keep') return; a.axW.set(0, 0, 0)[s.value] = 1; const par = a.n.parent; par.updateWorldMatrix(true, false); const pq = par.getWorldQuaternion(new THREE.Quaternion()); a.axL = a.axW.clone().applyQuaternion(pq.invert()).normalize(); a.moved = true; lsBonesClear(); lrgJoints(); lsRender(); });
+  if (g('lrgBuild')) g('lrgBuild').onclick = lrgFinish;
+  if (g('lrgBack')) g('lrgBack').onclick = () => { lrgGizmoOff(); lsReset(false); lsRender(); };
+  if (g('lrgExp')) g('lrgExp').onclick = lrgExport;
+  if (g('lrgBones')) g('lrgBones').onclick = () => { lrgHelper(!LRG.helper); lsRender(); };
+  if (g('lrgEdit')) g('lrgEdit').onclick = () => { if (!LST.anims.length) { toast('Rebuilding the joints from the saved rig is not possible — use Start over in Studio to rig it again.', 'info', 5000); return; } lrgTeardown(); LST.st = 'rig'; lsRender(); };
+  if (g('lrgDel')) g('lrgDel').onclick = async () => { if (!(await confirmBox('Remove the rig?', 'This removes the bones and the Libi animation from this model. The original file was never changed. You can rig it again any time.', 'Remove rig'))) return; lrgTeardown(); lsReset(false); lsRender(); await lrgForget(); toast('Rig removed.', 'ok', 2500); };
+  if (LST.st === 'rig') { lsBonesClear(); lrgJoints(); } else lsBonesClear();
+}
+
+window.__viewer = { core: LC, rig: () => ({ LRG, lrgStart, lrgFinish, lrgDefs, lrgBuild, lrgExport, lrgTeardown }), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, LSB, lsBonesBuild, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
@@ -6764,6 +6920,7 @@ const LS_MOT = {
 };
 const LS_SYN = { rotate: 'spin', turn: 'spin', spinning: 'spin', spin: 'spin', float: 'hover', hover: 'hover', bounce: 'bob', bob: 'bob', breathe: 'pulse', breathing: 'pulse', pulse: 'pulse', pulsing: 'pulse', pulsate: 'pulse', tilt: 'wobble', wobble: 'wobble', shake: 'wobble', sway: 'sway', swaying: 'sway', orbit: 'orbit', circle: 'orbit', flap: 'flap', open: 'flap', swing: 'swing', swinging: 'swing', nod: 'wobble' };
 function lsReset(drop) {
+  try { lrgGizmoOff(); if (LRG.on) lrgTeardown(); } catch {}
   lsBonesClear();
   if (!LST.replaying) LST.animName = ''; LST.playing = false; LST.scrub = false; lsBendOff(); lsSeqRest(); LST.seq = null; if (drop !== 'keep') LST.seqKeep = null;
   LST.anims.forEach(a => { a.n.position.copy(a.p0); a.n.quaternion.copy(a.q0); a.n.scale.copy(a.s0); });
@@ -7500,7 +7657,7 @@ function lsPlanHTML() {
     ${lsCatHTML(false)}${LST.note ? `<p class="lsnote">${aiEsc(LST.note)}</p>` : ''}${LST.facts ? `<p class="hint">From Wikipedia: ${aiEsc(LST.facts)}</p>` : ''}${lsSummary()}
     <div class="aip-fb"><input id="lsC" placeholder="Correct it… “slower”, “no pulsing”, “more mechanical”, “make the top piece sway”" maxlength="160"><button id="lsU">Update</button></div>
     <details class="grp" data-g="lsdet"${LST.detOpen ? ' open' : ''}><summary>Details — every piece (${LST.plan.length})</summary>${lsWindHTML()}<div id="lsDet">${LST.plan.map(lsDetailRow).join('')}</div></details>
-    <div class="aic-btns"><button class="btn primary" id="lsOK">${LST.rounds ? 'Looks right — animate' : 'Looks good — animate'}</button><button class="btn" id="lsAsk">Change use…</button></div>`;
+    <div class="aic-btns">${LST.kind === 'plant' ? '' : `<button class="btn primary" id="lrgGo" title="Libi builds a real skeleton (one bone per moving part), you check the joints, then it animates the bones">Rig it, then animate</button>`}<button class="btn${LST.kind === 'plant' ? ' primary' : ''}" id="lsOK" title="Quick preview: moves the pieces directly, without a rig">${LST.kind === 'plant' ? (LST.rounds ? 'Looks right — animate' : 'Looks good — animate') : 'Quick preview (no rig)'}</button><button class="btn" id="lsAsk">Change use…</button></div>`;
 }
 function lsMoveOpts(q) { let k = (() => { const t = ((q.thing || '') + ' ' + (q.exact || '') + ' ' + lsGuess() + ' ' + (q.anim || '')).toLowerCase(); for (const kk of ['heli', 'plant', 'vehicle', 'animal']) if (LS_KIND_RE[kk].test(t)) return kk; return 'object'; })(), o = LS_MOVES[k], cur = o[q.move] ? q.move : Object.keys(o)[k === 'object' ? 1 : 0]; if (k === 'heli') cur = (q.moveSet && o[q.move]) ? q.move : (q.steps && q.steps.length ? 'sequence' : 'turning'); q.move = cur; q.moveKind = k; return Object.keys(o).map(x => `<option value="${x}"${cur === x ? ' selected' : ''}>${o[x]}</option>`).join(''); }
 function lsKindNow(q) { const t = ((q.thing || '') + ' ' + (q.exact || '') + ' ' + lsGuess() + ' ' + (q.anim || '')).toLowerCase(); for (const kk of ['heli', 'plant', 'vehicle', 'animal']) if (LS_KIND_RE[kk].test(t)) return kk; return 'object'; }
@@ -7527,6 +7684,7 @@ function lsAskHTML() {
 }
 function lsRender() {
   lsBarSync(); const h = $('aiStudio'); if (!h) return;
+  if (LST.st === 'rig' || LST.st === 'rigged') { h.innerHTML = lrgHTML(); lrgBind(h); return; }
   if (LST.st === 'idle') h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>Make it move</b></div><p>Libi recognises the model, asks what it’s for, then generates the whole animation itself — cutting single meshes into pieces <i>without changing how it looks</i>. You correct it before anything moves.</p><div class="aic-btns"><button class="btn primary" id="lsGo"${currentModel ? '' : ' disabled'}>Make it move</button></div>`;
   else if (LST.st === 'ask') h.innerHTML = lsAskHTML();
   else if (LST.st === 'sim') { const S = LST.sim || { pass: 0, total: 6, log: [] }; h.innerHTML = `<div class="ls-x" id="lsX" title="Cancel the simulation">✕</div><div class="aic-h"><span>Libi Studio</span><b>Testing the animation…</b></div><p>Simulation ${S.pass} of ${S.total} — turning every moving part through its whole cycle, checking seams and that nothing leaves the model.</p><div class="lsprog"><i style="width:${Math.round(S.pass / S.total * 100)}%"></i></div><ul class="lsul">${S.log.map(x => '<li>' + aiEsc(x) + '</li>').join('')}</ul>`; }
@@ -7558,6 +7716,7 @@ function lsRender() {
   if (g('lsC')) g('lsC').onkeydown = e => { if (e.key === 'Enter') g('lsU').click(); };
   const det = h.querySelector('details[data-g="lsdet"]'); if (det) det.ontoggle = () => { LST.detOpen = det.open; };
   if (g('lsOK')) g('lsOK').onclick = lsApply;
+  if (g('lrgGo')) g('lrgGo').onclick = lrgStart;
   if (g('lsPlay')) g('lsPlay').onclick = () => { LST.playing = !LST.playing; lsRender(); needsRender = shDirty = true; };
   if (g('lsRe')) g('lsRe').onclick = () => { LST.playing = false; lsSeqRest(); LST.seq = null; LST.anims.forEach(a => { a.n.position.copy(a.p0); a.n.quaternion.copy(a.q0); a.n.scale.copy(a.s0); }); LST.st = 'plan'; lsRender(); needsRender = shDirty = true; };
   if (g('lsOff')) g('lsOff').onclick = () => { lsReset(false); lsRender(); toast('Animations removed — the model is back to how it was.', 'info', 2500); };
@@ -7855,6 +8014,7 @@ function lsApply() {
   { const dep = a => (a.up ? 1 + dep(a.up) : 0); anims.sort((x, y) => dep(x) - dep(y)); }   /* parents before the links they carry */
   LST.anims = anims; LST.t = 0; LST.diff = []; LST.sim = null;
   if (LST.seq) lsSeqRest(); LST.seq = (LST.kind === 'heli' && LST.seqBuild && LST.seqBuild.length && anims.length) ? Object.assign(LST.seqKeep || lsSeqMake(LST.seqBuild, LST.seqParams), { p0: currentModel.position.clone(), q0: currentModel.quaternion.clone(), c: LST.info.tot.getCenter(new THREE.Vector3()), on: true }) : null; LST.seqKeep = LST.seq; LST.seqE = null;
+  if (LST.rigMode) { LST.playing = false; LST.st = 'rig'; lsRender(); needsRender = shDirty = true; return; }   /* rig first: the pieces are cut out, nothing moves yet */
   if (anims.length) { LST.playing = false; lsSimulate(); } else { LST.playing = true; LST.st = 'run'; lsRender(); }
   needsRender = shDirty = true;
 }

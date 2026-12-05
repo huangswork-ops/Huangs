@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v12.2 — Simpler: no Ask bar, no Universe, Sim is now Studio
+- Removed the "Ask the model" bar (and its code). Libi Core, the ✦ Libi panel and all its tools stay; L opens ✦ Libi everywhere again. The underside camera view stays (✦ Libi and code can use it).
+- Removed Universe: the destination bar is now Library · Viewer · ✦ Libi (phones: three bottom tabs). Old #universe links open the Library.
+- The Viewer's Sim section is now called Studio (Libi AI and Libi Studio together); help texts say "Studio → Animations".
+- Next: Libi rigs mechanical models first (real skeleton, one bone per moving part, joints you can check and drag), then animates them as real keyframed clips you can edit, and exports rig + animations as GLB (Blender, Unity, Unreal) and FBX (Maya).
+
 ## v12.1 — Talk to the model ("Ask the model" bar)
 - A slim bar above the camera bar in the Viewer: type what you want ("show me the underside", "find the smallest component", "hide the main body", "isolate the tail boom", "find all metallic materials", "show me the rotor", "explain what this component might be", "create a rotation animation for this component", "make the model look weathered", "show everything", "undo", "help"). L focuses it in the Viewer (L still opens ✦ Libi elsewhere); Enter sends; Escape leaves it. Touching the 3D view folds the conversation away — camera controls are never captured.
 - Offline understanding: Libi recognises an action, a target and properties. Targets come from the real part and material names, "this/it" (the selection, or what was just discussed), measurements (smallest, most detailed, largest) and Libi Studio's shape reading (cached per model). It never invents parts: "Isolate the cockpit" on a model without one answers that no part is named or recognised as a cockpit and lists the named parts.

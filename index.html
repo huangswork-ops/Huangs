@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-SqAU5OWTRsy8wdKDb3CcbyDwzvaNBNn5TTp23y+FEEg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-3HeQnRd2bbqBw2jFUbnNgwAvm5C6ksxO1q/471ez6q4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="12.1">
+<meta name="release" content="12.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1018,17 +1018,6 @@ body:not(.in-lib) #library .lib-head,#library .lib-head{padding-left:calc(var(--
 #library .lib-title{display:none}
 .topbar{padding-left:calc(var(--dnw) + 24px)}
 #backBtn{display:none}
-#universe{position:fixed;inset:0;z-index:8;display:none;overflow:auto;background:radial-gradient(1100px 560px at 18% -12%,#2a475e 0%,transparent 62%),radial-gradient(900px 500px at 100% 110%,#1d3a52 0%,transparent 60%),#171a21;color:#dbe7f1}
-body.in-uni #universe{display:block}body.in-uni #library{display:none}
-.uni-wrap{max-width:980px;margin:0 auto;padding:84px 24px 40px}
-.uni-head h1{margin:0 0 6px;font-size:28px;letter-spacing:.5px}.uni-head p{margin:0 0 22px;color:#9fb1c1;max-width:640px}
-.uni-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.uni-card{display:flex;gap:14px;padding:16px;border-radius:10px;background:rgba(10,15,22,.55);border:1px solid rgba(255,255,255,.06)}
-.uni-ic{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:rgba(102,192,244,.12);color:#66c0f4}.uni-ic svg{width:22px;height:22px}
-.uni-card h2{margin:2px 0 6px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.uni-card h2 em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#8f98a0;border:1px solid rgba(143,152,160,.4);border-radius:20px;padding:1px 8px}
-.uni-card p{margin:0;color:#9fb1c1;font-size:13px}
-.uni-note{margin-top:18px;color:#8f98a0;font-size:12px}
 .vempty{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 32px));padding:20px;border-radius:14px;background:rgba(16,20,27,.86);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:center}
 .vempty h2{margin:0 0 4px;font-size:18px}.vempty p{margin:0 0 14px;color:var(--muted)}
 .ve-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:14px}
@@ -1047,7 +1036,7 @@ html[data-lay=phone] #dnav button svg{width:20px;height:20px}
 html[data-lay=phone] #dnav button.on{background:transparent;color:#66c0f4}
 html[data-lay=phone] #library .lib-head{padding-left:10px}
 html[data-lay=phone] .topbar{padding-left:8px}
-html[data-lay=phone] #library,html[data-lay=phone] #universe{bottom:var(--bnav)}
+html[data-lay=phone] #library{bottom:var(--bnav)}
 html[data-lay=phone] #stage{bottom:calc(var(--bh,0px) + var(--bnav))}
 html[data-lay=phone] .panel{bottom:var(--bnav)}
 html[data-lay=phone] #panel{bottom:calc(var(--bnav) + 68px)}
@@ -1056,7 +1045,6 @@ html[data-lay=phone] #pfHud:not(.moved){bottom:auto;top:calc(max(8px,env(safe-ar
 html[data-lay=phone] .camdock{bottom:calc(var(--bh,0px) + var(--bnav) + 8px)}
 html[data-lay=phone] .empty{bottom:calc(var(--bh,0px) + var(--bnav) + 16px)}
 html[data-lay=phone] .gear{bottom:calc(var(--bnav) + 10px)}
-html[data-lay=phone] .uni-wrap{padding:24px 16px 28px}
 html[data-lay] .topbar{padding-left:calc(var(--dnw) + 24px)}
 html[data-lay=phone] .topbar{padding-left:8px}
 html[data-lay=phone] .rail{bottom:calc(var(--bnav) + 6px)}
@@ -1104,35 +1092,6 @@ html[data-lay=phone] #dnav .dn-libi{flex:1;flex-direction:column;gap:2px;font-si
 html[data-lay=phone] #dnav .dn-libi.on{background:transparent;color:#66c0f4}
 html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;height:min(78vh,640px);border-radius:16px 16px 0 0}
 
-/* ===================== v12.1: Ask the model bar ===================== */
-.mchat{position:fixed;z-index:6;left:calc(50% + (var(--lo,0px) - var(--ro,0px)) / 2);transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);width:min(560px,calc(100vw - 24px - var(--lo,0px) - var(--ro,0px)));display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.mchat>*{pointer-events:auto}
-body.in-lib .mchat,body.no-model .mchat{display:none}
-.mc-row{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border-radius:12px;background:rgba(16,20,27,.86);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.mc-row:focus-within{border-color:#66c0f4}
-.mc-ic{color:#66c0f4;font-size:14px}
-#mcIn{flex:1;min-width:0;background:transparent;border:0;color:var(--text);font:inherit;font-size:13px;padding:7px 2px;outline:none!important}
-.mc-go,.mc-tg{flex:none;height:30px;min-width:30px;border-radius:8px;border:0;background:rgba(102,192,244,.16);color:#66c0f4;cursor:pointer;font:inherit;font-size:12px;padding:0 8px}
-.mc-go:hover,.mc-tg:hover{background:rgba(102,192,244,.28)}
-.mc-sug{display:none;flex-wrap:wrap;gap:6px;justify-content:center}
-.mchat:focus-within .mc-sug{display:flex}
-.mc-chip{border:1px solid var(--line);background:rgba(16,20,27,.86);color:var(--text);border-radius:20px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.mc-chip:hover{border-color:#66c0f4}
-.mc-hist{border-radius:12px;background:rgba(16,20,27,.8);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-height:min(38vh,360px);display:flex}
-.mc-hist[hidden]{display:none}
-.mc-log{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;width:100%;font-size:13px}
-.mc-you{align-self:flex-end;max-width:85%;background:rgba(102,192,244,.16);border-radius:12px 12px 4px 12px;padding:6px 10px}
-.mc-libi{align-self:flex-start;max-width:96%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px 12px 12px 4px;padding:8px 10px}
-.mc-libi.err{border-color:rgba(255,90,70,.4)}
-.mc-src{margin-top:5px;font-size:11px;color:var(--muted)}
-.mc-facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0 0;font-size:12px}.mc-facts dt{color:var(--muted)}.mc-facts dd{margin:0;display:flex;justify-content:space-between;gap:6px}
-.mc-plan ul{margin:6px 0;padding-left:18px;font-size:12px}.mc-btns{display:flex;gap:6px;justify-content:flex-end}.mc-btns .btn{min-height:28px;padding:3px 12px}
-.mc-ok{margin-top:6px;font-size:12px;color:#8fe3b0}
-.mc-aff{margin-top:6px;font-size:12px}.mc-aff summary{cursor:pointer;color:#66c0f4}.mc-aff>div{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.mc-ai{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:3px 8px;font:inherit;font-size:11.5px;cursor:pointer}.mc-ai:hover{border-color:#66c0f4}
-.mc-hl{min-height:24px;padding:2px 8px;font-size:11px}
-html[data-lay=phone] .mchat{bottom:calc(var(--bh,0px) + var(--bnav) + 54px);width:calc(100vw - 16px)}
-html[data-lay=phone] .mc-hist{max-height:30vh}
 </style>
 </head>
 <body class="in-lib">
@@ -1190,29 +1149,11 @@ html[data-lay=phone] .mc-hist{max-height:30vh}
   <div class="dn-tabs" role="tablist">
     <button role="tab" data-d="lib" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Library</span></button>
     <button role="tab" data-d="viewer" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg><span>Viewer</span></button>
-    <button role="tab" data-d="uni" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-20 12 12)"/></svg><span>Universe</span></button>
   </div>
   <button id="libiBtn" class="dn-libi" aria-label="Libi assistant (L)" title="Libi — what Libi knows and can do here (L)" aria-expanded="false" aria-controls="lcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Libi</span></button>
 </nav>
 <aside id="lcPanel" class="lc" role="dialog" aria-label="Libi assistant" hidden></aside>
-<div id="mchat" class="mchat" role="region" aria-label="Ask the model">
-  <div class="mc-hist" id="mcHist" hidden><div class="mc-log" id="mcLog" aria-live="polite"></div></div>
-  <div class="mc-sug" id="mcSug" aria-label="Suggestions"></div>
-  <form class="mc-row" id="mcForm"><span class="mc-ic" aria-hidden="true">✦</span><input id="mcIn" type="text" placeholder="Ask the model… “show me the underside”" autocomplete="off" spellcheck="false" maxlength="200" aria-label="Ask the model (L)"><button type="button" class="mc-tg" id="mcToggle" hidden title="Show or hide the conversation" aria-expanded="false"></button><button class="mc-go" type="submit" aria-label="Send">↵</button></form>
-</div>
 
-<section id="universe" aria-label="Universe">
-  <div class="uni-wrap">
-    <div class="uni-head"><h1>Universe</h1><p>Spaces for doing more with your models than looking at them. They will arrive one at a time, and each will use the models already in your Library.</p></div>
-    <div class="uni-grid">
-      <article class="uni-card"><div class="uni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg></div><div><h2>Scene Composer <em>Planned</em></h2><p>Arrange several models from your Library into one scene, with lights, a ground and a camera.</p></div></article>
-      <article class="uni-card"><div class="uni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2z"/><path d="M8 21h8"/></svg></div><div><h2>Model Theatre <em>Planned</em></h2><p>Play a model’s animations full-screen with camera moves, like a short film you can share.</p></div></article>
-      <article class="uni-card"><div class="uni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M9 10v3M4 21h16M14 21l2.5-7 2.5 7"/><path d="M5 16h8"/></svg></div><div><h2>Physics Playground <em>Planned</em></h2><p>Drop models into a space with gravity and collisions and watch how they fall, roll and stack.</p></div></article>
-      <article class="uni-card"><div class="uni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r=".6"/><circle cx="18" cy="13" r=".6"/></svg></div><div><h2>Game Sandbox <em>Planned</em></h2><p>Walk, drive or fly a model around a small playable space.</p></div></article>
-    </div>
-    <p class="uni-note">These are plans, not buttons — nothing here can be opened yet.</p>
-  </div>
-</section>
 <div class="topbar">
   <button class="btn" id="backBtn" title="Back to library">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -1270,7 +1211,7 @@ html[data-lay=phone] .mc-hist{max-height:30vh}
     <button class="ritem" data-sec="mat" title="Material" aria-label="Material"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Material</span><em class="rbadge" hidden></em></button>
     <button class="ritem" data-sec="light" title="Light" aria-label="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Light</span><em class="rbadge" hidden></em></button>
     <button class="ritem" data-sec="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span><em class="rbadge" hidden></em></button>
-    <button class="ritem" data-sec="sim" title="Simulation (Libi AI)" aria-label="Simulation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Sim</span><em class="rbadge" hidden></em></button>
+    <button class="ritem" data-sec="sim" title="Studio — Libi AI and Libi Studio" aria-label="Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Studio</span><em class="rbadge" hidden></em></button>
     <button class="ritem" data-sec="work" title="Tools" aria-label="Tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Tools</span><em class="rbadge" hidden></em></button>
   </div>
   <button class="rhide" id="railHide" title="Hide menu" aria-label="Hide menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -1285,7 +1226,7 @@ html[data-lay=phone] .mc-hist{max-height:30vh}
 <aside class="panel lpanel hidden" id="lgPanel"><div class="grip"></div><h3 class="ptitle">Lights</h3><div id="lgDockHost"></div></aside>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view" title="View" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span></button><button data-tab="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span></button><button data-tab="mat" title="Materials" aria-label="Materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Materials</span></button><button data-tab="light" title="Lighting" aria-label="Lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Lighting</span></button><button data-tab="sim" title="Simulation" aria-label="Simulation"><span>Simulation</span></button><button data-tab="work" title="Workspace" aria-label="Workspace"><span>Workspace</span></button><button data-tab="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span></button></div>
+  <div class="tabs"><button class="on" data-tab="view" title="View" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span></button><button data-tab="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span></button><button data-tab="mat" title="Materials" aria-label="Materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Materials</span></button><button data-tab="light" title="Lighting" aria-label="Lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Lighting</span></button><button data-tab="sim" title="Studio" aria-label="Studio"><span>Simulation</span></button><button data-tab="work" title="Workspace" aria-label="Workspace"><span>Workspace</span></button><button data-tab="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span></button></div>
   <div class="tab on" id="tab-view">
   <h3>Model</h3>
   <div class="stgrid" id="stats"><p class="hint" style="grid-column:1/-1">Nothing loaded</p></div>
@@ -1602,7 +1543,7 @@ function toast(msg, kind = 'err', ms = 5000) {
 }
 /* loading screen: appears after a short delay (quick jobs never flash it); splits "Opening X" into a label and a title; shows a real
    percentage only when the message carries "n / m", otherwise a moving shimmer; rotates a tip every few seconds */
-const LOAD_TIPS = ['Drop a texture onto a model to apply it.', 'Sim → Animations replays your saved animations on any matching model.', 'Library → Libi tests shows how well Libi reads shapes.',
+const LOAD_TIPS = ['Drop a texture onto a model to apply it.', 'Studio → Animations replays your saved animations on any matching model.', 'Library → Libi tests shows how well Libi reads shapes.',
   'Tools → Performance → Graphics engine switches between WebGPU and WebGL.', 'Right-drag to orbit, middle-drag to pan, scroll to zoom.', 'In Libi Studio, describe a move, like “take off, hover, then land”.',
   'Shadows only redraw when something changes, so orbiting stays smooth.', 'Big models are simplified for display; the original file is always kept.', 'Trees sway with only a few leaves fluttering — change it in Details → Wind.'];
 const LOAD = { on: false, t: 0, tip: 0, tipT: 0, shown: false, raf: 0, t0: 0 };
@@ -2441,12 +2382,10 @@ function hlOverlay(c, sel) {          // sel: a Set of materials to light up, or
   if (!o) return;
   c.add(markOv(o)); ov.hl.push(o);
 }
-let mcHL = null;   /* parts the Ask-the-model bar is pointing at */
 function rebuildHighlight() {
   clearOv(ov.hl);
   const selM = inspect.multi;
-  if (mcHL && mcHL.size) mcHL.forEach(o => { if (o.parent || o === currentModel) nodeMeshes(o).forEach(c => hlOverlay(c, null)); });
-  else if (selM.size) { const ms = new Set(); inspect.mats.forEach(x => { if (selM.has(x.mat)) x.meshes.forEach(c => ms.add(c)); }); ms.forEach(c => hlOverlay(c, selM)); }
+  if (selM.size) { const ms = new Set(); inspect.mats.forEach(x => { if (selM.has(x.mat)) x.meshes.forEach(c => ms.add(c)); }); ms.forEach(c => hlOverlay(c, selM)); }
   else if (scn && scn.sel) nodeMeshes(scn.sel).forEach(c => hlOverlay(c, null));
   needsRender = shDirty = true;
 }
@@ -2994,7 +2933,6 @@ function syncSceneBtns() {
   $('scnAll').disabled = !anyHidden;
 }
 function selectNode(o, focus = true) {
-  mcHL = null;
   if (scn.sel === o) { scn.sel = null; }
   else { scn.sel = o; inspect.sel = null; inspect.multi.clear(); renderMaterials(); if (focus) focusNode(o); }
   rebuildHighlight(); renderScene();
@@ -3593,13 +3531,12 @@ function registerThumbs(rec) {
 
 /* ---- views ---- */
 let currentView = 'lib';
-const VIEW_HASH = { lib: 'library', viewer: 'viewer', uni: 'universe' };
+const VIEW_HASH = { lib: 'library', viewer: 'viewer' };
 function showView(v) {
   if (!VIEW_HASH[v]) v = 'lib';
   closeMenu();   /* a menu from one destination never floats over another */
   currentView = v;
-  document.body.classList.toggle('in-lib', v !== 'viewer');   /* Library and Universe both cover the 3D view, which then stops drawing */
-  document.body.classList.toggle('in-uni', v === 'uni');
+  document.body.classList.toggle('in-lib', v !== 'viewer');   /* the Library covers the 3D view, which then stops drawing */
   if (v === 'viewer') { resize(); needsRender = shDirty = true; }
   const hh = '#' + VIEW_HASH[v]; if (location.hash !== hh) { if (!location.hash) history.replaceState(null, '', hh); else location.hash = VIEW_HASH[v]; }
   navSync();
@@ -3622,7 +3559,7 @@ document.querySelectorAll('#dnav [data-d]').forEach(b => b.onclick = () => showV
 $('veLib').onclick = () => showView('lib');
 { const dn = $('dnav'), setW = () => document.documentElement.style.setProperty('--dnw', document.documentElement.dataset.lay === 'phone' ? '0px' : dn.offsetWidth + 'px'); try { new ResizeObserver(setW).observe(dn); } catch {} window.addEventListener('resize', setW); setW(); }
 window.addEventListener('hashchange', () => {
-  const want = location.hash === '#viewer' ? 'viewer' : location.hash === '#universe' ? 'uni' : 'lib';
+  const want = location.hash === '#viewer' ? 'viewer' : 'lib';   /* old #universe links land in the Library */
   if (want !== currentView) showView(want);
 });
 $('backBtn').onclick = () => showView('lib');
@@ -6624,12 +6561,11 @@ LC.register({ id: 'sortkind', group: 'Organise', where: ['lib'], kind: 'edit', t
 /* edits that belong to one model stop applying when another model opens */
 LC.on(w => { if (w === 'history') lcHistTag(); });
 function lcHistTag() { const h = LC.lastHistory(); if (h && h.model === undefined) h.model = LC._pendingModel ?? null; LC._pendingModel = undefined; }
-function lcModelChanged() { LC.dropHistory(h => h.model && (!currentAsset || h.model !== currentAsset.id)); if (LCP.open) lcRender();
-  try { const id = currentModel ? (currentAsset && currentAsset.id) || curStats && curStats.name : null; if (MC.model !== id) { MC.model = id; MC.msgs = []; MC.last = null; MC.open = false; mcHL = null; mcRender(); } } catch {} }   /* a new model starts a new conversation */
+function lcModelChanged() { LC.dropHistory(h => h.model && (!currentAsset || h.model !== currentAsset.id)); if (LCP.open) lcRender(); }
 
 /* ---- the ✦ Libi panel: one assistant for every destination ---- */
 const LCP = { open: false, result: null, plan: null, busy: false, err: '' };
-const LC_WHERE = { lib: 'Library', viewer: 'Viewer', uni: 'Universe' };
+const LC_WHERE = { lib: 'Library', viewer: 'Viewer' };
 function lcBadge(src, conf) { return h('span', { class: 'lcb ' + src, title: src === 'guess' ? 'Libi’s estimate — not read from the file' : SOURCES[src] }, src === 'guess' ? 'Guess' + (conf ? ' ' + Math.round(conf * 100) + '%' : '') : SOURCES[src]); }
 function lcToggle(on) {
   LCP.open = on === undefined ? !LCP.open : on; const p = $('lcPanel'); p.hidden = !LCP.open; $('libiBtn').classList.toggle('on', LCP.open); $('libiBtn').setAttribute('aria-expanded', LCP.open ? 'true' : 'false');
@@ -6654,8 +6590,7 @@ function lcRender() {
     R.note ? h('p', { class: 'lc-note' }, R.note) : null)); }
   /* tools for this destination */
   const T = LC.tools(ctx);
-  if (d === 'uni') body.append(h('div', { class: 'lc-card' }, h('h3', {}, 'Nothing to do here yet'), h('p', {}, 'Universe’s spaces (Scene Composer, Model Theatre, Physics Playground, Game Sandbox) are planned. When one arrives, its Libi tools appear here. Libi will not pretend to build scenes before then.')));
-  else { const groups = {}; T.filter(x => !x.tool.hidden).forEach(x => (groups[x.tool.group] = groups[x.tool.group] || []).push(x));
+  { const groups = {}; T.filter(x => !x.tool.hidden).forEach(x => (groups[x.tool.group] = groups[x.tool.group] || []).push(x));
     const sec = h('section', { class: 'lc-sec' }, h('h4', {}, 'What Libi can do here')); body.append(sec);
     Object.entries(groups).forEach(([g, list]) => { sec.append(h('div', { class: 'lc-g' }, g)); list.forEach(({ tool, ok, why }) => sec.append(h('button', { class: 'lc-tool', disabled: !ok || LCP.busy, title: ok ? tool.summary : why, onclick: () => lcRun(tool) },
       h('span', { class: 'lc-tt' }, tool.title, tool.kind === 'edit' ? h('i', { class: 'lc-k' }, 'changes · undo') : tool.kind === 'permanent' ? h('i', { class: 'lc-k perm' }, 'permanent') : null), h('small', {}, ok ? tool.summary : why)))); }); }
@@ -6663,7 +6598,7 @@ function lcRender() {
   const H = LC.history(); if (H.length) body.append(h('section', { class: 'lc-sec' }, h('h4', {}, 'Undo'), H.slice(0, 6).map((x, i) => h('div', { class: 'lc-hist' }, h('span', {}, x.title), i === 0 ? h('button', { class: 'btn', disabled: LCP.busy, onclick: () => lcUndo(x.id) }, 'Undo') : h('small', {}, 'undo the newer ones first')))));
   /* what Libi knows */
   const know = h('section', { class: 'lc-sec' }, h('h4', {}, 'What Libi knows'), h('p', { class: 'lc-legend' }, lcBadge('file'), ' read from the file or library  ', lcBadge('measured'), ' computed  ', lcBadge('you'), ' your input  ', lcBadge('guess'), ' Libi’s estimate')); body.append(know);
-  const order = d === 'lib' ? ['library'] : d === 'viewer' ? ['model', 'selection', 'hierarchy', 'materials', 'animation', 'notes'] : ['library'];
+  const order = d === 'viewer' ? ['model', 'selection', 'hierarchy', 'materials', 'animation', 'notes'] : ['library'];
   if (d === 'viewer' && !ctx.model) know.append(h('p', { class: 'lc-note' }, 'No model is open. Open one from your Library and Libi will read it.'));
   order.forEach(k => { const g = ctx[k]; if (!g || !g.facts || !g.facts.length) return; know.append(h('details', { class: 'lc-ctx', open: k === 'model' || k === 'library' }, h('summary', {}, g.title), h('dl', {}, g.facts.map(f => [h('dt', {}, f.label), h('dd', {}, h('span', {}, f.value + (f.note ? ' · ' + f.note : '')), lcBadge(f.src, f.conf))]).flat()))); });
   body.append(h('p', { class: 'lc-foot' }, (ctx.online ? 'Online' : 'Offline') + ' · everything here runs on this device · external AI: not connected'));
@@ -6690,202 +6625,12 @@ async function lcUndo(id) {
 $('libiBtn').onclick = () => lcToggle();
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && LCP.open && !document.querySelector('.modal-ov') && !menuEl) { e.stopPropagation(); lcToggle(false); return; }
-  if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target.closest && e.target.closest('input,textarea,select,[contenteditable],[contenteditable=""]'))) { if (document.querySelector('.modal-ov')) return; e.preventDefault(); if (currentView === 'viewer' && currentModel && !LCP.open) { $('mcIn').focus(); MC.open = true; mcRender(); } else lcToggle(); }
+  if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target.closest && e.target.closest('input,textarea,select,[contenteditable],[contenteditable=""]'))) { if (document.querySelector('.modal-ov')) return; e.preventDefault(); lcToggle(); }
 }, true);
 LC.on(w => { if (LCP.open && (w === 'history' || w === 'tools')) lcRender(); });
 window.addEventListener('online', () => LCP.open && lcRender()); window.addEventListener('offline', () => LCP.open && lcRender());
 
-/* ===================== v12.1: talk to the model — the "Ask the model" bar (Libi Core) =====================
-   Offline understanding: Libi recognises an action (show, find, hide, isolate, select, explain, animate, make it look…), a target
-   (real part / material names, "this", smallest, largest, underside…) and properties (metallic, glass…). It then runs the Viewer's
-   own functions (camera views, hide, isolate, select, focus, material changes, Studio-style spin), highlights what it touched, and
-   reports it. Targets found by name or measurement are facts; targets picked by guesswork (e.g. "main body" = largest by volume)
-   are labelled as guesses and wait for Apply. Edits go through Libi Core, so they share its Undo history. */
-const MC = { msgs: [], open: false, last: null, busy: false };
-const MC_STOP = new Set('the a an me my show find hide isolate select focus on of all every part parts component components piece pieces model this that it please make look looks explain what whats might be create rotation rotating animation animate for rotate spin spinning turn to and with is are can you i want see view where which list highlight just only some in at its there here give tell about thing object objects mesh meshes assembly group whole entire could would like now again set give'.split(' '));
-const mcNodes = () => { const L = []; if (!currentModel) return L; currentModel.updateWorldMatrix(true, true); currentModel.traverse(o => { if (o === currentModel || isOv(o) || (o.userData && o.userData.ov)) return; if (!o.isMesh && !o.children.some(c => !isOv(c))) return; const b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) return; const s = b.getSize(new THREE.Vector3()); let f = 0; o.traverse(c => { if (c.isMesh && c.geometry) f += (c.geometry.index ? c.geometry.index.count : c.geometry.attributes.position.count) / 3; }); L.push({ node: o, name: o.name || '', box: b, vol: Math.max(s.x * s.y * s.z, 1e-12), faces: Math.round(f), mesh: !!o.isMesh }); }); return L; };
-const mcLabel = n => n === currentModel ? 'whole model' : (n.name || (n.isMesh ? 'unnamed mesh' : 'unnamed group'));
-const mcTok = t => aiNormKeep(t).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !MC_STOP.has(w));
-const mcSing = w => w.replace(/(ies)$/, 'y').replace(/(sses|shes|ches|xes)$/, m => m.slice(0, -2)).replace(/([^s])s$/, '$1');
-/* names + Libi's part knowledge → nodes. Returns { nodes, src: 'file'|'guess', why } or null */
-function mcFindByWords(words, all) {
-  if (!words.length) return null; const W = words.map(mcSing), hits = [];
-  for (const it of all) {
-    const nm = mcTok(it.name).map(mcSing); let sc = 0, src = 'file', why = 'its name';
-    W.forEach(w => { if (nm.includes(w)) sc += 2; else if (nm.some(x => x.length > 3 && (x.startsWith(w) || w.startsWith(x)))) sc += 1; });
-    if (!sc && it.name) { const d = aiMatchName(it.name, AI.cat || null); const lw = aiNormKeep(d ? d.label + ' ' + d.t.replace(/_/g, ' ') : '').split(/[^a-z]+/).map(mcSing); if (d && W.filter(w => lw.includes(w)).length >= Math.ceil(W.length * 0.67)) { sc = 1.5; src = 'guess'; why = 'Libi reads its name “' + it.name + '” as a ' + d.label.toLowerCase(); } }
-    if (!sc && MC.sg && MC.sg.has(it.node)) { const lb = MC.sg.get(it.node); const lw = aiNormKeep(lb).split(/[^a-z]+/).map(mcSing); if (W.filter(w => lw.includes(w)).length >= Math.ceil(W.length * 0.67)) { sc = 1.2; src = 'guess'; why = 'from its shape Libi thinks it is a ' + lb.toLowerCase(); } }
-    const matched = W.filter(w => nm.includes(w) || nm.some(x => x.length > 3 && (x.startsWith(w) || w.startsWith(x)))).length;
-    if (src === 'file' && sc && matched < Math.ceil(W.length * 0.67)) sc = 0;   /* “main body” must not match “Main rotor” */
-    if (sc) hits.push({ it, sc, src, why });
-  }
-  if (!hits.length) return null; const best = Math.max(...hits.map(h => h.sc)), top = hits.filter(h => h.sc >= best - 0.01);
-  /* drop nodes whose ancestor is also a hit (a named group already contains its parts) */
-  const set = new Set(top.map(h => h.it.node)), keep = top.filter(h => { for (let p = h.it.node.parent; p; p = p.parent) if (set.has(p)) return false; return true; });
-  return { nodes: keep.map(h => h.it.node), src: keep.some(h => h.src === 'guess') ? 'guess' : 'file', why: keep[0].why };
-}
-const MC_MATPROP = [
-  { re: /metal|metallic|chrome|steel|iron|alumin|silver|gold|brass|copper/, label: 'metallic', test: m => ('metalness' in m && m.metalness >= 0.5) },
-  { re: /glass|transparent|see.?through|clear/, label: 'transparent', test: m => m.transparent || m.opacity < 1 || (m.transmission || 0) > 0 },
-  { re: /emissive|glow|light.?emitting/, label: 'glowing', test: m => m.emissive && m.emissive.getHex() !== 0 && (m.emissiveIntensity || 1) > 0 },
-  { re: /untextured|without textures|no textures|plain/, label: 'untextured', test: m => !Object.keys(SLOT_LABEL).some(k => m[k] && m[k].isTexture) },
-  { re: /textured|with textures/, label: 'textured', test: m => Object.keys(SLOT_LABEL).some(k => m[k] && m[k].isTexture) },
-  { re: /rough|matte/, label: 'rough', test: m => 'roughness' in m && m.roughness >= 0.7 },
-  { re: /shiny|glossy|smooth/, label: 'shiny', test: m => 'roughness' in m && m.roughness <= 0.3 }
-];
-/* Libi Studio's shape reading, cached per model: which separate mesh looks like a wheel, rotor, door… */
-async function mcShape() {
-  if (!currentModel || (MC.sg && MC.sgFor === currentModel.uuid)) return; MC.sg = new Map(); MC.sgFor = currentModel.uuid;
-  const own = LST.st === 'idle'; if (!own && !(LST.pieces && LST.pieces.length)) return;
-  try { if (own) await lsAnalyze(); (LST.pieces || []).forEach(p => { if (p.comp != null || p.whole || !p.mesh) return; const lb = p.uDef ? p.uDef.label : p.role === 'main' ? 'Main rotor' : p.role === 'tail' ? 'Tail rotor' : null; if (lb) MC.sg.set(p.mesh, lb); }); }
-  finally { if (own && LST.st === 'plan') { lsReset(false); lsRender(); } }
-}
-/* resolve what the sentence is about */
-async function mcTarget(t, all) {
-  if (/\b(everything|whole model|entire model|the model|all of it)\b/.test(t) && !/\b(part|component|piece)\b/.test(t)) return { nodes: [currentModel], src: 'file', why: 'the whole model' };
-  if (/\b(selected|selection|this|current)\b/.test(t) || /\bit\b/.test(t)) { if (scn.sel) return { nodes: [scn.sel], src: 'you', why: 'you selected it' }; if (MC.last && MC.last.length) return { nodes: MC.last, src: 'you', why: 'what we just talked about' }; return { none: 'Nothing is selected. Pick a part in Scene (or name it) and ask again.' }; }
-  const meshes = all.filter(x => x.mesh);
-  if (/\b(smallest|tiniest|littlest)\b/.test(t)) { const x = meshes.slice().sort((a, b) => a.vol - b.vol)[0]; return x ? { nodes: [x.node], src: 'measured', why: 'smallest by bounding volume' } : null; }
-  if (/\b(most detailed|most faces|heaviest)\b/.test(t)) { const x = meshes.slice().sort((a, b) => b.faces - a.faces)[0]; return x ? { nodes: [x.node], src: 'measured', why: 'most faces (' + fmtN(x.faces) + ')' } : null; }
-  let byName = mcFindByWords(mcTok(t), all); if (!byName && mcWords(t).length) { await mcShape(); byName = mcFindByWords(mcTok(t), all); } if (byName) return byName;
-  if (/\b(largest|biggest)\b/.test(t)) { const x = meshes.slice().sort((a, b) => b.vol - a.vol)[0]; return x ? { nodes: [x.node], src: 'measured', why: 'largest by bounding volume' } : null; }
-  if (/\b(main body|body|hull|chassis|fuselage|frame|base)\b/.test(t)) { const syn = all.filter(x => /\b(body|fuselage|hull|chassis|cabin|frame)\b/.test(aiNormKeep(x.name))).sort((a, b) => b.vol - a.vol)[0];
-    if (syn) return { nodes: [syn.node], src: 'guess', why: `its name “${syn.name}” is a usual name for the main body`, conf: 0.75 };
-    const solid = x => { const s = x.box.getSize(new THREE.Vector3()), e = [s.x, s.y, s.z].sort((p, q) => p - q); return x.vol * (e[0] / (e[2] || 1)); };   /* bulky beats flat: a rotor disc is wide but thin */
-    const x = meshes.slice().sort((a, b) => solid(b) - solid(a))[0]; if (!x) return null; const w = (t.match(/\b(main body|body|hull|chassis|fuselage|frame|base)\b/) || [])[0]; return { nodes: [x.node], src: 'guess', why: `no part is named “${w}”, so Libi picked the bulkiest part (big and not flat) — a guess`, conf: 0.55 }; }
-  return null;
-}
-const mcWords = t => mcTok(t).filter(w => !/^(underside|bottom|top|front|back|left|right|smallest|largest|biggest|tiniest|selected|current|main|body|metallic|metal|glass|transparent|weathered|worn|rotation|rotate)$/.test(w));
-function mcMissing(t, all) { const w = mcWords(t); const named = all.filter(x => x.name && !AI_GENERIC.test(aiNorm(x.name))).sort((a, b) => b.vol - a.vol).slice(0, 6).map(x => x.name);
-  return (w.length ? `I can't find a part named or recognised as “${w.join(' ')}”. ` : 'I could not tell which part you mean. ') + (named.length ? 'Named parts include: ' + named.join(', ') + '.' : 'This model’s parts have no useful names, so I can only find them by size or selection (try “the smallest component” or select one in Scene).'); }
-/* ---- edits that go through Libi Core (hidden from the ✦ Libi tool list; they share its Undo) ---- */
-LC.register({ id: 'mc-vis', hidden: true, where: ['viewer'], kind: 'edit', title: 'Hide / show parts', available: lcNeedModel,
-  plan: (ctx, a) => ({ text: a.text, changes: a.nodes.map(mcLabel), model: currentAsset && currentAsset.id }),
-  apply: (ctx, a) => { const prev = new Map(), iso0 = scn.iso; if (a.mode === 'isolate') { exitIsolate(); const keep = new Set(); a.nodes.forEach(o => { for (let p = o; p; p = p.parent) keep.add(p); o.traverse(d => keep.add(d)); }); const pv = new Map(); currentModel.traverse(d => { if (isOv(d)) return; pv.set(d, d.visible); d.visible = keep.has(d); }); scn.iso = { node: a.nodes[0], prev: pv }; }
-    else if (a.mode === 'showall') { currentModel.traverse(d => { if (!isOv(d)) prev.set(d, d.visible); }); showAllNodes(); }
-    else a.nodes.forEach(o => { prev.set(o, o.visible); o.visible = a.mode === 'show'; });
-    needsRender = shDirty = true; renderScene();
-    return { undoLabel: a.undoLabel, undo: () => { if (a.mode === 'isolate') exitIsolate(); else prev.forEach((v, d) => { d.visible = v; }); needsRender = shDirty = true; renderScene(); } }; } });
-LC.register({ id: 'mc-spin', hidden: true, where: ['viewer'], kind: 'edit', title: 'Spin a part', available: () => !currentModel ? 'Open a model first.' : (LST.st === 'sim' || LST.st === 'busy' || LST.st === 'plan') ? 'Libi Studio is busy — finish or cancel it first.' : true,
-  plan: (ctx, a) => ({ text: a.text, changes: a.nodes.map(n => mcLabel(n) + ' — spin around ' + a.axisName), model: currentAsset && currentAsset.id }),
-  apply: (ctx, a) => { const made = [];
-    a.nodes.forEach((n, i) => { const b = new THREE.Box3().setFromObject(n), pv = b.getCenter(new THREE.Vector3()), ax = a.axes[i].clone().normalize(), par = n.parent; par.updateWorldMatrix(true, false);
-      const pq = new THREE.Quaternion(); par.getWorldQuaternion(pq); const inv = new THREE.Matrix4().copy(par.matrixWorld).invert(), invQ = pq.clone().invert();
-      const an = { n, name: mcLabel(n), piece: null, axBase: ax.clone(), qk: -1, sp0: 0.4, seq: false, pivW: pv.clone(), axW: ax.clone(), ramp: 0, motion: 'spin', amp: 1, kind: 'spin', pivL: pv.clone().applyMatrix4(inv), axL: ax.clone().applyQuaternion(invQ).normalize(), invQ, sc: par.getWorldScale(new THREE.Vector3()).x || 1, trv: new THREE.Vector3(), ang: 1, sign: 1, sp: 0.4, ph: 0, p0: n.position.clone(), q0: n.quaternion.clone(), s0: n.scale.clone(), chat: true };
-      LST.anims.push(an); made.push(an); });
-    LST.playing = true; LST.st = 'run'; lsRender(); needsRender = shDirty = true;
-    return { undoLabel: 'Spin: ' + a.nodes.map(mcLabel).join(', '), undo: () => { made.forEach(an => { an.n.position.copy(an.p0); an.n.quaternion.copy(an.q0); an.n.scale.copy(an.s0); }); LST.anims = LST.anims.filter(x => !made.includes(x)); if (!LST.anims.length && !LST.bend) { lsReset(false); } lsRender(); needsRender = shDirty = true; } }; } });
-LC.register({ id: 'mc-weather', hidden: true, where: ['viewer'], kind: 'edit', title: 'Weathered look', available: lcNeedAsset,
-  plan: (ctx, a) => { const ch = a.mats.map(i => (curMat[i].name || '(unnamed)') + ' — rougher, slightly darker and duller, a little dust'); return { text: a.text, changes: ch, empty: !ch.length, model: currentAsset.id }; },
-  apply: async (ctx, a) => { const before = extrasItems.length, id = currentAsset.id, g = uid(), items = [], dust = new THREE.Color(0.55, 0.5, 0.42);
-    a.mats.forEach(i => { const m = curMat[i]; if (!m) return; const p = {}; if (m.color) { const c = m.color.clone(), l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; c.lerp(new THREE.Color(l, l, l), 0.25).multiplyScalar(0.82).lerp(dust, 0.12); p.color = '#' + c.getHexString(); }
-      p.rough = Math.min(1, ('roughness' in m ? m.roughness : 0.5) + 0.28); p.metal = Math.max(0, ('metalness' in m ? m.metalness : 0) * 0.75); items.push({ id: uid(), groupId: g, kind: 'mprop', i, props: p, name: 'weathered look', type: '', data: new ArrayBuffer(0) }); });
-    await applyItems(items); extrasItems.push(...items); await saveExtras(); renderMaterials(); needsRender = shDirty = true;
-    return { undoLabel: 'Weathered look', undo: async () => { if (!currentAsset || currentAsset.id !== id) throw new Error('Open that model again to undo this.'); extrasItems.splice(before); await saveExtras(); await lcReopen(); } }; } });
-/* ---- the interpreter ---- */
-const MC_VIEWS = [[/\b(underside|bottom|below|beneath|under ?side)\b/, 'bottom', 'underside'], [/\b(top|above|from above|bird)\b/, 'top', 'top'], [/\bfront\b/, 'front', 'front'], [/\b(back|rear|behind)\b/, 'back', 'back'], [/\bleft\b/, 'left', 'left side'], [/\bright\b/, 'right', 'right side'], [/\b(iso|isometric|three.?quarter)\b/, 'iso', '3/4 view']];
-async function mcHandle(raw) {
-  const t = ' ' + aiNormKeep(raw) + ' ', all = mcNodes(); const R = { text: '', facts: [], affected: [] };
-  const aff = (nodes, src, why) => { MC.last = nodes; R.affected = nodes.map(n => ({ node: n, label: mcLabel(n) })); R.src = src; R.why = why; mcHighlight(nodes); };
-  if (!currentModel) return { text: 'Open a model first — then ask me about it.' };
-  if (/^\s*(help|what can you do|commands|\?)\s*$/.test(t)) return { text: 'I can move the camera (“show me the underside”), find parts (“the smallest component”, “all metallic materials”, a part’s name), hide, show or isolate them, select and frame them, explain a part, make the model look weathered, and spin a part. Edits can be undone.' };
-  if (/^\s*undo\b/.test(t)) { try { const u = await LC.undo(); return { text: u ? 'Undone: ' + u + '.' : 'There is nothing to undo.' }; } catch (e) { return { text: 'Could not undo: ' + e.message, err: true }; } }
-  if (/\b(show|unhide|reveal|bring back)\b.*\b(all|everything|every part)\b|\b(reset|clear)\b.*\b(visib|isolat|hidden)|\bexit isolat|\bshow everything\b/.test(t)) {
-    const hidden = []; currentModel.traverse(d => { if (!isOv(d) && !d.visible) hidden.push(d); }); if (!hidden.length && !scn.iso) return { text: 'Everything is already visible.' };
-    const P = await LC.plan('mc-vis', { mode: 'showall', nodes: hidden.length ? hidden : [currentModel], text: '', undoLabel: 'Show everything' }); await LC.confirm(P); mcHighlight(null); return { text: 'Everything is visible again.', undo: true }; }
-  /* camera views */
-  if (/\b(show|view|look|see|turn|go|camera|from|rotate the view)\b/.test(t) && !/\b(hide|isolate|spin|rotat(e|ion) (animation|for)|material)\b/.test(t)) { const v = MC_VIEWS.find(([re]) => re.test(t)); if (v && !mcFindByWords(mcWords(t), all)) { setView(v[1]); return { text: `Showing the ${v[2]}. Drag to orbit as usual; “fit” brings the whole model back.` }; } }
-  if (/^\s*(fit|frame|reset view|whole model|zoom out|show the whole model)\s*$/.test(t)) { fit(); return { text: 'Framed the whole model.' }; }
-  /* materials by property */
-  const MP = MC_MATPROP.filter(p => p.re.test(t)); if (MP.length && /\b(material|materials|find|which|list|show|highlight|all)\b/.test(t) && !/\b(make|look|weather)\b/.test(t)) {
-    const list = inspect.mats.filter(x => MP.every(p => p.test(x.mat))); MC.last = null;
-    if (!list.length) return { text: `No material is ${MP.map(p => p.label).join(' and ')} (checked each material’s settings).`, facts: [{ label: 'Materials checked', value: String(inspect.mats.length), src: 'file' }] };
-    const meshes = new Set(); list.forEach(x => x.meshes.forEach(m => meshes.add(m))); mcHighlight([...meshes]);
-    return { text: `${plural(list.length, 'material')} ${list.length === 1 ? 'is' : 'are'} ${MP.map(p => p.label).join(' and ')} — highlighted on ${plural(meshes.size, 'mesh')}.`, src: 'file', why: 'read from each material’s settings (e.g. metalness ≥ 0.5)', affected: list.map(x => ({ mat: x.mat, label: x.mat.name || '(unnamed)', meshes: [...x.meshes] })) }; }
-  /* weathered look */
-  if (/\b(weather|weathered|worn|aged|old|dirty|grimy|rusty|used)\b/.test(t) && lcNeedAsset() !== true) return { text: lcNeedAsset() };
-  if (/\b(weather|weathered|worn|aged|old|dirty|grimy|rusty|used)\b/.test(t)) { const tg = /\b(material|part|component|this|selected|it)\b/.test(t) ? await mcTarget(t, all) : null; let idx;
-    if (tg && tg.nodes && tg.nodes[0] !== currentModel) { const ms = new Set(); tg.nodes.forEach(n => n.traverse(c => { if (c.isMesh) matList(c.material).forEach(m => ms.add(m)); })); idx = [...ms].map(m => curMat.indexOf(m)).filter(i => i >= 0); } else idx = curMat.map((m, i) => i);
-    const P = await LC.plan('mc-weather', { mats: idx, text: 'Weathered look on ' + (idx.length === curMat.length ? 'every material' : plural(idx.length, 'material')) + '. Saved as a change on top of the file:' });
-    return { text: P.text, plan: P, affected: idx.map(i => ({ mat: curMat[i], label: curMat[i].name || '(unnamed)' })) }; }
-  /* hide / isolate / show a part */
-  const act = /\bisolat/.test(t) ? 'isolate' : /\b(hide|remove|get rid|turn off)\b/.test(t) ? 'hide' : /\b(unhide|show again|bring back)\b/.test(t) ? 'show' : null;
-  if (act) { const tg = await mcTarget(t, all); if (!tg) return { text: mcMissing(t, all) }; if (tg.none) return { text: tg.none };
-    if (tg.nodes[0] === currentModel && act !== 'show') return { text: 'That would hide the whole model. Name or select a part instead.' };
-    aff(tg.nodes, tg.src, tg.why); const verb = act === 'isolate' ? 'Isolate' : act === 'hide' ? 'Hide' : 'Show';
-    const P = await LC.plan('mc-vis', { mode: act, nodes: tg.nodes, text: `${verb} ${plural(tg.nodes.length, 'part')} (${tg.why}):`, undoLabel: `${verb}: ${tg.nodes.map(mcLabel).slice(0, 3).join(', ')}` });
-    if (tg.src === 'guess') return { text: `${verb} — but I'm guessing which part: ${tg.why}. Check the highlight, then Apply.`, plan: P, affected: R.affected, src: tg.src, why: tg.why };
-    await LC.confirm(P); return { text: `${act === 'isolate' ? 'Isolated' : act === 'hide' ? 'Hid' : 'Showing'} ${tg.nodes.map(mcLabel).slice(0, 4).join(', ')}${tg.nodes.length > 4 ? ' +' + (tg.nodes.length - 4) : ''}.`, affected: R.affected, src: tg.src, why: tg.why, undo: true }; }
-  /* spin a part */
-  if (/\b(rotat|spin|turn)/.test(t) && /\b(animation|animate|make|create|spin|rotate)\b/.test(t) && LC.get('mc-spin').available() !== true) return { text: LC.get('mc-spin').available() };
-  if (/\b(rotat|spin|turn)/.test(t) && /\b(animation|animate|make|create|spin|rotate)\b/.test(t)) { const tg = await mcTarget(t, all); if (!tg) return { text: mcMissing(t, all) }; if (tg.none) return { text: tg.none };
-    const axes = tg.nodes.map(n => { if (n.isMesh) { const s = lsShapeOf({ mesh: n, comp: null }); if (s && s.discish && s.thin) return s.n.clone(); } return new THREE.Vector3(0, 1, 0); });
-    const nm = axes.every(a => Math.abs(a.y) > 0.9) ? 'its vertical axis' : 'the axis through its flat face (it looks like a disc)';
-    aff(tg.nodes, tg.src, tg.why); const P = await LC.plan('mc-spin', { nodes: tg.nodes, axes, axisName: nm, text: `Spin ${tg.nodes.map(mcLabel).join(', ')} around ${nm}:` });
-    if (tg.src === 'guess') return { text: `I'd spin it, but I'm guessing which part: ${tg.why}. Check the highlight, then Apply.`, plan: P, affected: R.affected };
-    await LC.confirm(P); return { text: `${tg.nodes.map(mcLabel).join(', ')} now spins around ${nm}. It's a Libi Studio animation — Undo removes it; the file is unchanged.`, affected: R.affected, src: tg.src, why: tg.why, undo: true }; }
-  /* explain a part */
-  if (/\b(explain|what is|whats|what might|what could|tell me about|describe|identify)\b/.test(t)) { const tg = await mcTarget(t, all); if (!tg) return { text: mcMissing(t, all) }; if (tg.none) return { text: tg.none };
-    const n = tg.nodes[0]; if (n === currentModel) return { text: 'For the whole model, the ✦ Libi panel → “What is this model?” gives Libi’s guess and the parts it found.' };
-    aff([n], tg.src, tg.why); const b = new THREE.Box3().setFromObject(n), tot = new THREE.Box3().setFromObject(currentModel), w = lsWord(b, tot), it = all.find(x => x.node === n), ms = new Set(); n.traverse(c => { if (c.isMesh) matList(c.material).forEach(m => ms.add(m.name || '(unnamed)')); });
-    const F = [{ label: 'Name in the file', value: n.name || '(none)', src: 'file' }, { label: 'Faces', value: fmtN(it ? it.faces : 0), src: 'measured' }, { label: 'Size and place', value: `${w.size}, ${w.where} of the model (${Math.round(w.r * 100)}% of its size)`, src: 'measured' }, { label: 'Materials', value: [...ms].slice(0, 4).join(', ') || 'none', src: 'file' }];
-    let g = null; const d = n.name ? aiMatchName(n.name, AI.cat || null) : null; const sp = LST.pieces && LST.pieces.find(q => q.mesh === n && q.comp == null && q.uDef);
-    if (d) g = { label: 'What it might be', value: d.label + ' — ' + d.info, src: 'guess', conf: 0.7, note: 'from its name' };
-    else if (sp) g = { label: 'What it might be', value: sp.uDef.label + (sp.uDef.fn ? ' — ' + sp.uDef.fn : ''), src: 'guess', conf: LST.catConf || 0.5, note: 'from its shape' };
-    if (g) F.push(g);
-    return { text: g ? `Here is what the file says about it, and Libi's guess (labelled).` : `Here is what the file says about it. Its name and shape don't match anything Libi knows, so I won't guess what it is.`, facts: F, affected: R.affected, src: tg.src, why: tg.why }; }
-  /* find / show / select / focus a part */
-  if (/\b(find|where|show|select|focus|highlight|zoom|frame|locate)\b/.test(t)) { const tg = await mcTarget(t, all); if (!tg) return { text: mcMissing(t, all) }; if (tg.none) return { text: tg.none };
-    aff(tg.nodes, tg.src, tg.why); if (tg.nodes.length === 1 && tg.nodes[0] !== currentModel) { if (/\bselect\b/.test(t) && scn.sel !== tg.nodes[0]) selectNode(tg.nodes[0], false); focusNode(tg.nodes[0]); } else if (tg.nodes.length > 1) { const bb = new THREE.Box3(); tg.nodes.forEach(n => bb.union(new THREE.Box3().setFromObject(n))); focusNodeBox(bb); }
-    const F = tg.nodes.length === 1 && tg.nodes[0] !== currentModel ? (() => { const it = all.find(x => x.node === tg.nodes[0]); return it ? [{ label: 'Faces', value: fmtN(it.faces), src: 'measured' }] : []; })() : [];
-    return { text: `${tg.src === 'guess' ? 'Probably ' : ''}${tg.nodes.map(mcLabel).slice(0, 5).join(', ')}${tg.nodes.length > 5 ? ' +' + (tg.nodes.length - 5) : ''} — highlighted and framed.`, facts: F, affected: R.affected, src: tg.src, why: tg.why }; }
-  return { text: 'I didn’t understand that yet. Try one of the suggestions below, or “help”.', miss: true };
-}
-function focusNodeBox(box) { if (box.isEmpty()) return; const c = box.getCenter(new THREE.Vector3()), r = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1e-6); let dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov) / 2) * 1.15; if (camera.aspect < 1) dist /= Math.max(camera.aspect, 0.45) * 0.9; const dir = camera.position.clone().sub(controls.target); if (dir.lengthSq() < 1e-12) dir.set(1, 0.7, 1); flyTo(c.clone().add(dir.normalize().multiplyScalar(dist)), c); }
-function mcHighlight(nodes) { mcHL = nodes && nodes.length ? new Set(nodes) : null; rebuildHighlight(); }
-function mcSuggest() {
-  if (!currentModel) return []; const S = [], all = mcNodes();
-  if (scn.sel) S.push('Explain this component', 'Create a rotation animation for this component', 'Isolate this');
-  let hidden = false; currentModel.traverse(d => { if (!isOv(d) && !d.visible) hidden = true; }); if (hidden || scn.iso) S.push('Show everything');
-  const named = all.filter(x => x.name && !AI_GENERIC.test(aiNorm(x.name)) && x.mesh).sort((a, b) => b.vol - a.vol); const typed = named.find(x => aiMatchName(x.name, AI.cat || null)); if (typed) S.push('Show me the ' + aiMatchName(typed.name, AI.cat || null).label.split(' / ')[0].toLowerCase());
-  S.push('Show me the underside', 'Find the smallest component'); if (inspect.mats.some(x => 'metalness' in x.mat && x.mat.metalness >= 0.5)) S.push('Find all metallic materials');
-  if (all.filter(x => x.mesh).length > 1) S.push('Hide the main body'); S.push('Make the model look weathered');
-  return [...new Set(S)].slice(0, 6);
-}
-/* ---- the bar ---- */
-function mcRender() {
-  const box = $('mchat'); if (!box) return; const log = $('mcLog'); $('mcHist').hidden = !MC.open || !MC.msgs.length; $('mcToggle').hidden = !MC.msgs.length; $('mcToggle').textContent = MC.open ? '▾' : '▴ ' + MC.msgs.filter(m => m.who === 'libi').length; $('mcToggle').setAttribute('aria-expanded', MC.open ? 'true' : 'false');
-  log.textContent = '';
-  MC.msgs.forEach((m, i) => { if (m.who === 'you') { log.append(h('div', { class: 'mc-you' }, m.text)); return; }
-    const R = m.r, card = h('div', { class: 'mc-libi' + (R.err ? ' err' : '') }, h('div', { class: 'mc-t' }, R.text));
-    if (R.src && R.why && R.affected && R.affected.length) card.append(h('div', { class: 'mc-src' }, lcBadge(R.src === 'you' ? 'you' : R.src, R.conf), ' ', R.why));
-    if (R.facts && R.facts.length) card.append(h('dl', { class: 'mc-facts' }, R.facts.map(f => [h('dt', {}, f.label), h('dd', {}, h('span', {}, f.value + (f.note ? ' (' + f.note + ')' : '')), lcBadge(f.src, f.conf))]).flat()));
-    if (R.plan && !m.done) card.append(h('div', { class: 'mc-plan' }, h('ul', {}, R.plan.changes.slice(0, 8).map(c => h('li', {}, c))), R.plan.changes.length > 8 ? h('small', {}, '+' + (R.plan.changes.length - 8) + ' more') : null,
-      h('div', { class: 'mc-btns' }, h('button', { class: 'btn', onclick: () => { m.done = 'cancelled'; R.text += ' — cancelled.'; mcHighlight(null); mcRender(); } }, 'Cancel'), R.plan.empty ? null : h('button', { class: 'btn primary', onclick: () => mcApply(m) }, 'Apply'))));
-    if (m.done === 'applied') card.append(h('div', { class: 'mc-ok' }, '✓ Applied. ', h('button', { class: 'linkbtn', onclick: () => mcUndo() }, 'Undo')));
-    else if (R.undo && i === MC.msgs.length - 1) card.append(h('div', { class: 'mc-ok' }, h('button', { class: 'linkbtn', onclick: () => mcUndo() }, 'Undo')));
-    if (R.affected && R.affected.length) { const d = h('details', { class: 'mc-aff' }, h('summary', {}, `Affected (${R.affected.length})`), h('div', {}, h('button', { class: 'btn mc-hl', onclick: () => mcHighlight(R.affected.flatMap(a => a.node ? [a.node] : a.meshes || matMeshes(a.mat))) }, 'Highlight all'),
-      R.affected.slice(0, 30).map(a => h('button', { class: 'mc-ai', title: a.node ? 'Highlight and frame' : 'Highlight the meshes that use it', onclick: () => { const ns = a.node ? [a.node] : (a.meshes || matMeshes(a.mat)); mcHighlight(ns); if (a.node && a.node !== currentModel) focusNode(a.node); } }, (a.mat ? '◐ ' : '▣ ') + a.label)))); card.append(d); }
-    log.append(card); });
-  const sg = $('mcSug'); sg.textContent = ''; if (!MC.busy) mcSuggest().forEach(s => sg.append(h('button', { class: 'mc-chip', onclick: () => mcSend(s) }, s)));
-  log.scrollTop = log.scrollHeight;
-}
-const matMeshes = m => { const x = inspect.mats.find(e => e.mat === m); return x ? [...x.meshes] : []; };
-async function mcSend(text) {
-  text = String(text || '').trim(); if (!text || MC.busy) return; MC.msgs.push({ who: 'you', text }); MC.open = true; MC.busy = true; mcRender();
-  let r; try { r = await mcHandle(text); } catch (e) { logErr('Ask the model', e); r = { text: 'That did not work: ' + (e.message || e), err: true }; }
-  MC.msgs.push({ who: 'libi', r }); if (MC.msgs.length > 60) MC.msgs.splice(0, MC.msgs.length - 60); MC.busy = false; mcRender(); try { lcRender(); } catch {}
-}
-async function mcApply(m) { try { await LC.confirm(m.r.plan); m.done = 'applied'; } catch (e) { m.r.text += ' — could not apply: ' + e.message; m.r.err = true; } mcRender(); try { lcRender(); } catch {} }
-async function mcUndo() { let r; try { const u = await LC.undo(); r = { text: u ? 'Undone: ' + u + '.' : 'There is nothing to undo.' }; } catch (e) { r = { text: 'Could not undo: ' + e.message, err: true }; } mcHighlight(null); MC.msgs.forEach(x => { if (x.r) x.r.undo = false; }); MC.msgs.push({ who: 'libi', r }); mcRender(); try { lcRender(); } catch {} }
-{ const f = $('mcForm'), inp = $('mcIn');
-  f.onsubmit = e => { e.preventDefault(); const v = inp.value; inp.value = ''; mcSend(v); };
-  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { inp.blur(); MC.open = false; mcRender(); } });
-  inp.addEventListener('focus', () => mcRender());
-  $('mcToggle').onclick = () => { MC.open = !MC.open; mcRender(); };
-  renderer.domElement.addEventListener('pointerdown', () => { if (MC.open) { MC.open = false; mcRender(); } if (document.activeElement === inp) inp.blur(); }, { passive: true });   /* touching the 3D view folds the conversation away; the camera moves as usual */ }
-
-window.__viewer = { core: LC, chat: { send: t => mcSend(t), MC }, loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, LSB, lsBonesBuild, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
+window.__viewer = { core: LC, loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, LSB, lsBonesBuild, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
 /* ---------- v5.0: floating HUD windows (drag, minimise, remember position) ---------- */
@@ -7313,7 +7058,7 @@ function lsIntent() {
   if (rec && rec !== 'machine' && kind !== 'object' && rec !== kind) { note = `A ${kind === 'plant' ? 'tree or plant' : kind} can’t ${rec === 'vehicle' ? 'drive' : rec === 'animal' ? 'walk like an animal' : 'do that'} — Libi used ${kind === 'plant' ? 'swaying in the wind' : 'a style that fits it'} instead.`; rec = kind; }
   if (!rec) rec = kind === 'object' ? null : kind;
   if (rec === 'animal' && kind === 'heli') rec = 'heli';
-  if ((rec === 'vehicle' || rec === 'animal') && kind !== 'plant' && kind !== 'heli') note = (note ? note + ' ' : '') + (rec === 'vehicle' ? 'Libi turns the wheels and opens what opens; to drive the whole vehicle forward use Sim → Drive forward.' : 'Libi swings the legs, head and tail it can find. A real walk cycle needs a skeleton, which this model does not have.');
+  if ((rec === 'vehicle' || rec === 'animal') && kind !== 'plant' && kind !== 'heli') note = (note ? note + ' ' : '') + (rec === 'vehicle' ? 'Libi turns the wheels and opens what opens; to drive the whole vehicle forward use Studio → Drive forward.' : 'Libi swings the legs, head and tail it can find. A real walk cycle needs a skeleton, which this model does not have.');
   return { rec, wind: w, note };
 }
 const LS_MOVES = { heli: { turning: 'Rotors turning (no flight)', sequence: 'Sequence (steps proposed below)' }, plant: { breeze: 'Gentle breeze', wind: 'Strong wind', gust: 'Gusts' }, vehicle: { forward: 'Driving forward', backward: 'Reversing', stationary: 'Stationary (idle)', turning: 'Turning' }, animal: { walk: 'Walking', run: 'Running', idle: 'Idle' }, object: { subtle: 'Subtle', normal: 'Normal', lively: 'Lively' } };
@@ -7787,7 +7532,7 @@ function lsRender() {
   else if (LST.st === 'sim') { const S = LST.sim || { pass: 0, total: 6, log: [] }; h.innerHTML = `<div class="ls-x" id="lsX" title="Cancel the simulation">✕</div><div class="aic-h"><span>Libi Studio</span><b>Testing the animation…</b></div><p>Simulation ${S.pass} of ${S.total} — turning every moving part through its whole cycle, checking seams and that nothing leaves the model.</p><div class="lsprog"><i style="width:${Math.round(S.pass / S.total * 100)}%"></i></div><ul class="lsul">${S.log.map(x => '<li>' + aiEsc(x) + '</li>').join('')}</ul>`; }
   else if (LST.st === 'busy') h.innerHTML = `<div class="ls-x" id="lsX" title="Cancel">✕</div><div class="aic-h"><span>Libi Studio</span><b>Studying the model…</b></div><p>${aiEsc(LST.note)}</p>`;
   else if (LST.st === 'plan') h.innerHTML = lsPlanHTML();
-  else h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>${LST.anims.length + (LST.bend ? 1 : 0)} part${LST.anims.length + (LST.bend ? 1 : 0) === 1 ? '' : 's'} animated</b></div>${lsCatHTML(true)}<div class="aip-bar"><button class="btn primary" id="lsPlay">${LST.playing ? 'Pause' : 'Play'}</button><button class="btn" id="lsRe">Edit</button><button class="btn" id="lsSaveAnim" title="Save this animation to Sim → Animations, to play on any model of the same kind">Save animation</button><button class="btn" id="lsOff">Remove</button></div><div class="row"><label for="lsBones">Show bones</label><span class="sw2"><input type="checkbox" id="lsBones"${LSB.on ? ' checked' : ''}><i></i></span></div>${LST.sim ? `<p class="hint">Libi ran ${LST.sim.total} simulations${LST.sim.cancelled ? ' (stopped early)' : ''}: ${LST.sim.seam == null ? '' : 'seam gap ' + (LST.sim.seam * 100).toFixed(2) + '% of model size · '}${LST.sim.escapes ? LST.sim.escapes + ' pose(s) flagged' : 'nothing left the model'}.</p>` : ''}
+  else h.innerHTML = `<div class="aic-h"><span>Libi Studio</span><b>${LST.anims.length + (LST.bend ? 1 : 0)} part${LST.anims.length + (LST.bend ? 1 : 0) === 1 ? '' : 's'} animated</b></div>${lsCatHTML(true)}<div class="aip-bar"><button class="btn primary" id="lsPlay">${LST.playing ? 'Pause' : 'Play'}</button><button class="btn" id="lsRe">Edit</button><button class="btn" id="lsSaveAnim" title="Save this animation to Studio → Animations, to play on any model of the same kind">Save animation</button><button class="btn" id="lsOff">Remove</button></div><div class="row"><label for="lsBones">Show bones</label><span class="sw2"><input type="checkbox" id="lsBones"${LSB.on ? ' checked' : ''}><i></i></span></div>${LST.sim ? `<p class="hint">Libi ran ${LST.sim.total} simulations${LST.sim.cancelled ? ' (stopped early)' : ''}: ${LST.sim.seam == null ? '' : 'seam gap ' + (LST.sim.seam * 100).toFixed(2) + '% of model size · '}${LST.sim.escapes ? LST.sim.escapes + ' pose(s) flagged' : 'nothing left the model'}.</p>` : ''}
     <div class="row lgrow"><label>Speed</label><input type="range" id="lsMul" min="0.25" max="3" step="0.05" value="${LST.mul}"><span class="lgv">${LST.mul}×</span></div><div class="row lgrow"><label>Strength</label><input type="range" id="lsAmp" min="0.3" max="2.5" step="0.05" value="${LST.amp}"><span class="lgv">${LST.amp}×</span></div>
     <p class="hint">${(LST.bend ? ['whole model — wind sway (smooth bending, ground still)'] : []).concat(LST.anims.map(a => aiEsc(a.name) + ' — ' + LS_MOT[a.motion][0].toLowerCase())).join(' · ')}</p>${lsSeqHTML()}
     <details class="grp" data-g="lsdet"${LST.detOpen ? ' open' : ''}><summary>Details — moving pieces (${LST.plan.filter(q => q.motion !== 'none').length})</summary>${lsWindHTML()}<div id="lsDet">${LST.plan.filter(q => LST.showStill || q.motion !== 'none').map(lsDetailRow).join('')}</div>${LST.plan.some(q => q.motion === 'none') ? `<button class="btn" data-a="still">${LST.showStill ? 'Hide' : 'Show'} ${LST.plan.filter(q => q.motion === 'none').length} still pieces</button>` : ''}</details>`;
@@ -7928,7 +7673,7 @@ function lsSeqBody(E) {
 }
 function lsSeqRest() { const S = LST.seq || LST.seqKeep; if (S && currentModel) { currentModel.position.copy(S.p0); currentModel.quaternion.copy(S.q0); } }
 function lsSeqT() { const S = LST.seq; return S && S.on ? LST.t % S.end : LST.t; }
-/* ---- transport bar: floating over the 3D view, only while Sim → Animations is open and an animation is ready ---- */
+/* ---- transport bar: floating over the 3D view, only while Studio → Animations is open and an animation is ready ---- */
 const lsSpan = () => LST.seq ? LST.seq.end : 10;
 const lsBar = document.createElement('div'); lsBar.id = 'lsBar'; lsBar.hidden = true;
 lsBar.innerHTML = '<div class="lsb-top"><b id="lsbName"></b><span id="lsbNow"></span><button data-b="stop" title="Stop and remove the animation">■ Stop</button></div><div class="lsb-track"><div class="lsb-seg" id="lsbSegs"></div><input type="range" id="lsbT" min="0" max="10" step="0.01" value="0" aria-label="Animation time"></div><div class="lsb-ctl"><button data-b="reset" title="Back to the start">⏮ Reset</button><button data-b="back" title="Back 1 second">−1 s</button><button data-b="play" class="pri" title="Play / pause">Pause</button><button data-b="fwd" title="Forward 1 second">+1 s</button><button data-b="loop" title="Repeat when it reaches the end">Loop on</button><select id="lsbRate" title="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button data-b="bones" title="Show the joints and bones of the animation">Bones</button></div>';
@@ -8042,7 +7787,7 @@ async function lsSaveAnim() {
   LST.animName = name; const rec = { id: 'an' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, kind, text: LST.anim || '', model: (currentAsset && currentAsset.name) || '', modelId: (currentAsset && currentAsset.id) || null, at: Date.now(), mul: LST.mul, amp: LST.amp, speed: LST.speed,
     steps: LST.seq ? LST.seq.clips.map(c => ({ type: c.type, t0: c.t0, t1: c.t1 })) : null, prm: LST.seq ? { H: LST.seq.H, D: LST.seq.D, C: LST.seq.C, pitch: LST.seq.pitch } : null, wind: LST.bend ? LST.wind : null,
     parts: LST.plan.filter(q => q.motion !== 'none').map(q => { const p = LST.pieces.find(x => x.key === q.key) || {}; return { name: q.name, role: p.role || null, whole: !!q.whole, motion: q.motion, speed: q.speed, amp: q.amp, phase: q.phase, axis: q.axis || 'auto', tiltF: q.tiltF || 0, tiltS: q.tiltS || 0 }; }) };
-  const all = lsAnimsLoad(); all.unshift(rec); if (lsAnimsStore(all)) { lsAnimsRender(); toast('Saved “' + name + '” in Sim → Animations.', 'ok', 4000); }
+  const all = lsAnimsLoad(); all.unshift(rec); if (lsAnimsStore(all)) { lsAnimsRender(); toast('Saved “' + name + '” in Studio → Animations.', 'ok', 4000); }
 }
 function lsAnimsRender() {
   const box = $('lsAnimBox'); if (!box) return; const every = lsAnimsLoad(), A = currentAsset;
@@ -8124,7 +7869,7 @@ function lsStep(dt) {
 
 
 /* ---------- v6.0: section rail (icon menu on the edge; the chosen section opens beside it) ---------- */
-const SEC_LABEL = { sim: 'Simulation', view: 'View', scene: 'Scene', mat: 'Materials', light: 'Lighting', info: 'Info', work: 'Tools' };
+const SEC_LABEL = { sim: 'Studio', view: 'View', scene: 'Scene', mat: 'Materials', light: 'Lighting', info: 'Info', work: 'Tools' };
 const tabBtn = sec => document.querySelector('.tabs [data-tab="' + sec + '"]');
 const curSec = () => ((document.querySelector('.tabs .on') || {}).dataset || {}).tab;
 function railSelect(sec) {
@@ -8698,7 +8443,7 @@ function aiRender() {
   const catTxt = AI.cat ? `<b>${aiEsc(AI_CATS[AI.cat].label)}</b> <em>${AI.catSrc === 'you' ? 'told by you' : Math.round(AI.conf * 100) + '% sure'}</em>` : '<b>Not sure yet</b>';
   const catInfo = AI.cat ? `<p>${aiEsc(AI_CATS[AI.cat].info)}</p>` : '<p>Tell Libi what this is and it will look for the right parts.</p>';
   box.innerHTML = `<div class="aic"><div class="aic-h"><span>Libi sees</span>${catTxt}</div>${catInfo}<div class="aic-btns"><button class="btn" id="aiWrong">${AI.cat ? 'Not right?' : 'Tell Libi'}</button></div></div>
-    <h3>Simulation</h3>
+    <h3>Studio</h3>
     ${AI.parts.length ? `<div class="aip-bar"><button class="btn primary" id="aiPlayAll">${AI.sim.playing ? 'Pause all' : 'Play all'}</button><button class="btn" id="aiRst">Reset</button><button class="btn" id="aiTour">Explore parts</button></div>
     <div class="row lgrow"><label>Speed</label><input type="range" id="aiMul" min="0.25" max="3" step="0.05" value="${AI.sim.mul}"><span class="lgv" id="aiMulV">${AI.sim.mul}×</span></div>
     ${AI.parts.some(p => p.def.t === 'wheel') ? `<div class="row"><label>Drive forward</label><span class="sw2"><input type="checkbox" id="aiDrive" ${AI.sim.drive.on ? 'checked' : ''}><i></i></span></div><div class="row"><label>Flip direction</label><span class="sw2"><input type="checkbox" id="aiFlip" ${AI.sim.drive.flip ? 'checked' : ''}><i></i></span></div>` : ''}

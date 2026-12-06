@@ -4,6 +4,18 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v12.5 — Viewer inspector (UI clean-up step 2) + gentler brightness on phones
+- Brightness is remembered (View → Display → Brightness) and phones start at 0.8 instead of 1.0 — on the Infinix Hot 30 models were too bright and glaring.
+- Viewer sections are now View · Scene · Materials · Lighting · Studio · Info (the Tools section is gone; nothing was removed, only moved, with the same controls):
+  - View: Display (render mode, wireframe, brightness, background), Composition / Scene, Mesh check, Performance, Turntable video, Screenshot, Help.
+  - Scene: hierarchy, selection, and Scale & compare (scale reference, compare with).
+  - Lighting: the lights list now stays inside Lighting (the separate left-hand Lights panel is gone).
+  - Studio: the animation player (clips + speed) at the top, then Libi Studio — now always there, no longer hidden until Libi AI is switched on — then Libi AI and saved animations.
+  - Info: the model's stats (shown once, no longer in View too), the optimized-detail switch, overview, health, warnings, tags, measurements, pins and notes.
+- A small model toolbar on the left of the 3D view: Measure, Add pin, Clear, Screenshot (the same controls, so their on/off states and lists still work).
+- The empty left panel, its handle and the top-bar Tools button were removed; help texts now point to View → Performance.
+- Full test run: 61 / 61 on desktop and phone sizes (new checks: Studio visible with Libi AI off, stats in Info, Display + Performance in View, lights inside Lighting, model toolbar).
+
 ## v12.4 — Mesh check
 - View → Mesh check (also a ✦ Libi tool, "Check the mesh for errors"): finds n-gons, open edges (holes), non-manifold edges and vertices, flipped faces, zero-area faces, duplicate vertices, loose vertices, collapsed UVs, meshes without UVs and negative scale. Each problem type is drawn on the model in its own colour (edges and points show through the model), can be shown or hidden, and "Next ›" frames each spot in turn. "Check every model automatically when it opens" is a setting.
 - Topology runs in a new worker (workers/meshcheck.js), on vertices welded by position, so UV seams and hard edges (split on purpose) are not reported as holes. Faces wound against their neighbours are found per connected patch (the minority counts as flipped). Duplicate vertices are only checked on indexed meshes (loaders that store each triangle separately duplicate every corner on purpose — Libi says so).

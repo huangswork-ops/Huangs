@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-2jjkDCYIaCLKgYQRT7RxLkiXiB93bE6Y+xxWDc/ECsI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-qhJ4SYDh1MpDlVu4OiJDi/+B+pZQJ2W8FZk9IcEdn5c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="12.4">
+<meta name="release" content="12.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1103,6 +1103,17 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
 .mck-r .btn{min-height:26px;padding:2px 8px;font-size:11.5px}.mck-r em{font-style:normal;color:var(--muted);font-size:11.5px}.mck-na span{color:var(--muted)}
 .mck-help{margin:2px 0 0 18px;font-size:11px;color:var(--muted)}.mck-ok{color:#8fe3b0;margin:6px 0}.mck-warn{color:#ffd28a;font-size:12px;margin:6px 0}
 .mck-auto{gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
+
+/* ===================== v12.5: Viewer inspector — six sections, model tools over the view ===================== */
+#toolsBtn,#lhandle,#lpanel,#lgPanel,#rzL{display:none!important}
+.vtools{position:fixed;z-index:6;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;background:rgba(16,20,27,.82);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.vtools .btn{min-height:32px;padding:4px 10px;font-size:12px;justify-content:flex-start}
+.vtools .btn.on{background:#66c0f4;color:#0b1a26;border-color:#66c0f4}
+body.in-lib .vtools,body.no-model .vtools{display:none}
+html[data-lay=phone] .vtools{top:calc(max(8px,env(safe-area-inset-top)) + 140px);transform:none;left:8px;padding:4px}
+html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px}
+#lsHost:empty{display:none}
+#tstrip{display:none!important}   /* Info → Overview already shows these views */
 </style>
 </head>
 <body class="in-lib">
@@ -1164,6 +1175,7 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
   <button id="libiBtn" class="dn-libi" aria-label="Libi assistant (L)" title="Libi — what Libi knows and can do here (L)" aria-expanded="false" aria-controls="lcPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Libi</span></button>
 </nav>
 <aside id="lcPanel" class="lc" role="dialog" aria-label="Libi assistant" hidden></aside>
+<div class="vtools" id="vtools" role="toolbar" aria-label="Model tools"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button><button class="btn" id="vtShot" title="Save a screenshot (View → Screenshot has the options)">Screenshot</button></div>
 
 <div class="topbar">
   <button class="btn" id="backBtn" title="Back to library">
@@ -1188,7 +1200,7 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
   </button>
 </div>
 
-<div id="pfHud" aria-label="Performance"><div class="ph" id="pfHudHead"><b>Perf</b><i id="pfHudSub">–</i><span class="fp" id="pfHudFps">– fps</span><span class="pk"><button id="pfHudX" title="Close (turn it back on in Tools → Performance)" aria-label="Close">×</button></span></div><div class="pb"><canvas id="pfHudGraph" width="440" height="76"></canvas><div id="pfHudRows"></div><div class="pbt"><button id="pfHudCopy">Copy numbers</button><button id="pfHudProbe">Test shadow cost</button></div><div class="ps" id="pfHudMsgBox" hidden><button id="pfHudMsgX" title="Close" aria-label="Close message">×</button><span id="pfHudMsg"></span></div></div><i class="pz pzr" id="pzR" title="Drag to resize · double-click to reset"></i><i class="pz pzb" id="pzB" title="Drag to resize · double-click to reset"></i><i class="pz pzc" id="pzC" title="Drag to resize · double-click to reset"></i></div>
+<div id="pfHud" aria-label="Performance"><div class="ph" id="pfHudHead"><b>Perf</b><i id="pfHudSub">–</i><span class="fp" id="pfHudFps">– fps</span><span class="pk"><button id="pfHudX" title="Close (turn it back on in View → Performance)" aria-label="Close">×</button></span></div><div class="pb"><canvas id="pfHudGraph" width="440" height="76"></canvas><div id="pfHudRows"></div><div class="pbt"><button id="pfHudCopy">Copy numbers</button><button id="pfHudProbe">Test shadow cost</button></div><div class="ps" id="pfHudMsgBox" hidden><button id="pfHudMsgX" title="Close" aria-label="Close message">×</button><span id="pfHudMsg"></span></div></div><i class="pz pzr" id="pzR" title="Drag to resize · double-click to reset"></i><i class="pz pzb" id="pzB" title="Drag to resize · double-click to reset"></i><i class="pz pzc" id="pzC" title="Drag to resize · double-click to reset"></i></div>
 <button class="gear" id="gearBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <div class="camdock" id="camDock" hidden>
   <div class="views">
@@ -1221,9 +1233,8 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
     <button class="ritem" data-sec="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span><em class="rbadge" hidden></em></button>
     <button class="ritem" data-sec="mat" title="Material" aria-label="Material"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Material</span><em class="rbadge" hidden></em></button>
     <button class="ritem" data-sec="light" title="Light" aria-label="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Light</span><em class="rbadge" hidden></em></button>
-    <button class="ritem" data-sec="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span><em class="rbadge" hidden></em></button>
     <button class="ritem" data-sec="sim" title="Studio — Libi AI and Libi Studio" aria-label="Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Studio</span><em class="rbadge" hidden></em></button>
-    <button class="ritem" data-sec="work" title="Tools" aria-label="Tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Tools</span><em class="rbadge" hidden></em></button>
+    <button class="ritem" data-sec="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span><em class="rbadge" hidden></em></button>
   </div>
   <button class="rhide" id="railHide" title="Hide menu" aria-label="Hide menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
 </nav>
@@ -1237,23 +1248,19 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
 <aside class="panel lpanel hidden" id="lgPanel"><div class="grip"></div><h3 class="ptitle">Lights</h3><div id="lgDockHost"></div></aside>
 <aside class="panel hidden" id="panel">
   <div class="grip" id="grip"></div>
-  <div class="tabs"><button class="on" data-tab="view" title="View" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span></button><button data-tab="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span></button><button data-tab="mat" title="Materials" aria-label="Materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Materials</span></button><button data-tab="light" title="Lighting" aria-label="Lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Lighting</span></button><button data-tab="sim" title="Studio" aria-label="Studio"><span>Simulation</span></button><button data-tab="work" title="Workspace" aria-label="Workspace"><span>Workspace</span></button><button data-tab="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span></button></div>
+  <div class="tabs"><button class="on" data-tab="view" title="View" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span></button><button data-tab="scene" title="Scene" aria-label="Scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>Scene</span></button><button data-tab="mat" title="Materials" aria-label="Materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 17.5C9 15 15 15 18.5 6.5M12 3c-2.5 4-2.5 14 0 18"/></svg><span>Materials</span></button><button data-tab="light" title="Lighting" aria-label="Lighting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Lighting</span></button><button data-tab="sim" title="Studio" aria-label="Studio"><span>Simulation</span></button><button data-tab="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Info</span></button></div>
   <div class="tab on" id="tab-view">
-  <h3>Model</h3>
-  <div class="stgrid" id="stats"><p class="hint" style="grid-column:1/-1">Nothing loaded</p></div>
-  <div class="tstrip" id="tstrip"></div>
-  <div id="optBar" hidden><span id="optTxt"></span><i><b id="optFill"></b></i></div>
-  <div id="pfDetailBox" hidden>
-    <div class="row"><label>Model detail</label><span class="seg" id="pfDetail"><button data-v="orig">Original</button><button data-v="opt">Optimized</button></span></div>
-    <p class="hint" id="pfDetailInfo"></p>
-    <div class="row"><button class="btn" id="pfFree" hidden>Delete original, keep only optimized…</button></div>
-  </div>
-      <div id="animBox" hidden>
-    <h3>Animation</h3>
-    <div class="row"><select id="clip" style="max-width:100%;flex:1"></select>
-      <button class="btn" id="playBtn" style="min-height:36px;padding:6px 12px">Pause</button></div>
-    <div class="row"><label for="speed">Speed</label><input type="range" id="speed" min="0.1" max="3" step="0.1" value="1"></div>
-  </div>
+  <details class="grp" data-g="display" open><summary>Display</summary>
+    <div class="row"><label for="preset">Render mode</label>
+      <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option><optgroup label="Texture maps"><option value="tm:map">Base Color</option><option value="tm:normalMap">Normal</option><option value="tm:roughnessMap">Roughness</option><option value="tm:metalnessMap">Metallic</option><option value="tm:aoMap">AO</option><option value="tm:emissiveMap">Emissive</option><option value="tm:alphaMap">Opacity</option><option value="tm:bumpMap">Height</option></optgroup></select></div>
+    <select id="shading" hidden><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option><option value="matcap">Matcap</option></select>
+    <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
+    <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div>
+      <label for="wireBright" style="margin-top:8px">Wireframe brightness</label><input type="range" id="wireBright" min="0.1" max="1.5" step="0.05" value="0.7" style="width:100%"></div>
+    <div class="row"><label for="expo">Brightness</label><input type="range" id="expo" min="0.2" max="2.5" step="0.05" value="1"></div>
+    <div class="row"><label>Background</label>
+      <div id="bgSw"></div></div>
+  </details>
   <h3>Composition</h3>
   <details class="grp" data-g="scene" open><summary>Scene</summary>
     <div class="row"><label>Grid</label><span class="sw2"><input type="checkbox" id="grid" checked><i></i></span></div>
@@ -1262,6 +1269,21 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
     <div class="row"><label for="rotSpeed">Rotation speed</label><input type="range" id="rotSpeed" min="0.2" max="8" step="0.1" value="1.5"></div>
   </details>
   <details class="grp" data-g="mcheck" open><summary>Mesh check</summary><div id="mckBox"><p class="hint">Open a model to check it.</p></div></details>
+  <details class="grp" data-g="perf"><summary>Performance</summary>
+    <div class="row"><label for="pfMode">Graphics quality</label><select id="pfMode"><option value="auto">Auto (this device)</option><option value="light">Low — budget phones</option><option value="balanced">Medium</option><option value="quality">High</option></select></div>
+    <div class="row"><label for="pfLod">Smart detail (simplify distant heavy meshes)</label><span class="sw2"><input type="checkbox" id="pfLod" checked><i></i></span></div>
+    <div class="row"><label for="pfOpt">Optimize big models on import</label><span class="sw2"><input type="checkbox" id="pfOpt" checked><i></i></span></div>
+    <div class="row lgrow"><label for="pfKeep">Keep</label><input type="range" id="pfKeep" min="10" max="30" step="1" value="15"><span class="lgv" id="pfKeepV">15%</span></div>
+    <div class="row"><button class="btn" id="pfReopt">Re-optimize</button></div>
+    <div class="row"><label for="pfAdapt">Adaptive resolution while moving (can blur)</label><span class="sw2"><input type="checkbox" id="pfAdapt" checked><i></i></span></div>
+    <div class="row"><label for="pfHudOn">Performance view panel (live fps and stats)</label><span class="sw2"><input type="checkbox" id="pfHudOn" checked><i></i></span></div>
+    <div class="row"><label for="pfApi">Graphics engine</label><select id="pfApi"><option value="auto">Auto (WebGPU when available)</option><option value="webgl">WebGL</option></select></div>
+    <p class="hint" id="pfApiNote"></p>
+    <div class="row"><label for="pfShQ">Shadow quality</label><select id="pfShQ"><option value="auto">Auto</option><option value="soft">Soft (nicest)</option><option value="fast">Fast</option></select></div>
+    <div class="row"><label for="pfShEvery">Redraw shadows every frame (slower)</label><span class="sw2"><input type="checkbox" id="pfShEvery"><i></i></span></div>
+    <p class="hint" id="pfInfo" style="white-space:pre-line"></p>
+    <p class="hint">Up close the original model is always used. Picking, measuring, export and editing never touch the simplified copies.</p>
+  </details>
   <details class="grp" data-g="turn"><summary>Turntable video</summary>
       <div class="row"><label for="ttSpin">Spin</label><select id="ttSpin"><option value="model">Model turns (lights fixed)</option><option value="cam">Camera orbits</option></select></div>
       <div class="row"><label for="ttDir">Direction</label><select id="ttDir"><option value="1">Clockwise</option><option value="-1">Counter-clockwise</option></select></div>
@@ -1292,6 +1314,11 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
     <h3>Selected</h3>
     <dl class="stats" id="scnInfo"></dl>
     <p class="hint">Tap to focus · eye hides · ring isolates.</p>
+  <h3>Scale &amp; compare</h3>
+    <div class="row"><label for="refSel">Scale reference</label>
+      <select id="refSel"><option value="">None</option><option value="person">Person · 175 cm</option><option value="door">Door · 200 cm</option><option value="car">Car · 4.5 m</option><option value="mug">Mug · 10 cm</option></select></div>
+    <div class="row"><label for="cmpSel">Compare with</label><select id="cmpSel"><option value="">None</option></select></div>
+    <div id="cmpBox"></div>
   </div>
   <div class="tab" id="tab-mat">
     <h3 id="matHead">Materials</h3>
@@ -1344,6 +1371,13 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
     </div>
   </div>
   <div class="tab" id="tab-sim">
+  <div id="animBox" hidden>
+    <h3>Animation</h3>
+    <div class="row"><select id="clip" style="max-width:100%;flex:1"></select>
+      <button class="btn" id="playBtn" style="min-height:36px;padding:6px 12px">Pause</button></div>
+    <div class="row"><label for="speed">Speed</label><input type="range" id="speed" min="0.1" max="3" step="0.1" value="1"></div>
+  </div>
+  <div id="lsHost"></div>
   <h3>Libi AI</h3>
   <div id="aiMaster" hidden>
     <div class="row"><label for="aiOn">Libi AI</label><span class="sw2"><input type="checkbox" id="aiOn"><i></i></span></div>
@@ -1352,54 +1386,16 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
   <div id="aiBody"><p class="hint">Open a model first.</p></div>
   <div id="lsAnimBox"></div>
   </div>
-  <div class="tab" id="tab-work">
-  <details class="grp" data-g="perf"><summary>Performance</summary>
-    <div class="row"><label for="pfMode">Graphics quality</label><select id="pfMode"><option value="auto">Auto (this device)</option><option value="light">Low — budget phones</option><option value="balanced">Medium</option><option value="quality">High</option></select></div>
-    <div class="row"><label for="pfLod">Smart detail (simplify distant heavy meshes)</label><span class="sw2"><input type="checkbox" id="pfLod" checked><i></i></span></div>
-    <div class="row"><label for="pfOpt">Optimize big models on import</label><span class="sw2"><input type="checkbox" id="pfOpt" checked><i></i></span></div>
-    <div class="row lgrow"><label for="pfKeep">Keep</label><input type="range" id="pfKeep" min="10" max="30" step="1" value="15"><span class="lgv" id="pfKeepV">15%</span></div>
-    <div class="row"><button class="btn" id="pfReopt">Re-optimize</button></div>
-    <div class="row"><label for="pfAdapt">Adaptive resolution while moving (can blur)</label><span class="sw2"><input type="checkbox" id="pfAdapt" checked><i></i></span></div>
-    <div class="row"><label for="pfHudOn">Performance view panel (live fps and stats)</label><span class="sw2"><input type="checkbox" id="pfHudOn" checked><i></i></span></div>
-    <div class="row"><label for="pfApi">Graphics engine</label><select id="pfApi"><option value="auto">Auto (WebGPU when available)</option><option value="webgl">WebGL</option></select></div>
-    <p class="hint" id="pfApiNote"></p>
-    <div class="row"><label for="pfShQ">Shadow quality</label><select id="pfShQ"><option value="auto">Auto</option><option value="soft">Soft (nicest)</option><option value="fast">Fast</option></select></div>
-    <div class="row"><label for="pfShEvery">Redraw shadows every frame (slower)</label><span class="sw2"><input type="checkbox" id="pfShEvery"><i></i></span></div>
-    <p class="hint" id="pfInfo" style="white-space:pre-line"></p>
-    <p class="hint">Up close the original model is always used. Picking, measuring, export and editing never touch the simplified copies.</p>
-  </details>
-  <details class="grp" data-g="display" open><summary>Display</summary>
-    <div class="row"><label for="preset">Render mode</label>
-      <select id="preset"><option value="studio">Studio</option><option value="clay">Clay</option><option value="textured">Textured</option><option value="unlit">Unlit</option><option value="matcap">Matcap</option><option value="normals">Normals</option><option value="ao">Ambient occlusion</option><optgroup label="Texture maps"><option value="tm:map">Base Color</option><option value="tm:normalMap">Normal</option><option value="tm:roughnessMap">Roughness</option><option value="tm:metalnessMap">Metallic</option><option value="tm:aoMap">AO</option><option value="tm:emissiveMap">Emissive</option><option value="tm:alphaMap">Opacity</option><option value="tm:bumpMap">Height</option></optgroup></select></div>
-    <select id="shading" hidden><option value="orig">Original</option><option value="clay">Clay</option><option value="normal">Normals</option><option value="matcap">Matcap</option></select>
-    <div class="row"><label>Wireframe</label><span class="sw2"><input type="checkbox" id="wire"><i></i></span></div>
-    <div class="row col" id="wireColorRow" hidden><label>Wireframe color</label><div id="wireColor"></div>
-      <label for="wireBright" style="margin-top:8px">Wireframe brightness</label><input type="range" id="wireBright" min="0.1" max="1.5" step="0.05" value="0.7" style="width:100%"></div>
-    <div class="row"><label for="expo">Brightness</label><input type="range" id="expo" min="0.2" max="2.5" step="0.05" value="1"></div>
-    <div class="row"><label>Background</label>
-      <div id="bgSw"></div></div>
-  </details>
-  <h3>Tools</h3>
-    <div class="row"><label for="refSel">Scale reference</label>
-      <select id="refSel"><option value="">None</option><option value="person">Person · 175 cm</option><option value="door">Door · 200 cm</option><option value="car">Car · 4.5 m</option><option value="mug">Mug · 10 cm</option></select></div>
-    <div class="row"><label for="cmpSel">Compare with</label><select id="cmpSel"><option value="">None</option></select></div>
-    <div id="cmpBox"></div>
-    <div class="presets"><button class="btn" id="measBtn">Measure</button><button class="btn" id="pinBtn">Add pin</button><button class="btn" id="toolClear" title="Remove all measurements">Clear</button></div>
-    <div class="isub" id="toolHint" style="margin:6px 0"></div>
-    <div id="measList"></div>
-    <h3 style="margin-top:12px" id="pinHead">Pins</h3>
-    <div id="pinList"></div>
-    <h3 class="ptitle nhead">Notes</h3>
-  <p class="hint" id="notesNone" style="margin-top:6px">Open an asset to add notes.</p>
-  <div id="notesBody" hidden>
-      <div class="rtb" id="rtb"></div>
-      <div class="rte" id="notesEd" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Write notes about this asset — headings, lists, colours and links are supported."></div>
-      <p class="hint" id="notesHint" style="margin-top:6px"></p>
-      <p class="hint" style="margin-top:2px">Auto-saved with this asset.</p>
-  </div>
-
-  </div>
   <div class="tab" id="tab-info">
+  <h3>Model</h3>
+  <div class="stgrid" id="stats"><p class="hint" style="grid-column:1/-1">Nothing loaded</p></div>
+  <div class="tstrip" id="tstrip"></div>
+  <div id="optBar" hidden><span id="optTxt"></span><i><b id="optFill"></b></i></div>
+  <div id="pfDetailBox" hidden>
+    <div class="row"><label>Model detail</label><span class="seg" id="pfDetail"><button data-v="orig">Original</button><button data-v="opt">Optimized</button></span></div>
+    <p class="hint" id="pfDetailInfo"></p>
+    <div class="row"><button class="btn" id="pfFree" hidden>Delete original, keep only optimized…</button></div>
+  </div>
     <p class="hint" id="infoNone" style="margin-top:6px">Open an asset to see details.</p>
     <div id="infoBody" hidden>
       <h3>Overview</h3>
@@ -1416,6 +1412,19 @@ html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;h
         <button class="btn" id="tagAdd" style="min-height:36px">Add</button></div>
       <datalist id="tagList"></datalist>
     </div>
+  <h3 style="margin-top:12px">Measurements</h3>
+    <div class="isub" id="toolHint" style="margin:6px 0"></div>
+    <div id="measList"></div>
+    <h3 style="margin-top:12px" id="pinHead">Pins</h3>
+    <div id="pinList"></div>
+    <h3 class="ptitle nhead">Notes</h3>
+  <p class="hint" id="notesNone" style="margin-top:6px">Open an asset to add notes.</p>
+  <div id="notesBody" hidden>
+      <div class="rtb" id="rtb"></div>
+      <div class="rte" id="notesEd" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Write notes about this asset — headings, lists, colours and links are supported."></div>
+      <p class="hint" id="notesHint" style="margin-top:6px"></p>
+      <p class="hint" style="margin-top:2px">Auto-saved with this asset.</p>
+  </div>
   </div>
   <div class="pfoot" id="pfoot" hidden>
     <button class="btn" id="impClr" hidden title="Remove textures from the selected materials (or all materials if none is selected)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl">Remove textures</span></button>
@@ -1442,7 +1451,7 @@ const stage = $('stage');
 
 /* ---------- v8.9: performance (device tier, modes) ---------- */
 const PF_MODES = {
-  // Graphics quality (Settings → Graphics, Tools → Performance): light = Low, balanced = Medium, quality = High
+  // Graphics quality (Settings → Graphics, View → Performance): light = Low, balanced = Medium, quality = High
   light:    { cap: 0.75, optTotal: 120000, lodTotal: 50000,  lodMesh: 3000,  detail: 0.5, minScale: 0.5,  shadow: 1024, fps: 30, shadows: 'off', aa: false, blur: false, label: 'Low' },
   balanced: { cap: 1.5,  optTotal: 300000, lodTotal: 200000, lodMesh: 8000,  detail: 1,   minScale: 0.6,  shadow: 2048, fps: 60, shadows: 'one', aa: true,  blur: true,  label: 'Medium' },
   quality:  { cap: 2,    optTotal: 300000, lodTotal: 400000, lodMesh: 12000, detail: 1.6, minScale: 0.75, shadow: 4096, fps: 0,  shadows: 'all', aa: true,  blur: true,  label: 'High' },
@@ -1556,7 +1565,7 @@ function toast(msg, kind = 'err', ms = 5000) {
 /* loading screen: appears after a short delay (quick jobs never flash it); splits "Opening X" into a label and a title; shows a real
    percentage only when the message carries "n / m", otherwise a moving shimmer; rotates a tip every few seconds */
 const LOAD_TIPS = ['Drop a texture onto a model to apply it.', 'Studio → Animations replays your saved animations on any matching model.', 'Library → Libi tests shows how well Libi reads shapes.',
-  'Tools → Performance → Graphics engine switches between WebGPU and WebGL.', 'Right-drag to orbit, middle-drag to pan, scroll to zoom.', 'In Libi Studio, describe a move, like “take off, hover, then land”.',
+  'View → Performance → Graphics engine switches between WebGPU and WebGL.', 'Right-drag to orbit, middle-drag to pan, scroll to zoom.', 'In Libi Studio, describe a move, like “take off, hover, then land”.',
   'Shadows only redraw when something changes, so orbiting stays smooth.', 'Big models are simplified for display; the original file is always kept.', 'Trees sway with only a few leaves fluttering — change it in Details → Wind.'];
 const LOAD = { on: false, t: 0, tip: 0, tipT: 0, shown: false, raf: 0, t0: 0 };
 /* the loading cube: 12 edges of a turning cube, projected in JS (identical on every browser); each edge draws itself in, one after another */
@@ -2153,6 +2162,7 @@ function show(obj, anims, name, bytes, asset = null) {
   resetOverlays(); buildInspectors(obj); buildScene(obj); applyTopology();
   curMat = inspect.mats.map(x => x.mat); extrasItems = []; texCache.clear();
   if (typeof aiAfterShow === 'function') { try { aiAfterShow(); } catch (e) { logErr('aiAfterShow', e); } }
+  try { if (!$('aiStudio') || !$('aiStudio').isConnected) lsMount($('lsHost')); } catch {}
   // animations
   $('animBox').hidden = !clips.length;
   if (clips.length) {
@@ -2241,7 +2251,10 @@ $('grid').onchange = () => { if (grid) grid.visible = $('grid').checked; needsRe
 $('axes').onchange = () => { if (axes) axes.visible = $('axes').checked; needsRender = shDirty = true; };
 $('rotate').onchange = () => { controls.autoRotate = $('rotate').checked; needsRender = shDirty = true; };
 $('rotSpeed').oninput = e => { controls.autoRotateSpeed = +e.target.value; needsRender = shDirty = true; };
-$('expo').oninput = e => { renderer.toneMappingExposure = +e.target.value; needsRender = shDirty = true; };
+/* Brightness is remembered; phones start a little dimmer (bright LCD/OLED screens made models glare on budget phones) */
+const EXPO_PHONE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '') || ((navigator.maxTouchPoints || 0) > 1 && /Mac/.test(navigator.platform || ''));
+{ let v = NaN; try { v = parseFloat(localStorage.getItem('view.expo')); } catch {} if (!(v > 0)) v = EXPO_PHONE ? 0.8 : 1; $('expo').value = String(v); renderer.toneMappingExposure = v; }
+$('expo').oninput = e => { renderer.toneMappingExposure = +e.target.value; try { localStorage.setItem('view.expo', String(+e.target.value)); } catch {} needsRender = shDirty = true; };
 function setBg(c) {
   scene.background.set(c);
   if (grid) { const [c1, c2] = gridColors(); grid.material.dispose(); const g2 = new THREE.GridHelper(1, 20, c1, c2);
@@ -5845,7 +5858,7 @@ window.addEventListener('keydown', e => {
 var lgDismissed = false, lpWasOpen = false;
 function syncLgPanel() {
   if (!rig || !rig.lights) return; const lg = $('lgPanel'), dock = $('lgDock'); if (!lg || !dock) return;
-  const want = root.dataset.lay === 'desk' && lightTabActive() && rig.on && !!currentModel && !panel.classList.contains('hidden') && !lgDismissed, was = !lg.classList.contains('hidden');
+  const want = false, was = !lg.classList.contains('hidden');
   if (want) { if (!lpanel.classList.contains('hidden')) { lpWasOpen = true; setLPanel(false); } if (dock.parentNode !== $('lgDockHost')) $('lgDockHost').append(dock); lg.classList.remove('hidden'); }
   else { if (dock.parentNode !== $('lgDockSlot')) $('lgDockSlot').append(dock); lg.classList.add('hidden'); if (was && lpWasOpen) { lpWasOpen = false; setLPanel(true); } }
   $('lhandle').classList.toggle('open', want || !lpanel.classList.contains('hidden')); syncPanels(); needsRender = shDirty = true;
@@ -6276,7 +6289,7 @@ function perfFrame(rendered) {
   if (pfAvg > HI) { pfBad++; pfGood = 0; } else if (pfAvg < LO) { pfGood++; pfBad = 0; } else { pfBad = pfGood = 0; }
   if (pfBad > 8) {
     pfBad = 0; gCool = 20; let did = true;
-    if (shGov && SHQ.mode === 'auto' && !SHQ.fast) { SHQ.fast = true; perfApplyShadowType(); toast('Shadows switched to Fast to keep things smooth (Tools → Performance → Shadow quality).', 'ok', 4500); }
+    if (shGov && SHQ.mode === 'auto' && !SHQ.fast) { SHQ.fast = true; perfApplyShadowType(); toast('Shadows switched to Fast to keep things smooth (View → Performance → Shadow quality).', 'ok', 4500); }
     else if (PERF.adapt && !ao.on && PERF.scale > floor + 0.001) { PERF.scale = Math.max(floor, +(PERF.scale - 0.1).toFixed(2)); PERF.want = PERF.scale; perfApplyRatio(); }
     else if (shGov && !SHQ.limit && rig.lights.filter(l => l.on && l.shadow).length > 1) { const k = rig.lights.filter(l => l.on && l.shadow).sort((a, b) => b.intensity - a.intensity)[0]; SHQ.limit = true; SHQ.keep = k.id; applyRigAll(); toast('Only the strongest light casts shadows now, to keep it smooth.', 'ok', 4500); }
     else if (shGov && !SHQ.off) { SHQ.off = true; applyRigAll(); toast('Shadows turned off to keep it smooth. Re-open the model or change Shadow quality to try them again.', 'ok', 6000); }
@@ -6306,7 +6319,7 @@ $('pfReopt').onclick = () => perfReopt();
 $('pfFree').onclick = () => perfReplace();
 document.querySelectorAll('#pfDetail button').forEach(b => { b.onclick = () => { if (!b.disabled) perfSetView(b.dataset.v); }; });
 $('pfAdapt').onchange = e => { PERF.adapt = e.target.checked; perfSave(); if (!PERF.adapt) { PERF.scale = 1; perfApplyRatio(); } };
-typeof setInterval === 'function' && setInterval(() => { if (!$('tab-work').classList.contains('on') && !$('tab-work').offsetParent) return; perfUI(); }, 1000);
+typeof setInterval === 'function' && setInterval(() => { const g = document.querySelector('details[data-g=perf]'); if (!g || !g.open || !g.offsetParent) return; perfUI(); }, 1000);
 
 /* ---------- main loop ---------- */
 const GFXF = { last: 0 };
@@ -6341,7 +6354,7 @@ $('pfShQ').value = SHQ.mode; $('pfShQ').onchange = e => { SHQ.mode = e.target.va
 $('pfShEvery').onchange = e => { SHD.every = e.target.checked; hudPSave(); needsRender = shDirty = true; };
 const hudMsg = t => { $('pfHudMsg').textContent = t; $('pfHudMsgBox').hidden = !t; clearTimeout(hudMsg.t); if (t) hudMsg.t = setTimeout(() => { $('pfHudMsgBox').hidden = true; }, 20000); };
 $('pfHudMsgX').onclick = () => hudMsg('');
-// drag by the header, remember where it was left; scale with − / +; × closes (Tools → Performance brings it back)
+// drag by the header, remember where it was left; scale with − / +; × closes (View → Performance brings it back)
 const hudPos = { x: null, y: null, z: 1 }; try { Object.assign(hudPos, JSON.parse(localStorage.getItem('perf.hudpos') || '{}') || {}); } catch {}
 const hudPosSave = () => { try { localStorage.setItem('perf.hudpos', JSON.stringify(hudPos)); } catch {} };
 function hudPlace() {
@@ -6375,7 +6388,7 @@ let pzDrag = null;
   hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end);
   hd.addEventListener('dblclick', () => { hudPos.z = 1; hudPlace(); hudPosSave(); });
 });
-$('pfHudX').onclick = () => { HUDP.on = false; $('pfHud').hidden = true; $('pfHudOn').checked = false; hudPSave(); toast('Performance panel hidden. Turn it back on in Tools → Performance.', 'ok', 3500); };
+$('pfHudX').onclick = () => { HUDP.on = false; $('pfHud').hidden = true; $('pfHudOn').checked = false; hudPSave(); toast('Performance panel hidden. Turn it back on in View → Performance.', 'ok', 3500); };
 function pfHudData() {
   const inf = renderer.info, cv = renderer.domElement, lights = rig.on ? rig.lights.filter(l => l.on) : [];
   const casters = lights.filter(l => l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.castShadow);
@@ -6921,6 +6934,8 @@ LC.register({ id: 'meshcheck', group: 'Inspect', where: ['viewer'], kind: 'read'
   run: async () => { await mckRun(); const R = MCK.res; if (!R) return { title: 'Mesh check failed', items: [] }; const items = MCK_T.map(([t, lab]) => ({ t, lab, n: mckCount(t) })).filter(x => x.n).map(x => ({ text: x.lab + ': ' + fmtN(x.n), sub: 'marked on the model — View → Mesh check frames each one', src: x.t === 'ngon' ? 'file' : 'measured' }));
     return { title: items.length ? 'Mesh problems found' : 'No mesh problems found', items, note: R.poly && !R.poly.info ? R.poly.why : 'Counts are measured on the triangles; n-gons come from the original file.' }; } });
 
+$('vtShot').onclick = () => { const b = $('shotBtn'); if (b) b.click(); };
+setTimeout(() => { try { if (!$('aiStudio')) lsMount($('lsHost')); } catch (e) { logErr('Studio mount', e); } }, 0);   /* Libi Studio lives in the Studio section whether or not Libi AI is on */
 window.__viewer = { core: LC, mck: () => MCK, mckRun: () => mckRun(), rig: () => ({ LRG, lrgStart, lrgFinish, lrgDefs, lrgBuild, lrgExport, lrgTeardown }), loading, clearViewer: () => { clearViewer(); vEmptySync(); }, testShow: (o, name) => { showView('viewer'); const st = computeStats(o); show(o, [], name, 0, { id: null, name, ext: 'glb', fileCount: 1, size: 0, unit: 'm', importedAt: Date.now(), openCount: 0, tris: st.tris, verts: st.verts, meshes: st.meshes, materials: st.mats.size, textures: st.texs.size, test: true }); }, gpu: () => ({ IS_GPU, why: GPU.why }), fbx: { off: fbxOff, unpack: fbxUnpack }, ao: () => ao, setRigOn: o => setRigOn(o), loadLightPreset: k => loadLightPreset(k), errs: () => errLog.slice(), ensureTC, gltfKTX2, scene, camera, controls, importFiles, openAsset, lib, getRig: () => rig, ls: () => ({ LST, LSB, lsBonesBuild, lsShapeOf, lsBendParams, lsStop: () => { lsReset(false); lsRender(); lsBarSync(); }, lsAnalyze, lsApply, lsComps, lsCompsAsync, get model() { return currentModel; } }), applyRigAll, SHD, HUDP, renderer, perf: { PERF, LOD, OPT, PF_MODES, optBuild, makeThumbs, show: (o, n) => show(o, [], n || 'test', 0), rebuild: () => perfRebuild(), draw: () => drawScene() } };
 
 
@@ -8164,7 +8179,7 @@ function lsStep(dt) {
 
 
 /* ---------- v6.0: section rail (icon menu on the edge; the chosen section opens beside it) ---------- */
-const SEC_LABEL = { sim: 'Studio', view: 'View', scene: 'Scene', mat: 'Materials', light: 'Lighting', info: 'Info', work: 'Tools' };
+const SEC_LABEL = { sim: 'Studio', view: 'View', scene: 'Scene', mat: 'Materials', light: 'Lighting', info: 'Info' };
 const tabBtn = sec => document.querySelector('.tabs [data-tab="' + sec + '"]');
 const curSec = () => ((document.querySelector('.tabs .on') || {}).dataset || {}).tab;
 function railSelect(sec) {
@@ -8191,7 +8206,7 @@ document.querySelectorAll('.ritem').forEach(b => b.onclick = () => railSelect(b.
 $('railHide').onclick = () => { { const hr = $('railHide').getBoundingClientRect(); RAIL.tab = { cx: hr.left + hr.width / 2, cy: hr.top + hr.height / 2, lay: root.dataset.lay }; } RAIL.off = true; try { localStorage.setItem('hud.rail', 'off'); } catch {} railSync(); syncPanels(); updateBh(); };
 $('railShow').onclick = () => { RAIL.off = false; try { localStorage.removeItem('hud.rail'); } catch {} railSync(); syncPanels(); updateBh(); };
 document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => setTimeout(railSync, 0)));
-$('toolsBtn').onclick = () => railSelect('work'); $('panelBtn').onclick = () => railSelect(curSec() || 'view');
+/* the Tools section is gone: View has Display + Performance, Info has measurements, pins and notes */ $('panelBtn').onclick = () => railSelect(curSec() || 'view');
 window.addEventListener('resize', () => setTimeout(railSync, 120));
 railSync();
 
@@ -8757,7 +8772,7 @@ function aiRender() {
   if ($('aiTour')) $('aiTour').onclick = aiTourStart;
   if ($('aiMul')) $('aiMul').oninput = e => { AI.sim.mul = +e.target.value; $('aiMulV').textContent = AI.sim.mul + '×'; };
   box.querySelectorAll('.aip').forEach(d => aiBindCard(d));
-  lsMount(box);
+  lsMount($('lsHost'));
   box.querySelectorAll('.aiu[data-i]').forEach(d => { const n = AI.unknown[+d.dataset.i]; if (!n || !d.querySelector('input') || !d.querySelector('button')) return; const go = () => { const v = d.querySelector('input').value; if (v.trim()) aiLabelNode(n, v); }; d.querySelector('button').onclick = go; d.querySelector('input').onkeydown = e => { if (e.key === 'Enter') go(); }; d.querySelector('span').onclick = () => { scn.sel = n; rebuildHighlight(); focusNode(n); }; });
 }
 function aiLabelNode(n, text) {

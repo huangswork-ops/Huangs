@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v12.6 — Studio and Libi AI removed; Scene focus mode
+- Removed Libi Studio (animations, rigging, rig export) and Libi AI (looks, move, sorting, AI-advised lighting, reference gallery). Old saved changes of those kinds are kept in the file but no longer replayed, except "realistic materials" looks, which still load.
+- Clip player moved into View. The ✦ Libi panel stays with its non-AI tools (health, materials, bones, mesh check, duplicates).
+- Lighting is on by default (three-point) for models that have no lighting of their own.
+- Scene section: tap a part in the 3D view to select it; the camera glides to it (~0.65–1.1 s, ease in/out) and every other part turns into a faint see-through ghost. Tap anywhere to deselect.
+
 ## v12.5 — Viewer inspector (UI clean-up step 2) + gentler brightness on phones
 - Brightness is remembered (View → Display → Brightness) and phones start at 0.8 instead of 1.0 — on the Infinix Hot 30 models were too bright and glaring.
 - Viewer sections are now View · Scene · Materials · Lighting · Studio · Info (the Tools section is gone; nothing was removed, only moved, with the same controls):

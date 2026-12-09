@@ -4,6 +4,11 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v12.9 — Lighting moods now actually look different
+- Found while filming the ad: on the WebGPU renderer, Phong / Lambert materials (most FBX files) ignored the preset's reflection level and always got the full studio reflections, so every preset looked much the same and colours washed out. The reflection level is now set for the whole scene (scene.environmentIntensity), so it reaches every material type.
+- Night and weather presets made darker so they read as night / weather (moonlit, night city, campfire, aurora, thunderstorm, rain, blue hour).
+- Libi health tool description updated to the new budgets.
+
 ## v12.8 — Game-size health budgets, new lighting moods, no more lag when changing lights
 - Model health: budgets raised to 2026 game-asset sizes. New default target "Game (PC / console)" (2M triangles, 500 meshes, 4K textures, 1.5 GB texture memory); Web, Mobile game and Film / high-end raised to match.
 - Lighting presets: removed near-duplicates (Backlit glow, Rim / edge, Clean white studio, Cool moonlight). Added Time of day (dawn, blue hour), Seasons (spring, summer, autumn, winter), Weather (rain, thunderstorm, fog, desert heat) and Night (moonlit, campfire, aurora). 27 presets in 7 groups.

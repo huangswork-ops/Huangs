@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-pZNlqAk+x+q6QYHfoCLYsYzMEZIykZ+EO23xS2wz32Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-ClDASZrOKR8G35WJ+RmCb7rIialwK2OogJyOV5egyOw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="12.8">
+<meta name="release" content="12.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -5496,7 +5496,7 @@ const LPRESETS = {
     newLight('directional', { name: 'Low sun', az: 80, el: 10, intensity: 3.4, color: '#ffa552', shadow: true }), newLight('sky', { intensity: 0.5, color: '#ffc9a0', color2: '#3b2a2a' }),
     newLight('directional', { name: 'Cool fill', az: -100, el: 30, intensity: 0.35, color: '#8aa0ff' })] },
   dusk: { g: 'time', label: 'Blue hour (after sunset)', amb: 0.1, lights: () => [
-    newLight('directional', { name: 'Afterglow', az: -95, el: 4, intensity: 0.9, color: '#ff8f6a', shadow: true }), newLight('sky', { intensity: 0.65, color: '#5a6fc0', color2: '#1c1a2a' })] },
+    newLight('directional', { name: 'Afterglow', az: -95, el: 4, intensity: 0.7, color: '#ff8f6a', shadow: true }), newLight('sky', { intensity: 0.4, color: '#5a6fc0', color2: '#1c1a2a' })] },
   spring: { g: 'season', label: 'Spring (fresh, bright)', amb: 0.15, lights: () => [
     newLight('directional', { name: 'Sun', az: 40, el: 48, intensity: 2.4, color: '#fff8e6', shadow: true }), newLight('sky', { intensity: 0.75, color: '#cfe6ff', color2: '#6f8a4a' })] },
   summer: { g: 'season', label: 'Summer (hard sun, heat)', amb: 0.12, lights: () => [
@@ -5508,23 +5508,23 @@ const LPRESETS = {
   mapovercast: { g: 'weather', label: 'Overcast (soft, no shadows)', amb: 0.2, lights: () => [
     newLight('sky', { intensity: 1.1, color: '#e6ecf5', color2: '#8d8d8d' }), newLight('directional', { name: 'Diffuse sun', az: 20, el: 70, intensity: 0.9 })] },
   rain: { g: 'weather', label: 'Rain (dark, wet)', amb: 0.35, lights: () => [
-    newLight('sky', { intensity: 0.7, color: '#8a98ab', color2: '#2a2e33' }), newLight('directional', { name: 'Grey light', az: 15, el: 65, intensity: 0.6, color: '#c4ccd8' })] },
+    newLight('sky', { intensity: 0.45, color: '#8a98ab', color2: '#2a2e33' }), newLight('directional', { name: 'Grey light', az: 15, el: 65, intensity: 0.4, color: '#c4ccd8' })] },
   storm: { g: 'weather', label: 'Thunderstorm', amb: 0.25, lights: () => [
-    newLight('sky', { intensity: 0.4, color: '#4c5670', color2: '#15171d' }), newLight('directional', { name: 'Lightning', az: -120, el: 55, intensity: 2.6, color: '#d9e4ff', shadow: true })] },
+    newLight('sky', { intensity: 0.22, color: '#4c5670', color2: '#15171d' }), newLight('directional', { name: 'Lightning', az: -120, el: 55, intensity: 2.6, color: '#d9e4ff', shadow: true })] },
   fog: { g: 'weather', label: 'Fog / mist (flat, pale)', amb: 0.3, lights: () => [
     newLight('sky', { intensity: 1.2, color: '#e4e8ec', color2: '#b8bcc0' }), newLight('ambient', { intensity: 0.25, color: '#dfe3e8' })] },
   desert: { g: 'weather', label: 'Desert heat', amb: 0.1, lights: () => [
     newLight('directional', { name: 'Harsh sun', az: 10, el: 68, intensity: 3.8, color: '#fff0cc', shadow: true }), newLight('sky', { intensity: 0.6, color: '#f3e2bf', color2: '#c99a5c' })] },
   moonlit: { g: 'night', label: 'Moonlit night', amb: 0.05, lights: () => [
-    newLight('directional', { name: 'Moon', az: -50, el: 50, intensity: 1.2, color: '#a9c4ff', shadow: true }), newLight('sky', { intensity: 0.3, color: '#3e528f', color2: '#0b0e16' })] },
+    newLight('directional', { name: 'Moon', az: -50, el: 50, intensity: 0.45, color: '#a9c4ff', shadow: true }), newLight('sky', { intensity: 0.16, color: '#3e528f', color2: '#0b0e16' })] },
   mapnight: { g: 'night', label: 'Night city (street lamps)', amb: 0.05, lights: () => [
-    newLight('directional', { name: 'Moon', az: -30, el: 45, intensity: 0.9, color: '#8fb0ff', shadow: true }), newLight('sky', { intensity: 0.35, color: '#33427a', color2: '#0a0c14' }),
+    newLight('directional', { name: 'Moon', az: -30, el: 45, intensity: 0.35, color: '#8fb0ff', shadow: true }), newLight('sky', { intensity: 0.14, color: '#33427a', color2: '#0a0c14' }),
     newLight('point', { name: 'Warm A', az: 0, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' }), newLight('point', { name: 'Warm B', az: 120, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' }),
     newLight('point', { name: 'Warm C', az: -120, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' })] },
   campfire: { g: 'night', label: 'Campfire', amb: 0.02, lights: () => [
-    newLight('point', { name: 'Fire', az: 30, el: -5, dist: 0.9, intensity: 3, color: '#ff8a3a', shadow: true }), newLight('sky', { intensity: 0.2, color: '#1c2a50', color2: '#080606' })] },
+    newLight('point', { name: 'Fire', az: 30, el: -5, dist: 0.9, intensity: 3, color: '#ff8a3a', shadow: true }), newLight('sky', { intensity: 0.08, color: '#1c2a50', color2: '#080606' })] },
   aurora: { g: 'night', label: 'Aurora (green sky)', amb: 0.05, lights: () => [
-    newLight('sky', { intensity: 0.55, color: '#3cf0b0', color2: '#0a0f1a' }), newLight('directional', { name: 'Starlight', az: 140, el: 40, intensity: 0.6, color: '#9a7cff' })] },
+    newLight('sky', { intensity: 0.45, color: '#3cf0b0', color2: '#0a0f1a' }), newLight('directional', { name: 'Starlight', az: 140, el: 40, intensity: 0.25, color: '#9a7cff' })] },
   dramatic: { g: 'style', label: 'Dramatic (low key)', amb: 0, lights: () => [
     newLight('directional', { name: 'Side key', az: 80, el: 18, intensity: 3, color: '#ffe2c4', shadow: true }), newLight('directional', { name: 'Rim', az: -150, el: 30, intensity: 1.2, color: '#7fa8ff' }),
     newLight('ambient', { intensity: 0.04 })] },
@@ -5629,7 +5629,10 @@ function applyRigAll() {
 function applyRigEnv() {
   headlight.visible = !rig.on; rigGroup.visible = rig.on;
   const k = rig.on ? rig.amb : 1; scene.environment = k > 0 ? ENV_TEX : null;
-  eachMat(m => { if (!('envMapIntensity' in m)) return; if (!envSaved.has(m)) envSaved.set(m, m.envMapIntensity); m.envMapIntensity = rig.on ? rig.amb : envSaved.get(m); });
+  /* v12.8: the rig's reflection level is set once for the whole scene. Phong / Lambert materials (common in FBX) ignore envMapIntensity
+     on WebGPU, so a dim preset used to keep the full studio reflections on them. Materials keep their own envMapIntensity. */
+  const sceneEnv = 'environmentIntensity' in scene; if (sceneEnv) scene.environmentIntensity = rig.on ? rig.amb : 1;
+  eachMat(m => { if (!('envMapIntensity' in m)) return; if (!envSaved.has(m)) envSaved.set(m, m.envMapIntensity); m.envMapIntensity = rig.on && !sceneEnv ? rig.amb : envSaved.get(m); });
   needsRender = shDirty = true;
 }
 function syncShadowFlags() {
@@ -6457,7 +6460,7 @@ const LC_EXTRA = { rig: 'Libi rig', mat: 'imported material', clear: 'removed te
 const lcNeedModel = () => currentModel ? true : 'Open a model first.';
 const lcNeedAsset = () => currentModel && currentAsset && currentAsset.id ? true : 'Open a model from your Library first (test models cannot be edited).';
 /* ---- Viewer tools ---- */
-LC.register({ id: 'health', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'Check model health', summary: 'Faces, draw calls, textures and memory against a budget (web, mobile, VR…).', available: lcNeedModel,
+LC.register({ id: 'health', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'Check model health', summary: 'Faces, draw calls, textures and memory against a budget (game, web, mobile or film).', available: lcNeedModel,
   run: () => { const r = healthReport(healthTarget); return { title: 'Model health — ' + BUDGETS[healthTarget].label, intro: `${r.verdict} · score ${r.score}/100. Change the budget in Info → Model health.`,
     items: r.checks.map(c => ({ text: (c.st === 'ok' ? '✓ ' : c.st === 'warn' ? '! ' : '✕ ') + c.label, sub: c.limit === '0' ? c.val : `${c.val} / ${c.limit}`, src: 'measured' })), note: r.tips.slice(0, 3).map(t => '→ ' + t.tip).join('  ') }; } });
 LC.register({ id: 'materials', group: 'Inspect', where: ['viewer'], kind: 'read', title: 'Explain the materials', summary: 'Each material’s type, texture maps and what is missing.', available: lcNeedModel,

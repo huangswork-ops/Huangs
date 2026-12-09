@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-eP/wzvAaJY47mlJWIXFNZy4wAlx2bXxR4FnPEhtwAgE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-mVsuzUrvGFCmH5hBR/PTqhiTcTkNmlJ01LXFryx9YzM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="12.6">
+<meta name="release" content="12.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1238,6 +1238,11 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
   </details>
   <details class="grp" data-g="mcheck" open><summary>Mesh check</summary><div id="mckBox"><p class="hint">Open a model to check it.</p></div></details>
   <details class="grp" data-g="perf"><summary>Performance</summary>
+  <div id="pfDetailBox" hidden>
+    <div class="row"><label>Model detail</label><span class="seg" id="pfDetail"><button data-v="orig">Original</button><button data-v="opt">Optimized</button></span></div>
+    <p class="hint" id="pfDetailInfo"></p>
+    <div class="row"><button class="btn" id="pfOptNow" hidden>Make an optimized copy</button><button class="btn" id="pfFree" hidden>Delete original, keep only optimized…</button></div>
+  </div>
     <div class="row"><label for="pfMode">Graphics quality</label><select id="pfMode"><option value="auto">Auto (this device)</option><option value="light">Low — budget phones</option><option value="balanced">Medium</option><option value="quality">High</option></select></div>
     <div class="row"><label for="pfLod">Smart detail (simplify distant heavy meshes)</label><span class="sw2"><input type="checkbox" id="pfLod" checked><i></i></span></div>
     <div class="row"><label for="pfOpt">Optimize big models on import</label><span class="sw2"><input type="checkbox" id="pfOpt" checked><i></i></span></div>
@@ -1343,11 +1348,6 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
   <div class="stgrid" id="stats"><p class="hint" style="grid-column:1/-1">Nothing loaded</p></div>
   <div class="tstrip" id="tstrip"></div>
   <div id="optBar" hidden><span id="optTxt"></span><i><b id="optFill"></b></i></div>
-  <div id="pfDetailBox" hidden>
-    <div class="row"><label>Model detail</label><span class="seg" id="pfDetail"><button data-v="orig">Original</button><button data-v="opt">Optimized</button></span></div>
-    <p class="hint" id="pfDetailInfo"></p>
-    <div class="row"><button class="btn" id="pfFree" hidden>Delete original, keep only optimized…</button></div>
-  </div>
     <p class="hint" id="infoNone" style="margin-top:6px">Open an asset to see details.</p>
     <div id="infoBody" hidden>
       <h3>Overview</h3>
@@ -5925,6 +5925,22 @@ function loadLightSet(lights, amb, key) { commitRig(); presetLoading = true; rig
 const LG_USE = { product: 'Product / hero shot', game: 'Game asset', arch: 'Architecture / large scene', figure: 'Character or figure', social: 'Social post / thumbnail', print: '3D-print check (shows surface detail)', jewel: 'Glossy / metal item', map: 'Map / terrain' };
 const LG_MOOD = { clean: 'Bright & clean', soft: 'Soft & gentle', drama: 'Dramatic', warm: 'Warm / golden', cool: 'Cool / blue', night: 'Moody night' };
 /* (the AI-advised lighting set was removed in v12.6) */
+function lgPRender() {
+  const host = $('lgPList'); if (!host) return; host.hidden = !LGP.open; const btn = $('lgPBtn'); if (btn) { btn.classList.toggle('on', LGP.open); const cur = rig.preset && LPRESETS[rig.preset] ? LPRESETS[rig.preset].label : (rig.preset && rig.preset.startsWith('c:') ? ((LGP.custom.find(c => 'c:' + c.id === rig.preset) || {}).name || 'Custom') : 'Custom'); btn.textContent = (LGP.open ? '▾ ' : '▸ ') + 'Presets · ' + cur; }
+  if (!LGP.open) return; host.textContent = '';
+  const item = (label, key, extra) => h('div', { class: 'lgp' + (rig.preset === key ? ' on' : '') }, h('button', { class: 'lgp-b', onclick: () => extra.apply() }, label), ...(extra.tools || []));
+  Object.entries(LGROUPS).forEach(([g, gl]) => {
+    host.append(h('div', { class: 'lgp-h', text: gl }));
+    Object.entries(LPRESETS).filter(([, v]) => v.g === g).forEach(([k, v]) => host.append(item(v.label, k, { apply: () => loadLightPreset(k) })));
+    if (g === 'style') {
+      host.append(h('div', { class: 'lgp-s', text: 'Custom presets' }));
+      LGP.custom.forEach(c => host.append(item(c.name, 'c:' + c.id, { apply: () => loadLightSet(c.lights, c.amb, 'c:' + c.id), tools: [
+        h('button', { class: 'lgp-t', title: 'Rename', onclick: async () => { const n = await lgName('Rename preset', c.name); if (n) { c.name = n.slice(0, 40); lgCustomSave(); lgPRender(); } } }, '✎'),
+        h('button', { class: 'lgp-t', title: 'Delete', onclick: () => { LGP.custom = LGP.custom.filter(x => x !== c); lgCustomSave(); lgPRender(); } }, '✕')] })));
+      host.append(h('button', { class: 'btn lgp-add', onclick: async () => { if (!rig.lights.length) { toast('Add at least one light first.', 'info', 2500); return; } const n = await lgName('Name your preset', 'My lights ' + (LGP.custom.length + 1)); if (!n) return; commitRig(); const c = { id: uid(), name: n.slice(0, 40), amb: rig.amb, lights: JSON.parse(JSON.stringify(rig.lights)) }; LGP.custom.push(c); lgCustomSave(); rig.preset = ''; lgPRender(); toast('Saved “' + c.name + '”.', 'ok', 2200); } }, '＋ Save current lights as a preset'));
+    }
+  });
+}
 function lgPSync() { try { lgPRender(); } catch (e) { logErr('lgPRender', e); } }
 function initLightingUI() {
   const sel = $('lgPreset'); sel.append(h('option', { value: '', text: 'Custom' }), ...Object.entries(LGROUPS).map(([g, gl]) => h('optgroup', { label: gl }, ...Object.entries(LPRESETS).filter(([, v]) => v.g === g).map(([k, v]) => h('option', { value: k, text: v.label })))));
@@ -5975,12 +5991,13 @@ function perfAfterShow(model) {
     if (t >= 150) optc.push({ mesh: m, orig: m.geometry, tris: t, geo: null });
     if (t >= P.lodMesh) cand.push({ mesh: m, orig: m.geometry, tris: t });
   });
-  PERF.total = total;
+  PERF.total = total; try { perfDetailUI(); } catch {}
   (async () => {
     let rec = null; try { if (aid) rec = await db.get('extras', 'optshot:' + currentAsset.id); } catch {}
     if (gen !== LOD.gen) return;
     if (rec && rec.replaced && rec.shot) { perfShotLoad(rec); OPT.state = 'replaced'; perfDetailUI(); return; }
-    if (PERF.opt && total >= P.optTotal && optc.length) { perfOptStart(optc, total); return; }
+    const forced = PERF.force; PERF.force = false;
+    if (optc.length && (forced || (PERF.opt && total >= P.optTotal))) { perfOptStart(optc, total); return; }
     if (PERF.lod && total >= P.lodTotal && cand.length) lodStart(cand);
   })();
 }
@@ -6108,7 +6125,9 @@ function perfSetView(v) {
 const perfShowing = () => OPT.state === 'ready' && PERF.view === 'opt';
 function perfDetailUI() {
   const box = $('pfDetailBox'); if (!box) return;
-  const st = OPT.state; box.hidden = !(st === 'building' || st === 'ready' || st === 'replaced');
+  const st = OPT.state, has = st === 'building' || st === 'ready' || st === 'replaced'; box.hidden = !currentModel;
+  const sg = $('pfDetail'); if (sg) { sg.hidden = !has; sg.parentElement.hidden = !has; } const on = $('pfOptNow'); if (on) on.hidden = has || !currentModel;
+  if (!has) { $('pfDetailInfo').textContent = currentModel ? `This model is light (${Math.round(PERF.total || 0).toLocaleString('en-US')} triangles), so only the original is shown. Heavy models get an optimized copy automatically; you can also make one now to compare.` : ''; const fr0 = $('pfFree'); if (fr0) fr0.hidden = true; return; }
   const act = (st === 'ready' && PERF.view === 'opt') || (st === 'replaced' && PERF.view !== 'orig') ? 'opt' : 'orig';
   box.querySelectorAll('#pfDetail button').forEach(b => { b.classList.toggle('on', b.dataset.v === act); b.disabled = b.dataset.v === 'opt' && st === 'building'; b.disabled = b.disabled || (b.dataset.v === 'orig' && st === 'replaced' && !OPT.shotUrl); });
   const fmt = n => Math.round(n).toLocaleString('en-US');
@@ -6208,7 +6227,7 @@ function perfSetMode(m) { const aa0 = perfParams().aa; PERF.mode = m; PERF.scale
 function gfxApply() { const P = perfParams(); document.documentElement.classList.toggle('gfx-low', P.label === 'Low'); try { rig.lights.forEach(applyLight); } catch {} needsRender = shDirty = true; }
 const gfxName = () => perfParams().label + (PERF.mode === 'auto' ? ' (Auto)' : '');
 function perfRebuild() { const m = currentModel; perfReset(); if (m) perfAfterShow(m); needsRender = shDirty = true; }
-function perfReopt() { const aid = optKey(); if (aid) { try { db.delMany([['extras', aid]]); } catch {} } perfRebuild(); }
+function perfReopt(force) { const aid = optKey(); if (aid) { try { db.delMany([['extras', aid]]); } catch {} } PERF.force = !!force; perfRebuild(); }
 function perfUI() {
   const el = $('pfInfo'); if (!el) return;
   const P = perfParams(), nm = PERF.mode === 'auto' ? (PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced') : PERF.mode;
@@ -6221,7 +6240,7 @@ $('pfOpt').checked = PERF.opt; $('pfKeep').value = Math.round(PERF.keep * 100); 
 $('pfOpt').onchange = e => { PERF.opt = e.target.checked; perfSave(); perfRebuild(); };
 $('pfKeep').oninput = e => { $('pfKeepV').textContent = e.target.value + '%'; };
 $('pfKeep').onchange = e => { PERF.keep = +e.target.value / 100; perfSave(); perfRebuild(); };
-$('pfReopt').onclick = () => perfReopt();
+$('pfReopt').onclick = () => perfReopt(OPT.state === 'ready'); $('pfOptNow').onclick = () => perfReopt(true);
 $('pfFree').onclick = () => perfReplace();
 document.querySelectorAll('#pfDetail button').forEach(b => { b.onclick = () => { if (!b.disabled) perfSetView(b.dataset.v); }; });
 $('pfAdapt').onchange = e => { PERF.adapt = e.target.checked; perfSave(); if (!PERF.adapt) { PERF.scale = 1; perfApplyRatio(); } };
@@ -6421,6 +6440,7 @@ LC.register({ id: 'bones', group: 'Inspect', where: ['viewer'], kind: 'read', ti
     clips.forEach(c => items.push({ text: c.name || 'Animation', sub: c.duration.toFixed(1) + ' s · ' + lcPl(c.tracks.length, 'track'), src: 'file' }));
     if (!items.length) items.push({ text: 'No bones or animations', sub: 'the file has none', src: 'file' });
     return { title: 'Bones and animations', items }; } });
+const lcLastMat = () => { for (let i = extrasItems.length - 1; i >= 0; i--) if (extrasItems[i].kind !== 'rig') return extrasItems[i]; return null; };   /* the Libi rig is not a material change */
 LC.register({ id: 'revert', group: 'Materials', where: ['viewer'], kind: 'edit', title: 'Revert last material change', summary: 'Takes back the most recent saved material or texture change, made anywhere in Libi.', available: () => lcNeedAsset() === true ? (lcLastMat() ? true : 'No saved material changes on this model.') : lcNeedAsset(),
   plan: () => { const last = lcLastMat(), grp = last.groupId ? extrasItems.filter(x => x.groupId === last.groupId) : [last];
     return { text: 'This removes the most recent change and rebuilds the model from the original file plus your other changes:', changes: grp.map(x => `${LC_EXTRA[x.kind] || x.kind}${x.name ? ' — ' + x.name : ''}`), model: currentAsset.id }; },

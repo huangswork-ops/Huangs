@@ -4,6 +4,11 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v12.7 — Lighting fixed; Original vs Optimized easier to find
+- Fixed: the Lighting presets list (and everything after it) stopped working in v12.6, because the AI removal also deleted the code that draws the list. "Revert last material change" in the Libi panel was broken the same way; both restored, and a scan found no other missing pieces.
+- The Original / Optimized switch moved from Info to the top of View → Performance. It now shows for every model: light models explain why there is no optimized copy and offer "Make an optimized copy" to compare.
+- Smoke tests now open the presets list, apply a preset, switch lighting off and on, add a light, and compare Original vs Optimized (56/56 desktop and phone).
+
 ## v12.6 — Studio and Libi AI removed; Scene focus mode
 - Removed Libi Studio (animations, rigging, rig export) and Libi AI (looks, move, sorting, AI-advised lighting, reference gallery). Old saved changes of those kinds are kept in the file but no longer replayed, except "realistic materials" looks, which still load.
 - Clip player moved into View. The ✦ Libi panel stays with its non-AI tools (health, materials, bones, mesh check, duplicates).

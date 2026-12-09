@@ -4,6 +4,12 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v12.8 — Game-size health budgets, new lighting moods, no more lag when changing lights
+- Model health: budgets raised to 2026 game-asset sizes. New default target "Game (PC / console)" (2M triangles, 500 meshes, 4K textures, 1.5 GB texture memory); Web, Mobile game and Film / high-end raised to match.
+- Lighting presets: removed near-duplicates (Backlit glow, Rim / edge, Clean white studio, Cool moonlight). Added Time of day (dawn, blue hour), Seasons (spring, summer, autumn, winter), Weather (rain, thunderstorm, fog, desert heat) and Night (moonlit, campfire, aurora). 27 presets in 7 groups.
+- Lag fix: on WebGPU, a new light set froze the page while every material's shaders were rebuilt (measured on the owner's PC: 535 ms for a preset, 167 ms for turning a light off, 165 ms for a shadow toggle). Light changes now compile in the background while the last frame stays on screen, and a light turned off stays in place at zero brightness so it needs no rebuild at all.
+- Safer clean-up when closing a model (three r187 WebGPU could throw while disposing a geometry it never drew).
+
 ## v12.7 — Lighting fixed; Original vs Optimized easier to find
 - Fixed: the Lighting presets list (and everything after it) stopped working in v12.6, because the AI removal also deleted the code that draws the list. "Revert last material change" in the Libi panel was broken the same way; both restored, and a scan found no other missing pieces.
 - The Original / Optimized switch moved from Info to the top of View → Performance. It now shows for every model: light models explain why there is no optimized copy and offer "Make an optimized copy" to compare.

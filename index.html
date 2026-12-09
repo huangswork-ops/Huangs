@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-mVsuzUrvGFCmH5hBR/PTqhiTcTkNmlJ01LXFryx9YzM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-pZNlqAk+x+q6QYHfoCLYsYzMEZIykZ+EO23xS2wz32Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="12.7">
+<meta name="release" content="12.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -1557,11 +1557,11 @@ const base = n => decodeURIComponent(n.split(/[\\/]/).pop().split('?')[0]).toLow
 
 function disposeObject(o) {
   o.traverse(c => {
-    if (c.geometry) c.geometry.dispose();
+    if (c.geometry) { try { c.geometry.dispose(); } catch {} }   /* three r187 WebGPU can throw on a geometry it never uploaded */
     const mats = c.material ? (Array.isArray(c.material) ? c.material : [c.material]) : [];
     mats.forEach(m => {
-      for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); }
-      m.dispose();
+      for (const k in m) { const v = m[k]; if (v && v.isTexture) { try { v.dispose(); } catch {} } }
+      try { m.dispose(); } catch {}
     });
   });
 }
@@ -5117,12 +5117,13 @@ if (IS_GPU) renderer.onDeviceLost = info => { logErr('WebGPU device lost', info 
 
 /* ---------- V4: model health, scale reference, measure tool, 3D pins ---------- */
 var lbls = [], meas = [], toolMode = null, pendA = null, pendMk = null, refObj = null, refLbl = null, pinPop = null;
-const BUDGETS = {
-  web:     { label: 'Web',     tris: 100e3, meshes: 50,  mats: 12, texs: 10, texPx: 2048, gpu: 96e6,  file: 15e6 },
-  mobile:  { label: 'Mobile',  tris: 40e3,  meshes: 25,  mats: 6,  texs: 6,  texPx: 1024, gpu: 48e6,  file: 8e6 },
-  desktop: { label: 'Desktop', tris: 1e6,   meshes: 300, mats: 40, texs: 32, texPx: 4096, gpu: 512e6, file: 100e6 },
+const BUDGETS = {   /* v12.8: raised to 2026 game-asset sizes; "Game" is the default because most imported models are game-ready assets */
+  game:    { label: 'Game (PC / console)',  tris: 2e6,   meshes: 500,  mats: 64,  texs: 96,  texPx: 4096, gpu: 1.5e9, file: 300e6 },
+  web:     { label: 'Web',                  tris: 500e3, meshes: 150,  mats: 24,  texs: 32,  texPx: 4096, gpu: 512e6, file: 60e6 },
+  mobile:  { label: 'Mobile game',          tris: 150e3, meshes: 60,   mats: 12,  texs: 16,  texPx: 2048, gpu: 256e6, file: 30e6 },
+  desktop: { label: 'Film / high-end',      tris: 10e6,  meshes: 2000, mats: 200, texs: 256, texPx: 8192, gpu: 4e9,   file: 1e9 },
 };
-let healthTarget = 'web'; try { const t = localStorage.getItem('health.target'); if (BUDGETS[t]) healthTarget = t; } catch {}
+let healthTarget = 'game'; try { const t = localStorage.getItem('health.target2'); if (BUDGETS[t]) healthTarget = t; } catch {}
 /** Pass / warn (up to 2x the budget) / fail per check; the score is 100 minus weighted penalties. */
 function healthReport(target) {
   const B = BUDGETS[target], a = currentAsset; if (!a) return null;
@@ -5150,12 +5151,12 @@ function healthReport(target) {
   if (empty) { checks.push({ st: 'warn', label: 'Empty meshes', val: String(empty), limit: '0', tip: 'Delete meshes without geometry.' }); score -= 4; }
   score = Math.max(0, Math.round(score));
   const st = score >= 85 ? 'ok' : score >= 60 ? 'warn' : 'fail';
-  return { score, st, checks, tips: checks.filter(c => c.tip), verdict: st === 'ok' ? `Ready for ${B.label.toLowerCase()}` : st === 'warn' ? `Usable on ${B.label.toLowerCase()} with some fixes` : `Needs work for ${B.label.toLowerCase()}` };
+  return { score, st, checks, tips: checks.filter(c => c.tip), verdict: st === 'ok' ? `Ready for ${B.label}` : st === 'warn' ? `Usable for ${B.label} with some fixes` : `Needs work for ${B.label}` };
 }
 function renderHealth() {
   const box = $('infoHealth'); if (!box) return; box.textContent = '';
   const r = healthReport(healthTarget); if (!r) return;
-  const sel = h('select', { 'aria-label': 'Budget target', onchange: e => { healthTarget = e.target.value; try { localStorage.setItem('health.target', healthTarget); } catch {} renderHealth(); } },
+  const sel = h('select', { 'aria-label': 'Budget target', onchange: e => { healthTarget = e.target.value; try { localStorage.setItem('health.target2', healthTarget); } catch {} renderHealth(); } },
     Object.entries(BUDGETS).map(([k, b]) => h('option', { value: k }, b.label)));
   sel.value = healthTarget;
   box.append(h('div', { class: 'hlth ' + r.st }, h('div', { class: 'hscore', text: String(r.score) }),
@@ -5471,29 +5472,59 @@ const LTYPE_DEF = {
   sky: { intensity: 0.5, color: '#cfe3ff', color2: '#3a3226' }, ambient: { intensity: 0.2 },
 };
 const newLight = (type, over = {}) => ({ id: uid(), type, name: LTYPES[type].label, on: true, ...LDEF, ...LTYPE_DEF[type], ...over });
-const LGROUPS = { hero: 'Hero objects', map: 'Large scenes & maps', style: 'Stylised' };
+const LGROUPS = { studio: 'Studio & product', time: 'Time of day', season: 'Seasons', weather: 'Weather', night: 'Night', style: 'Stylised', map: 'Scenes & maps' };
+/* v12.8: near-duplicates removed (backlit glow, rim/edge, white studio, cool moonlight); time of day, seasons, weather and night added.
+   Each preset keeps to at most one shadow-casting light so switching presets stays light on the GPU. */
 const LPRESETS = {
-  threepoint: { g: 'hero', label: 'Three-point (key / fill / rim)', amb: 0.1, lights: () => [
+  threepoint: { g: 'studio', label: 'Three-point (key / fill / rim)', amb: 0.1, lights: () => [
     newLight('directional', { name: 'Key', az: 40, el: 40, intensity: 2.4, color: '#fff4e6', shadow: true }), newLight('directional', { name: 'Fill', az: -55, el: 20, intensity: 0.8, color: '#dbe7ff', shadow: false }),
     newLight('directional', { name: 'Rim', az: 170, el: 35, intensity: 1.8, color: '#ffffff', shadow: false }), newLight('sky', { intensity: 0.35 })] },
-  softbox: { g: 'hero', label: 'Product softbox', amb: 0.15, lights: () => [
+  softbox: { g: 'studio', label: 'Product softbox', amb: 0.15, lights: () => [
     newLight('rect', { name: 'Top softbox', az: 0, el: 80, dist: 1.6, w: 1.6, hgt: 1.2, intensity: 2.2 }), newLight('rect', { name: 'Left softbox', az: -70, el: 15, dist: 1.8, w: 0.8, hgt: 1.2, intensity: 1.4 }),
     newLight('rect', { name: 'Right softbox', az: 70, el: 15, dist: 1.8, w: 0.8, hgt: 1.2, intensity: 1.4 }), newLight('ambient', { intensity: 0.18 })] },
-  whitestudio: { g: 'hero', label: 'Clean white studio (even)', amb: 0.3, lights: () => [
-    newLight('sky', { name: 'Dome', intensity: 1, color: '#ffffff', color2: '#cfcfcf' }), newLight('directional', { name: 'Soft key', az: 30, el: 55, intensity: 1.4, shadow: true }),
-    newLight('rect', { name: 'Front card', az: 0, el: 10, dist: 2, w: 1.6, hgt: 1, intensity: 0.8 })] },
-  hero: { g: 'hero', label: 'Hero spotlight', amb: 0.08, lights: () => [
-    newLight('spot', { name: 'Hero', az: 25, el: 55, dist: 2.6, angle: 30, pen: 0.5, intensity: 3.2, color: '#fff2dd', shadow: true }), newLight('directional', { name: 'Back rim', az: 180, el: 25, intensity: 1.4, color: '#9ec3ff' }),
-    newLight('ambient', { intensity: 0.1 })] },
-  rim: { g: 'hero', label: 'Rim / edge light', amb: 0, lights: () => [
-    newLight('directional', { name: 'Rim L', az: -145, el: 25, intensity: 3.4, color: '#ffffff' }), newLight('directional', { name: 'Rim R', az: 145, el: 25, intensity: 3.4, color: '#bcd4ff' }),
-    newLight('directional', { name: 'Soft front', az: 0, el: 20, intensity: 0.35 }), newLight('ambient', { intensity: 0.05 })] },
-  showroom: { g: 'hero', label: 'Showroom (glossy / vehicles)', amb: 0.55, lights: () => [
+  showroom: { g: 'studio', label: 'Showroom (glossy / vehicles)', amb: 0.55, lights: () => [
     newLight('rect', { name: 'Roof strip', az: 0, el: 78, dist: 1.5, w: 2.4, hgt: 0.6, intensity: 2.6 }), newLight('rect', { name: 'Left strip', az: -85, el: 12, dist: 1.7, w: 0.5, hgt: 1.5, intensity: 1.8 }),
     newLight('rect', { name: 'Right strip', az: 85, el: 12, dist: 1.7, w: 0.5, hgt: 1.5, intensity: 1.8 }), newLight('sky', { intensity: 0.3 })] },
-  glow: { g: 'hero', label: 'Backlit glow', amb: 0.05, lights: () => [
-    newLight('point', { name: 'Back light', az: 180, el: 12, dist: 1.2, intensity: 3, color: '#ffc27a' }), newLight('sky', { intensity: 0.25, color: '#9fb6ff', color2: '#1a1a22' }),
-    newLight('directional', { name: 'Soft front', az: -20, el: 25, intensity: 0.5, color: '#b9c8ff' })] },
+  hero: { g: 'studio', label: 'Hero spotlight', amb: 0.08, lights: () => [
+    newLight('spot', { name: 'Hero', az: 25, el: 55, dist: 2.6, angle: 30, pen: 0.5, intensity: 3.2, color: '#fff2dd', shadow: true }), newLight('directional', { name: 'Back rim', az: 180, el: 25, intensity: 1.4, color: '#9ec3ff' }),
+    newLight('ambient', { intensity: 0.1 })] },
+  dawn: { g: 'time', label: 'Dawn (cool, soft)', amb: 0.12, lights: () => [
+    newLight('directional', { name: 'Rising sun', az: 95, el: 6, intensity: 1.6, color: '#ffb8a0', shadow: true }), newLight('sky', { intensity: 0.6, color: '#a9b8e8', color2: '#3a3040' }), newLight('directional', { name: 'Sky fill', az: -80, el: 35, intensity: 0.35, color: '#9fb2ff' })] },
+  mapnoon: { g: 'time', label: 'Midday sun', amb: 0.1, lights: () => [
+    newLight('directional', { name: 'Sun', az: 30, el: 62, intensity: 3, color: '#fff6e8', shadow: true }), newLight('sky', { intensity: 0.7, color: '#bfd9ff', color2: '#7a6a55' })] },
+  mapgolden: { g: 'time', label: 'Golden hour (long shadows)', amb: 0.1, lights: () => [
+    newLight('directional', { name: 'Low sun', az: 80, el: 10, intensity: 3.4, color: '#ffa552', shadow: true }), newLight('sky', { intensity: 0.5, color: '#ffc9a0', color2: '#3b2a2a' }),
+    newLight('directional', { name: 'Cool fill', az: -100, el: 30, intensity: 0.35, color: '#8aa0ff' })] },
+  dusk: { g: 'time', label: 'Blue hour (after sunset)', amb: 0.1, lights: () => [
+    newLight('directional', { name: 'Afterglow', az: -95, el: 4, intensity: 0.9, color: '#ff8f6a', shadow: true }), newLight('sky', { intensity: 0.65, color: '#5a6fc0', color2: '#1c1a2a' })] },
+  spring: { g: 'season', label: 'Spring (fresh, bright)', amb: 0.15, lights: () => [
+    newLight('directional', { name: 'Sun', az: 40, el: 48, intensity: 2.4, color: '#fff8e6', shadow: true }), newLight('sky', { intensity: 0.75, color: '#cfe6ff', color2: '#6f8a4a' })] },
+  summer: { g: 'season', label: 'Summer (hard sun, heat)', amb: 0.12, lights: () => [
+    newLight('directional', { name: 'High sun', az: 20, el: 72, intensity: 3.6, color: '#fff2d6', shadow: true }), newLight('sky', { intensity: 0.8, color: '#9cc8ff', color2: '#a08560' })] },
+  autumn: { g: 'season', label: 'Autumn (warm, low sun)', amb: 0.1, lights: () => [
+    newLight('directional', { name: 'Low sun', az: 70, el: 22, intensity: 2.6, color: '#ffb066', shadow: true }), newLight('sky', { intensity: 0.55, color: '#f2c9a0', color2: '#6a3a1e' }), newLight('directional', { name: 'Cool fill', az: -110, el: 25, intensity: 0.3, color: '#a0b0e0' })] },
+  winter: { g: 'season', label: 'Winter (cold, snow bounce)', amb: 0.2, lights: () => [
+    newLight('directional', { name: 'Pale sun', az: 60, el: 18, intensity: 1.8, color: '#eef3ff', shadow: true }), newLight('sky', { intensity: 0.95, color: '#dfe9ff', color2: '#f4f6fb' })] },
+  mapovercast: { g: 'weather', label: 'Overcast (soft, no shadows)', amb: 0.2, lights: () => [
+    newLight('sky', { intensity: 1.1, color: '#e6ecf5', color2: '#8d8d8d' }), newLight('directional', { name: 'Diffuse sun', az: 20, el: 70, intensity: 0.9 })] },
+  rain: { g: 'weather', label: 'Rain (dark, wet)', amb: 0.35, lights: () => [
+    newLight('sky', { intensity: 0.7, color: '#8a98ab', color2: '#2a2e33' }), newLight('directional', { name: 'Grey light', az: 15, el: 65, intensity: 0.6, color: '#c4ccd8' })] },
+  storm: { g: 'weather', label: 'Thunderstorm', amb: 0.25, lights: () => [
+    newLight('sky', { intensity: 0.4, color: '#4c5670', color2: '#15171d' }), newLight('directional', { name: 'Lightning', az: -120, el: 55, intensity: 2.6, color: '#d9e4ff', shadow: true })] },
+  fog: { g: 'weather', label: 'Fog / mist (flat, pale)', amb: 0.3, lights: () => [
+    newLight('sky', { intensity: 1.2, color: '#e4e8ec', color2: '#b8bcc0' }), newLight('ambient', { intensity: 0.25, color: '#dfe3e8' })] },
+  desert: { g: 'weather', label: 'Desert heat', amb: 0.1, lights: () => [
+    newLight('directional', { name: 'Harsh sun', az: 10, el: 68, intensity: 3.8, color: '#fff0cc', shadow: true }), newLight('sky', { intensity: 0.6, color: '#f3e2bf', color2: '#c99a5c' })] },
+  moonlit: { g: 'night', label: 'Moonlit night', amb: 0.05, lights: () => [
+    newLight('directional', { name: 'Moon', az: -50, el: 50, intensity: 1.2, color: '#a9c4ff', shadow: true }), newLight('sky', { intensity: 0.3, color: '#3e528f', color2: '#0b0e16' })] },
+  mapnight: { g: 'night', label: 'Night city (street lamps)', amb: 0.05, lights: () => [
+    newLight('directional', { name: 'Moon', az: -30, el: 45, intensity: 0.9, color: '#8fb0ff', shadow: true }), newLight('sky', { intensity: 0.35, color: '#33427a', color2: '#0a0c14' }),
+    newLight('point', { name: 'Warm A', az: 0, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' }), newLight('point', { name: 'Warm B', az: 120, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' }),
+    newLight('point', { name: 'Warm C', az: -120, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' })] },
+  campfire: { g: 'night', label: 'Campfire', amb: 0.02, lights: () => [
+    newLight('point', { name: 'Fire', az: 30, el: -5, dist: 0.9, intensity: 3, color: '#ff8a3a', shadow: true }), newLight('sky', { intensity: 0.2, color: '#1c2a50', color2: '#080606' })] },
+  aurora: { g: 'night', label: 'Aurora (green sky)', amb: 0.05, lights: () => [
+    newLight('sky', { intensity: 0.55, color: '#3cf0b0', color2: '#0a0f1a' }), newLight('directional', { name: 'Starlight', az: 140, el: 40, intensity: 0.6, color: '#9a7cff' })] },
   dramatic: { g: 'style', label: 'Dramatic (low key)', amb: 0, lights: () => [
     newLight('directional', { name: 'Side key', az: 80, el: 18, intensity: 3, color: '#ffe2c4', shadow: true }), newLight('directional', { name: 'Rim', az: -150, el: 30, intensity: 1.2, color: '#7fa8ff' }),
     newLight('ambient', { intensity: 0.04 })] },
@@ -5505,20 +5536,7 @@ const LPRESETS = {
     newLight('ambient', { intensity: 0.06, color: '#6a5cff' })] },
   horror: { g: 'style', label: 'Spooky under-light', amb: 0, lights: () => [
     newLight('spot', { name: 'Under', az: 15, el: -35, dist: 2.2, angle: 38, pen: 0.6, intensity: 3, color: '#9fe870', shadow: true }), newLight('ambient', { intensity: 0.03, color: '#304060' })] },
-  moon: { g: 'style', label: 'Cool moonlight', amb: 0.05, lights: () => [
-    newLight('directional', { name: 'Moon', az: -50, el: 50, intensity: 1.6, color: '#a9c4ff', shadow: true }), newLight('sky', { intensity: 0.3, color: '#4a63a8', color2: '#10131c' })] },
-  mapnoon: { g: 'map', label: 'Map: midday sun', amb: 0.1, lights: () => [
-    newLight('directional', { name: 'Sun', az: 30, el: 62, intensity: 3, color: '#fff6e8', shadow: true }), newLight('sky', { intensity: 0.7, color: '#bfd9ff', color2: '#7a6a55' })] },
-  mapgolden: { g: 'map', label: 'Map: golden hour (long shadows)', amb: 0.1, lights: () => [
-    newLight('directional', { name: 'Low sun', az: 80, el: 10, intensity: 3.4, color: '#ffa552', shadow: true }), newLight('sky', { intensity: 0.5, color: '#ffc9a0', color2: '#3b2a2a' }),
-    newLight('directional', { name: 'Cool fill', az: -100, el: 30, intensity: 0.35, color: '#8aa0ff' })] },
-  mapovercast: { g: 'map', label: 'Map: overcast (soft)', amb: 0.2, lights: () => [
-    newLight('sky', { intensity: 1.1, color: '#e6ecf5', color2: '#8d8d8d' }), newLight('directional', { name: 'Diffuse sun', az: 20, el: 70, intensity: 0.9 })] },
-  mapnight: { g: 'map', label: 'Map: night city', amb: 0.05, lights: () => [
-    newLight('directional', { name: 'Moon', az: -30, el: 45, intensity: 0.9, color: '#8fb0ff', shadow: true }), newLight('sky', { intensity: 0.35, color: '#33427a', color2: '#0a0c14' }),
-    newLight('point', { name: 'Warm A', az: 0, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' }), newLight('point', { name: 'Warm B', az: 120, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' }),
-    newLight('point', { name: 'Warm C', az: -120, el: 12, dist: 0.7, intensity: 2.2, color: '#ffb15a' })] },
-  mapsurvey: { g: 'map', label: 'Map: top-down survey (no shadows)', amb: 0.2, lights: () => [
+  mapsurvey: { g: 'map', label: 'Top-down survey (no shadows)', amb: 0.2, lights: () => [
     newLight('directional', { name: 'Overhead', az: 0, el: 88, intensity: 2.4 }), newLight('sky', { intensity: 0.8, color: '#ffffff', color2: '#cccccc' })] },
   interior: { g: 'map', label: 'Interior / building', amb: 0.1, lights: () => [
     newLight('point', { name: 'Ceiling lamp', az: 0, el: 80, dist: 0.3, intensity: 2.2, color: '#ffd9a0', shadow: true }), newLight('rect', { name: 'Window', az: 90, el: 30, dist: 1.2, w: 1.2, hgt: 1, intensity: 2, color: '#d7e6ff' }),
@@ -5581,7 +5599,7 @@ function applyLight(l) {
   const g = rigGeo(); let e = LOBJ.get(l.id);
   if (e && e.type !== l.type) { disposeLightObj(l.id); e = null; }
   if (!e) { if (l.type === 'rect' && !rectOK) { ensureRect().then(() => applyLight(l)); return; } const o = makeLightObj(l); rigGroup.add(o); if (o.target) rigGroup.add(o.target); e = { obj: o, type: l.type }; LOBJ.set(l.id, e); }
-  const o = e.obj, k = Math.PI, D = lightDist(l, g); o.color.set(l.color); o.visible = rig.on && l.on;
+  const o = e.obj, k = Math.PI, D = lightDist(l, g); o.color.set(l.color); o.visible = rig.on;
   if (l.type === 'directional' || l.type === 'point' || l.type === 'spot' || l.type === 'rect') o.position.copy(lightPos(l, g));
   if (o.target) { o.target.position.copy(g.c); o.target.updateMatrixWorld(); }
   if (l.type === 'directional') o.intensity = l.intensity * k;
@@ -5590,8 +5608,9 @@ function applyLight(l) {
   else if (l.type === 'rect') { o.width = l.w * g.S; o.height = l.hgt * g.S; o.intensity = l.intensity * k * (l.dist * l.dist) / Math.max(0.02, l.w * l.hgt); o.lookAt(g.c); }
   else if (l.type === 'sky') { o.groundColor.set(l.color2); o.intensity = l.intensity * k; o.position.set(0, 1, 0); }
   else o.intensity = l.intensity * k;
+  if (!l.on) o.intensity = 0;   /* v12.8: off = dark, not removed — no shader rebuild */
   if (o.shadow) {
-    const sh = o.shadow, gs = perfParams().shadows, want = !!l.shadow && !SHQ.off && gs !== 'off' && (!SHQ.limit || l.id === SHQ.keep) && (gs !== 'one' || l.id === gfxShadowLight()); o.castShadow = want && rig.on && l.on;
+    const sh = o.shadow, gs = perfParams().shadows, want = !!l.shadow && !SHQ.off && gs !== 'off' && (!SHQ.limit || l.id === SHQ.keep) && (gs !== 'one' || l.id === gfxShadowLight()); o.castShadow = want && rig.on;
     if (want) {
       sh.bias = -0.0004; sh.normalBias = g.S * 0.012; sh.radius = 3; const ms = l.type === 'point' ? (perfShadowFast() ? 512 : 1024) : l.type === 'directional' ? Math.min(4096, perfParams().shadow) : Math.min(2048, perfParams().shadow); if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); if (sh.map) { sh.map.dispose(); sh.map = null; } }
       const cam = sh.camera;
@@ -5602,7 +5621,7 @@ function applyLight(l) {
   }
   needsRender = shDirty = true;
 }
-const rigShadowsOn = () => rig.on && !SHQ.off && rig.lights.some(l => l.on && l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.shadow);
+const rigShadowsOn = () => rig.on && !SHQ.off && rig.lights.some(l => l.shadow && LOBJ.get(l.id) && LOBJ.get(l.id).obj.shadow);
 function applyRigAll() {
   const ids = new Set(rig.lights.map(l => l.id)); [...LOBJ.keys()].forEach(id => { if (!ids.has(id)) disposeLightObj(id); });
   rig.lights.forEach(applyLight); applyRigEnv(); syncShadowFlags(); updateCatcher(); rebuildMarkers(); syncTC(); syncLgPanel(); needsRender = shDirty = true;
@@ -6248,6 +6267,18 @@ typeof setInterval === 'function' && setInterval(() => { const g = document.quer
 
 /* ---------- main loop ---------- */
 const GFXF = { last: 0 };
+/* v12.8: changing the number or kind of lights (or shadows) makes WebGPU rebuild every material's shaders. Done inside a frame,
+   that froze the page for up to half a second. Now the new set is compiled in the background (compileAsync blocks ~10 ms)
+   and the last frame stays on screen until it is ready; after 2.5 s it draws anyway. */
+const LCOMP = { sig: null, busy: false, t: 0 };
+function lightSig() { let s = rig.on ? 'R' : 'H'; s += rigShadowsOn() ? 's' : ''; for (const c of rigGroup.children) if (c.isLight && c.visible) s += c.type + (c.castShadow ? '*' : '') + ','; return s; }
+function lightCompileWait() {
+  if (!IS_GPU || !currentModel || typeof renderer.compileAsync !== 'function') return false;
+  const sg = lightSig(); if (LCOMP.sig === null) { LCOMP.sig = sg; return false; }
+  if (sg === LCOMP.sig) return false;
+  if (!LCOMP.busy) { LCOMP.busy = true; LCOMP.t = performance.now(); renderer.compileAsync(scene, camera).catch(e => logErr('light compile', e)).finally(() => { LCOMP.busy = false; LCOMP.sig = sg; needsRender = true; }); }
+  return performance.now() - LCOMP.t < 2500;
+}
 function tick() {
   requestAnimationFrame(tick);
   { const cap = perfParams().fps; if (cap && cap < 55) { const now = performance.now(); if (now - GFXF.last < 1000 / cap - 2) return; GFXF.last = now; } }   /* Low: 30 fps cap — half the GPU work and heat */
@@ -6262,7 +6293,7 @@ function tick() {
   if (mixer && playing) { mixer.update(dt); animating = true; }
   const moved = controls.update();
   { const nt = performance.now(), d = nt - pfTickT; pfTickT = nt; if (d < 120 && !(needsRender || moved || animating || controls.autoRotate)) PERF.period = Math.min(50, Math.max(8, PERF.period * 0.97 + d * 0.03)); }
-  const doR = needsRender || moved || animating || controls.autoRotate; if (doR) { if (animating) { if (PERF.fps === 0 || PERF.fps >= 45) shDirty = true; else if ((shSkip ^= 1)) shDirty = true; }   /* below 45 fps, shadows refresh every other frame while animating */ const _t0 = performance.now(); drawScene(); PERF.cpuMs = PERF.cpuMs * 0.85 + (performance.now() - _t0) * 0.15; needsRender = false; }
+  const doR = needsRender || moved || animating || controls.autoRotate; if (doR && lightCompileWait()) { perfFrame(false); return; } if (doR) { if (animating) { if (PERF.fps === 0 || PERF.fps >= 45) shDirty = true; else if ((shSkip ^= 1)) shDirty = true; }   /* below 45 fps, shadows refresh every other frame while animating */ const _t0 = performance.now(); drawScene(); PERF.cpuMs = PERF.cpuMs * 0.85 + (performance.now() - _t0) * 0.15; needsRender = false; }
   perfFrame(doR);
 }
 tick();

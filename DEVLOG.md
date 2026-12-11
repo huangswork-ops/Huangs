@@ -4,6 +4,24 @@ Newest entries first. Each entry: what changed, why, and any known issues.
 
 Short day-by-day summaries live in the [`DEVLOG/`](DEVLOG/README.md) folder.
 
+## v13.0 — Phase 0 health check
+A full test run and diagnosis before the roadmap starts.
+- **Tested:**
+  - about 120 controls in every viewer panel (desktop and phone layouts);
+  - every ✦ Libi tool;
+  - all 8 file formats (FBX, GLB, OBJ, PLY, text and binary STL, Collada, 3MF);
+  - memory across 16 model opens (flat at 16–17 MB, no leaks);
+  - console warnings;
+  - render time on the owner's PC with WebGPU (1.2M-triangle scene: High 21 ms, Medium 15.5 ms, Low 9.5 ms per frame).
+- **Fixed: storage could silently switch off.** A save with no record id (e.g. lighting on a model that isn't in the library) made the whole database write fail. The code then treated that as "the browser refused storage" and kept every later save in memory only for the session. Records without an id are now skipped, and a single rejected record no longer turns storage off.
+- **Fixed: an unknown graphics level crashed the settings code.** It's now ignored. The "Low — budget phones" label is renamed "Low — older phones".
+- **Fixed:** "2 meshs" → "2 meshes" (plural helper).
+- **Removed:**
+  - dead code: smart-collection editing (hidden since v7.3), AI-lighting leftovers and the old sample loader;
+  - about 4.5 KB of styles for removed features;
+  - the leftover Wikipedia / Wiktionary / Wikidata network permissions.
+- **Tests:** 61 per layout (2 new ones for the fixes above).
+
 ## v12.9 — Lighting moods now actually look different
 - Found while filming the ad: on the WebGPU renderer, Phong / Lambert materials (most FBX files) ignored the preset's reflection level and always got the full studio reflections, so every preset looked much the same and colours washed out. The reflection level is now set for the whole scene (scene.environmentIntensity), so it reaches every material type.
 - Night and weather presets made darker so they read as night / weather (moonlit, night city, campfire, aurora, thunderstorm, rain, blue hour).

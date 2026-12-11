@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-ClDASZrOKR8G35WJ+RmCb7rIialwK2OogJyOV5egyOw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8GcgxRwzMXwOFg2M+ZL6bkOTPDTle1fnZgyet8P5Hfw=' 'sha256-6N+PVeChLNTeICNSm2JVATx6itdHWMVA6fo3O1jzd38=' 'sha256-UIJGzVAks4CCmwMf1hmwqsVVs5ScjuhsTnBhgY5D5T4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://en.wikipedia.org https://en.wiktionary.org https://www.wikidata.org data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="release" content="12.9">
+<meta name="release" content="13.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Universal 3D Viewer</title>
 <meta name="description" content="A private 3D asset library and viewer. Open GLB, glTF, OBJ, STL, PLY, FBX, DAE and 3MF files. Everything stays on your device.">
@@ -313,7 +313,6 @@ body.in-lib #library{display:flex}
 .lrow .ck{width:20px;height:20px;top:4px;left:4px;border-radius:6px;font-size:13px}
 .star{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:8px;border:0;background:rgba(0,0,0,.4);color:#c9ced8;font-size:18px;line-height:1;cursor:pointer;opacity:0;padding:0;z-index:2}
 .card:hover .star,.star.on,.star:focus-visible{opacity:1}.star.on{color:#ffc94d}.star:hover{background:rgba(0,0,0,.65)}
-.tgal{max-height:55vh;overflow:auto;font-size:12px}.tg-r{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}.tg-r.ok b{color:#5bd18b}.tg-r.bad b{color:#ff8a7a}.tg-c{opacity:.8;margin:2px 0 2px 12px}
 html.gfx-low *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.gfx-low .loading{background:rgba(6,9,14,.86)}
 .lrow .star{position:static;width:26px;height:26px;flex:none;background:none;opacity:.35}.lrow:hover .star,.lrow .star.on{opacity:1}
 .lrow .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -354,12 +353,9 @@ body.dragging-assets .side-i[class*="side-i"]{transition:background .1s}
 
 /* ===================== v1.0: dashboard, storage ===================== */
 .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
-.dstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.dstat,.dcard{background:#171a20;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.dv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.dk{color:var(--muted);font-size:12px;margin-top:2px}
-.dcard h5{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:600}
+.dv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .dbar{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:12px}
-.dl{font-weight:600}.dtrack{height:10px;background:#252b38;border-radius:6px;overflow:hidden}.dtrack i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.dl{font-weight:600}
 .dn{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .drow{display:flex;gap:10px;align-items:center;padding:5px;border-radius:10px;cursor:pointer}.drow:hover{background:#1f2430}
 .drow .thumb{width:44px;flex:none;border-radius:8px;overflow:hidden}.dnm{min-width:0;flex:1}.dnm .nm{padding-right:0}
@@ -388,8 +384,7 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
 .hp::before,.hp::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;border:2px solid var(--hud);filter:drop-shadow(0 0 4px var(--hud))}
 .hp::before{top:-2px;left:-2px;border-right:0;border-bottom:0}.hp::after{right:-2px;bottom:-2px;border-left:0;border-top:0}
 @keyframes hpin{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.hp{animation:none}}
-.hps,.hph{margin:0}.hph{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--hud);font-weight:700;text-shadow:0 0 8px color-mix(in srgb,var(--hud) 50%,transparent)}
+@media (prefers-reduced-motion:reduce){.hp{animation:none}}.hph{margin:0}.hph{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--hud);font-weight:700;text-shadow:0 0 8px color-mix(in srgb,var(--hud) 50%,transparent)}
 .hph i{width:7px;height:7px;background:var(--hud);transform:rotate(45deg);box-shadow:0 0 8px var(--hud);flex:none}.hph::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hudl),transparent)}
 .hp.hero{grid-column:1/-1;display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:18px 22px;background:linear-gradient(110deg,rgba(35,24,70,.9),rgba(11,22,38,.94) 55%,rgba(11,15,24,.95))}
 .hringw{width:112px;height:112px;flex:none}.hring{width:100%;height:100%;overflow:visible}
@@ -420,7 +415,6 @@ html.light .sw button,html.light .cp,html.light .rtcol,html.light .sw3,html.ligh
 .grp{border-top:1px solid var(--line);margin-top:10px}
 .grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:12px 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:600;user-select:none}
 .grp>summary::-webkit-details-marker{display:none}
-.lscat{margin-bottom:10px}.lscat .aic-h em{font-style:normal;color:var(--muted);font-size:11px;margin-left:6px}.lscat .lscatfix{margin-top:8px}.aicards>summary{text-transform:none;letter-spacing:0;font-size:12px}
 .grp>summary::before{content:"▸";font-size:10px;display:inline-block;transition:transform .15s}
 .grp[open]>summary::before{transform:rotate(90deg)}.grp>summary:hover{color:var(--text)}
 .gear{position:fixed;left:12px;bottom:12px;z-index:5;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(20,23,28,.55);border:1px solid var(--line);color:var(--muted);opacity:.5;cursor:pointer;transition:opacity .15s,color .15s}
@@ -597,7 +591,7 @@ body.rzing{cursor:ew-resize;user-select:none;-webkit-user-select:none}body.rzing
 
 /* ===================== v3.0: lighting tab ===================== */
 .lglist{display:grid;gap:4px;margin:4px 0 8px}
-.lgname{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(0,0,0,.45)}.lgname>div{width:min(320px,86vw);padding:16px;border-radius:14px;background:#121620;border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;gap:10px}.lgname input{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0e15;color:#fff}.lgprow{gap:6px}.lgpbtn{flex:1;text-align:left}.lgpbtn.on,#lgHideBtn.on{border-color:var(--accent,#58a0ff);color:#fff}.lgplist{display:flex;flex-direction:column;gap:3px;margin:4px 0 10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);max-height:min(46vh,380px);overflow-y:auto}.lgp-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8da4c4;margin:6px 2px 2px}.lgp-s{font-size:11px;color:#9fb4d4;margin:8px 2px 2px;padding-top:6px;border-top:1px dashed var(--line)}.lgp{display:flex;gap:4px;align-items:center}.lgp-b{flex:1;text-align:left;padding:6px 9px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.04);color:#dbe6f8;font-size:12px;cursor:pointer}.lgp-b:hover{background:rgba(255,255,255,.1)}.lgp.on .lgp-b{border-color:var(--accent,#58a0ff);background:rgba(88,160,255,.16);color:#fff}.lgp-t{padding:4px 7px;border-radius:8px;border:0;background:rgba(255,255,255,.06);color:#9fb4d4;cursor:pointer}.lgp-t:hover{background:rgba(255,255,255,.16);color:#fff}.lgp-add{margin-top:3px;text-align:left}.lgp-aih{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.lgname{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(0,0,0,.45)}.lgname>div{width:min(320px,86vw);padding:16px;border-radius:14px;background:#121620;border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;gap:10px}.lgname input{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0e15;color:#fff}.lgprow{gap:6px}.lgpbtn{flex:1;text-align:left}.lgpbtn.on,#lgHideBtn.on{border-color:var(--accent,#58a0ff);color:#fff}.lgplist{display:flex;flex-direction:column;gap:3px;margin:4px 0 10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);max-height:min(46vh,380px);overflow-y:auto}.lgp-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8da4c4;margin:6px 2px 2px}.lgp-s{font-size:11px;color:#9fb4d4;margin:8px 2px 2px;padding-top:6px;border-top:1px dashed var(--line)}.lgp{display:flex;gap:4px;align-items:center}.lgp-b{flex:1;text-align:left;padding:6px 9px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.04);color:#dbe6f8;font-size:12px;cursor:pointer}.lgp-b:hover{background:rgba(255,255,255,.1)}.lgp.on .lgp-b{border-color:var(--accent,#58a0ff);background:rgba(88,160,255,.16);color:#fff}.lgp-t{padding:4px 7px;border-radius:8px;border:0;background:rgba(255,255,255,.06);color:#9fb4d4;cursor:pointer}.lgp-t:hover{background:rgba(255,255,255,.16);color:#fff}.lgp-add{margin-top:3px;text-align:left}
 .lgctx{position:fixed;z-index:200;min-width:170px;padding:5px;border-radius:12px;background:rgba(18,22,32,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column}.lgctx button{text-align:left;padding:8px 11px;border:0;border-radius:8px;background:transparent;color:#e3ecfb;font-size:13px;cursor:pointer}.lgctx button:hover{background:rgba(88,160,255,.2)}.lgctx button.danger{color:#ff8a8a}.lgctx-h{padding:6px 11px 4px;font-size:11px;letter-spacing:.06em;color:#8da4c4;text-transform:uppercase}.lgring{position:fixed;display:none;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid rgba(255,255,255,.7);pointer-events:none;z-index:20;box-shadow:0 0 0 2px rgba(88,160,255,.4)}
 .lgi{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:rgba(255,255,255,.02)}
 .lgi:hover{border-color:rgba(110,168,255,.45)}.lgi.sel{border-color:var(--accent);background:rgba(110,168,255,.12)}.lgi.off{opacity:.55}
@@ -868,29 +862,11 @@ html[data-lay=phone] .pedge{display:none!important}
   background:linear-gradient(180deg,#fff 20%,#8fc3ff 70%,#4f8fe8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(88,160,255,.45))}
 .lb-tag{margin:0 0 18px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#8da4c4}
 .lb-start{margin-top:34px;padding:14px 30px;border:1px solid rgba(110,180,255,.5);border-radius:999px;background:rgba(88,160,255,.1);color:#fff;font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.3em;cursor:pointer;animation:lbpulse 2s ease-in-out infinite}
-@keyframes lbpulse{50%{box-shadow:0 0 0 8px rgba(88,160,255,.0),0 0 26px rgba(88,160,255,.45);opacity:.78}}
-.lb-card,.lb-conn{display:none;width:100%;padding:18px;border-radius:18px;background:rgba(14,19,28,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 50px rgba(0,0,0,.55);text-align:left;flex-direction:column;gap:12px}
-#libi.ph-login #lbCard,#libi.ph-back .lb-back,#libi.ph-connect .lb-conn{display:flex;animation:lbrise .45s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes lbpulse{50%{box-shadow:0 0 0 8px rgba(88,160,255,.0),0 0 26px rgba(88,160,255,.45);opacity:.78}}.lb-conn{display:none;width:100%;padding:18px;border-radius:18px;background:rgba(14,19,28,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 50px rgba(0,0,0,.55);text-align:left;flex-direction:column;gap:12px}
 #libi:not(.ph-title) .lb-start{display:none}
 #libi:not(.ph-title) .lb-cube{--s:34px;margin-bottom:12px}#libi:not(.ph-title) .lb-cube i{transform-origin:center}
 #libi:not(.ph-title) .lb-logo{font-size:clamp(34px,10vw,46px)}#libi:not(.ph-title) .lb-tag{margin-bottom:6px}
 @keyframes lbrise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.lb-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:rgba(255,255,255,.06)}
-.lb-seg button{position:relative;z-index:1;padding:9px 0;border:0;background:none;color:#8da4c4;font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;transition:color .2s}
-.lb-seg button.on{color:#fff}
-.lb-seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:10px;background:linear-gradient(180deg,#3d7be0,#2c5fb8);transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
-.lb-seg.up i{transform:translateX(100%)}
-.lb-card label{display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8da4c4}
-.lb-card input{padding:12px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:#fff;font:15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;outline:none}
-.lb-card input:focus{border-color:#58a0ff;box-shadow:0 0 0 3px rgba(88,160,255,.22)}
-.lb-err{min-height:16px;font-size:12px;color:#ff8f8f}.lb-err.ok{color:#8fe0a8}
-.lb-go{padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#4b8cf0,#2d63c4);color:#fff;font:700 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.08em;cursor:pointer;box-shadow:0 6px 20px rgba(45,99,196,.45)}
-.lb-go:disabled{opacity:.55;cursor:default}
-.lb-guest{padding:9px;border:0;background:none;color:#9fb4d2;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;border-radius:10px}.lb-guest small{color:#6f84a3}
-.lb-guest:hover{background:rgba(255,255,255,.06)}
-.lb-back{align-items:center;text-align:center}.lb-back .lb-go,.lb-back .lb-guest{width:100%}
-.lb-av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 24px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(135deg,#4b8cf0,#8a5cf0);color:#fff;box-shadow:0 0 22px rgba(88,160,255,.45)}
-.lb-who{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#8da4c4;letter-spacing:.1em;text-transform:uppercase}.lb-who b{font-size:15px;color:#fff;letter-spacing:0;text-transform:none;font-weight:600;word-break:break-all}
 .lb-conn ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14px}
 .lb-conn li{display:flex;align-items:center;gap:10px;color:#6f84a3;transition:color .3s}
 .lb-conn li::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid #3a4a63;flex:none}
@@ -901,7 +877,7 @@ html[data-lay=phone] .pedge{display:none!important}
 .lb-bar{height:5px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.lb-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#58a0ff,#9d7cff);transition:width .5s ease;box-shadow:0 0 12px rgba(88,160,255,.6)}
 .lb-foot{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 18px;font-size:11px;color:#5d7192;letter-spacing:.08em;z-index:1}
 .lb-net em{font-style:normal}.lb-net{display:flex;align-items:center;gap:6px}.lb-net i{width:7px;height:7px;border-radius:50%;background:#6f84a3}.lb-net.on i{background:#58d68d;box-shadow:0 0 8px #58d68d}.lb-net.off i{background:#f0a24b}
-@media (max-height:560px){.lb-cube{display:none}.lb-stage{gap:6px}.lb-logo{font-size:40px!important}.lb-tag{margin-bottom:4px}.lb-start{margin-top:10px}.lb-card{padding:12px;gap:8px}}
+@media (max-height:560px){.lb-cube{display:none}.lb-stage{gap:6px}.lb-logo{font-size:40px!important}.lb-tag{margin-bottom:4px}.lb-start{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){.lb-cube,.lb-start{animation:none}}
 
 #snapGuide{position:fixed;z-index:9;border-radius:6px;background:linear-gradient(90deg,#58a0ff,#9d7cff);box-shadow:0 0 14px 2px rgba(88,160,255,.7);opacity:0;pointer-events:none;transition:opacity .12s}
@@ -916,7 +892,6 @@ html.rail-off[data-lay=desk] #panel,html.rail-off[data-lay=compact] #panel{right
 
 /* shared card buttons (Mesh check) */
 .aic-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.aic-btns .btn{min-height:30px;padding:4px 12px}
-.aic-h{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
 /* ===================== v8.1: smart texture import ===================== */
 #texDrop{position:fixed;z-index:60;display:none;place-items:center;border-radius:14px;background:rgba(14,22,38,.86);border:2px dashed #58a0ff;backdrop-filter:blur(3px);pointer-events:none;text-align:center;color:#dbe8ff}
 #texDrop.on{display:grid}#texDrop div{display:flex;flex-direction:column;gap:6px;padding:20px}#texDrop b{font-size:18px}#texDrop span{font-size:12px;color:#9fb4d2}
@@ -948,7 +923,6 @@ html.rail-off[data-lay=desk] #panel,html.rail-off[data-lay=compact] #panel{right
 .dgprops{display:flex;flex-direction:column;gap:2px;max-height:62vh;overflow:auto;padding-right:4px}.dgprops .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
 .dgprops .row label{flex:0 0 auto;font-size:13px;color:var(--muted)}.dgprops select,.dgprops input[type=number]{background:#11141a;color:var(--text);border:1px solid #343b49;border-radius:8px;padding:5px 8px;font:inherit;min-width:0}
 .dgprops .two{display:flex;gap:6px}.dgprops .two input{width:68px!important}.dgprops input[type=color]{width:46px;height:30px;padding:0;border:1px solid #343b49;border-radius:8px;background:none}
-  .aip-m{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 4px;font-size:12px}.aipm{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 4px 3px 8px;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.aipm button{border:0;background:none;color:#9aa6b8;cursor:pointer;padding:0 4px}
 
   #pfHud{position:fixed;left:12px;bottom:50px;z-index:40;width:236px;max-width:calc(100vw - 24px);border-radius:12px;background:rgba(14,17,22,.88);border:1px solid var(--line);color:var(--text);font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   #pfHud[hidden],body.in-lib #pfHud{display:none}
@@ -1013,7 +987,6 @@ html[data-lay] .topbar{padding-left:calc(var(--dnw) + 24px)}
 html[data-lay=phone] .topbar{padding-left:8px}
 html[data-lay=phone] .rail{bottom:calc(var(--bnav) + 6px)}
 html[data-lay=phone] .railshow{bottom:var(--bnav)!important}
-html[data-lay=phone] #aiTourBar{bottom:calc(var(--bh,0px) + var(--bnav) + 12px)}
 
 /* ===================== v11.9: shared look — focus rings, dialogs ===================== */
 html body :is(button,a,input,select,textarea,summary,label.btn,[tabindex]):not(canvas):focus-visible{outline:2px solid #66c0f4!important;outline-offset:2px}
@@ -1055,12 +1028,6 @@ html[data-lay=phone] #dnav .dn-tabs{flex:3}
 html[data-lay=phone] #dnav .dn-libi{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:5px 2px;min-height:46px;border:0;border-radius:9px}
 html[data-lay=phone] #dnav .dn-libi.on{background:transparent;color:#66c0f4}
 html[data-lay=phone] .lc{top:auto;left:0;right:0;bottom:var(--bnav);width:auto;height:min(78vh,640px);border-radius:16px 16px 0 0}
-
-
-.lrg-list{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;max-height:260px;overflow:auto}
-.lrg-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
-.lrg-row.on{border-color:#66c0f4}.lrg-row>div{flex:1;min-width:0}.lrg-row b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lrg-row small{color:var(--muted);font-size:11px}
-.lrg-row select{max-width:110px}.lrg-row .btn{min-height:28px;padding:3px 10px}
 
 .mck-sum{margin:2px 0 8px;font-size:12px;color:var(--muted)}
 .mck-r{display:flex;align-items:center;gap:8px;margin-top:6px}.mck-r i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}.mck-r span{flex:1;min-width:0;font-size:12.5px}.mck-r b{font-variant-numeric:tabular-nums}
@@ -1243,7 +1210,7 @@ html[data-lay=phone] .vtools .btn{min-height:30px;padding:3px 8px;font-size:11px
     <p class="hint" id="pfDetailInfo"></p>
     <div class="row"><button class="btn" id="pfOptNow" hidden>Make an optimized copy</button><button class="btn" id="pfFree" hidden>Delete original, keep only optimized…</button></div>
   </div>
-    <div class="row"><label for="pfMode">Graphics quality</label><select id="pfMode"><option value="auto">Auto (this device)</option><option value="light">Low — budget phones</option><option value="balanced">Medium</option><option value="quality">High</option></select></div>
+    <div class="row"><label for="pfMode">Graphics quality</label><select id="pfMode"><option value="auto">Auto (this device)</option><option value="light">Low — older phones</option><option value="balanced">Medium</option><option value="quality">High</option></select></div>
     <div class="row"><label for="pfLod">Smart detail (simplify distant heavy meshes)</label><span class="sw2"><input type="checkbox" id="pfLod" checked><i></i></span></div>
     <div class="row"><label for="pfOpt">Optimize big models on import</label><span class="sw2"><input type="checkbox" id="pfOpt" checked><i></i></span></div>
     <div class="row lgrow"><label for="pfKeep">Keep</label><input type="range" id="pfKeep" min="10" max="30" step="1" value="15"><span class="lgv" id="pfKeepV">15%</span></div>
@@ -1848,12 +1815,17 @@ const db = {
   async put(n, v) { return db.putMany([[n, v]]); },
   /** Returns true when written to IndexedDB, false when kept in memory (session only). */
   async putMany(entries) {
+    /* a record without a usable id (e.g. a model shown but never added to the library) is skipped. It used to make the whole
+       write fail, which then switched every later save to memory-only for the session. */
+    const okKey = v => v && (typeof v.id === 'string' ? v.id.length > 0 : typeof v.id === 'number' && isFinite(v.id));
+    if (entries.some(([, v]) => !okKey(v))) { entries = entries.filter(([, v]) => okKey(v)); if (!entries.length) return true; }
     if (idb) {
       try {
         const t = idb.transaction([...new Set(entries.map(e => e[0]))], 'readwrite');
         entries.forEach(([n, v]) => t.objectStore(n).put(v));
         await txDone(t); return true;
       } catch (e) {
+        if (e && e.name === 'DataError') { logErr('db.putMany: a record was rejected (kept in memory, storage stays on)', e); entries.forEach(([n, v]) => mem[n].set(v.id, v)); return false; }
         logErr('db.putMany -> memory fallback', e);
         persistent = false; storageWarn = 'The browser refused to store data (' + (e && e.message ? e.message : e) + ') — new items are kept for this session only.';
         if (typeof renderStatus === 'function') renderStatus();
@@ -3456,19 +3428,6 @@ $('impMat').onclick = () => { if (importReady()) { impMode = 'mat'; $('impInput'
 $('impInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (impMode === 'smart') smartImport(f); else startImport(impMode, f); };
 syncImportFoot();
 
-/* ---------- sample model ---------- */
-function loadSample() {
-  const g = new THREE.Group();
-  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.6, 0.2, 256, 40),
-    new THREE.MeshPhysicalMaterial({ color: 0x4f8cff, metalness: 0.6, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1 }));
-  knot.position.y = 1.1;
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.05, 0.2, 64), new THREE.MeshStandardMaterial({ color: 0xdedede, roughness: 0.4 }));
-  base.position.y = 0.1;
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.22, 48, 32), new THREE.MeshStandardMaterial({ color: 0xff6b4a, roughness: 0.3, metalness: 0.1 }));
-  ball.position.set(0.95, 0.31, 0.2);
-  g.add(base, knot, ball);
-  show(g, [], 'Sample scene', 0);
-}
 
 /* ---------- file input / drag & drop (everything goes through the permanent import workflow) ---------- */
 $('fileInput').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
@@ -3751,26 +3710,6 @@ const SMART_KEY = 'lib.smart';
 const cleanSmart = arr => (Array.isArray(arr) ? arr : []).filter(r => r && typeof r.id === 'string').slice(0, 100).map(r => ({ id: String(r.id).slice(0, 40), name: (typeof r.name === 'string' ? r.name.slice(0, 120) : '') || 'Smart collection', q: typeof r.q === 'string' ? r.q.slice(0, 200) : '', base: typeof r.base === 'string' ? r.base.slice(0, 80) : 'all', flt: flt2json(json2flt(r.flt)), createdAt: Number.isFinite(+r.createdAt) && +r.createdAt > 0 ? +r.createdAt : Date.now() }));
 lib.smart = [];
 const saveSmart = () => { try { localStorage.setItem(SMART_KEY, JSON.stringify(lib.smart)); } catch {} };
-const baseOfCol = col => (col === 'fav' || col === 'none' || col.startsWith('tag:') || col.startsWith('smart:') || colById(col)) ? col : 'all';
-const hasCurrentRule = () => !!(lib.q.trim() || filterCount() || baseOfCol(lib.col) !== 'all');
-async function newSmart() {
-  if (!hasCurrentRule()) { toast('Type a search or set filters first, then save them as a smart collection.', 'info', 4000); return; }
-  const n = await askText('Smart collection', lib.q.trim().slice(0, 30) || 'Smart collection', 'e.g. Low-poly props', 'Save'); if (!n) return;
-  const r = { id: uid(), name: cleanStr(n, 120), q: lib.q.trim(), base: baseOfCol(lib.col), flt: flt2json(lib.flt), createdAt: Date.now() };
-  lib.smart.push(r); saveSmart(); lib.q = ''; $('q').value = ''; lib.flt = newFilters(); lib.col = 'smart:' + r.id; lib.limit = 120; renderLibrary();
-}
-async function renameSmart(r) { const n = await askText('Rename smart collection', r.name, 'Name', 'Rename'); if (!n) return; r.name = cleanStr(n, 120) || r.name; saveSmart(); renderLibrary(); }
-function updateSmart(r) {
-  if (lib.col === 'smart:' + r.id) { toast('Open another view, set a search or filters, then update the rule from there.', 'info', 4000); return; }
-  if (!hasCurrentRule()) { toast('Set a search or filters first.', 'info', 3000); return; }
-  r.q = lib.q.trim(); r.base = baseOfCol(lib.col); r.flt = flt2json(lib.flt); saveSmart(); toast('Rule updated.', 'ok', 2000); renderLibrary();
-}
-async function deleteSmart(r) {
-  if (!await confirmBox('Delete smart collection?', `“${r.name}” will be removed. Your assets are not affected.`, 'Delete', true)) return;
-  lib.smart = lib.smart.filter(x => x !== r); saveSmart(); if (lib.col === 'smart:' + r.id) lib.col = 'all'; renderLibrary();
-}
-const smartMenu = r => [{ label: 'Rename…', fn: () => renameSmart(r) }, { label: 'Update rule from current search & filters', fn: () => updateSmart(r) },
-  { label: 'Contact sheet (PNG)…', fn: () => contactSheet(applySmart(r, lib.assets), r.name) }, { label: 'Delete…', danger: true, fn: () => deleteSmart(r) }];
 /* ---- contact sheet: one PNG with every asset in a collection ---- */
 async function contactSheet(list, title) {
   list = [...list].sort((p, q) => p.name.localeCompare(q.name, undefined, { numeric: true, sensitivity: 'base' }));
@@ -4009,7 +3948,7 @@ Object.assign(lib, { sel: new Set(), anchor: null, cur: [], limit: 120, sig: '',
 try { lib.smart = cleanSmart(JSON.parse(localStorage.getItem('lib.smart') || '[]')); } catch { lib.smart = []; }
 const isAssetDrag = e => !!(e.dataTransfer && [...(e.dataTransfer.types || [])].includes('application/x-a3d-assets'));
 const saveMany = list => db.putMany(list.map(a => ['assets', a])).catch(err => { logErr('saveMany', err); toast('Could not save: ' + (err && err.message ? err.message : err)); });
-const plural = (n, w) => `${fmtN(n)} ${w}${n === 1 ? '' : 's'}`;
+const plural = (n, w) => `${fmtN(n)} ${w}${n === 1 ? '' : /(s|sh|ch|x)$/.test(w) ? 'es' : 's'}`;   /* mesh → meshes, box → boxes */
 
 /* --- filters --- */
 const parseCount = s => { const m = /^([\d.]+)\s*([km]?)$/.exec(String(s).trim().toLowerCase()); return m ? parseFloat(m[1]) * ({ k: 1e3, m: 1e6 }[m[2]] || 1) : NaN; };
@@ -4665,7 +4604,7 @@ function openSettings() { let qh;
     h('div', { class: 'hudpre' }, [['Cyan', '#35e0ff', '#8b5cff'], ['Emerald', '#3dff9a', '#00b3a4'], ['Magenta', '#ff4fd8', '#7a5cff'], ['Amber', '#ffb43d', '#ff5c3d'], ['Crimson', '#ff4d5e', '#b34dff'], ['Ice', '#9ad7ff', '#e0f2ff']].map(([n, c1, c2]) =>
       h('button', { class: 'btn', title: n, style: `background:linear-gradient(90deg,${c1},${c2});color:#041018;font-weight:600`, onclick: () => { settings.hudColor = c1; settings.hudColor2 = c2; saveSettings(); applyHud(); close(); openSettings(); } }, n))),
     sec('Graphics'),
-    row('Quality', sel([['auto', 'Auto (' + PF_MODES[PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced'].label + ')'], ['light', 'Low — budget phones'], ['balanced', 'Medium'], ['quality', 'High']], PERF.mode, v => { perfSetMode(v); const pm = $('pfMode'); if (pm) pm.value = v; qh.textContent = gfxHint(); })),
+    row('Quality', sel([['auto', 'Auto (' + PF_MODES[PERF.tier === 'low' ? 'light' : PERF.tier === 'high' ? 'quality' : 'balanced'].label + ')'], ['light', 'Low — older phones'], ['balanced', 'Medium'], ['quality', 'High']], PERF.mode, v => { perfSetMode(v); const pm = $('pfMode'); if (pm) pm.value = v; qh.textContent = gfxHint(); })),
     (qh = h('p', { class: 'hint', text: gfxHint() })),
     sec('Import'),
     row('Assume imported models are in', sel([['', 'By file type (default)'], ['mm', 'Millimeters'], ['cm', 'Centimeters'], ['m', 'Meters']], settings.defUnit, v => set('defUnit', v)), 'Applies to models imported from now on. Dimensions are always shown in centimeters.'),
@@ -5944,8 +5883,6 @@ const LGP = { open: false, view: 'list', custom: [] };
 try { LGP.open = localStorage.getItem('lg.plist') === '1'; LGP.custom = JSON.parse(localStorage.getItem('lg.custom') || '[]').filter(c => c && c.name && Array.isArray(c.lights)); } catch {}
 const lgCustomSave = () => { try { localStorage.setItem('lg.custom', JSON.stringify(LGP.custom)); } catch { toast('Could not store custom presets.', 'err'); } };
 function loadLightSet(lights, amb, key) { commitRig(); presetLoading = true; rig.preset = key || ''; rig.lights = lights.map(l => ({ ...l, id: uid() })); rig.amb = amb == null ? 0 : amb; rigSel = null; if (!rig.on) rig.on = true; applyRigAll(); renderLighting(); saveRigSoon(); presetLoading = false; commitRig(); lgPSync(); }
-const LG_USE = { product: 'Product / hero shot', game: 'Game asset', arch: 'Architecture / large scene', figure: 'Character or figure', social: 'Social post / thumbnail', print: '3D-print check (shows surface detail)', jewel: 'Glossy / metal item', map: 'Map / terrain' };
-const LG_MOOD = { clean: 'Bright & clean', soft: 'Soft & gentle', drama: 'Dramatic', warm: 'Warm / golden', cool: 'Cool / blue', night: 'Moody night' };
 /* (the AI-advised lighting set was removed in v12.6) */
 function lgPRender() {
   const host = $('lgPList'); if (!host) return; host.hidden = !LGP.open; const btn = $('lgPBtn'); if (btn) { btn.classList.toggle('on', LGP.open); const cur = rig.preset && LPRESETS[rig.preset] ? LPRESETS[rig.preset].label : (rig.preset && rig.preset.startsWith('c:') ? ((LGP.custom.find(c => 'c:' + c.id === rig.preset) || {}).name || 'Custom') : 'Custom'); btn.textContent = (LGP.open ? '▾ ' : '▸ ') + 'Presets · ' + cur; }
@@ -6244,10 +6181,10 @@ function perfFrame(rendered) {
     if (did) pfAvg = 16.7;
   } else if (pfGood > 90 && PERF.adapt && PERF.scale < 1) { PERF.scale = Math.min(1, +(PERF.scale + 0.05).toFixed(2)); PERF.want = PERF.scale; pfGood = 0; perfApplyRatio(); }
 }
-function perfSetMode(m) { const aa0 = perfParams().aa; PERF.mode = m; PERF.scale = 1; PERF.want = 1; perfSave(); gfxApply(); perfApplyRatio(); perfRebuild(); perfUI(); if (perfParams().aa !== aa0) toast('Edge smoothing changes after a reload — everything else applies now.', 'info', 5000); }
+function perfSetMode(m) { if (m !== 'auto' && !PF_MODES[m]) return;   /* ignore unknown levels instead of crashing */
+  const aa0 = perfParams().aa; PERF.mode = m; PERF.scale = 1; PERF.want = 1; perfSave(); gfxApply(); perfApplyRatio(); perfRebuild(); perfUI(); if (perfParams().aa !== aa0) toast('Edge smoothing changes after a reload — everything else applies now.', 'info', 5000); }
 /* apply the parts of the quality level that are not read every frame */
 function gfxApply() { const P = perfParams(); document.documentElement.classList.toggle('gfx-low', P.label === 'Low'); try { rig.lights.forEach(applyLight); } catch {} needsRender = shDirty = true; }
-const gfxName = () => perfParams().label + (PERF.mode === 'auto' ? ' (Auto)' : '');
 function perfRebuild() { const m = currentModel; perfReset(); if (m) perfAfterShow(m); needsRender = shDirty = true; }
 function perfReopt(force) { const aid = optKey(); if (aid) { try { db.delMany([['extras', aid]]); } catch {} } PERF.force = !!force; perfRebuild(); }
 function perfUI() {
@@ -6860,7 +6797,6 @@ railSync();
 /* ---------- shared helpers (escaping, name normalising, the small Libi dialog) ---------- */
 const aiEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const aiNorm = s => String(s || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\-.\d]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
-const aiNormKeep = s => String(s || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_.]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 function aiModal(o) {
   let m = $('aiModal'); if (!m) { m = document.createElement('div'); m.id = 'aiModal'; document.body.appendChild(m); }
   m.innerHTML = `<div class="aim-card"><div class="aim-ic">${o.icon || '✨'}</div><h2>${aiEsc(o.title)}</h2>${o.text ? `<p>${o.text}</p>` : ''}

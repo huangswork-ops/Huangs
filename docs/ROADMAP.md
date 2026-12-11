@@ -1,6 +1,6 @@
 # Libi roadmap
 
-*Last updated 11 December 2026 · Current release v12.9 · The owner adds to this plan over time*
+*Last updated 11 December 2026 · Current release v13.0 (Phase 0 health check done) · The owner adds to this plan over time*
 
 How to read it: work goes in **phases**, and each phase is split into **parts** ("Phase 1 · Part 2"). A part is one release that can be tested on its own. Phases are grouped into **stages**.
 
@@ -72,6 +72,26 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 # Stage A: Foundations
 *Measured, independent, and with a clear structure for every later feature.*
 
+## Phase 0: Health check ✓ (done, v13.0)
+*A full test run and diagnosis of the current app before the roadmap starts.*
+- **Tested:**
+  - about 120 controls in every viewer panel, on desktop and phone layouts;
+  - every ✦ Libi tool;
+  - all 8 file formats (FBX, GLB, OBJ, PLY, STL text and binary, Collada, 3MF);
+  - memory over 16 model opens;
+  - console warnings;
+  - render speed on the owner's PC.
+- **Fixed:**
+  - one bad save could switch the whole app to memory-only saving for the session;
+  - an unknown graphics level crashed the settings;
+  - "2 meshs" in the materials list.
+- **Cleaned:**
+  - dead code from removed features (smart-collection editing, AI lighting leftovers, an old sample loader);
+  - about 4.5 KB of unused styles;
+  - unused outside permissions.
+
+---
+
 ## Phase 1: Speed, independence and structure ← next
 
 **Part 0: Speed check on every release**
@@ -83,6 +103,8 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
   - memory after opening and closing models.
 - Results are saved with each release. Anything about 10% worse than the previous release blocks it until fixed.
 - Every few releases, a quick check on the baseline phone (a Galaxy A52, or a phone of similar speed) by the owner, because phone graphics can't be measured remotely.
+- **A "Copy diagnostics" button in Settings:** device, browser, graphics card, graphics level and recent errors in one block of text. Phone, Safari and Firefox problems can then be reported and fixed, even though Claude can't run those devices.
+- **Starting numbers from the Phase 0 health check (owner's PC, WebGPU, 1024×768, 1.2M-triangle test scene):** about 21 ms per frame on High, 15.5 ms on Medium and 9.5 ms on Low. Startup page 655 KB, loaded in about 0.2 s. Memory stayed flat across 16 model opens.
 
 **Part 1: Feature modules (load on demand)**
 - Set up the structure every future feature uses:
@@ -96,9 +118,8 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Show an "Offline ready ✓" mark in Settings.
 - *Needs:* Part 1, so the list of modules to save is known.
 
-**Part 3: Remove unused outside permissions**
-- The security settings still allow Wikipedia, Wiktionary and Wikidata, left over from a removed feature. Nothing uses them, so remove them.
-- Check again that the app makes no outside requests.
+**Part 3: Remove unused outside permissions** ✓ *done early in v13.0 (Phase 0 health check)*
+- The leftover Wikipedia, Wiktionary and Wikidata permissions are removed. The app makes no outside requests.
 
 **Part 4: Run without the website**
 - A one-click "Libi offline" download that opens from a folder on the owner's PC, with no need for GitHub or the internet.
@@ -241,8 +262,9 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Transparent and high-resolution screenshots.
 - Background choices: gradient, solid colour, or a photo-style environment.
 
-**Part 2: Turntable export (Medium: on demand only, and phones record at lower resolution)**
-- One click records a spinning MP4 or GIF, using the same frame-by-frame method that made the Libi ad.
+**Part 2: Turntable export upgrade (Medium: on demand only, and phones record at lower resolution)**
+- Libi already has a turntable recorder (View → Turntable video), but it saves WebM, which many apps and social sites don't accept.
+- Upgrade it to MP4 and GIF, recorded frame by frame like the Libi ad, so every frame is smooth even on slower devices.
 
 **Part 3: Progress time-lapse (Medium, desktop first)**
 - The Live link keeps a small snapshot of each save, and Libi turns them into a time-lapse video.

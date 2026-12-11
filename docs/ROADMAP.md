@@ -174,11 +174,15 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - **Roles:** Owner, Editor (upload and change), Commenter (annotate only), Viewer.
 - **Share links for clients:** view-only, with no account needed. Optional settings: no download, a watermark, a password.
 
-**Part 4: Comments and annotations in 3D**
-- Pins on the model surface (building on today's pins and notes) with comment threads, @mentions, and a "resolve" tick.
-- Each comment saves the camera view, so clicking it flies everyone to exactly what was being pointed at.
-- Draw-over markup: sketch on the screen, saved with that view.
-- Measurements can be shared in comments.
+**Part 4: Upgrade the existing pins and notes for teams**
+*Libi already has 3D pins with a note and a done tick, stored on the model. This part builds on them; it isn't a new feature.*
+- **Saved camera view:** each pin remembers the view it was made from, and clicking it flies everyone there. Pins don't do this yet.
+- **Who and when:** each pin shows its author and time once accounts exist.
+- **Replies and @mentions:** a pin becomes a short thread, and the existing done tick becomes "Resolve".
+- **Draw-over markup:** sketch on the screen, saved with that pin's view.
+- **Measurements in pins:** attach a measurement to a pin so others see the same numbers.
+- **Sync:** pins sync through the workspace, and Commenters can add pins without being able to edit the model.
+- **No data lost:** existing pins carry over unchanged, and older pins without a saved view still work.
 
 **Part 5: Live together**
 - See who's online, with their name and colour on the model where they're looking.

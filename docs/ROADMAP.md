@@ -12,8 +12,8 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - **No lock-in:** the cloud backend must be open source and able to run on our own server, so no single company can switch Libi off.
 
 **Ground rule: light on every device.** Every new feature must keep Libi fast on older phones.
-- **Baseline:** Samsung phones from 5–6 years ago (2020–2021). The lowest target is a mid-range **Galaxy A52 (2021)**; a typical target is a flagship **Galaxy S20 (2020)**. Very low-end budget phones are not a target.
-- On the baseline phones, Libi should open a typical game-ready model and orbit it smoothly at Balanced quality.
+- **Baseline phone: Samsung Galaxy A52 (2021, mid-range).** Every check is measured against this weakest target, so anything faster (such as a Galaxy S20) has room to spare. Very low-end budget phones are not a target.
+- On the A52, Libi should open a typical game-ready model and orbit it smoothly at Balanced quality.
 - **No cost until used:** each new feature lives in its own file, loaded only when opened. The app's startup size (the main page is about 650 KB today) must not grow with every feature.
 - **Zero cost when off:** a feature that isn't switched on adds no work to each frame.
 - **Heavy work off the main thread:** analysis such as diffing, finding loose pieces or texture checks runs in background workers, so the view never freezes. The heaviest jobs (AI rigging) run on the owner's PC helper or the cloud, never on a phone.
@@ -37,7 +37,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
   - freezes longer than 50 ms;
   - memory after opening and closing models.
 - Results are saved with each release. Anything about 10% worse than the previous release blocks it until fixed.
-- Every few releases, a quick check on a baseline Samsung phone (Galaxy A52 or S20 class) by the owner, or by someone with one, because phone graphics can't be measured remotely.
+- Every few releases, a quick check on the baseline phone (a Galaxy A52, or a phone of similar speed) by the owner, or by someone with one, because phone graphics can't be measured remotely.
 
 **Part 1: Fully offline**
 - Save every loader and worker (about 7 MB) the first time Libi opens. Today a format's loader is only saved the first time that format is opened, so a never-opened format fails offline.

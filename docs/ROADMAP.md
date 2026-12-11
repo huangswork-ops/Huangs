@@ -14,7 +14,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 ## How we work (set 11 December 2026)
 1. **One part per update.** Each update is one part, such as "Phase 1 · Part 0", never a whole phase at once. Work on the next part starts only when the owner says **"Next update"**.
 2. **Speed and compatibility are checked together on every update.**
-   - **Speed:** the Phase 1 Part 0 speed check, compared against the previous release and the Galaxy A52 baseline.
+   - **Speed:** the Phase 1 Part 0 speed check on desktop (the main target), compared against the previous release, plus the Galaxy A52 floor for the phone layout.
    - **Compatibility:**
      - WebGPU and the WebGL fallback;
      - desktop and phone layouts;
@@ -45,9 +45,16 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - **Cloud is optional too (local-first):** your library always lives on your device first. Libi keeps working offline, syncs when back online, and everything can be exported.
 - **No lock-in:** the cloud backend must be open source and able to run on our own server, so no single company can switch Libi off.
 
+**Desktop first, works everywhere.**
+- **Libi is a desktop app first.** Windows and Mac computers and laptops are the main target, and features and quality are designed for them.
+- **It also supports other devices:** tablets (iPad, Android) and phones (iPhone, Android), with the phone layout.
+- **The Galaxy A52 (2021, mid-range) is the floor, not the bar.** It's the weakest device Libi must still run acceptably on: open a typical game-ready model and orbit it smoothly at Balanced quality. Very low-end budget phones are not a target.
+- **Never made worse to fit the floor.** Desktop quality and features are never reduced because of weaker devices. Instead, Libi scales:
+  - High on desktop;
+  - Balanced or Low on weaker devices, chosen automatically and changeable by the user.
+- A feature that can't run well on a phone can be desktop-only, with a clear note on phones.
+
 **Light on every device.**
-- **Baseline phone: Samsung Galaxy A52 (2021, mid-range).** Every check is measured against this weakest target, so anything faster (such as a Galaxy S20) has room to spare. Very low-end budget phones are not a target.
-- On the A52, Libi should open a typical game-ready model and orbit it smoothly at Balanced quality.
 - **No cost until used:** each new feature lives in its own file, loaded only when opened. The app's startup size (the main page is about 650 KB today) must not grow with every feature.
 - **Zero cost when off:** a feature that isn't switched on adds no work to each frame.
 - **Heavy work off the main thread:** analysis such as diffing, finding loose pieces or texture checks runs in background workers. The heaviest jobs (AI rigging) run on the owner's PC helper or the cloud, never on a phone.

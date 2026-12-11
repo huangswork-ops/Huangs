@@ -207,6 +207,65 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
+## Phase 8: Viewing tools
+*Ways to look at, check and show off models.*
+
+**Part 1: Exploded view (works on combined models too)**
+- **Separate meshes:** parts slide apart from the model's centre with a slider, so hidden and inner parts become visible.
+- **Fully combined models:** even when everything is one merged mesh, Libi finds the loose pieces inside it: groups of faces that don't share vertices, such as a wheel, bolt or seat that was combined but never welded. Each piece explodes on its own.
+  - This uses the same welded-topology analysis Mesh check already runs in the background.
+  - Pieces that really were welded together stay as one, because there's nothing to separate.
+  - Tiny bits, such as many small bolts, are grouped so the view stays readable.
+- **From the Scene section:** pick any group in the hierarchy to explode only that group, or just its children, while the rest stays put or fades to a ghost like the existing tap-to-focus.
+- **Errors on each piece:** Mesh check results (n-gons, holes, flipped faces and so on) are marked on each exploded piece, with a count per piece in the Scene list. Hidden inner meshes can be checked too.
+- **Works with the Live link (Phase 2):** after a Maya save, the explode settings and the selected group stay as they were, so you can watch hidden meshes update as you work.
+- A "Collapse" button returns everything to its place. Nothing is changed on the model itself.
+
+**Part 2: Section cut**
+- A clipping plane that slices through the model to show the inside. It can be moved and rotated, with a coloured cap where it cuts.
+
+**Part 3: Game-artist checks**
+- A UV checker pattern, a texel density view, and a polycount heatmap showing where the heavy parts are.
+- These pair with Model health and Mesh check.
+
+**Part 4: Turntable export**
+- One click records a spinning MP4 or GIF, using the same frame-by-frame method that made the Libi ad.
+
+**Part 5: Better screenshots and backgrounds**
+- Transparent and high-resolution screenshots.
+- Background choices: gradient, solid colour, or a photo-style environment.
+
+**Part 6: AR on phones**
+- Place the model in your room through the phone camera, for client reviews.
+
+**Part 7: Batch tools in the Library**
+- Optimise, convert or check many models at once.
+
+---
+
+## Phase 9: UI refresh
+*Making the existing app faster and clearer to use. Separate from Phase 3's leftover polish.*
+
+**Part 1: Lighting**
+- Presets as picture tiles showing a preview of each mood, instead of a text list.
+- A quick mood strip of 5–6 favourite presets along the bottom of the viewer.
+- A simpler Lighting panel: presets and lights first, with Rotate whole rig, Directions and the keyboard hints under "Advanced".
+
+**Part 2: Viewer controls**
+- Icon buttons with tooltips for Measure, Add pin, Clear and Screenshot.
+- Display modes (Studio, Clay, Wireframe, Normals) as one-tap buttons instead of a dropdown.
+- A slimmer stats bar: one small "16K tris" chip that expands on tap.
+
+**Part 3: Consistency and first run**
+- One name everywhere: the viewer header still says "Universal 3D Viewer".
+- A first-run welcome: a 3-step tour, plus "Try a sample model" in the empty library.
+
+**Part 4: Power-user tools**
+- Command search (Ctrl+K): type "wireframe", "golden hour" or "health" to jump to anything.
+- Undo and redo for every change, not just materials.
+
+---
+
 ## Waiting on the owner
 1. **Graphics card model,** needed for Phase 5: Windows Task Manager → Performance → GPU.
 2. **OK to install a helper program** on the PC (Phase 5).

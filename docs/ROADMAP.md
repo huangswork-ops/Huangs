@@ -11,6 +11,13 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - **Cloud is optional too (local-first):** the cloud and collaboration features in Phase 7 sit on top of the app. Your library always lives on your device first. Libi keeps working offline, syncs when back online, and everything can be exported.
 - **No lock-in:** the cloud backend must be open source and able to run on our own server, so no single company can switch Libi off.
 
+**Ground rule: light on every device.** Every new feature must keep Libi fast on low-end phones (the Infinix is the reference phone):
+- **No cost until used:** each new feature lives in its own file, loaded only when opened. The app's startup size (the main page is about 650 KB today) must not grow with every feature.
+- **Zero cost when off:** a feature that isn't switched on adds no work to each frame.
+- **Heavy work off the main thread:** analysis such as diffing, finding loose pieces or texture checks runs in background workers, so the view never freezes. The heaviest jobs (AI rigging) run on the owner's PC helper or the cloud, never on a phone.
+- **Scaled by device:** Libi's Low / Balanced / High graphics levels also decide feature quality. Low-end devices get lighter versions (fewer pieces, smaller previews, lower recording resolution) or a clear "not on this device" note, instead of lag.
+- **Measured before release:** each part is tested on the phone layout and the Low level, with frame time and memory checked against the previous release. A part that makes things slower is fixed before it ships.
+
 **Libi will be commercial.** So:
 - only licences that allow commercial use (no "non-commercial" sources);
 - the app moves off GitHub Pages before launch, because GitHub's rules don't allow Pages to be used as a commercial software service;
@@ -210,7 +217,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 ## Phase 8: Viewing tools
 *Ways to look at, check and show off models.*
 
-**Part 1: Exploded view (works on combined models too)**
+**Part 1: Exploded view, works on combined models too (Medium: finding pieces runs once in a background worker, and small pieces are grouped on Low)**
 - **Separate meshes:** parts slide apart from the model's centre with a slider, so hidden and inner parts become visible.
 - **Fully combined models:** even when everything is one merged mesh, Libi finds the loose pieces inside it: groups of faces that don't share vertices, such as a wheel, bolt or seat that was combined but never welded. Each piece explodes on its own.
   - This uses the same welded-topology analysis Mesh check already runs in the background.
@@ -228,14 +235,14 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - A UV checker pattern, a texel density view, and a polycount heatmap showing where the heavy parts are.
 - These pair with Model health and Mesh check.
 
-**Part 4: Turntable export**
+**Part 4: Turntable export (Medium: on demand only, and phones record at lower resolution)**
 - One click records a spinning MP4 or GIF, using the same frame-by-frame method that made the Libi ad.
 
 **Part 5: Better screenshots and backgrounds**
 - Transparent and high-resolution screenshots.
 - Background choices: gradient, solid colour, or a photo-style environment.
 
-**Part 6: AR on phones**
+**Part 6: AR on phones (Medium, phones that support AR only)**
 - Place the model in your room through the phone camera, for client reviews.
 
 **Part 7: Batch tools in the Library**
@@ -263,6 +270,46 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 **Part 4: Power-user tools**
 - Command search (Ctrl+K): type "wireframe", "golden hour" or "health" to jump to anything.
 - Undo and redo for every change, not just materials.
+
+---
+
+## Phase 10: Pro workflow and client features
+*Weight on a low-end phone is noted for each part: **Light** means no noticeable cost; **Medium** means it runs in the background or only when opened; **Heavy** means a reduced version on Low, or desktop only.*
+
+**Part 1: Version diff (Medium)**
+- Compare two saves: green for added geometry, red for removed, yellow for moved.
+- The comparison runs in a background worker, once per pair. On Low it shows changed parts only, not per-vertex colour.
+
+**Part 2: Comments that appear in Maya (Light)**
+- A pin made in Libi shows in Maya at the same spot, as a locator with the note, through the Live link script.
+- No cost in Libi beyond writing a small file.
+
+**Part 3: Progress time-lapse (Medium, desktop first)**
+- The Live link keeps a small snapshot of each save, and Libi turns them into a time-lapse video.
+- It only records while the Live link is on, using small images. Making the video is on demand, and phones get a lower resolution.
+
+**Part 4: Engine preflight check (Light)**
+- Before sending to Unreal or Unity, check names (SM_, SK_, T_), pivot, scale units, forward axis and texture sizes, with one-click fixes where possible.
+- It reuses Model health measurements and runs only when asked.
+
+**Part 5: Texture inspector (Light to Medium)**
+- View each map and channel, catch wrong colour settings (such as a normal map set as colour), find duplicates, and see memory per map.
+- Textures are previewed at reduced size, and nothing is decoded until the inspector is opened.
+
+**Part 6: Material variants and client configurator (Light)**
+- Save colourways and switch them with one tap. Shared as a link, this is a product configurator for clients.
+- Switching only swaps material settings; the model isn't reloaded.
+
+**Part 7: Presentation mode (Light)**
+- Save camera shots in order and play them with smooth moves, like slides in 3D. Works with Follow mode (Phase 7).
+
+**Part 8: Embed on websites (Light)**
+- A code snippet that puts a small, view-only Libi player on a portfolio or shop page.
+- The embed loads only the viewer, without the library or editing tools.
+
+**Part 9: Asset licence tags (Light)**
+- Record each model's source and licence (own work, CC0, bought, client-owned).
+- Libi warns before exporting or sharing something you're not allowed to.
 
 ---
 

@@ -4,6 +4,31 @@
 
 How to read it: work goes in **phases**, and each phase is split into **parts** ("Phase 1 · Part 2"). A part is one release that can be tested on its own. Nothing is started until the owner says go. The phase order can be changed at any time.
 
+## How we work (set 11 December 2026)
+1. **One part per update.** Each update is one part, such as "Phase 1 · Part 0", never a whole phase at once. Work on the next part starts only when the owner says **"Next update"**.
+2. **Speed and compatibility are checked together on every update.**
+   - **Speed:** the Phase 1 Part 0 speed check, compared against the previous release and the Galaxy A52 baseline.
+   - **Compatibility:**
+     - WebGPU and the WebGL fallback;
+     - desktop and phone layouts;
+     - the GitHub site and the claude.ai artifact copy;
+     - Chrome on the owner's PC.
+   - Claude's test setup only has Chromium. Safari (iPhone, iPad, Mac) and Firefox can't be tested on Claude's side, so the owner checks those when a part could affect them.
+3. **Test run and diagnostics on every update.**
+   - Run the automated tests (desktop and phone layouts) and a live run on the owner's PC.
+   - Fix any bugs or related issues found before release, and report them.
+   - **Every report ends with a short "What you need to do" list** of checks only the owner can do, such as a phone check, a Maya test, Safari or Firefox, or approving an account.
+4. **Release routine:**
+   1. seal;
+   2. tests;
+   3. speed check;
+   4. DEVLOG entry;
+   5. commit and push;
+   6. wait for the GitHub build;
+   7. live check on the owner's PC;
+   8. publish the artifact;
+   9. report.
+
 **Ground rule for every phase: Libi works on its own.**
 - **No outside services:** no dependence on Claude, paid services or any online AI.
 - **Own copies:** any open-source code or trained model is copied into the project once, with its licence, never downloaded from someone else's site at runtime.

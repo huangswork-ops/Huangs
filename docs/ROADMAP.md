@@ -116,9 +116,42 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
+## Phase 6: Send to Maya, Blender and Unreal
+*One click in Libi sends the model, with its animations, into another program. It reuses the Phase 2 shared-folder link, so it could move up right after Phase 2.*
+
+**How it works**
+- A **Send to ▸ Maya / Blender / Unreal** button. Libi writes the model into a shared "inbox" folder on the owner's PC.
+- A small add-on in each program, set up once, imports whatever arrives.
+- Everything is local and offline, and the receiving program has to be open.
+
+**Part 1: Send to button + Blender**
+- Blender imports glTF/GLB natively, animations included, and Libi already writes GLB.
+- A small Blender add-on watches the inbox and imports.
+
+**Part 2: Libi's own FBX writer**
+- Needed because Maya can't import glTF without a third-party plugin (mostly paid), and Unreal's glTF animation import is still unreliable. three.js has no FBX writer, so we write our own.
+- Built in three steps:
+  1. static meshes, materials and textures;
+  2. skinned meshes (skeleton and skin weights);
+  3. animation clips.
+
+**Part 3: Maya receiving**
+- Added to the same `libi_live.py` from Phase 2, so there's still one install. It imports FBX from the inbox.
+
+**Part 4: Unreal**
+- An editor Python script (one-time setup: enable Unreal's Python Editor Script plugin) imports the file.
+- It **places the model into the open level** in front of the editor camera, and imports the animations as animation sequences.
+- Format: GLB for static models, FBX for animated ones.
+
+**Part 5: Round-trip testing**
+- Animated human, animal and vehicle models are sent to all three programs and checked: scale, orientation, materials, bones and clip length.
+
+---
+
 ## Waiting on the owner
 1. **Graphics card model,** needed for Phase 5: Windows Task Manager → Performance → GPU.
 2. **OK to install a helper program** on the PC (Phase 5).
 3. **Own Maya animations and rigged models,** for Phases 4 and 5. Include hard ones to test against.
 4. **Personal or commercial use:** this decides which open licences are allowed.
 5. **Windows or Mac, and Maya version,** for Phase 2.
+6. **Blender and Unreal versions,** for Phase 6.

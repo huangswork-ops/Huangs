@@ -8,6 +8,13 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - **No outside services:** no dependence on Claude, paid services or any online AI.
 - **Own copies:** any open-source code or trained model is copied into the project once, with its licence, never downloaded from someone else's site at runtime.
 - **Optional add-ons:** extra features, such as AI, are add-ons. With them off or missing, the rest of the app works as before.
+- **Cloud is optional too (local-first):** the cloud and collaboration features in Phase 7 sit on top of the app. Your library always lives on your device first. Libi keeps working offline, syncs when back online, and everything can be exported.
+- **No lock-in:** the cloud backend must be open source and able to run on our own server, so no single company can switch Libi off.
+
+**Libi will be commercial.** So:
+- only licences that allow commercial use (no "non-commercial" sources);
+- the app moves off GitHub Pages before launch, because GitHub's rules don't allow Pages to be used as a commercial software service;
+- check the "Libi" name for trademarks.
 
 ---
 
@@ -82,7 +89,7 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 - Map a model's skeleton to one standard skeleton, recognising Mixamo, Maya HumanIK, Unreal and Unity bone names, so any clip plays on any matching rig.
 - **Clip sources:**
   - the owner's own Maya animations (best and safest);
-  - open-licence packs, licence checked one by one; CC0 and CC BY are fine, "non-commercial" only if Libi stays personal.
+  - open-licence packs, licence checked one by one; CC0 and CC BY are fine, "non-commercial" sources are not (Libi will be commercial).
 
 **Part 2: Simple rules for things that don't walk**
 - **Vehicles and machines:** wheels spin, rotors turn, doors swing on their hinges.
@@ -148,10 +155,60 @@ How to read it: work goes in **phases**, and each phase is split into **parts** 
 
 ---
 
+## Phase 7: Cloud library and collaboration
+*Your models on every device, and teams working on the same models, like Canva for 3D. Local-first: everything still works offline.*
+
+**Part 1: Decide the backend (no code yet)**
+- Pick an open-source backend that can run on our own server later. Supabase is the leading candidate: accounts, a database, file storage and live updates in one, and it can be self-hosted.
+- Compare storage and bandwidth costs: 3D files are large, and download traffic usually costs more than storage.
+- Choose new hosting for the app.
+
+**Part 2: Accounts and your own devices**
+- Sign in with email, Google or Apple.
+- The library syncs between your devices. Files are uploaded once, and each device keeps a local copy for offline use.
+- Each change becomes a new version, so two devices can never overwrite each other's work by accident.
+- A storage meter, plus "keep on this device" / "cloud only" per model to save space on phones.
+
+**Part 3: Workspaces, invites and roles**
+- A workspace (team) with an owner who invites people by email or link, with an optional expiry.
+- **Roles:** Owner, Editor (upload and change), Commenter (annotate only), Viewer.
+- **Share links for clients:** view-only, with no account needed. Optional settings: no download, a watermark, a password.
+
+**Part 4: Comments and annotations in 3D**
+- Pins on the model surface (building on today's pins and notes) with comment threads, @mentions, and a "resolve" tick.
+- Each comment saves the camera view, so clicking it flies everyone to exactly what was being pointed at.
+- Draw-over markup: sketch on the screen, saved with that view.
+- Measurements can be shared in comments.
+
+**Part 5: Live together**
+- See who's online, with their name and colour on the model where they're looking.
+- **Follow mode:** one person presents, and everyone's camera follows theirs. Good for reviews.
+- **Live Maya updates for the team:** an artist's Maya save (Phase 2) appears for everyone in the workspace.
+
+**Part 6: Versions and approvals**
+- A version history per model. Compare two versions side by side or overlaid, building on today's Original vs Optimized switch.
+- **Review status:** In review → Changes requested → Approved, with who approved and when.
+- An activity feed and notifications (in the app and by email).
+
+**Part 7: Going commercial**
+- Plans: Free (small storage, few collaborators), Pro and Team. Payments through a payment provider.
+- **Legal:**
+  - terms of service and a privacy policy, covering Singapore's PDPA and the EU's GDPR for overseas users;
+  - account deletion and data export;
+  - a way to report abuse.
+- **Security:**
+  - private by default;
+  - files encrypted in storage;
+  - permissions checked on the server, not just in the app.
+
+---
+
 ## Waiting on the owner
 1. **Graphics card model,** needed for Phase 5: Windows Task Manager → Performance → GPU.
 2. **OK to install a helper program** on the PC (Phase 5).
 3. **Own Maya animations and rigged models,** for Phases 4 and 5. Include hard ones to test against.
-4. **Personal or commercial use:** this decides which open licences are allowed.
+4. ~~Personal or commercial use~~: **commercial** (decided 11 Dec 2026).
 5. **Windows or Mac, and Maya version,** for Phase 2.
 6. **Blender and Unreal versions,** for Phase 6.
+7. **Budget for running the cloud,** and rough team sizes you expect, for Phase 7.
+8. **Company or sole-proprietor details** when going commercial: payments, terms and privacy policy need a legal owner.

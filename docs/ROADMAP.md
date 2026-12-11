@@ -1,0 +1,124 @@
+# Libi roadmap
+
+*Last updated 11 December 2026 · Current release v12.9 · The owner adds to this plan over time*
+
+How to read it: work goes in **phases**, and each phase is split into **parts** ("Phase 1 · Part 2"). A part is one release that can be tested on its own. Nothing is started until the owner says go. The phase order can be changed at any time.
+
+**Ground rule for every phase: Libi works on its own.**
+- **No outside services:** no dependence on Claude, paid services or any online AI.
+- **Own copies:** any open-source code or trained model is copied into the project once, with its licence, never downloaded from someone else's site at runtime.
+- **Optional add-ons:** extra features, such as AI, are add-ons. With them off or missing, the rest of the app works as before.
+
+---
+
+## Phase 1: Independence and offline ← next
+
+**Part 1: Fully offline**
+- Save every loader and worker (about 7 MB) the first time Libi opens. Today a format's loader is only saved the first time that format is opened, so a never-opened format fails offline.
+- Show an "Offline ready ✓" mark in Settings.
+
+**Part 2: Remove unused outside permissions**
+- The security settings still allow Wikipedia, Wiktionary and Wikidata, left over from a removed feature. Nothing uses them, so remove them.
+- Check again that the app makes no outside requests.
+
+**Part 3: Run without the website**
+- A one-click "Libi offline" download that opens from a folder on the owner's PC, with no need for GitHub or the internet.
+
+**Part 4: Protect the library**
+- A gentle reminder every couple of weeks to save a library backup (`.a3dlib`), because clearing browser data would erase the library.
+- Show when the last backup was made.
+
+---
+
+## Phase 2: Maya Live Link
+*Save in Maya and the model updates in Libi a second or two later.*
+
+**Part 1: Libi side**
+- A "Live link" option in the Viewer: pick the shared folder once, and Libi checks it about once a second.
+- When the file changes, Libi reloads the model and keeps the camera, lighting and open panels as they were.
+- **Library:** one entry per Maya scene name, overwritten on every save. A new name in Maya (Save As) makes a new entry.
+- Mesh check runs after each update, with a badge if it finds problems such as n-gons.
+- A status pill: "Live · car_v2 · updated 2s ago" or "Waiting for Maya…".
+
+**Part 2: Maya script and the switch in Libi**
+- `libi_live.py` for Maya 2026 and 2027. It uses only standard `maya.cmds` and the built-in FBX exporter.
+- **Setup is one drag into Maya's viewport.** It installs itself and loads on every Maya start. A web page can't install anything in Maya, so this one step is unavoidable.
+- **The on/off switch is in Libi:** Libi writes `libi-live.json` into the shared folder. On each save, Maya checks it and exports `<scene name>.fbx` only when it's on. When it's off, the script does nothing.
+- A "Connect Maya" guide in Libi has the download and a short animation of the drag.
+
+**Part 3: Testing and release**
+- Simulated saves in a browser, then a live test on the owner's PC.
+- The Maya script is checked for correct syntax only; its first real run is the owner's.
+- Limits:
+  - folder watching needs Chrome or Edge on a computer, so it works on the GitHub site but probably not inside the claude.ai artifact;
+  - updates happen on save, not on every edit.
+
+**Later parts (ideas, not decided)**
+- **Part 4:** optional updates while modelling, without saving. Maya would export a few seconds after you stop working, and this would be off by default.
+- **Part 5:** version history, keeping the last few saves to compare.
+- **Part 6:** the same link for Blender.
+
+---
+
+## Phase 3: Import and UI polish
+*Left over from earlier to-do lists.*
+
+**Part 1: Zip / Sketchfab import revamp**
+- Unzip inside the browser and pick the best format in the archive (glTF > FBX > OBJ). **Import the best one only.**
+- Connect loose textures to the model automatically by name, then show a short summary of what was connected.
+
+**Part 2: Library polish**
+- A tidier Manage menu.
+- Better empty states.
+
+**Part 3: Keyboard and phone polish**
+
+---
+
+## Phase 4: Animation library (no AI training)
+
+**Part 1: Clip library and retargeting**
+- Ready-made clips stored inside Libi, tagged by kind: human, quadruped, bird and so on.
+- Map a model's skeleton to one standard skeleton, recognising Mixamo, Maya HumanIK, Unreal and Unity bone names, so any clip plays on any matching rig.
+- **Clip sources:**
+  - the owner's own Maya animations (best and safest);
+  - open-licence packs, licence checked one by one; CC0 and CC BY are fine, "non-commercial" only if Libi stays personal.
+
+**Part 2: Simple rules for things that don't walk**
+- **Vehicles and machines:** wheels spin, rotors turn, doors swing on their hinges.
+- **Trees and plants:** wind sway done on the graphics card.
+- Runs in the browser and works offline.
+
+**Part 3: Find clips by typing**
+- Type "walk, then wave" and a small language model running in the browser (about 20–30 MB, stored in the project) finds and blends the right clips.
+- It's offline and uses no outside AI.
+
+---
+
+## Phase 5: AI auto-rigging (open source, on the owner's PC)
+
+**Part 1: Local helper with an open-source rigging model**
+- **Model:** start with **UniRig** (SIGGRAPH 2025, Tsinghua and Tripo), which predicts a skeleton and skin weights for humans, animals and objects. Its successor, SkinTokens, is an alternative to evaluate.
+- **Licences** must be checked first. Code and trained model files are kept as our own copy.
+- **Hardware:** it needs an NVIDIA graphics card with at least 8 GB of graphics memory, so it runs in a small helper program on the owner's PC, not in the browser. A cloud server is the fallback only if the PC can't run it, and it costs money.
+
+**Part 2: Auto-rig in Libi**
+- An "Auto-rig" button sends the mesh to the helper.
+- Libi shows the skeleton it creates so the owner can adjust bones, then saves it into the model.
+- Rigged models then use the Phase 4 clip library.
+
+**Part 3: Fine-tune on the owner's rigs**
+- Teach the rigging model the owner's style using rigs made in Maya.
+
+**Part 4 (optional): New motion**
+- Train a model on the clip library that creates motions it hasn't seen, such as "limp nervously".
+- Only if earlier parts leave real gaps. It needs thousands of clips and graphics-card time.
+
+---
+
+## Waiting on the owner
+1. **Graphics card model,** needed for Phase 5: Windows Task Manager → Performance → GPU.
+2. **OK to install a helper program** on the PC (Phase 5).
+3. **Own Maya animations and rigged models,** for Phases 4 and 5. Include hard ones to test against.
+4. **Personal or commercial use:** this decides which open licences are allowed.
+5. **Windows or Mac, and Maya version,** for Phase 2.
